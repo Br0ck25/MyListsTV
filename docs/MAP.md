@@ -853,7 +853,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (614 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (618 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -900,13 +900,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    475   fun canFocus(v: View)
    477   fun scrolling(v: View)
    480   fun mainPage()  - The groups under their small headings.
-   493   fun groupRow(g: Group, i: Int)
-   505   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   538   fun closeSubs()
-   541   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   549   fun view(r: Row, changed: ()
-   611   fun onBackPressed()
-   613   fun onDestroy()
+   497   fun groupRow(g: Group, i: Int)
+   509   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   542   fun closeSubs()
+   545   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   553   fun view(r: Row, changed: ()
+   615   fun onBackPressed()
+   617   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).

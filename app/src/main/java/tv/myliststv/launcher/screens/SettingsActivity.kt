@@ -487,7 +487,11 @@ class SettingsActivity : Activity() {
             list.addView(Ui.sectionLabel(me, name), Ui.matchWrap().apply { topMargin = Ui.dp(me, 16); leftMargin = Ui.dp(me, 14); bottomMargin = Ui.dp(me, 4) })
             shown.forEach { i -> list.addView(groupRow(groups[i], i), Ui.matchWrap().apply { topMargin = Ui.dp(me, 2) }) }
         }
-        return scrolling(list)
+        // The same back arrow and title the group pages have, so Settings can be left the same way on every page.
+        return Ui.vbox(me).apply {
+            addView(SidePanel.backRow(me, "Settings") { goBack() }, Ui.matchWrap().apply { setMargins(Ui.dp(me, 14), Ui.dp(me, 14), Ui.dp(me, 14), 0) })
+            addView(scrolling(list), LinearLayout.LayoutParams(-1, 0, 1f))
+        }
     }
 
     private fun groupRow(g: Group, i: Int): View = Ui.hbox(this, 14).apply {
