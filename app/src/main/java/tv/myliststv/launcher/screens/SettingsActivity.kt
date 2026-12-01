@@ -159,18 +159,18 @@ class SettingsActivity : Activity() {
         add(choice("Navigation", "Where Home, Movies, Series and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
         add(choice("Highlight colour", "The ring around what is selected, and toggles, tabs and main buttons.", Ui.ACCENTS.indices.toList(), { Prefs.accent }, { Prefs.accent = it }, { Ui.ACCENTS[it].name }))
         add(choice("Card size", "Posters, wide cards and app tiles grow or shrink together.", listOf(-1, 0, 1, 2, 3), { Prefs.cardSize }, { Prefs.cardSize = it }, { listOf("Extra small", "Small", "Medium", "Large", "Extra large")[it + 1] }))
-        IconPacks.installed(this@SettingsActivity).let { packs ->
-            add(choice("Icon pack", if (packs.isEmpty()) "Install an icon pack (Nova, ADW or Apex format) from the Play Store, then pick it here." else "Changes the icon of every app it covers. Hold OK on an app to change just that one.", listOf("") + packs.map { it.pkg }, { Prefs.iconPack }, { Prefs.iconPack = it }, { p -> packs.firstOrNull { it.pkg == p }?.label ?: "Default" }))
+        if (!Phone.portrait(this@SettingsActivity)) IconPacks.installed(this@SettingsActivity).let { packs ->
+            add(choice("Icon pack", if (packs.isEmpty()) "Install an icon pack (Nova, ADW or Apex format) from the Play Store, then pick it here." else "Changes the icon of every app it covers. Hold OK on an app to change just that one.", listOf("") + packs.map { it.pkg }, { Prefs.iconPack }, { Prefs.iconPack = it; IconPacks.tellCoverage(this@SettingsActivity) }, { p -> packs.firstOrNull { it.pkg == p }?.label ?: "Default" }))
         }
         add(action("Wallpaper", "Your own picture behind Home when no title is highlighted (apps, the Apps page). Pick one from the TV's files.") { wallpaperMenu() })
         add(card("Home rows"))
         add(action("Arrange pages", "Hide Movies, Series, Files or any other page along the top, or put them in a different order.") { arrange("pages") })
         add(action("Arrange Home rows", "Move lists and the apps row up or down, or hide them from Home.") { arrange("rows") })
-        add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
+        if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
         add(toggle("Show Airing Next", "The next episode of the shows you follow on My Lists, soonest first.", { Prefs.showAiring }, { Prefs.showAiring = it }))
         if (Prefs.showAiring) add(toggle("Hide upcoming from Continue Watching", "An episode that is in Airing Next is not also shown in Continue Watching.", { Prefs.hideUpcomingContinue }, { Prefs.hideUpcomingContinue = it }))
         add(toggle("Show Continue Watching", "", { Prefs.showContinue }, { Prefs.showContinue = it }))
-        add(toggle("Show apps row", "", { Prefs.showAppsRow }, { Prefs.showAppsRow = it }))
+        if (!Phone.portrait(this@SettingsActivity)) add(toggle("Show apps row", "", { Prefs.showAppsRow }, { Prefs.showAppsRow = it }))
         add(toggle("Show collections", "Rows of tiles from My Lists, such as Streaming Services, Genres and Studios. Choose them on mylistsaddon.com.", { Prefs.showCollections }, { Prefs.showCollections = it }))
         add(header("Content & Discovery", "Addons, catalogs, and discovery sources", R.drawable.ic_compass) { AddonStore.saved().size.let { "$it addon" + if (it == 1) "" else "s" } })
         add(card(""))

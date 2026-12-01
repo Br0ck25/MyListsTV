@@ -32,6 +32,15 @@
         <intent><action android:name="com.novalauncher.THEME" /></intent>
         <intent><action android:name="com.gau.go.launcherex.theme" /></intent>
         <intent><action android:name="com.anddoes.launcher.THEME" /></intent>
+        <intent><action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" /></intent>
+        <intent><action android:name="com.fede.launcher.THEME_ICONPACK" /></intent>
+        <intent><action android:name="fr.neamar.kiss.THEME" /></intent>
+        <intent><action android:name="com.dlto.atom.launcher.THEME" /></intent>
+        <intent><action android:name="ginlemon.smartlauncher.THEMES" /></intent>
+        <intent><action android:name="home.solo.launcher.free.THEMES" /></intent>
+        <intent><action android:name="net.oneplus.launcher.icons.ACTION_PICK_ICON" /></intent>
+        <intent><action android:name="com.lge.launcher2.THEME" /></intent>
+        <intent><action android:name="com.mobint.hololauncher.THEME" /></intent>
     </queries>
 
     <application

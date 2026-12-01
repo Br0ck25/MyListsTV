@@ -14,7 +14,8 @@ import org.xmlpull.v1.XmlPullParser
 object IconPacks {
     class Pack(val pkg: String, val label: String)
 
-    private val ACTIONS = listOf("org.adw.launcher.THEMES", "com.novalauncher.THEME", "com.gau.go.launcherex.theme", "com.anddoes.launcher.THEME")
+    private val ACTIONS = listOf("org.adw.launcher.THEMES", "com.novalauncher.THEME", "com.gau.go.launcherex.theme", "com.anddoes.launcher.THEME",
+        "org.adw.launcher.icons.ACTION_PICK_ICON", "com.fede.launcher.THEME_ICONPACK", "fr.neamar.kiss.THEME", "com.dlto.atom.launcher.THEME", "ginlemon.smartlauncher.THEMES", "home.solo.launcher.free.THEMES", "net.oneplus.launcher.icons.ACTION_PICK_ICON", "com.lge.launcher2.THEME", "com.mobint.hololauncher.THEME")
     private val COMPONENT = Regex("""ComponentInfo\{([^/]+)/([^}]+)\}""")
 
     fun installed(c: Context): List<Pack> {
@@ -22,6 +23,14 @@ object IconPacks {
         return ACTIONS.flatMap { pm.queryIntentActivities(Intent(it), 0) }.map { it.activityInfo.packageName }.distinct()
             .map { p -> Pack(p, try { pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString() } catch (_: Exception) { p }) }
             .sortedBy { it.label.lowercase() }
+    }
+
+    /** After a pack is picked: how many of the installed apps it has a picture for, so a pack that covers none does not look like a broken setting. */
+    fun tellCoverage(act: android.app.Activity) = Http.background {
+        prepare(act)
+        val apps = tv.myliststv.launcher.AppRepository.load(act)
+        val n = apps.count { drawable(it.component) != null }
+        Http.post { tv.myliststv.launcher.ui.Pop.toast(act, if (Prefs.iconPack.isEmpty()) "The apps' own icons are back" else if (n == 0) "This pack has no pictures for the apps on this box" else "This pack has pictures for $n of your ${apps.size} apps", true) }
     }
 
     /** "pkg/Class" to picture name, and "pkg" to the picture of its first listed activity. */

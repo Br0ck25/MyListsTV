@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (641 lines) - The home screen.
+## MainActivity.kt (648 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -31,47 +31,47 @@ Find a symbol with grep on this file, then read only that file around the line n
    153   fun setBackdrop(url: String?)  - Shows [url] behind the screen after the focus has rested for a moment, so scrolling fast does not load every p
    162   fun glowFromBackdrop()  - Tints the room with the colour of the backdrop that just arrived.
    168   fun showBackdrop(on: Boolean)
-   178   fun idleBackdrop()  - No title is highlighted: the owner's wallpaper, if they picked one.
-   187   fun onCreate(savedInstanceState: Bundle?)
-   262   fun afterStart(safe: Boolean)  - Safe mode, first-run welcome, or the "who is watching" question, whichever applies.
-   275   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
-   281   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
-   303   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
-   308   fun sideItems()
-   312   fun tabView(t: String)
-   333   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
-   335   fun select(i: Int, force: Boolean = false)
-   373   fun reloadAddons()
-   376   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   385   fun openFolder(f: Collections.Folder)
-   387   fun openMeta(m: Meta)
-   391   fun resumeEntry(e: WatchStore.Entry)
-   397   fun launch(a: AppEntry)
-   406   fun appMenu(a: AppEntry)
-   422   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   427   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   433   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   448   fun onPause()
-   451   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   461   fun onResume()
-   485   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   493   fun onNewIntent(intent: Intent)
-   513   fun onBackPressed()
-   537   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   544   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   555   fun dispatchKeyEvent(e: KeyEvent)
-   585   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   591   fun isIn(v: View, container: View)
-   592   fun isInContent(v: View)
-   595   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   601   fun openSide()
-   602   fun closeSide()
-   605   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   625   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   630   fun onDestroy()
-   632   fun onTrimMemory(level: Int)
-   639   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   640   fun setTextColor(color: Int)
+   185   fun idleBackdrop()  - No title is highlighted: the owner's wallpaper, if they picked one.
+   194   fun onCreate(savedInstanceState: Bundle?)
+   269   fun afterStart(safe: Boolean)  - Safe mode, first-run welcome, or the "who is watching" question, whichever applies.
+   282   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
+   288   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
+   310   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
+   315   fun sideItems()
+   319   fun tabView(t: String)
+   340   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
+   342   fun select(i: Int, force: Boolean = false)
+   380   fun reloadAddons()
+   383   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   392   fun openFolder(f: Collections.Folder)
+   394   fun openMeta(m: Meta)
+   398   fun resumeEntry(e: WatchStore.Entry)
+   404   fun launch(a: AppEntry)
+   413   fun appMenu(a: AppEntry)
+   429   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   434   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   440   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   455   fun onPause()
+   458   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   468   fun onResume()
+   492   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   500   fun onNewIntent(intent: Intent)
+   520   fun onBackPressed()
+   544   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   551   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   562   fun dispatchKeyEvent(e: KeyEvent)
+   592   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   598   fun isIn(v: View, container: View)
+   599   fun isInContent(v: View)
+   602   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   608   fun openSide()
+   609   fun closeSide()
+   612   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   632   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   637   fun onDestroy()
+   639   fun onTrimMemory(level: Int)
+   646   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   647   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -307,12 +307,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    147   fun cacheBytes()
    149   fun prune(d: File)
 
-## data/IconPacks.kt (70 lines) - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
+## data/IconPacks.kt (79 lines) - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
     14 object IconPacks  - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
     15   class Pack
-    20   fun installed(c: Context)
-    28   class Table  - "pkg/Class" to picture name, and "pkg" to the picture of its first listed activity.
-    30   fun parse(p: XmlPullParser)
+    21   fun installed(c: Context)
+    29   fun tellCoverage(act: android.app.Activity)  - After a pack is picked: how many of the installed apps it has a picture for, so a pack that covers none does n
+    37   class Table  - "pkg/Class" to picture name, and "pkg" to the picture of its first listed activity.
+    39   fun parse(p: XmlPullParser)
 
 ## data/ImageLoader.kt (103 lines) - Loads images at the size they are shown, in RGB_565, into a byte-bounded memory cache and a disk cache.
     17 object ImageLoader  - Loads images at the size they are shown, in RGB_565, into a byte-bounded memory cache and a disk cache.
@@ -700,15 +701,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     21   fun setTitle(m: Meta, watched: Boolean)  - A whole title marked by hand: a movie is its own "episode", a show gets the flag "*" (its episodes keep their 
     23   fun set(metaId: String, videoId: String, watched: Boolean)
 
-## screens/ArrangeActivity.kt (123 lines) - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
+## screens/ArrangeActivity.kt (130 lines) - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
     21 class ArrangeActivity  - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
     30   fun onCreate(savedInstanceState: Bundle?)
     58   fun fill(keys: List<Triple<String, String, String>>, hidden: List<String>, onSav
     65   fun rowFor(item: Item)
-   101   fun refreshCarry()  - The card being carried is outlined in the brand colour.
-   109   fun move(row: View, d: Int)  - Swaps the card with its neighbour and keeps focus on its handle.
-   119   fun persist()
-   122   fun onBackPressed()
+   108   fun refreshCarry()  - The card being carried is outlined in the brand colour.
+   116   fun move(row: View, d: Int)  - Swaps the card with its neighbour and keeps focus on its handle.
+   126   fun persist()
+   129   fun onBackPressed()
 
 ## screens/CollectionActivity.kt (73 lines) - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
     16 class CollectionActivity  - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
@@ -751,7 +752,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    357   fun onResume()  - Coming back from the player: the tick and the Next button move on.
    365   fun onDestroy()
 
-## screens/PlayerActivity.kt (1023 lines) - Full-screen player.
+## screens/PlayerActivity.kt (1028 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
     99   fun onCreate(savedInstanceState: Bundle?)
    114   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
@@ -792,43 +793,44 @@ Find a symbol with grep on this file, then read only that file around the line n
    687   fun openZoom()
    689   fun signed(v: Int)
    691   fun renderZoom()
-   703   fun adjustZoom(dir: Int, repeat: Int)
-   711   fun fillZoom()
-   717   fun openSubDelay()
-   728   fun openSubDelayRefresh()
-   730   fun openSubStyle()
-   741   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
-   759   fun toggleStats()
-   766   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
-   779   fun openReport()
-   791   fun openSpeed()
-   800   fun openInfo()
-   814   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
-   824   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   839   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
-   845   fun hideSlate()
-   846   fun showError(msg: String)
-   847   fun hideError()
-   849   fun bannerShow(text: String)
-   855   fun showControls()
-   856   fun hideBarNow()
-   857   fun scheduleHide()
-   859   fun fmt(ms: Long)
-   862   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
-   872   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
-   881   fun togglePlay()
-   884   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
-   887   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
-   893   fun updateSkip()
-   905   fun doSkip(s: Segments.Seg)
-   909   fun updateProgress()
-   926   fun saveProgress(force: Boolean, ended: Boolean = false)
-   944   fun dispatchKeyEvent(e: KeyEvent)
-   981   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-   986   fun seekBy(deltaMs: Long)
-   996   fun onBackPressed()
-  1007   fun onStop()
-  1014   fun onDestroy()
+   704   fun adjustZoom(dir: Int, repeat: Int)
+   711   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
+   716   fun fillZoom()
+   722   fun openSubDelay()
+   733   fun openSubDelayRefresh()
+   735   fun openSubStyle()
+   746   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
+   764   fun toggleStats()
+   771   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
+   784   fun openReport()
+   796   fun openSpeed()
+   805   fun openInfo()
+   819   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
+   829   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   844   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
+   850   fun hideSlate()
+   851   fun showError(msg: String)
+   852   fun hideError()
+   854   fun bannerShow(text: String)
+   860   fun showControls()
+   861   fun hideBarNow()
+   862   fun scheduleHide()
+   864   fun fmt(ms: Long)
+   867   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
+   877   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
+   886   fun togglePlay()
+   889   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
+   892   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
+   898   fun updateSkip()
+   910   fun doSkip(s: Segments.Seg)
+   914   fun updateProgress()
+   931   fun saveProgress(force: Boolean, ended: Boolean = false)
+   949   fun dispatchKeyEvent(e: KeyEvent)
+   986   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+   991   fun seekBy(deltaMs: Long)
+  1001   fun onBackPressed()
+  1012   fun onStop()
+  1019   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (180 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     27 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -981,23 +983,23 @@ Find a symbol with grep on this file, then read only that file around the line n
     61   fun a(id: String, name: String, group: String, hue: Float, art: Art.()
    175   class AvatarDrawable  - The round picture: the frame colour, then the art, all clipped to a circle.
 
-## ui/BrowseScreen.kt (285 lines) - Home, Movies and Series: a hero line for the focused title and rows of posters below it.
+## ui/BrowseScreen.kt (290 lines) - Home, Movies and Series: a hero line for the focused title and rows of posters below it.
     18 class BrowseScreen  - Home, Movies and Series: a hero line for the focused title and rows of posters below it.
-    67   fun start()
-   124   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
-   141   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
-   153   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
-   161   fun continueSignature(l: List<WatchStore.Entry>)
-   162   fun airingSignature()
-   164   fun continueRow()
-   190   fun airingRow()  - The next episode of each followed show, soonest first.
-   203   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
-   206   fun enter()  - Down from the tab bar lands on the first row's remembered card.
-   209   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
-   226   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
-   233   fun swapRow(title: String, row: RowModel?)
-   243   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
-   248   fun hero(m: CardModel)
+    71   fun start()
+   128   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
+   145   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
+   157   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
+   165   fun continueSignature(l: List<WatchStore.Entry>)
+   166   fun airingSignature()
+   168   fun continueRow()
+   194   fun airingRow()  - The next episode of each followed show, soonest first.
+   207   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
+   210   fun enter()  - Down from the tab bar lands on the first row's remembered card.
+   213   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
+   230   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
+   237   fun swapRow(title: String, row: RowModel?)
+   247   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
+   252   fun hero(m: CardModel)
 
 ## ui/CardGrid.kt (63 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
@@ -1131,7 +1133,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     68   fun intent(url: String, title: String, positionMs: Long)
     75   fun stoppedAt(extras: Map<String, Any?>)  - The place the other app stopped at, in ms, from the extras it sent back (they use several names and number typ
 
-## ui/PlayerTouch.kt (51 lines) - The player on a touch screen: a tap shows or hides the control bar, a double tap at the left or right third of
+## ui/PlayerTouch.kt (61 lines) - The player on a touch screen: a tap shows or hides the control bar, a double tap at the left or right third of
     13 class PlayerTouch  - The player on a touch screen: a tap shows or hides the control bar, a double tap at the left or right third of
     35   fun onPicture(v: View)  - Taps and double taps on the picture.
     39   fun onBar(hit: View, moved: (Float)  - A finger on [hit] (a tall strip around the progress bar): [moved] gets the place as 0..1 while it drags, [done
