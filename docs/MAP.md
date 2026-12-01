@@ -716,40 +716,40 @@ Find a symbol with grep on this file, then read only that file around the line n
     45   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     68   fun done()
 
-## screens/DetailsActivity.kt (390 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (396 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
-    93   fun render()
-   147   fun statusLabel()
-   150   fun nextEpisodeLine()  - "Next episode: S4 \u00b7 E6 \u00b7 Friday, Nov 19" for the first episode that has not aired yet.
-   156   fun chip(text: String)
-   162   fun people()  - People shown in Cast & crew: directors first, then writers, then cast, each name once.
-   166   fun renderPanel()  - The episodes (series) with Cast & Crew under them.
-   178   fun seasonModels()  - The cards of the season on show.
-   185   fun episodeAdapter(rv: RecyclerView)
-   195   fun showSeason()  - Another season, shown in place: the chips and the strip stay where they are (and so does the page and the focu
-   202   fun refreshEpisodeCard(v: Video)  - One episode's check mark changed: only its card is redrawn.
-   209   fun strip(h: Int)
-   219   fun episodesPanel()
-   242   fun episodeBadge(v: Video)  - "EPISODE 6" with its air date: "Nov 12, 2026" once aired, "AIRS Nov 19, 2026" before.
-   249   fun episodeMenu(v: Video)  - Hold OK on an episode: choose a source, or mark it watched or not.
-   257   fun setEpisodeWatched(v: Video, watched: Boolean)  - Ticks or un-ticks one episode here and in the account, then redraws only what changed: its card, and the Play 
-   272   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
-   278   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
-   280   fun toggleWatched(watched: Boolean)
-   290   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
-   293   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
-   296   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
-   306   fun playMain()
-   307   fun sourcesMain()
-   309   fun videoFor(id: String)
-   312   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   325   fun openSources(videoId: String)
-   329   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   341   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   351   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   359   fun onDestroy()
+    99   fun render()
+   153   fun statusLabel()
+   156   fun nextEpisodeLine()  - "Next episode: S4 \u00b7 E6 \u00b7 Friday, Nov 19" for the first episode that has not aired yet.
+   162   fun chip(text: String)
+   168   fun people()  - People shown in Cast & crew: directors first, then writers, then cast, each name once.
+   172   fun renderPanel()  - The episodes (series) with Cast & Crew under them.
+   184   fun seasonModels()  - The cards of the season on show.
+   191   fun episodeAdapter(rv: RecyclerView)
+   201   fun showSeason()  - Another season, shown in place: the chips and the strip stay where they are (and so does the page and the focu
+   208   fun refreshEpisodeCard(v: Video)  - One episode's check mark changed: only its card is redrawn.
+   215   fun strip(h: Int)
+   225   fun episodesPanel()
+   248   fun episodeBadge(v: Video)  - "EPISODE 6" with its air date: "Nov 12, 2026" once aired, "AIRS Nov 19, 2026" before.
+   255   fun episodeMenu(v: Video)  - Hold OK on an episode: choose a source, or mark it watched or not.
+   263   fun setEpisodeWatched(v: Video, watched: Boolean)  - Ticks or un-ticks one episode here and in the account, then redraws only what changed: its card, and the Play 
+   278   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
+   284   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
+   286   fun toggleWatched(watched: Boolean)
+   296   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
+   299   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
+   302   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
+   312   fun playMain()
+   313   fun sourcesMain()
+   315   fun videoFor(id: String)
+   318   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
+   331   fun openSources(videoId: String)
+   335   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   347   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   357   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   365   fun onDestroy()
 
 ## screens/PlayerActivity.kt (996 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
