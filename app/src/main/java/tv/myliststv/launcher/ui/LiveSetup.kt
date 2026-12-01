@@ -3,32 +3,94 @@ package tv.myliststv.launcher.ui
 import android.app.Activity
 import android.widget.EditText
 import tv.myliststv.launcher.data.LiveTv
-import tv.myliststv.launcher.data.Prefs
 
-/** The Live TV playlist's settings: the playlist link (or an Xtream login), the programme guide link, refreshing and removing. [done] runs after anything changed. */
+/**
+ * The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login that adds one of each, refreshing, and
+ * removing everything. Links are shown by their host only, because many providers put a private key in them. [done] runs after anything changed.
+ */
 object LiveSetup {
     fun show(act: Activity, done: () -> Unit) {
-        val set = LiveTv.configured
-        Sheet.menu(act, "Live TV playlist", if (set) "A playlist is set." else "Nothing is set up yet.", listOf(
-            "Playlist link (M3U)" to {
-                Sheet.ask(act, "Playlist link", "https://example.com/playlist.m3u", "Save", "The link your IPTV provider gave you for its channel list (an M3U or M3U8 file).", initial = Prefs.livePlaylist) { v ->
-                    Prefs.livePlaylist = v.trim(); LiveTv.reset(); done()
-                }
-            },
+        val pl = LiveTv.playlists(); val ep = LiveTv.epgs()
+        Sheet.menu(act, "Live TV", if (pl.isEmpty()) "Nothing is set up yet." else "${pl.size} playlist${if (pl.size == 1) "" else "s"}, ${ep.size} guide${if (ep.size == 1) "" else "s"} added.", listOf(
+            "Playlists (${pl.size})" to { playlists(act, done) },
+            "Program guides (${ep.size})" to { guides(act, done) },
             "Xtream login" to { xtream(act, done) },
-            "Program guide link (XMLTV)" to {
-                Sheet.ask(act, "Program guide link", "https://example.com/epg.xml", "Save", "Optional: the XMLTV guide that goes with the playlist (a .xml or .xml.gz link). An Xtream login sets this by itself.", initial = Prefs.liveEpg) { v ->
-                    Prefs.liveEpg = v.trim(); LiveTv.reset(); done()
-                }
-            },
-            "Refresh playlist and guide" to { LiveTv.reset(); done() },
-            "Remove playlist" to {
-                Sheet.confirm(act, "Remove the playlist?", "Live TV goes back to empty. Your favorites stay.", "Remove", "Keep") { LiveTv.clear(); done() }
+            "Refresh playlists and guides" to { LiveTv.reset(); done() },
+            "Remove everything" to {
+                Sheet.confirm(act, "Remove all playlists and guides?", "Live TV goes back to empty. Your favorites stay.", "Remove", "Keep") { LiveTv.clear(); done() }
             }))
     }
 
+    // ---- Playlists
+
+    private fun playlists(act: Activity, done: () -> Unit) {
+        val list = LiveTv.playlists()
+        val s = Sheet(act, "Playlists", "Every playlist's channels are put together on the Live TV page. A playlist that names its own guide gets that guide automatically.")
+        val first = list.map { src -> s.card(src.name.ifEmpty { LiveTv.hostOf(src.url) }, LiveTv.hostOf(src.url).takeIf { it != src.name }) { s.dismiss(); edit(act, src, done) } }.firstOrNull()
+        val add = s.card("Add a playlist", highlighted = true) { s.dismiss(); form(act, null, done) }
+        s.card("Back") { s.dismiss(); show(act, done) }
+        s.show(); (first ?: add).requestFocus()
+    }
+
+    private fun edit(act: Activity, src: LiveTv.Source, done: () -> Unit) {
+        Sheet.menu(act, src.name.ifEmpty { LiveTv.hostOf(src.url) }, LiveTv.hostOf(src.url), listOf(
+            "Change name or link" to { form(act, src, done) },
+            "Remove this playlist" to { LiveTv.savePlaylists(LiveTv.playlists().filter { it.url != src.url }); done() },
+            "Back" to { playlists(act, done) }))
+    }
+
+    /** A name (optional) and a link. [old] is the playlist being changed, null for a new one. */
+    private fun form(act: Activity, old: LiveTv.Source?, done: () -> Unit) {
+        val s = Sheet(act, if (old == null) "Add a playlist" else "Change playlist", "The link your IPTV provider gave you for its channel list (an M3U or M3U8 file).")
+        lateinit var name: EditText
+        lateinit var link: EditText
+        val save = {
+            val u = link.text.toString().trim()
+            if (!u.startsWith("http", true)) Pop.toast(act, "The link should start with http:// or https://", true)
+            else {
+                val n = name.text.toString().trim().ifEmpty { LiveTv.hostOf(u) }
+                val kept = LiveTv.playlists().filter { it.url != old?.url }
+                LiveTv.savePlaylists(kept + LiveTv.Source(n, u))
+                s.dismiss(); done()
+            }
+        }
+        link = s.field("https://example.com/playlist.m3u", old?.url.orEmpty()) { name.requestFocus() }
+        name = s.field("Name (optional)", old?.name.orEmpty()) { save() }
+        s.card("Save", highlighted = true) { save() }
+        s.card("Cancel") { s.dismiss() }
+        s.show(); link.requestFocus()
+    }
+
+    // ---- Programme guides
+
+    private fun guides(act: Activity, done: () -> Unit) {
+        val list = LiveTv.epgs()
+        val s = Sheet(act, "Program guides", "XMLTV guides (a .xml or .xml.gz link) are merged. A playlist's own guide link is used without being listed here.")
+        val first = list.map { url -> s.card(LiveTv.hostOf(url), url.substringAfter(LiveTv.hostOf(url)).substringBefore('?').ifEmpty { null }) { s.dismiss(); editGuide(act, url, done) } }.firstOrNull()
+        val add = s.card("Add a guide", highlighted = true) { s.dismiss(); guideForm(act, null, done) }
+        s.card("Back") { s.dismiss(); show(act, done) }
+        s.show(); (first ?: add).requestFocus()
+    }
+
+    private fun editGuide(act: Activity, url: String, done: () -> Unit) {
+        Sheet.menu(act, LiveTv.hostOf(url), null, listOf(
+            "Change link" to { guideForm(act, url, done) },
+            "Remove this guide" to { LiveTv.saveEpgs(LiveTv.epgs().filter { it != url }); done() },
+            "Back" to { guides(act, done) }))
+    }
+
+    private fun guideForm(act: Activity, old: String?, done: () -> Unit) {
+        Sheet.ask(act, if (old == null) "Add a guide" else "Change guide", "https://example.com/epg.xml", "Save", "The XMLTV guide link that goes with your playlists.", initial = old.orEmpty()) { v ->
+            val u = v.trim()
+            if (!u.startsWith("http", true)) Pop.toast(act, "The link should start with http:// or https://", true)
+            else { LiveTv.saveEpgs((LiveTv.epgs().filter { it != old } + u).distinct()); done() }
+        }
+    }
+
+    // ---- Xtream
+
     private fun xtream(act: Activity, done: () -> Unit) {
-        val s = Sheet(act, "Xtream login", "Your provider gives you a server address, a username and a password.")
+        val s = Sheet(act, "Xtream login", "Your provider gives you a server address, a username and a password. This adds its playlist and guide.")
         lateinit var server: EditText
         lateinit var user: EditText
         lateinit var pass: EditText

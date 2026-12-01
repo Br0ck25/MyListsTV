@@ -26,7 +26,7 @@ object LiveTv {
     @Volatile private var loading = false
     @Volatile private var loadedAt = 0L
 
-    val configured get() = Prefs.livePlaylist.isNotBlank()
+    val configured get() = playlists().isNotEmpty()
 
     fun programmes(ch: Channel): List<Programme> = guide[ch.key].orEmpty()
     fun now(ch: Channel, at: Long = System.currentTimeMillis()): Programme? = programmes(ch).firstOrNull { it.start <= at && at < it.stop }
@@ -52,27 +52,58 @@ object LiveTv {
         else -> channels.filter { it.group == group }
     }
 
-    // ---- Setting up
+    // ---- Setting up: any number of playlists and of programme guides
 
-    /** An Xtream Codes login ([server] such as http://host:port) becomes the playlist and guide links the provider serves. */
+    /** A playlist the owner added: a name to tell it by, and its link (an M3U file). */
+    data class Source(val name: String, val url: String)
+
+    /** The host of a link, for showing it without the key some providers put in it. */
+    fun hostOf(url: String) = try { java.net.URI(url.trim()).host ?: url } catch (_: Exception) { url }
+
+    fun playlists(): List<Source> {
+        val raw = Prefs.livePlaylists
+        if (raw.isEmpty() && Prefs.livePlaylist.isNotBlank()) {   // the single playlist an earlier version kept
+            val one = listOf(Source(hostOf(Prefs.livePlaylist), Prefs.livePlaylist.trim()))
+            Prefs.livePlaylists = encode(one); Prefs.livePlaylist = ""
+            if (Prefs.liveEpg.isNotBlank()) { Prefs.liveEpgs = org.json.JSONArray(listOf(Prefs.liveEpg.trim())).toString(); Prefs.liveEpg = "" }
+            return one
+        }
+        return try { org.json.JSONArray(raw.ifEmpty { "[]" }).let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Source(it.optString("name"), it.optString("url")) }.filter { it.url.isNotBlank() } } } catch (_: Exception) { emptyList() }
+    }
+
+    private fun encode(l: List<Source>) = org.json.JSONArray(l.map { org.json.JSONObject().put("name", it.name).put("url", it.url) }).toString()
+
+    fun savePlaylists(l: List<Source>) { Prefs.livePlaylists = encode(l); reset() }
+
+    /** The programme guide links the owner added (a playlist's own header link is used as well, without being listed). */
+    fun epgs(): List<String> {
+        playlists()   // moves an older single setting over first
+        return try { org.json.JSONArray(Prefs.liveEpgs.ifEmpty { "[]" }).let { a -> (0 until a.length()).map { a.getString(it) }.filter { it.isNotBlank() } } } catch (_: Exception) { emptyList() }
+    }
+
+    fun saveEpgs(l: List<String>) { Prefs.liveEpgs = org.json.JSONArray(l).toString(); reset() }
+
+    /** An Xtream Codes login ([server] such as http://host:port) adds the playlist and guide links the provider serves. */
     fun xtream(server: String, user: String, pass: String) {
         val base = server.trim().trimEnd('/').let { if (it.startsWith("http", true)) it else "http://$it" }
         val q = "username=${java.net.URLEncoder.encode(user.trim(), "UTF-8")}&password=${java.net.URLEncoder.encode(pass, "UTF-8")}"
-        Prefs.livePlaylist = "$base/get.php?$q&type=m3u_plus&output=ts"
-        Prefs.liveEpg = "$base/xmltv.php?$q"
-        reset()
+        savePlaylists((playlists() + Source("Xtream " + hostOf(base), "$base/get.php?$q&type=m3u_plus&output=ts")).distinctBy { it.url })
+        saveEpgs((epgs() + "$base/xmltv.php?$q").distinct())
     }
 
-    /** Forget what was downloaded, so the next load fetches both again. */
+    /** Forget what was downloaded, so the next load fetches everything again. */
     fun reset() { loadedAt = 0L; channels = emptyList(); guide = emptyMap(); dirty = true }
     @Volatile private var dirty = false
-    fun clear() { Prefs.livePlaylist = ""; Prefs.liveEpg = ""; reset() }
+    fun clear() { Prefs.livePlaylists = ""; Prefs.liveEpgs = ""; Prefs.livePlaylist = ""; Prefs.liveEpg = ""; reset() }
 
     // ---- Loading
 
+    private fun fileFor(dir: File, prefix: String, url: String, ext: String) = File(dir, "$prefix${url.hashCode().toUInt()}.$ext")
+
     /**
      * Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them, and calls [done] on the main thread with
-     * whether there are channels. [guideReady] is called again when the guide has been read (it is slower, and comes after the channels).
+     * whether there are channels. [guideReady] is called again when the guides have been read (they are slower, and come after the channels).
+     * Every playlist is read and the channels put together (a number already taken is moved to the next free one); every guide is read and merged.
      */
     fun load(c: Context, force: Boolean = false, guideReady: () -> Unit = {}, done: (Boolean, String?) -> Unit) {
         if (!configured) { done(false, null); return }
@@ -80,26 +111,42 @@ object LiveTv {
         if (channels.isNotEmpty() && !force && System.currentTimeMillis() - loadedAt < PLAYLIST_TTL) { done(true, null); return }
         if (loading) return
         loading = true
+        val lists = playlists(); val extraGuides = epgs()
         val d = File(c.filesDir, "live").also { it.mkdirs() }
         Http.background {
-            val pl = File(d, "playlist.m3u")
             var error: String? = null
-            if (force || !pl.exists() || System.currentTimeMillis() - pl.lastModified() > PLAYLIST_TTL) {
-                error = download(Prefs.livePlaylist, pl)
+            val all = ArrayList<Channel>(); val keys = HashSet<String>(); val used = HashSet<Int>(); var top = 0
+            val guideLinks = LinkedHashSet<String>(extraGuides)
+            for (src in lists) {
+                val f = fileFor(d, "pl_", src.url, "m3u")
+                if (force || !f.exists() || System.currentTimeMillis() - f.lastModified() > PLAYLIST_TTL) download(src.url, f)?.let { error = it }
+                if (!f.exists() || f.length() == 0L) continue
+                val text = try { f.readText() } catch (_: Exception) { continue }
+                M3u.headerGuides(text).forEach { guideLinks += it }
+                for (ch in try { M3u.parse(text) } catch (_: Exception) { emptyList() }) {
+                    var key = ch.key; var n = 2
+                    while (!keys.add(key)) key = ch.key + "#" + n++
+                    var num = ch.number
+                    if (!used.add(num)) { num = top + 1; used.add(num) }
+                    top = maxOf(top, num)
+                    all += ch.copy(key = key, number = num, group = ch.group.ifEmpty { if (lists.size > 1) src.name else "" })
+                }
             }
-            val list = if (pl.exists() && pl.length() > 0) try { M3u.parse(pl.readText()) } catch (_: Exception) { emptyList() } else emptyList()
+            val list = all.sortedBy { it.number }
             if (list.isNotEmpty()) { channels = list; loadedAt = System.currentTimeMillis() }
             loading = false
-            Http.post { done(list.isNotEmpty(), if (list.isEmpty()) error ?: "The playlist has no channels." else null) }
-            if (list.isEmpty()) return@background
-            val epgLink = Prefs.liveEpg
-            if (epgLink.isBlank()) return@background
-            val g = File(d, "guide.xml")
-            if (force || !g.exists() || System.currentTimeMillis() - g.lastModified() > GUIDE_TTL) download(epgLink, g)
-            if (g.exists() && g.length() > 0) {
-                try { g.inputStream().use { guide = Xmltv.parse(it, list, System.currentTimeMillis() - 3 * 3600_000L, System.currentTimeMillis() + 30 * 3600_000L) } } catch (_: Exception) { }
-                Http.post { guideReady() }
+            Http.post { done(list.isNotEmpty(), if (list.isEmpty()) error ?: "The playlists have no channels." else null) }
+            if (list.isEmpty() || guideLinks.isEmpty()) return@background
+            val merged = HashMap<String, MutableList<Programme>>()
+            val from = System.currentTimeMillis() - 3 * 3600_000L; val to = System.currentTimeMillis() + 30 * 3600_000L
+            for (link in guideLinks) {
+                val g = fileFor(d, "epg_", link, "xml")
+                if (force || !g.exists() || System.currentTimeMillis() - g.lastModified() > GUIDE_TTL) download(link, g)
+                if (!g.exists() || g.length() == 0L) continue
+                try { g.inputStream().use { Xmltv.parse(it, list, from, to) }.forEach { (k, v) -> merged.getOrPut(k) { ArrayList() } += v } } catch (_: Exception) { }
             }
+            guide = merged.mapValues { (_, v) -> v.distinctBy { it.start }.sortedBy { it.start } }
+            Http.post { guideReady() }
         }
     }
 
@@ -120,6 +167,12 @@ object LiveTv {
 /** Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed by the stream's address. */
 object M3u {
     private val attr = Regex("""([\w-]+)="([^"]*)"""")
+
+    /** The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas). */
+    fun headerGuides(text: String): List<String> {
+        val head = text.lineSequence().firstOrNull { it.startsWith("#EXTM3U", true) } ?: return emptyList()
+        return attr.findAll(head).filter { it.groupValues[1].lowercase() in setOf("url-tvg", "x-tvg-url") }.flatMap { it.groupValues[2].split(',').map { u -> u.trim() } }.filter { it.startsWith("http", true) }.toList()
+    }
 
     fun parse(text: String): List<LiveTv.Channel> {
         val out = ArrayList<LiveTv.Channel>()

@@ -380,7 +380,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
-## data/LiveTv.kt (223 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+## data/LiveTv.kt (276 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     16   class Channel
     17   class Programme
@@ -392,17 +392,26 @@ Find a symbol with grep on this file, then read only that file around the line n
     39   fun toggleFavourite(ch: Channel)
     45   fun groups(list: List<Channel> = channels)
     49   fun inGroup(group: String)
-    58   fun xtream(server: String, user: String, pass: String)  - An Xtream Codes login ([server] such as http://host:port) becomes the playlist and guide links the provider se
-    67   fun reset()  - Forget what was downloaded, so the next load fetches both again.
-    69   fun clear()
-    77   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
-   107   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
-   121 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
-   124   fun parse(text: String)
-   151 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
-   152   fun norm(s: String)
-   154   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
-   208   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+    58   class Source  - A playlist the owner added: a name to tell it by, and its link (an M3U file).
+    61   fun hostOf(url: String)  - The host of a link, for showing it without the key some providers put in it.
+    63   fun playlists()
+    74   fun encode(l: List<Source>)
+    76   fun savePlaylists(l: List<Source>)
+    79   fun epgs()  - The programme guide links the owner added (a playlist's own header link is used as well, without being listed)
+    84   fun saveEpgs(l: List<String>)
+    87   fun xtream(server: String, user: String, pass: String)  - An Xtream Codes login ([server] such as http://host:port) adds the playlist and guide links the provider serve
+    95   fun reset()  - Forget what was downloaded, so the next load fetches everything again.
+    97   fun clear()
+   101   fun fileFor(dir: File, prefix: String, url: String, ext: String)
+   108   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
+   154   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   168 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   172   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
+   177   fun parse(text: String)
+   204 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   205   fun norm(s: String)
+   207   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   261   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
 
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
@@ -493,7 +502,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (252 lines) - All user settings in one place.
+## data/Prefs.kt (259 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -543,23 +552,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    180   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
    185   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
    188   var liveEpg
-   191   var liveFavs
-   194   var liveLast
-   197   var liveGroup
-   202   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   207   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   209   var lastBackup
-   214   fun forget(id: String)  - Forgets what a removed profile kept here.
-   217   fun export()  - Settings as JSON for a backup.
-   219   fun import(o: org.json.JSONObject)
-   226   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   229   var askedNotes
-   233   var setupDone
-   237   var advanced
-   241   fun isLowRamBox()
-   246   fun lite()
-   249   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   251   fun memoryCacheBytes()
+   192   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
+   195   var liveEpgs
+   198   var liveFavs
+   201   var liveLast
+   204   var liveGroup
+   209   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   214   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   216   var lastBackup
+   221   fun forget(id: String)  - Forgets what a removed profile kept here.
+   224   fun export()  - Settings as JSON for a backup.
+   226   fun import(o: org.json.JSONObject)
+   233   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   236   var askedNotes
+   240   var setupDone
+   244   var advanced
+   248   fun isLowRamBox()
+   253   fun lite()
+   256   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   258   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -1179,34 +1190,41 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun start()
     40   fun show()
 
-## ui/LiveScreen.kt (409 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+## ui/LiveScreen.kt (411 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
     32 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
     79   fun start()
     85   fun pause()
-    86   fun resume()
-    87   fun stop()
-    89   fun tick()
-    97   fun showMessage(text: String, action: String?, run: (()
-   105   fun showSetup()
-   114   fun ready()
-   125   fun build()
-   167   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
-   178   fun pick(g: String, user: Boolean)
-   193   fun refreshGuide()
-   195   fun focusLast()
-   202   fun guideRow(i: Int)
-   206   fun play(ch: LiveTv.Channel)
-   213   fun menu(ch: LiveTv.Channel)
-   226   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
-   261   fun stopPreview()
-   269   fun scrollTo(px: Int)
-   275   fun applyScroll()
-   280   fun xOf(t: Long)
+    87   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
+    91   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
+    92   fun stop()
+    94   fun tick()
+   102   fun showMessage(text: String, action: String?, run: (()
+   109   fun showSetup()
+   117   fun ready()
+   128   fun build()
+   170   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
+   181   fun pick(g: String, user: Boolean)
+   195   fun refreshGuide()
+   197   fun focusLast()
+   204   fun guideRow(i: Int)
+   208   fun play(ch: LiveTv.Channel)
+   215   fun menu(ch: LiveTv.Channel)
+   228   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
+   263   fun stopPreview()
+   271   fun scrollTo(px: Int)
+   277   fun applyScroll()
+   282   fun xOf(t: Long)
 
-## ui/LiveSetup.kt (46 lines) - The Live TV playlist's settings: the playlist link (or an Xtream login), the programme guide link, refreshing 
-     9 object LiveSetup  - The Live TV playlist's settings: the playlist link (or an Xtream login), the programme guide link, refreshing 
-    10   fun show(act: Activity, done: ()
-    30   fun xtream(act: Activity, done: ()
+## ui/LiveSetup.kt (108 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
+    11 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
+    12   fun show(act: Activity, done: ()
+    26   fun playlists(act: Activity, done: ()
+    35   fun edit(act: Activity, src: LiveTv.Source, done: ()
+    43   fun form(act: Activity, old: LiveTv.Source?, done: ()  - A name (optional) and a link.
+    66   fun guides(act: Activity, done: ()
+    75   fun editGuide(act: Activity, url: String, done: ()
+    82   fun guideForm(act: Activity, old: String?, done: ()
+    92   fun xtream(act: Activity, done: ()
 
 ## ui/MapperDialogs.kt (223 lines) - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
     24 object MapperDialogs  - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu

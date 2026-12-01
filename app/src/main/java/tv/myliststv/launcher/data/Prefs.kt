@@ -188,6 +188,13 @@ object Prefs {
     var liveEpg: String
         get() = sp.getString(Profiles.key("liveEpg"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveEpg"), v).apply()
+    /** The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV. */
+    var livePlaylists: String
+        get() = sp.getString(Profiles.key("livePlaylists"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("livePlaylists"), v).apply()
+    var liveEpgs: String
+        get() = sp.getString(Profiles.key("liveEpgs"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("liveEpgs"), v).apply()
     var liveFavs: String
         get() = sp.getString(Profiles.key("liveFavs"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveFavs"), v).apply()
