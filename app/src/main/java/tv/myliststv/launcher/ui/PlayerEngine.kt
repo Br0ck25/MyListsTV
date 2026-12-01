@@ -33,13 +33,17 @@ object PlayerEngine {
     /** Sound: passthrough as the TV allows (default) or always decoded here; the software (FFmpeg) decoder covers DTS, TrueHD and the like. */
     private class Renderers(c: Context, private val passthrough: Boolean) : DefaultRenderersFactory(c) {
         override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink? =
-            if (passthrough) super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
-            else DefaultAudioSink.Builder(context)
-                .setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)   // PCM only: nothing is sent to the TV as Dolby or DTS
+            DefaultAudioSink.Builder(context).apply {
+                if (!passthrough) setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)   // PCM only: nothing is sent to the TV as Dolby or DTS
+            }
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .setAudioProcessors(arrayOf(audioDelay))   // the Audio delay setting acts on sound the player decodes itself
                 .build()
     }
+
+    /** Moves the sound against the picture (Audio, Delay in the player). One player plays at a time. */
+    val audioDelay = AudioDelay()
 
     fun renderers(c: Context): DefaultRenderersFactory = Renderers(c, PlayerPrefs.passthrough)
         .setEnableDecoderFallback(true)

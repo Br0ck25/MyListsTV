@@ -82,6 +82,7 @@ class PlayerActivity : Activity() {
     private val stats = PlayerStats()
     private lateinit var statsText: TextView
     private lateinit var marks: SeekMarks
+    private lateinit var chaptersBtn: View
     private lateinit var seekBubble: TextView
     private lateinit var resumeBox: LinearLayout
     private var lastError = ""
@@ -188,6 +189,8 @@ class PlayerActivity : Activity() {
         icon(R.drawable.ic_cc, "Subtitles") { openTrackPanel(C.TRACK_TYPE_TEXT) }
         icon(R.drawable.ic_speed, "Playback speed") { openSpeed() }
         icon(R.drawable.ic_audio, "Audio") { openTrackPanel(C.TRACK_TYPE_AUDIO) }
+        chaptersBtn = Ui.iconButton(c, R.drawable.ic_episodes, "Chapters") { openChapters() }.apply { visibility = View.GONE }
+        controls.addView(chaptersBtn, LinearLayout.LayoutParams(small, small))
         icon(R.drawable.ic_source, "Sources") { openSources() }
         if (series) icon(R.drawable.ic_episodes, "Episodes") { openEpisodes() }
         icon(R.drawable.ic_zoom, "Zoom") { openZoom() }
@@ -374,6 +377,8 @@ class PlayerActivity : Activity() {
         refreshTitle()
         stats.reset(); lastError = ""
         delayMs = PlayerPrefs.subDelay(PlaySession.meta?.id)
+        PlayerEngine.audioDelay.delayMs = PlayerPrefs.audioDelay(PlaySession.meta?.id)
+        loadChapters(s)
         withSubtitles(subs, delayMs) { list ->
             if (isFinishing || current !== s) return@withSubtitles
             val item = MediaItem.Builder().setUri(Uri.parse(s.url)).setSubtitleConfigurations(list.mapIndexed { i, x ->
@@ -628,6 +633,48 @@ class PlayerActivity : Activity() {
         bannerShow("Now playing ${if (s.resolution > 0) "${s.resolution}p " else ""}via ${s.addonName}")
     }
 
+    private var chapters: List<Chapters.Chapter> = emptyList()
+    private var chaptersFor = ""
+
+    /** Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on the bar when there are some. */
+    private fun loadChapters(s: StreamItem) {
+        if (chaptersFor == s.url) return
+        chaptersFor = s.url; chapters = emptyList(); chaptersBtn.visibility = View.GONE
+        if (isFile) return
+        Http.background {
+            val found = Chapters.read(s.url, s.headers)
+            Http.post { if (chaptersFor == s.url && found.size > 1) { chapters = found; chaptersBtn.visibility = View.VISIBLE } }
+        }
+    }
+
+    private fun openChapters() {
+        openPanel("Chapters")
+        val now = player.currentPosition
+        val here = chapters.indexOfLast { it.startMs <= now + 500 }
+        chapters.forEachIndexed { i, ch ->
+            panelList.addView(item(ch.title, fmt(ch.startMs), if (i == here) "Now" else null) { player.seekTo(ch.startMs); closePanel() })
+        }
+        panelList.getChildAt(here.coerceAtLeast(0))?.requestFocus()
+    }
+
+    private fun openAudioDelay() {
+        openPanel("Audio delay")
+        fun step(label: String, by: Long) = panelList.addView(item(label, null, null) { setAudioDelay((PlayerEngine.audioDelay.delayMs + by).coerceIn(-5_000, 5_000)) })
+        panelList.addView(Ui.text(this, "Now: ${SubtitleTools.label(PlayerEngine.audioDelay.delayMs)}. Later plays the sound later. Not for sound sent on to the TV as Dolby or DTS.", 13f, Ui.DIM), Ui.wrap().apply { bottomMargin = Ui.dp(this@PlayerActivity, 8) })
+        step("Later  +0.05 s", 50); step("Later  +0.25 s", 250); step("Later  +1 s", 1000)
+        step("Earlier  -0.05 s", -50); step("Earlier  -0.25 s", -250); step("Earlier  -1 s", -1000)
+        panelList.addView(item("Reset", null, null) { setAudioDelay(0) })
+        panelList.getChildAt(1)?.requestFocus()
+    }
+
+    /** Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now. */
+    private fun setAudioDelay(ms: Long) {
+        PlayerEngine.audioDelay.delayMs = ms
+        PlayerPrefs.setAudioDelay(PlaySession.meta?.id, ms)
+        player.seekTo(player.currentPosition)
+        if (panelKind == "Audio delay") openAudioDelay()
+    }
+
     private fun openTrackPanel(type: Int) {
         openPanel(if (type == C.TRACK_TYPE_TEXT) "Subtitles" else "Audio")
         val groups = player.currentTracks.groups.filter { it.type == type && it.length > 0 }
@@ -641,6 +688,7 @@ class PlayerActivity : Activity() {
             panelList.addView(item("Delay", "For subtitles from addons; the ones inside the file cannot be moved.", SubtitleTools.label(delayMs), Ui.DIM) { openSubDelay() })
             panelList.addView(item("Size and background", null, "${PlayerPrefs.subSize}%  ·  ${PlayerPrefs.subBackground}", Ui.DIM) { openSubStyle() })
         }
+        if (type == C.TRACK_TYPE_AUDIO) panelList.addView(item("Delay", "Move the sound against the picture.", SubtitleTools.label(PlayerEngine.audioDelay.delayMs), Ui.DIM) { openAudioDelay() })
         if (groups.isEmpty()) panelList.addView(Ui.text(this, if (type == C.TRACK_TYPE_TEXT) "No subtitles in this file." else "No other audio tracks.", 13f, Ui.DIM))
         groups.forEachIndexed { gi, g ->
             for (ti in 0 until g.length) {
@@ -927,7 +975,7 @@ class PlayerActivity : Activity() {
         val dur = player.duration
         val pos = player.currentPosition
         if (PlayerPrefs.stats && statsText.visibility == View.VISIBLE) statsText.text = stats.overlay(player)
-        if (dur > 0) marks.marks = segs.filter { it.startMs > 0 }.map { it.startMs.toFloat() / dur }
+        if (dur > 0) marks.marks = (segs.filter { it.startMs > 0 }.map { it.startMs } + chapters.filter { it.startMs > 0 }.map { it.startMs }).map { it.toFloat() / dur }
         if (dur > 0 && !touch.scrubbing) {
             (fill.layoutParams as FrameLayout.LayoutParams).width = (track.width * (pos.toFloat() / dur)).toInt().coerceIn(0, track.width)
             fill.requestLayout()

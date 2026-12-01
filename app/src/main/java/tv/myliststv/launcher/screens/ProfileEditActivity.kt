@@ -17,6 +17,7 @@ import android.widget.TextView
 import tv.myliststv.launcher.data.Prefs
 import tv.myliststv.launcher.data.Profiles
 import tv.myliststv.launcher.ui.Avatars
+import tv.myliststv.launcher.ui.Phone
 import tv.myliststv.launcher.ui.Ui
 
 /**
@@ -54,10 +55,20 @@ class ProfileEditActivity : Activity() {
 
         val root = FrameLayout(c).apply { setBackgroundColor(Ui.BG) }
         root.addView(View(c).apply { background = Ui.wash() }, FrameLayout.LayoutParams(-1, -1))
-        val page = Ui.hbox(c, 40).apply { setPadding(Ui.dp(c, 56), Ui.dp(c, 24), Ui.dp(c, 56), Ui.dp(c, 16)); gravity = Gravity.TOP }
-        page.addView(left(), LinearLayout.LayoutParams(Ui.dp(c, 300), -1))
-        page.addView(right(), LinearLayout.LayoutParams(0, -1, 1f))
-        root.addView(page, FrameLayout.LayoutParams(-1, -1))
+        if (Phone.portrait(c)) {
+            // Upright on a phone: the preview, name and buttons, then the pictures below them, all in one page that scrolls.
+            val page = Ui.vbox(c).apply { setPadding(Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 24)) }
+            page.addView(Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL; addView(Ui.iconButton(c, tv.myliststv.launcher.R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40))) }, Ui.matchWrap())
+            page.addView(left(), Ui.matchWrap())
+            page.addView(right(), Ui.matchWrap().apply { topMargin = Ui.dp(c, 20) })
+            val scroll = ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(page) }
+            root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        } else {
+            val page = Ui.hbox(c, 40).apply { setPadding(Ui.dp(c, 56), Ui.dp(c, 24), Ui.dp(c, 56), Ui.dp(c, 16)); gravity = Gravity.TOP }
+            page.addView(left(), LinearLayout.LayoutParams(Ui.dp(c, 300), -1))
+            page.addView(right(), LinearLayout.LayoutParams(0, -1, 1f))
+            root.addView(page, FrameLayout.LayoutParams(-1, -1))
+        }
         setContentView(root)
 
         nameField.setText(editing?.name ?: ""); nameField.setSelection(nameField.text.length)
@@ -111,9 +122,11 @@ class ProfileEditActivity : Activity() {
         val col = Ui.vbox(c).apply { clipChildren = false }
         col.addView(Ui.text(c, "Choose a picture", 20f, Ui.TEXT, true), Ui.wrap())
         chips = Ui.hbox(c, 10).apply { clipChildren = false }
-        col.addView(chips, Ui.wrap().apply { topMargin = Ui.dp(c, 14); bottomMargin = Ui.dp(c, 8) })
-        grid = Ui.vbox(c).apply { clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, 18), Ui.dp(c, 14), Ui.dp(c, 18), Ui.dp(c, 28)) }
-        col.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false;   // clips at its own edge, so scrolled rows never draw over the chips
+        val chipBox = if (Phone.portrait(c)) android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(chips) } else chips
+        col.addView(chipBox, Ui.wrap().apply { topMargin = Ui.dp(c, 14); bottomMargin = Ui.dp(c, 8) })
+        grid = Ui.vbox(c).apply { if (Phone.portrait(c)) gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, 18), Ui.dp(c, 14), Ui.dp(c, 18), Ui.dp(c, 28)) }
+        if (Phone.portrait(c)) { col.addView(grid, Ui.matchWrap()); }
+        else col.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false;   // clips at its own edge, so scrolled rows never draw over the chips
                  addView(grid) }, LinearLayout.LayoutParams(-1, 0, 1f))
         return col
     }
@@ -139,7 +152,7 @@ class ProfileEditActivity : Activity() {
         }
         grid.removeAllViews(); checks.clear()
         val list = Avatars.all.filter { g == null || it.group == g }
-        list.chunked(5).forEach { rowItems ->
+        list.chunked(if (Phone.portrait(c)) 4 else 5).forEach { rowItems ->
             val row = Ui.hbox(c, 14).apply { clipChildren = false }
             rowItems.forEach { row.addView(tile(it)) }
             grid.addView(row, Ui.wrap().apply { bottomMargin = Ui.dp(c, 14) })
@@ -148,7 +161,7 @@ class ProfileEditActivity : Activity() {
 
     private fun tile(a: Avatars.Avatar): View {
         val c = this
-        val size = 84
+        val size = if (Phone.portrait(c)) 76 else 84
         val frame = FrameLayout(c).apply {
             isFocusable = true; isClickable = true
             addView(ImageView(c).apply { setImageDrawable(Avatars.drawable(a.id)) }, FrameLayout.LayoutParams(Ui.dp(c, size - 10), Ui.dp(c, size - 10), Gravity.CENTER))

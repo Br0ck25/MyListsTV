@@ -49,6 +49,8 @@ data class RowModel(
     val kind: CardKind,
     var items: List<CardModel>,
     var loaded: Boolean = true,
+    /** Opens the whole list as a page of posters; a row with this shows an arrow after its heading. */
+    val more: (() -> Unit)? = null,
 ) {
     /** The strip showing this row, so a card can be redrawn on its own without rebuilding the row (and losing focus). */
     var adapter: CardAdapter? = null
@@ -226,12 +228,16 @@ class RowView(c: Context) : LinearLayout(c) {
         setItemViewCacheSize(4)
     }
     var adapter: CardAdapter? = null
+    /** The arrow after the heading: shown when the row can open its whole list. */
+    val arrow = Ui.iconButton(c, tv.myliststv.launcher.R.drawable.ic_chevron, "Show the whole list") { }
 
     init {
         orientation = VERTICAL; clipChildren = false
         val head = Ui.hbox(c, 10)
         head.setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 6), Ui.dp(c, Phone.edge(c, 48)), 0)
-        head.addView(title); head.addView(source)
+        head.gravity = android.view.Gravity.CENTER_VERTICAL
+        head.addView(title); head.addView(arrow, LinearLayout.LayoutParams(Ui.dp(c, 28), Ui.dp(c, 28))); head.addView(source)
+        arrow.visibility = GONE; arrow.isFocusable = false   // a finger taps it; the remote presses Right past the last card
         addView(head, Ui.matchWrap())
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
@@ -293,7 +299,10 @@ class RowsList(
         if (direction == FOCUS_LEFT || direction == FOCUS_RIGHT) {
             val found = super.focusSearch(focused, direction)
             val mine = rowOf(focused)
-            return if (found != null && mine != null && rowOf(found) === mine) found else if (mine != null) focused else found
+            val stays = found != null && mine != null && rowOf(found) === mine
+            // Past the last card of a row that has a whole list: Right opens it (the remote's way of pressing the arrow).
+            if (!stays && direction == FOCUS_RIGHT && mine != null) rows.getOrNull(getChildAdapterPosition(mine))?.more?.let { m -> post { m() } }
+            return if (stays) found else if (mine != null) focused else found
         }
         if (direction == FOCUS_UP || direction == FOCUS_DOWN) {
             val here = rowOf(focused)
@@ -337,6 +346,8 @@ class RowsList(
             h.row.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, if (show) LayoutParams.WRAP_CONTENT else 0)
             h.row.title.text = m.title
             h.row.source.text = m.source ?: ""
+            h.row.arrow.visibility = if (m.more != null) VISIBLE else GONE
+            h.row.arrow.setOnClickListener { m.more?.invoke() }
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.
             h.row.strip.setTag(tv.myliststv.launcher.R.id.tag_row_pos, m.lastPos)
             h.row.strip.adapter = CardAdapter(m.kind, m.items, lite, onFocus, onClick, onLong, { m.lastPos = it }).also { m.adapter = it }

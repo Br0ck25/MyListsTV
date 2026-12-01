@@ -179,6 +179,7 @@ class DetailsActivity : Activity() {
         panel.removeAllViews(); episodesView = null
         if (meta.type == "series") { episodesView = episodesPanel(); panel.addView(episodesView) }
         if (people().isNotEmpty()) panel.addView(castSection())
+        moreLikeThis()?.let { panel.addView(it) }
     }
 
     private var seasonList: List<Int> = emptyList()
@@ -275,6 +276,35 @@ class DetailsActivity : Activity() {
         }
         buttonsSig = ""; render()
         refreshEpisodeCard(v)
+    }
+
+    private var likeFor = ""
+    private var like: List<Meta> = emptyList()
+
+    /**
+     * "More like this": titles of the same kind in the title's first genre (the catalog addons' genre lists), filled in once they answer.
+     * Nothing is shown when no addon offers that genre.
+     */
+    private fun moreLikeThis(): View? {
+        val genre = meta.genres.firstOrNull { Catalogs.sourceFor(meta.type, it) != null } ?: return null
+        val key = meta.type + "|" + genre
+        val box = Ui.vbox(this)
+        fun fill() {
+            box.removeAllViews()
+            val shown = like.filter { it.id != meta.id && Profiles.allows(it) }.take(24)
+            if (shown.isEmpty()) return
+            box.addView(Ui.text(this, "More like this", 16f, Ui.TEXT, true), Ui.wrap().apply { topMargin = Ui.dp(this@DetailsActivity, 14) })
+            box.addView(strip(250).apply {
+                adapter = CardAdapter(CardKind.POSTER, shown.map { CardModel(it.name, it.poster, payload = it, done = Watched.titleDone(it)) }, lite, { }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(this@DetailsActivity, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } })
+            })
+        }
+        if (likeFor == key) { fill(); return box }
+        Catalogs.byGenre(meta.type, genre) { found ->
+            if (found == null || isFinishing) return@byGenre
+            like = found; likeFor = key
+            if (!panel.hasFocus()) { tabsSig = ""; renderPanel() } else fill()
+        }
+        return null
     }
 
     /** Cast & Crew, labelled, under the episodes (or on its own for a movie). */

@@ -29,9 +29,15 @@ object Json {
             val c = ca.optJSONObject(i) ?: continue
             var searchRequired = false
             var supportsSearch = false
+            var genres = emptyList<String>()
+            var genreRequired = false
             val extra = c.optJSONArray("extra")
             if (extra != null) for (j in 0 until extra.length()) {
                 val e = extra.optJSONObject(j) ?: continue
+                if (e.optString("name") == "genre") {
+                    e.optJSONArray("options")?.let { genres = strings(it) }
+                    if (e.optBoolean("isRequired")) genreRequired = true
+                }
                 if (e.optString("name") == "search") {
                     supportsSearch = true
                     if (e.optBoolean("isRequired")) searchRequired = true
@@ -45,6 +51,8 @@ object Json {
                 name = c.optString("name").ifEmpty { c.optString("id") },
                 searchRequired = searchRequired,
                 supportsSearch = supportsSearch,
+                genres = genres,
+                genreRequired = genreRequired,
             )
         }
         return Manifest(

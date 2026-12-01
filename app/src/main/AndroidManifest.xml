@@ -109,6 +109,8 @@
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.CollectionActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
+        <activity android:name=".screens.ListActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.TrailerActivity" android:exported="false" android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|smallestScreenSize|screenLayout|uiMode"
             android:theme="@style/Theme.MyListsTV" />
