@@ -216,7 +216,7 @@ class RowView(c: Context) : LinearLayout(c) {
     val strip = RecyclerView(c).apply {
         layoutManager = LinearLayoutManager(c, LinearLayoutManager.HORIZONTAL, false)
         clipToPadding = false
-        setPadding(Ui.dp(c, 42), Ui.dp(c, 12), Ui.dp(c, 42), Ui.dp(c, 12))   // room for the focused card to rise
+        setPadding(Ui.dp(c, Phone.edge(c, 42)), Ui.dp(c, 12), Ui.dp(c, Phone.edge(c, 42)), Ui.dp(c, 12))   // room for the focused card to rise
         clipChildren = false
         itemAnimator = null
         isFocusable = false
@@ -228,7 +228,7 @@ class RowView(c: Context) : LinearLayout(c) {
     init {
         orientation = VERTICAL; clipChildren = false
         val head = Ui.hbox(c, 10)
-        head.setPadding(Ui.dp(c, 48), Ui.dp(c, 6), Ui.dp(c, 48), 0)
+        head.setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 6), Ui.dp(c, Phone.edge(c, 48)), 0)
         head.addView(title); head.addView(source)
         addView(head, Ui.matchWrap())
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))

@@ -34,8 +34,10 @@ private const val PROFILE_REQUEST = 52
 class MainActivity : Activity() {
 
     /** The pages the top bar shows, in the owner's order (Settings > Arrange pages). Rebuilt if that changes. */
-    private val tabs = Prefs.pages()
-    private val pageSig = Pages.signature(tabs)
+    private val tabs by lazy { shownPages() }
+    private val pageSig by lazy { Pages.signature(tabs) }
+    /** The pages to show: an upright phone has no Apps page (it has no apps to launch). */
+    private fun shownPages() = Prefs.pages().filter { !(Phone.portrait(this) && it == "Apps") }
     private val backdropPages = setOf("Home", "Movies", "Series", "Search", "Library")
     private val tabViews = ArrayList<TextView>()
     private lateinit var content: FrameLayout
@@ -227,6 +229,7 @@ class MainActivity : Activity() {
         settingsBtn = Ui.iconButton(this, R.drawable.ic_settings, "Settings") { startActivity(Intent(this, SettingsActivity::class.java)) }
         if (navStyle == 0) topBar.addView(profileChip(), LinearLayout.LayoutParams(-2, icon).apply { rightMargin = Ui.dp(this@MainActivity, 8) })
         else side.addView(profileChip(), 0, LinearLayout.LayoutParams(-1, icon).apply { bottomMargin = Ui.dp(this@MainActivity, 10) })
+        if (upright) bellBtn.visibility = View.GONE
         topBar.addView(bellBtn, LinearLayout.LayoutParams(icon, icon));  topBar.addView(settingsBtn, LinearLayout.LayoutParams(icon, icon))
         clock = Ui.text(this, "", 16f, Ui.TEXT2, true).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(this@MainActivity, 14), 0, 0, 0) }
         topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
@@ -463,7 +466,7 @@ class MainActivity : Activity() {
             Alerts.check { if (::bellBadge.isInitialized) updateBell() }
             syncAccount()
         }
-        if (Pages.signature(Prefs.pages()) != pageSig) { recreate(); return }   // the owner hid or moved a page
+        if (Pages.signature(shownPages()) != pageSig) { recreate(); return }   // the owner hid or moved a page
         if (::bellBadge.isInitialized) updateBell()
         if (::profileName.isInitialized) updateProfile()
         if (Prefs.epoch != seenEpoch) { seenEpoch = Prefs.epoch; dropPages(); bg.setImageDrawable(null); backdropUrl = null; if (ready && current >= 0) select(current, force = true) }
