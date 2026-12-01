@@ -214,6 +214,8 @@ class PlayerActivity : Activity() {
         skipBtn = Ui.button(c, "", primary = true) { skipTarget()?.let { doSkip(it) }; hideBarNow() }.apply { visibility = View.GONE; Ui.size(this, 16f) }
         root.addView(skipBtn, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = Ui.dp(c, 48); leftMargin = Ui.dp(c, 48) })
         bottom.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeSkip(); topInfo.visibility = bottom.visibility; backBtn.visibility = if (Phone.isPhone(this)) bottom.visibility else View.GONE }
+        // The clock, the end time and the back arrow go and come with the control bar (a hidden view takes no layout pass of its own, so watch the whole screen's).
+        root.viewTreeObserver.addOnGlobalLayoutListener { topInfo.visibility = bottom.visibility; backBtn.visibility = if (Phone.isPhone(this)) bottom.visibility else View.GONE }
         // Live numbers over the picture (settings or the Stream info panel), and the time a seek lands on.
         statsText = Ui.text(c, "", 12f, Ui.TEXT, false).apply {
             setPadding(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PANEL)
@@ -1021,11 +1023,25 @@ class PlayerActivity : Activity() {
         if (hasFocus && Phone.isPhone(this)) Phone.immersive(this)
     }
 
+    /** On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a small window over it. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!Phone.isPhone(this) || android.os.Build.VERSION.SDK_INT < 26 || !::player.isInitialized || !player.isPlaying || !gotFirstFrame) return
+        val v = player.videoSize
+        val ratio = if (v.width > 0 && v.height > 0) (v.width * v.pixelWidthHeightRatio / v.height).coerceIn(0.42f, 2.39f) else 16f / 9f
+        try { enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational((ratio * 1000).toInt(), 1000)).build()) } catch (_: Exception) { }
+    }
+
+    override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(inPip, newConfig)
+        if (inPip) { if (panelOpen()) closePanel(); hideBarNow() }
+    }
+
     override fun onStop() {
         super.onStop()
         saveProgress(force = true)
         WatchNext.publish(this)
-        player.pause()
+        if (!(android.os.Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode)) player.pause()   // in the small window it keeps playing
     }
 
     override fun onDestroy() {

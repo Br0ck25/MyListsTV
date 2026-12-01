@@ -38,7 +38,14 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
     init {
         val c = act
         val body = Ui.vbox(c).apply { setPadding(Ui.dp(c, 11), Ui.dp(c, 18), Ui.dp(c, 11), Ui.dp(c, 12)) }
-        body.addView(titleView, Ui.matchWrap().apply { leftMargin = Ui.dp(c, 15) })
+        if (Phone.isPhone(c)) {
+            // A finger has no Back key: an arrow beside the title closes the pop-up.
+            body.addView(Ui.hbox(c, 10).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { dismiss() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
+                addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
+            }, Ui.matchWrap().apply { leftMargin = Ui.dp(c, 6) })
+        } else body.addView(titleView, Ui.matchWrap().apply { leftMargin = Ui.dp(c, 15) })
         if (!subtitle.isNullOrBlank()) body.addView(Ui.text(c, subtitle, 14f, Ui.DIM).apply { setLineSpacing(0f, 1.15f) }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6); leftMargin = Ui.dp(c, 15) })
         body.addView(ScrollView(c).apply { addView(list); isVerticalScrollBarEnabled = false; clipToPadding = false }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = Ui.dp(c, 10) })
         // The same glass, corners and rows as Settings, against the right edge, centred top to bottom.

@@ -62,7 +62,14 @@ class TrailerActivity : Activity() {
         }
         web = w
         frame.addView(w, FrameLayout.LayoutParams(-1, -1))
+        if (tv.myliststv.launcher.ui.Phone.isPhone(this)) {
+            // Full screen, with a back arrow in the corner (a phone has no Back key on a remote).
+            tv.myliststv.launcher.ui.Phone.edgeToEdge(this)
+            val size = Ui.dp(this, 44)
+            frame.addView(Ui.iconButton(this, R.drawable.ic_back, "Back") { finish() }, FrameLayout.LayoutParams(size, size, android.view.Gravity.TOP or android.view.Gravity.START).apply { topMargin = Ui.dp(this@TrailerActivity, 20); leftMargin = Ui.dp(this@TrailerActivity, 24) })
+        }
         setContentView(frame)
+        if (tv.myliststv.launcher.ui.Phone.isPhone(this)) tv.myliststv.launcher.ui.Phone.immersive(this)
         w.loadDataWithBaseURL(ORIGIN, page(id), "text/html", "utf-8", null)
         handler.postDelayed({ if (!started) elsewhere() }, 15_000)
     }

@@ -169,9 +169,9 @@ class MainActivity : Activity() {
         if (upright) {   // nothing is highlighted on a touch screen: black, or the wallpaper the owner picked
             val wall = Pictures.wallpaperFile(this).exists()
             val v = if (wall) View.VISIBLE else View.GONE
-            bg.visibility = v; tint.visibility = v; scrims.forEach { it.visibility = View.GONE }
+            bg.visibility = v; tint.visibility = View.VISIBLE; scrims.forEach { it.visibility = View.GONE }
             if (wall && bg.drawable == null) idleBackdrop()
-            tint.background = if (wall) android.graphics.drawable.ColorDrawable(Ui.SCRIM_SLATE) else null   // dimmed, so the text on top stays readable
+            tint.background = if (wall) android.graphics.drawable.ColorDrawable(Ui.SCRIM_SLATE) else Ui.wash()   // dimmed so the text stays readable, or the same wash as a collection folder
             return
         }
         val wall = Pictures.wallpaperFile(this).exists()

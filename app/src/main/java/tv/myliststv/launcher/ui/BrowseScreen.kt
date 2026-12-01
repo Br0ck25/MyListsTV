@@ -43,6 +43,9 @@ class BrowseScreen(
     }, { model ->
         when (val p = model.payload) {
             is AppEntry -> onAppMenu(p)
+            is Meta -> if (model.airing) Sheet.menu(c, p.name, "Airing Next", listOf(
+                "Go to details" to { onMeta(p) },
+                "Remove from Airing Next" to { Progress.removeAiring(p.id); refreshContinue() }))
             is WatchStore.Entry -> if (p.metaId.startsWith("file:")) Sheet.menu(c, p.name, "From Files", listOf("Remove from Continue Watching" to { WatchStore.remove(p.metaId); refreshContinue() }))
                 else Sheet.menu(c, p.name, if (p.type == "series" && p.season >= 0) "S${p.season} \u00b7 E${p.episode}" else null, listOf(
                 "Go to details" to { onMeta(Meta(p.metaId, p.type, p.name, p.poster, p.background)) },
@@ -199,7 +202,7 @@ class BrowseScreen(
         return RowModel("Airing Next", "From your account", CardKind.WIDE, a.map { s ->
             val date = try { day.format(parse.parse(s.airDate)!!) } catch (_: Exception) { s.airDate }
             val tag = if (s.premiere) "Season premiere" else if (s.finale) "Season finale" else "S${s.season} \u00b7 E${s.episode}"
-            CardModel(s.name, s.still ?: s.poster, "$tag \u00b7 $date", 0f, Meta(s.id, "series", s.name, s.poster, s.still))
+            CardModel(s.name, s.still ?: s.poster, "$tag \u00b7 $date", 0f, Meta(s.id, "series", s.name, s.poster, s.still), airing = true)
         })
     }
 

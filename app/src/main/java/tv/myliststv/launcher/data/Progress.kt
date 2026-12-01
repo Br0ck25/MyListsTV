@@ -36,6 +36,19 @@ object Progress {
             .sortedBy { it.airDate }
     } catch (_: Exception) { emptyList() }
 
+    /** Takes a show off Airing Next: off the saved list at once, and off the account (the website and every TV) in the background. It stays off until a newer episode is watched. */
+    fun removeAiring(metaId: String) {
+        try {
+            val a = JSONArray(Prefs.airingJson.ifEmpty { "[]" }); val kept = JSONArray()
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (it.optString("id") != metaId) kept.put(it) }
+            Prefs.airingJson = kept.toString()
+        } catch (_: Exception) { }
+        val link = Prefs.accountLink
+        if (link.isEmpty()) return
+        val body = JSONObject().put("targetId", Pairing.targetOf(link)).put("action", "removeAiring").put("imdbId", metaId).toString()
+        Http.background { try { Http.send("POST", "$ORIGIN/api/nuvio-tv/progress", body) } catch (_: Exception) {} }
+    }
+
     /** [index] is the place in the account's list: an entry with no date keeps the account's order by getting a date just under the one before it. */
     fun entryFrom(o: JSONObject, index: Int = 0): WatchStore.Entry? {
         val id = o.optString("id").takeIf { it.startsWith("tt") } ?: return null

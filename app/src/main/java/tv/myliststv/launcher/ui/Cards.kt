@@ -39,6 +39,8 @@ data class CardModel(
     var badgeEnd: String? = null,
     /** An episode the viewer has finished: shows a tick in the corner. */
     var done: Boolean = false,
+    /** A card of the Airing Next row (its menu can take the show off that row). */
+    val airing: Boolean = false,
 )
 
 data class RowModel(
