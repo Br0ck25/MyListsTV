@@ -1,0 +1,51 @@
+package tv.myliststv.launcher.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.View
+
+/**
+ * The player on a touch screen: a tap shows or hides the control bar, a double tap at the left or right third of the picture jumps
+ * 10 seconds back or ahead, and a finger on the progress bar scrubs to that place. The remote's keys are handled by the player itself.
+ */
+class PlayerTouch(
+    c: Context,
+    private val tapped: () -> Unit,
+    private val jump: (Long) -> Unit,
+) {
+    /** True while a finger is on the progress bar, so the bar is not moved by the clock under it. */
+    var scrubbing = false
+        private set
+
+    private val detector = GestureDetector(c, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent) = true
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean { tapped(); return true }
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            val w = width.coerceAtLeast(1)
+            when { e.x < w / 3f -> jump(-STEP_MS); e.x > w * 2 / 3f -> jump(STEP_MS); else -> tapped() }
+            return true
+        }
+    })
+    private var width = 0
+
+    /** Taps and double taps on the picture. */
+    @SuppressLint("ClickableViewAccessibility")
+    fun onPicture(v: View) = v.setOnTouchListener { view, e -> width = view.width; detector.onTouchEvent(e) }
+
+    /** A finger on [hit] (a tall strip around the progress bar): [moved] gets the place as 0..1 while it drags, [done] when it lets go. */
+    @SuppressLint("ClickableViewAccessibility")
+    fun onBar(hit: View, moved: (Float) -> Unit, done: (Float) -> Unit) = hit.setOnTouchListener { view, e ->
+        val f = (e.x / view.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { scrubbing = true; view.parent.requestDisallowInterceptTouchEvent(true); moved(f) }
+            MotionEvent.ACTION_MOVE -> moved(f)
+            MotionEvent.ACTION_UP -> { scrubbing = false; done(f) }
+            MotionEvent.ACTION_CANCEL -> scrubbing = false
+        }
+        true
+    }
+
+    private companion object { const val STEP_MS = 10_000L }
+}

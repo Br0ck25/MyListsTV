@@ -240,7 +240,7 @@ class DetailsActivity : Activity() {
         }
         chipsRow.tag = "seasons"
         col.addView(HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(chipsRow) })
-        col.addView(strip(190).apply { tag = "episodes"; adapter = episodeAdapter(this) })
+        col.addView(strip((170 * Prefs.cardScale).toInt() + 20).apply { tag = "episodes"; adapter = episodeAdapter(this) })
         return col
     }
 

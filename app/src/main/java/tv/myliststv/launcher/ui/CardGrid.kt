@@ -15,12 +15,13 @@ import tv.myliststv.launcher.data.Prefs
 object CardGrid {
     private const val MARGIN = 12   // the space around each card, in the same units as Cards.kt (6 on every side)
     private const val EDGE = 42     // the space at each side of the screen, the same as the rows on Home, so the first card lines up with them
+    private fun edge(c: android.content.Context) = Phone.edge(c, EDGE)
 
     private fun cell(c: Context, bw: Int) = Ui.dp(c, bw) * Prefs.cardScale + Ui.dp(c, MARGIN)
 
     /** How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size. */
     fun columns(c: Context, bw: Int): Int =
-        ((c.resources.displayMetrics.widthPixels - Ui.dp(c, EDGE * 2)) / cell(c, bw) + 0.02f).toInt().coerceAtLeast(1)
+        ((c.resources.displayMetrics.widthPixels - Ui.dp(c, edge(c) * 2)) / cell(c, bw) + 0.02f).toInt().coerceAtLeast(1)
 
     /**
      * A grid that works out its own columns on every layout from the width it really has, so a page beside the side menu (or any width) never
@@ -57,6 +58,6 @@ object CardGrid {
         rv.layoutManager = FitLayout(c, bw)
         rv.clipToPadding = false; rv.itemAnimator = null
         rv.addItemDecoration(Spread())
-        rv.setPadding(Ui.dp(c, EDGE), Ui.dp(c, top), Ui.dp(c, EDGE), Ui.dp(c, bottom))
+        rv.setPadding(Ui.dp(c, edge(c)), Ui.dp(c, top), Ui.dp(c, edge(c)), Ui.dp(c, bottom))
     }
 }

@@ -90,6 +90,7 @@ class PlayerActivity : Activity() {
     private var externalFrom = 0L
     private var zoom = Zoom()
     private var zoomFocus = 0
+    private lateinit var touch: PlayerTouch
 
     private val hideControls = Runnable { if (!panelOpen() && player.isPlaying && !controls.hasFocus()) bottom.visibility = View.GONE }
     private val startupTimeout = Runnable { onStartupTimeout() }
@@ -149,6 +150,9 @@ class PlayerActivity : Activity() {
             setKeepContentOnPlayerReset(false)
         }
         root.addView(playerView, FrameLayout.LayoutParams(-1, -1))
+        // Touch: tap the picture for the bar, double tap either side to jump 10 s, drag on the progress bar to seek.
+        touch = PlayerTouch(c, { tapPicture() }, { seekBy(it) })
+        touch.onPicture(playerView)
 
         bottom = Ui.vbox(c).apply {
             background = Ui.scrimBottom()
@@ -161,7 +165,10 @@ class PlayerActivity : Activity() {
         fill = View(c).apply { setBackgroundColor(Ui.ACCENT) }
         track.addView(fill, FrameLayout.LayoutParams(0, -1))
         marks = SeekMarks(c); track.addView(marks, FrameLayout.LayoutParams(-1, -1))
-        bottom.addView(track, LinearLayout.LayoutParams(-1, Ui.dp(c, 8)).apply { topMargin = Ui.dp(c, 14) })
+        // A tall strip round the thin bar, so a finger can find it.
+        val hit = FrameLayout(c).apply { addView(track, FrameLayout.LayoutParams(-1, Ui.dp(c, 8), Gravity.CENTER_VERTICAL)) }
+        bottom.addView(hit, LinearLayout.LayoutParams(-1, Ui.dp(c, 28)).apply { topMargin = Ui.dp(c, 4) })
+        touch.onBar(hit, { f -> scrubTo(f) }, { f -> val d = player.duration; if (d > 0) player.seekTo((d * f).toLong()); seekBubble.visibility = View.GONE; scheduleHide() })
         timeText = Ui.text(c, "0:00", 15f, Ui.TEXT2)
         // Nuvio's bar: the round play button, then one icon for each job, and the time at the far right.
         controls = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -185,7 +192,7 @@ class PlayerActivity : Activity() {
         icon(R.drawable.ic_info, "Stream info") { openInfo() }
         controls.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
         controls.addView(timeText)
-        bottom.addView(controls, Ui.matchWrap().apply { topMargin = Ui.dp(c, 10) })
+        bottom.addView(controls, Ui.matchWrap())
         root.addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         // The time and when it will end, at the top right, with the bar.
         clockText = Ui.text(c, "", 22f, Ui.TEXT, false).apply { gravity = Gravity.END }
@@ -851,6 +858,26 @@ class PlayerActivity : Activity() {
 
     private fun fmt(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
 
+    /** A tap on the picture: the bar comes and goes (an open panel closes instead). */
+    private fun tapPicture() {
+        when {
+            resumeBox.visibility == View.VISIBLE || errorOpen() || slate.visibility == View.VISIBLE -> {}
+            panelOpen() -> closePanel()
+            bottom.visibility == View.VISIBLE -> hideBarNow()
+            else -> showControls()
+        }
+    }
+
+    /** A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it. */
+    private fun scrubTo(f: Float) {
+        val dur = player.duration
+        if (dur <= 0) return
+        handler.removeCallbacks(hideControls)
+        (fill.layoutParams as FrameLayout.LayoutParams).width = (track.width * f).toInt(); fill.requestLayout()
+        timeText.text = "${fmt((dur * f).toLong())} / ${fmt(dur)}"
+        seekBubble.text = fmt((dur * f).toLong()); seekBubble.visibility = View.VISIBLE
+    }
+
     private fun togglePlay() { if (player.isPlaying) player.pause() else player.play() }
 
     /** The segment under the playhead, or null; also what the skip button says and does. */
@@ -888,7 +915,7 @@ class PlayerActivity : Activity() {
         val pos = player.currentPosition
         if (PlayerPrefs.stats && statsText.visibility == View.VISIBLE) statsText.text = stats.overlay(player)
         if (dur > 0) marks.marks = segs.filter { it.startMs > 0 }.map { it.startMs.toFloat() / dur }
-        if (dur > 0) {
+        if (dur > 0 && !touch.scrubbing) {
             (fill.layoutParams as FrameLayout.LayoutParams).width = (track.width * (pos.toFloat() / dur)).toInt().coerceIn(0, track.width)
             fill.requestLayout()
             timeText.text = "${fmt(pos)} / ${fmt(dur)}"
