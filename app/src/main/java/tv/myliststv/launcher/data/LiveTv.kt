@@ -73,7 +73,14 @@ object LiveTv {
 
     private fun encode(l: List<Source>) = org.json.JSONArray(l.map { org.json.JSONObject().put("name", it.name).put("url", it.url) }).toString()
 
-    fun savePlaylists(l: List<Source>) { Prefs.livePlaylists = encode(l); reset() }
+    fun savePlaylists(l: List<Source>) { Prefs.livePlaylists = encode(l); Prefs.liveTouched = true; reset(); SetupSync.changed() }
+
+    /** The account's lists arrived (see [SetupSync]): they become this profile's, without being sent straight back. */
+    fun restore(playlists: List<Source>, epgs: List<String>) {
+        Prefs.livePlaylists = encode(playlists); Prefs.liveEpgs = org.json.JSONArray(epgs).toString(); Prefs.liveTouched = true
+        Prefs.livePlaylist = ""; Prefs.liveEpg = ""
+        reset()
+    }
 
     /** The programme guide links the owner added (a playlist's own header link is used as well, without being listed). */
     fun epgs(): List<String> {
@@ -81,7 +88,7 @@ object LiveTv {
         return try { org.json.JSONArray(Prefs.liveEpgs.ifEmpty { "[]" }).let { a -> (0 until a.length()).map { a.getString(it) }.filter { it.isNotBlank() } } } catch (_: Exception) { emptyList() }
     }
 
-    fun saveEpgs(l: List<String>) { Prefs.liveEpgs = org.json.JSONArray(l).toString(); reset() }
+    fun saveEpgs(l: List<String>) { Prefs.liveEpgs = org.json.JSONArray(l).toString(); Prefs.liveTouched = true; reset(); SetupSync.changed() }
 
     /** An Xtream Codes login ([server] such as http://host:port) adds the playlist and guide links the provider serves. */
     fun xtream(server: String, user: String, pass: String) {

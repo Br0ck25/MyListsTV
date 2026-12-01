@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.media3.common.AudioAttributes
@@ -31,22 +32,27 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * A live channel full screen. Up and Down (or a swipe on a phone) change channel, the number keys jump to a channel number, OK shows what is on
- * (hold it to star the channel), and Left opens the channel list. The channels are those the Live TV page was showing.
+ * A live channel full screen. Up and Down (or a swipe on a phone) change channel, the number keys jump to a channel number, OK pauses and resumes,
+ * Left and Right go back and forward ten seconds (the player keeps a little of what it has played, so a live channel can be paused and rewound, up to
+ * about a minute), and holding OK opens a menu (channel list, favorite, back to live). The channels are those the Live TV page was showing.
+ * Changing channel keeps the last picture on screen until the new one starts, or says it will not play.
  */
 class LivePlayerActivity : Activity() {
     private lateinit var player: ExoPlayer
+    private lateinit var playerView: PlayerView
     private lateinit var root: FrameLayout
     private lateinit var banner: LinearLayout
     private lateinit var topBar: LinearLayout
     private lateinit var chNum: TextView
     private lateinit var chName: TextView
+    private lateinit var shiftLabel: TextView
     private lateinit var nowTitle: TextView
     private lateinit var nowTime: TextView
     private lateinit var nextTitle: TextView
     private lateinit var status: TextView
     private lateinit var typed: TextView
     private lateinit var star: TextView
+    private lateinit var playBtn: ImageView
     private lateinit var panel: FrameLayout
     private lateinit var panelList: RecyclerView
     private val handler = Handler(Looper.getMainLooper())
@@ -58,6 +64,12 @@ class LivePlayerActivity : Activity() {
     private var digits = ""
     private var retries = 0
     private var inPip = false
+
+    /** How far behind live the picture is, in ms: grows while paused and with each rewind, shrinks with each forward. (A stream that tells its own live offset is asked instead.) */
+    private var shiftMs = 0L
+    private var pausedAt = 0L
+    /** The most the player is asked to keep behind live: the back buffer is this long (see [PlayerEngine.liveLoadControl]). */
+    private val maxShiftMs = PlayerEngine.liveBackMs - 5_000L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,11 +87,11 @@ class LivePlayerActivity : Activity() {
     private fun buildUi() {
         val c = this
         root = FrameLayout(c).apply { setBackgroundColor(Ui.BG) }
-        val view = PlayerView(c).apply { useController = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT; setShutterBackgroundColor(Ui.BG) }
-        root.addView(view, FrameLayout.LayoutParams(-1, -1))
-        playerView = view
+        // The last picture stays while the next channel starts (or fails), instead of going black.
+        playerView = PlayerView(c).apply { useController = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT; setShutterBackgroundColor(Ui.BG); setKeepContentOnPlayerReset(true) }
+        root.addView(playerView, FrameLayout.LayoutParams(-1, -1))
 
-        status = Ui.text(c, "", 20f, Ui.TEXT, true).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        status = Ui.text(c, "", 20f, Ui.TEXT, true).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_CARD) }
         root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         typed = Ui.text(c, "", 34f, Ui.TEXT, true).apply { visibility = View.GONE; setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_CARD) }
         root.addView(typed, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dp(c, 30); rightMargin = Ui.dp(c, 30) })
@@ -91,17 +103,23 @@ class LivePlayerActivity : Activity() {
         }
         val head = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
         chNum = Ui.text(c, "", 30f, Ui.ACCENT, true, 1); chName = Ui.text(c, "", 24f, Ui.TEXT, true, 1)
-        head.addView(chNum); head.addView(chName, LinearLayout.LayoutParams(0, -2, 1f))
+        shiftLabel = Ui.text(c, "", 15f, Ui.TEXT, true, 1).apply { setPadding(Ui.dp(c, 12), Ui.dp(c, 4), Ui.dp(c, 12), Ui.dp(c, 4)); background = Ui.rounded(c, Ui.BRAND_FILL, Ui.R_PILL) }
+        head.addView(chNum); head.addView(chName, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(shiftLabel)
         banner.addView(head)
         nowTitle = Ui.text(c, "", 20f, Ui.TEXT, false, 1); nowTime = Ui.text(c, "", 14f, Ui.DIM, false, 1); nextTitle = Ui.text(c, "", 14f, Ui.DIM, false, 1)
         banner.addView(nowTitle, Ui.wrap().apply { topMargin = Ui.dp(c, 4) }); banner.addView(nowTime); banner.addView(nextTitle, Ui.wrap().apply { topMargin = Ui.dp(c, 2) })
         if (phone) {
-            val row = Ui.hbox(c, 14).apply { gravity = Gravity.CENTER }
-            row.addView(Ui.iconButton(c, R.drawable.ic_next, "Previous channel") { step(-1) }.apply { rotation = 180f }, LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)))
-            row.addView(Ui.iconButton(c, R.drawable.ic_episodes, "Channels") { openPanel() }, LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)))
-            row.addView(Ui.iconButton(c, R.drawable.ic_next, "Next channel") { step(1) }, LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)))
+            val row = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER }
+            fun b(icon: Int, desc: String, rot: Float = 0f, run: () -> Unit) = Ui.iconButton(c, icon, desc, run).apply { rotation = rot }.also { row.addView(it, LinearLayout.LayoutParams(Ui.dp(c, 46), Ui.dp(c, 46))) }
+            b(R.drawable.ic_next, "Previous channel", 180f) { step(-1) }
+            b(R.drawable.ic_rewind, "Back 10 seconds") { seekBy(-10_000) }
+            playBtn = b(R.drawable.ic_pause, "Pause") { togglePause() }
+            b(R.drawable.ic_forward, "Forward 10 seconds") { seekBy(10_000) }
+            b(R.drawable.ic_next, "Next channel") { step(1) }
+            b(R.drawable.ic_episodes, "Channels") { openPanel() }
             banner.addView(row, Ui.matchWrap().apply { topMargin = Ui.dp(c, 12) })
-        }
+        } else playBtn = ImageView(c)
+        shiftLabel.setOnClickListener { goLive() }
         root.addView(banner, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
 
         // The back arrow and the star, at the top (phone).
@@ -126,6 +144,7 @@ class LivePlayerActivity : Activity() {
             val taps = GestureDetector(c, object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent) = true
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean { if (panel.visibility == View.VISIBLE) closePanel() else toggleBanner(); return true }
+                override fun onDoubleTap(e: MotionEvent): Boolean { seekBy(if (e.x < playerView.width / 2f) -10_000 else 10_000); return true }
                 override fun onFling(a: MotionEvent?, b: MotionEvent, vx: Float, vy: Float): Boolean {
                     if (a == null || Math.abs(vy) < Math.abs(vx) || Math.abs(b.y - a.y) < Ui.dp(c, 60)) return false
                     step(if (vy < 0) 1 else -1); return true
@@ -139,10 +158,8 @@ class LivePlayerActivity : Activity() {
         if (!phone) root.requestFocus()
     }
 
-    private lateinit var playerView: PlayerView
-
     private fun buildPlayer() {
-        player = ExoPlayer.Builder(this, PlayerEngine.renderers(this)).setLoadControl(PlayerEngine.loadControl()).build()
+        player = ExoPlayer.Builder(this, PlayerEngine.renderers(this)).setLoadControl(PlayerEngine.liveLoadControl()).build()
         player.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         player.setHandleAudioBecomingNoisy(true)
         playerView.player = player
@@ -170,7 +187,7 @@ class LivePlayerActivity : Activity() {
         index = ((i % queue.size) + queue.size) % queue.size
         val ch = queue[index]
         Prefs.liveLast = ch.key
-        retries = 0; setStatus("Loading…")
+        retries = 0; shiftMs = 0; pausedAt = 0; setStatus("Loading…")
         val headers = ch.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()
         player.setMediaSource(PlayerEngine.mediaSourceFactory(this, headers).createMediaSource(MediaItem.fromUri(ch.url)))
         player.prepare(); player.playWhenReady = true
@@ -186,9 +203,65 @@ class LivePlayerActivity : Activity() {
         star.text = if (on) "★" else "☆"
     }
 
+    // ---- Pause and rewind
+
+    private val liveWindow get() = player.isCurrentMediaItemLive && player.isCurrentMediaItemSeekable
+
+    /** How far behind live, in ms. */
+    private fun behind(): Long {
+        if (liveWindow && player.currentLiveOffset != C.TIME_UNSET) return player.currentLiveOffset
+        return shiftMs + if (!player.playWhenReady && pausedAt > 0) System.currentTimeMillis() - pausedAt else 0
+    }
+
+    private fun togglePause() {
+        if (player.playWhenReady) { pausedAt = System.currentTimeMillis(); player.playWhenReady = false }
+        else { if (pausedAt > 0) shiftMs += System.currentTimeMillis() - pausedAt; pausedAt = 0; player.playWhenReady = true }
+        showBanner()
+    }
+
+    /** Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to live. */
+    private fun seekBy(ms: Long) {
+        if (player.playbackState == Player.STATE_IDLE) return
+        val now = behind()
+        if (ms < 0) {
+            if (now - ms > maxShiftMs) { Pop.toast(this, "That is as far back as this channel is kept"); return }
+            shiftMs = now - ms; pausedAt = if (player.playWhenReady) 0 else System.currentTimeMillis()
+            player.seekTo((player.currentPosition + ms).coerceAtLeast(0))
+        } else {
+            if (now <= 0L) return
+            if (now - ms <= 1_500L) { goLive(); return }
+            shiftMs = now - ms; pausedAt = if (player.playWhenReady) 0 else System.currentTimeMillis()
+            player.seekTo(player.currentPosition + ms)
+        }
+        showBanner()
+    }
+
+    /** Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again. */
+    private fun goLive() {
+        if (behind() <= 0L && player.playWhenReady) return
+        if (liveWindow) { player.seekToDefaultPosition(); player.playWhenReady = true; shiftMs = 0; pausedAt = 0; showBanner() } else tune(index)
+    }
+
     // ---- What is on
 
-    private val hideBanner = Runnable { banner.visibility = View.GONE; topBar.visibility = View.GONE }
+    private val hideBanner = object : Runnable {
+        override fun run() { if (player.playWhenReady && behind() < 1_500L) { banner.visibility = View.GONE; topBar.visibility = View.GONE } else handler.postDelayed(this, 1000) }
+    }
+
+    private val tick = object : Runnable {
+        override fun run() { if (banner.visibility == View.VISIBLE) { updateShift(); handler.postDelayed(this, 500) } }
+    }
+
+    private fun updateShift() {
+        val b = behind()
+        val paused = !player.playWhenReady
+        shiftLabel.text = when { paused -> "❚❚  " + (if (b >= 1_500L) "−" + clock(b) else "Paused"); b >= 1_500L -> "−" + clock(b); else -> "LIVE" }
+        shiftLabel.background = Ui.rounded(this, if (b < 1_500L && !paused) Ui.BAD else Ui.BRAND_FILL, Ui.R_PILL)
+        playBtn.setImageResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
+        playBtn.contentDescription = if (paused) "Play" else "Pause"
+    }
+
+    private fun clock(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }
 
     private fun showBanner() {
         val ch = queue[index]; val now = LiveTv.now(ch); val next = LiveTv.next(ch)
@@ -198,10 +271,12 @@ class LivePlayerActivity : Activity() {
         nextTitle.text = if (next != null) "Next: ${next.title}  ${hm.format(Date(next.start))}" else ""; nextTitle.visibility = if (next == null) View.GONE else View.VISIBLE
         star.text = if (LiveTv.isFavourite(ch)) "★" else "☆"
         banner.visibility = View.VISIBLE; if (phone) topBar.visibility = View.VISIBLE
+        updateShift()
+        handler.removeCallbacks(tick); handler.post(tick)
         handler.removeCallbacks(hideBanner); handler.postDelayed(hideBanner, 5000)
     }
 
-    private fun toggleBanner() { if (banner.visibility == View.VISIBLE) hideBanner.run() else showBanner() }
+    private fun toggleBanner() { if (banner.visibility == View.VISIBLE) { banner.visibility = View.GONE; topBar.visibility = View.GONE; handler.removeCallbacks(hideBanner) } else showBanner() }
 
     // ---- The channel list
 
@@ -234,6 +309,16 @@ class LivePlayerActivity : Activity() {
         }
     }
 
+    /** Holding OK: what the remote has no buttons for. */
+    private fun menu() {
+        val ch = queue[index]
+        val fav = LiveTv.isFavourite(ch)
+        Sheet.menu(this, ch.name, ch.group.ifEmpty { null }, listOfNotNull(
+            "Channel list" to { openPanel() },
+            (if (fav) "Remove from favorites" else "Add to favorites") to { toggleFavourite(); showBanner() },
+            if (behind() >= 1_500L) "Back to live" to { goLive() } else null))
+    }
+
     // ---- Keys
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
@@ -247,19 +332,25 @@ class LivePlayerActivity : Activity() {
             when {
                 k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_CHANNEL_UP -> { step(if (k == KeyEvent.KEYCODE_CHANNEL_UP) 1 else -1); return true }
                 k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_CHANNEL_DOWN -> { step(if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) -1 else 1); return true }
-                k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_MENU -> { openPanel(); return true }
+                k == KeyEvent.KEYCODE_DPAD_LEFT -> { seekBy(-10_000); return true }
+                k == KeyEvent.KEYCODE_DPAD_RIGHT -> { seekBy(10_000); return true }
+                k == KeyEvent.KEYCODE_MEDIA_REWIND -> { seekBy(-30_000); return true }
+                k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { seekBy(30_000); return true }
+                k == KeyEvent.KEYCODE_MENU -> { menu(); return true }
                 k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER -> { if (e.repeatCount == 0) e.startTracking(); return true }
                 k in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> { typeDigit(k - KeyEvent.KEYCODE_0); return true }
-                k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { player.playWhenReady = !player.playWhenReady; return true }
+                k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { togglePause(); return true }
+                k == KeyEvent.KEYCODE_MEDIA_PLAY -> { if (!player.playWhenReady) togglePause(); return true }
+                k == KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (player.playWhenReady) togglePause(); return true }
             }
         } else if (e.action == KeyEvent.ACTION_UP && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER) && !e.isCanceled) {
-            toggleBanner(); return true
+            togglePause(); return true
         }
         return super.dispatchKeyEvent(e)
     }
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) { toggleFavourite(); showBanner(); return true }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) { menu(); return true }
         return super.onKeyLongPress(keyCode, event)
     }
 
@@ -299,7 +390,7 @@ class LivePlayerActivity : Activity() {
         if (!inPip) player.pause()
     }
 
-    override fun onStart() { super.onStart(); if (::player.isInitialized) player.playWhenReady = true }
+    override fun onStart() { super.onStart(); if (::player.isInitialized && pausedAt == 0L) player.playWhenReady = true }
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)

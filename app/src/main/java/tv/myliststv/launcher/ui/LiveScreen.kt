@@ -76,8 +76,15 @@ class LiveScreen(private val act: Activity) {
 
     // ---- Lifecycle
 
+    private var askedAccount = false
+
     fun start() {
-        if (!LiveTv.configured) { showSetup(); return }
+        if (!LiveTv.configured) {
+            showSetup()
+            // Signed in on this box, with no playlists here yet: they may be on the account (added on another device).
+            if (!askedAccount && Prefs.accountLink.isNotEmpty()) { askedAccount = true; SetupSync.pull { if (LiveTv.configured) start() } }
+            return
+        }
         showMessage("Loading channels…", null)
         LiveTv.load(act, guideReady = { if (built) refreshGuide() }) { ok, err -> if (ok) ready() else showMessage(err ?: "No channels.", "Retry") { LiveTv.load(act, true, { if (built) refreshGuide() }) { o, e -> if (o) ready() else showMessage(e ?: "No channels.", null) } } }
     }
@@ -251,7 +258,7 @@ class LiveScreen(private val act: Activity) {
         try {
             val p = preview ?: androidx.media3.exoplayer.ExoPlayer.Builder(act, PlayerEngine.renderers(act)).build().also { pl ->
                 preview = pl
-                val pv = androidx.media3.ui.PlayerView(act).apply { useController = false; resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT; setShutterBackgroundColor(Ui.BG); player = pl }
+                val pv = androidx.media3.ui.PlayerView(act).apply { useController = false; setKeepContentOnPlayerReset(true); resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT; setShutterBackgroundColor(Ui.BG); player = pl }
                 previewBox.removeAllViews(); previewBox.addView(pv, FrameLayout.LayoutParams(-1, -1))
             }
             val headers = ch.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()

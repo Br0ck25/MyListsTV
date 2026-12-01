@@ -308,6 +308,18 @@ class SetupSyncTest {
         assertFalse("the pairing secret never goes in the list", p.toString().contains("TOKEN"))
         Prefs.accountLink = ""; AddonStore.reset()
     }
+
+    @Test fun liveTvListsAreSentOnlyOnceThisProfileHasSome() {
+        Prefs.accountLink = "https://mylistsaddon.com/i/TOKEN/tv/manifest.json"
+        LiveTv.clear(); Prefs.liveTouched = false
+        assertFalse("a box that never set any must not empty the account's", SetupSync.payload().has("live"))
+        LiveTv.savePlaylists(listOf(LiveTv.Source("Home", "https://iptv.example.com/p.m3u?key=k")))
+        val live = SetupSync.payload().getJSONObject("live")
+        assertEquals("https://iptv.example.com/p.m3u?key=k", live.getJSONArray("playlists").getJSONObject(0).getString("url"))
+        LiveTv.savePlaylists(emptyList())
+        assertTrue("removing the last playlist is sent too", SetupSync.payload().has("live"))
+        LiveTv.clear(); Prefs.liveTouched = false; Prefs.accountLink = ""
+    }
 }
 
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)

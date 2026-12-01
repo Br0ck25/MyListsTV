@@ -195,6 +195,10 @@ object Prefs {
     var liveEpgs: String
         get() = sp.getString(Profiles.key("liveEpgs"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveEpgs"), v).apply()
+    /** Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such as removing the last playlist is sent too. */
+    var liveTouched: Boolean
+        get() = sp.getBoolean(Profiles.key("liveTouched"), false)
+        set(v) = sp.edit().putBoolean(Profiles.key("liveTouched"), v).apply()
     var liveFavs: String
         get() = sp.getString(Profiles.key("liveFavs"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveFavs"), v).apply()

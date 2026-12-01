@@ -60,6 +60,17 @@ object PlayerEngine {
         else -> 50_000 to 50 * 1024 * 1024
     }
 
+    /** How much of what a live channel has played is kept, so it can be paused and rewound: about a minute (half that on a weak box, which has little memory to spare). */
+    val liveBackMs: Long get() = if (Prefs.lite()) 35_000L else 65_000L
+
+    /** Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture. Time wins over size, so the kept part never starves the picture. */
+    fun liveLoadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
+        .setBufferDurationsMs(20_000, if (Prefs.lite()) 30_000 else 60_000, 1_500, 4_000)
+        .setTargetBufferBytes(if (Prefs.lite()) 64 * 1024 * 1024 else 160 * 1024 * 1024)
+        .setPrioritizeTimeOverSizeThresholds(true)
+        .setBackBuffer(liveBackMs.toInt(), true)
+        .build()
+
     fun loadControl(): DefaultLoadControl {
         val (ms, bytes) = bufferPlan(PlayerPrefs.bufferSec, Prefs.lite())
         return DefaultLoadControl.Builder()
