@@ -58,7 +58,10 @@ class MainActivity : Activity() {
     private lateinit var topBar: LinearLayout
     /** True while an app is being moved with the D-pad (hold OK on an app, Move). */
     private var moving = false
-    private val navStyle = Prefs.navStyle
+    /** Upright phone: the pages go in a bar along the upright edge (see Phone). */
+    private val upright by lazy { Phone.portrait(this) }
+    private val navStyle by lazy { if (upright) 0 else Prefs.navStyle }
+    private lateinit var bottomBar: LinearLayout
     private val accent = Prefs.accent
     private val sideWidth get() = Ui.dp(this, 200)
     private lateinit var bellBadge: TextView
@@ -195,7 +198,8 @@ class MainActivity : Activity() {
         content = FrameLayout(this).apply { setPadding(0, Ui.dp(this@MainActivity, 64), 0, 0) }
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
         topBar = Ui.hbox(this, 8).apply {
-            setPadding(Ui.dp(this@MainActivity, 40), Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 40), Ui.dp(this@MainActivity, 8))
+            if (upright) setPadding(Ui.dp(this@MainActivity, 10), Ui.dp(this@MainActivity, 6), Ui.dp(this@MainActivity, 10), Ui.dp(this@MainActivity, 4))
+            else setPadding(Ui.dp(this@MainActivity, 40), Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 40), Ui.dp(this@MainActivity, 8))
             background = Ui.scrimTop()
         }
         side = Ui.vbox(this).apply {
@@ -203,6 +207,7 @@ class MainActivity : Activity() {
             background = Ui.rounded(this@MainActivity, Ui.GLASS, Ui.R_DIALOG)
             visibility = if (navStyle == 1) View.VISIBLE else View.GONE
         }
+        bottomBar = Phone.bar(this)
         tabs.forEachIndexed { i, t ->
             val v = tabView(t)
             v.setOnFocusChangeListener { view, f ->
@@ -210,7 +215,7 @@ class MainActivity : Activity() {
             }
             v.setOnClickListener { select(i, force = true); if (navStyle == 2) closeSide() }
             tabViews += v
-            if (navStyle == 0) topBar.addView(v) else side.addView(v, LinearLayout.LayoutParams(-1, -2))
+            if (upright) bottomBar.addView(v) else if (navStyle == 0) topBar.addView(v) else side.addView(v, LinearLayout.LayoutParams(-1, -2))
         }
         topBar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val icon = Ui.dp(this, 40)
@@ -227,6 +232,7 @@ class MainActivity : Activity() {
         topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
         updateProfile()
         root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)); content.setPadding(0, Ui.dp(this, 52), 0, Ui.dp(this, 52)) }
         if (navStyle != 0) {
             root.addView(side, FrameLayout.LayoutParams(sideWidth, -1, Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12)) })
             if (navStyle == 1) { content.setPadding(slimWidth - Ui.dp(this, 12), Ui.dp(this, 64), 0, 0); setSideOpen(false) }
@@ -309,6 +315,7 @@ class MainActivity : Activity() {
             val tile = android.graphics.drawable.LayerDrawable(arrayOf(Ui.rounded(this@MainActivity, Ui.FILL, Ui.R_TILE), d)).apply { setLayerInset(1, inset, inset, inset, inset); setBounds(0, 0, s, s) }
             setCompoundDrawables(tile, null, null, null); compoundDrawablePadding = Ui.dp(this@MainActivity, 14); gravity = Gravity.CENTER_VERTICAL
         }
+        if (upright) Phone.styleTab(this@MainActivity, this, tabIcons[Pages.all.indexOf(t).coerceAtLeast(0)])
         setTextColor(Ui.DIM)
     }
 
@@ -431,6 +438,7 @@ class MainActivity : Activity() {
     }
 
     private var seenEpoch = Prefs.epoch
+    private var seenLink = Prefs.accountLink
 
     override fun onPause() { handler.removeCallbacks(clockTick); super.onPause() }
 
@@ -448,7 +456,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         if (::clock.isInitialized) { handler.removeCallbacks(clockTick); clockTick.run() }
         super.onResume()
-        if (Prefs.navStyle != navStyle || Prefs.accent != accent) { recreate(); return }
+        if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent) { recreate(); return }
+        // Just signed in or out (in Settings or the setup screens): pull the account now, not at the next five-minute sync.
+        if (Prefs.accountLink != seenLink) { seenLink = Prefs.accountLink; lastSync = 0L }
         if (ready) {
             Alerts.check { if (::bellBadge.isInitialized) updateBell() }
             syncAccount()

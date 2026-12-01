@@ -15,6 +15,7 @@ import android.widget.Toast
 import tv.myliststv.launcher.data.AddonStore
 import tv.myliststv.launcher.data.HomeSetup
 import tv.myliststv.launcher.data.Prefs
+import tv.myliststv.launcher.ui.Phone
 import tv.myliststv.launcher.ui.Ui
 
 /**
@@ -71,7 +72,8 @@ class SetupActivity : Activity() {
         shown = signature
         root.removeAllViews()
 
-        val page = Ui.hbox(this, 48).apply { setPadding(Ui.dp(this@SetupActivity, 64), Ui.dp(this@SetupActivity, 40), Ui.dp(this@SetupActivity, 64), Ui.dp(this@SetupActivity, 40)) }
+        val pad = if (Phone.portrait(this)) 16 else 64
+        val page = Ui.hbox(this, 48).apply { setPadding(Ui.dp(this@SetupActivity, pad), Ui.dp(this@SetupActivity, 40), Ui.dp(this@SetupActivity, pad), Ui.dp(this@SetupActivity, 40)) }
         val left = Ui.vbox(this).apply { gravity = Gravity.CENTER_VERTICAL }
         left.addView(android.widget.ImageView(this).apply { setImageResource(tv.myliststv.launcher.R.drawable.ic_launcher) }, LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)).apply { bottomMargin = Ui.dp(this@SetupActivity, 18) })
         left.addView(Ui.text(this, "Set up My Lists TV", 34f, Ui.TEXT, true))
@@ -84,7 +86,8 @@ class SetupActivity : Activity() {
             row.addView(Ui.text(this, s.label, 16f, if (on) Ui.TEXT else Ui.DIM, s == current))
             left.addView(row, Ui.matchWrap().apply { topMargin = Ui.dp(this@SetupActivity, 14) })
         }
-        page.addView(left, LinearLayout.LayoutParams(0, -1, 1f))
+        val upright = Phone.portrait(this)   // an upright phone has room for the step alone
+        if (!upright) page.addView(left, LinearLayout.LayoutParams(0, -1, 1f))
 
         val panel = Ui.vbox(this).apply {
             background = Ui.rounded(this@SetupActivity, Ui.CARD, Ui.R_PANEL); gravity = Gravity.CENTER_VERTICAL
@@ -122,7 +125,7 @@ class SetupActivity : Activity() {
                 Ui.matchWrap().apply { topMargin = Ui.dp(this@SetupActivity, 12) })
             add("Continue", true) { finishSetup() }
         }
-        page.addView(panel, LinearLayout.LayoutParams(Ui.dp(this, 420), -1))
+        page.addView(panel, LinearLayout.LayoutParams(if (upright) -1 else Ui.dp(this, 420), -1))
         root.addView(page, FrameLayout.LayoutParams(-1, -1))
         first?.let { f -> root.post { f.requestFocus() } }
     }

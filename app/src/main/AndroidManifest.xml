@@ -46,12 +46,12 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
             android:resumeWhilePausing="true"
-            android:screenOrientation="landscape">
+            android:screenOrientation="fullUser">
             <!-- Normal launch from the app list. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -73,11 +73,11 @@
 
         <!-- Exported so the system home screen can open it from a Watch Next card. -->
         <activity android:name=".screens.DetailsActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="true" android:screenOrientation="landscape" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="true" android:screenOrientation="fullUser" />
         <activity android:name=".screens.SetupActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" />
         <activity android:name=".screens.StreamsActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" />
         <service android:name=".services.BackdropDream" android:exported="true" android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter><action android:name="android.service.dreams.DreamService" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
         </service>
@@ -89,19 +89,19 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/home_button_service" />
         </service>
         <activity android:name=".screens.SettingsActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.MyListsTV.Drawer" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV.Drawer" />
         <activity android:name=".screens.ProfilesActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.MyListsTV" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.ProfileEditActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.MyListsTV" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.CollectionActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.MyListsTV" />
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.TrailerActivity" android:exported="false" android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|smallestScreenSize|screenLayout|uiMode"
             android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.ArrangeActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.MyListsTV.Drawer" />
-        <activity android:name=".screens.PlayerActivity" android:exported="false" android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV.Drawer" />
+        <activity android:name=".screens.PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|smallestScreenSize|screenLayout|uiMode"
             android:theme="@style/Theme.MyListsTV" />
     </application>
