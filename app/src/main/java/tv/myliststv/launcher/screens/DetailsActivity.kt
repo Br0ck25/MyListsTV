@@ -55,11 +55,11 @@ class DetailsActivity : Activity() {
         frame.addView(bg, FrameLayout.LayoutParams(-1, -1))
         frame.addView(View(c).apply { background = Ui.scrimLeft() }, FrameLayout.LayoutParams(-1, -1))
         frame.addView(View(c).apply { background = Ui.scrimBottom() }, FrameLayout.LayoutParams(-1, Ui.dp(c, 420), Gravity.BOTTOM))
-        val body = Ui.vbox(c).apply { clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, 48), Ui.dp(c, 36), Ui.dp(c, 48), Ui.dp(c, 32)) }
+        val body = Ui.vbox(c).apply { clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 36), Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 32)) }
         // The first screen is the title, buttons and story, sitting low with room above them; Season and Episodes start just below the
         // screen's edge, so they scroll into view whole instead of showing half cut off at the bottom.
-        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
-        val textWidth = Ui.dp(c, 560)
+        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = if (Phone.portrait(c)) Ui.dp(c, 120) else resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
+        val textWidth = if (Phone.portrait(c)) Int.MAX_VALUE else Ui.dp(c, 560)
         logo = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_START; visibility = View.GONE }
         hero.addView(logo, LinearLayout.LayoutParams(Ui.dp(c, 320), Ui.dp(c, 96)))
         title = Ui.text(c, meta.name, 34f, Ui.TEXT, true, 2).apply { maxWidth = textWidth }
@@ -72,7 +72,7 @@ class DetailsActivity : Activity() {
         hero.addView(chips, Ui.wrap().apply { topMargin = Ui.dp(c, 8) })
         crew = Ui.text(c, "", 13f, Ui.DIM, false, 2).apply { maxWidth = textWidth }
         hero.addView(crew, Ui.wrap().apply { topMargin = Ui.dp(c, 8) })
-        desc = Ui.text(c, "", 15f, Ui.TEXT, false, 5).apply { maxWidth = textWidth }
+        desc = Ui.text(c, "", 15f, Ui.TEXT, false, if (Phone.portrait(c)) 30 else 5).apply { maxWidth = textWidth }
         hero.addView(desc, Ui.wrap().apply { topMargin = Ui.dp(c, 8) })
         extras = Ui.text(c, "", 12f, Ui.DIM, false, 2).apply { maxWidth = textWidth }
         hero.addView(extras, Ui.wrap().apply { topMargin = Ui.dp(c, 8) })

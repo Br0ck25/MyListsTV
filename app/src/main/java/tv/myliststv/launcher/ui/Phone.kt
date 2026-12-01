@@ -14,6 +14,9 @@ import android.widget.TextView
 object Phone {
     fun portrait(c: Context) = c.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
+    /** A side margin: [v] design units, but only 16 on an upright phone so everything lines up with the page's own title. */
+    fun edge(c: Context, v: Int) = if (portrait(c)) v - 32 else v
+
     /** The bar along the bottom edge that holds the pages. */
     fun bar(c: Context): LinearLayout = Ui.hbox(c).apply {
         background = ColorDrawable(Ui.GLASS); setPadding(Ui.dp(c, 4), Ui.dp(c, 2), Ui.dp(c, 4), Ui.dp(c, 2))

@@ -27,7 +27,7 @@ class FilesScreen(private val act: Activity) {
     private val stack = ArrayList<Page>()
     private val heading = Ui.text(act, "Files", 24f, Ui.TEXT, true, 1)
     private val where = Ui.text(act, "", 14f, Ui.DIM, false, 1)
-    private val body = Ui.vbox(act).apply { setPadding(Ui.dp(act, 42), Ui.dp(act, 6), Ui.dp(act, 42), Ui.dp(act, 56)) }
+    private val body = Ui.vbox(act).apply { setPadding(Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 6), Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 56)) }
     private var videos: List<LocalFiles.Video> = emptyList()
     private var generation = 0
     /** The pages of folders and videos are a grid of posters, like Search: it follows the tall or wide picture setting and the card size. */
@@ -38,7 +38,7 @@ class FilesScreen(private val act: Activity) {
     private var wantFocus = false
 
     val view: View = Ui.vbox(act).also {
-        val head = Ui.vbox(act).apply { setPadding(Ui.dp(act, 48), Ui.dp(act, 10), Ui.dp(act, 48), Ui.dp(act, 6)) }
+        val head = Ui.vbox(act).apply { setPadding(Ui.dp(act, Phone.edge(act, 48)), Ui.dp(act, 10), Ui.dp(act, Phone.edge(act, 48)), Ui.dp(act, 6)) }
         head.addView(heading, Ui.matchWrap()); head.addView(where, Ui.matchWrap())
         it.addView(head, Ui.matchWrap())
         it.addView(android.widget.FrameLayout(act).apply { addView(scroll, android.widget.FrameLayout.LayoutParams(-1, -1)); addView(grid, android.widget.FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(-1, 0, 1f))

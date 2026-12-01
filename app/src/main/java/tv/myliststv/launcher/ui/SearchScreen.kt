@@ -52,7 +52,7 @@ class SearchScreen(private val act: Activity, private val onMeta: (Meta) -> Unit
             addView(box, LinearLayout.LayoutParams(0, -2, 1f))
         }
         box.setOnFocusChangeListener { _, f -> field.background = Ui.rounded(act, if (f) Ui.ELEVATED else Ui.CARD, Ui.R_PILL, if (f) Ui.TEXT else Ui.CLEAR) }
-        root.addView(field, Ui.matchWrap().apply { leftMargin = Ui.dp(act, 48); rightMargin = Ui.dp(act, 48); topMargin = Ui.dp(act, 10) })
+        root.addView(field, Ui.matchWrap().apply { leftMargin = Ui.dp(act, Phone.edge(act, 48)); rightMargin = Ui.dp(act, Phone.edge(act, 48)); topMargin = Ui.dp(act, 10) })
         root.addView(status, Ui.wrap().apply { topMargin = Ui.dp(act, 10); leftMargin = Ui.dp(act, 66) })
         val stack = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         stack.addView(fileList, LinearLayout.LayoutParams(-1, -2))

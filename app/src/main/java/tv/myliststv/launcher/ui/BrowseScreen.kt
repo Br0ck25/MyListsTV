@@ -99,7 +99,7 @@ class BrowseScreen(
         }
         list.changedAll()
         if (withContinue && Prefs.showCollections) Collections.load { cols -> showCollections(cols) }
-        if (withApps && Prefs.showAppsRow && "Your Apps" !in hidden) {
+        if (withApps && !Phone.portrait(act) && Prefs.showAppsRow && "Your Apps" !in hidden) {
             Http.background {
                 val apps = AppRepository.forHome(act)
                 Http.post {

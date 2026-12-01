@@ -17,9 +17,9 @@ class LibraryScreen(private val act: Activity, private val onMeta: (Meta) -> Uni
 
     val view: View = Ui.vbox(act).also {
         // No page title: the Library tab already says where you are, as it does on Movies and Series.
-        pills.setPadding(Ui.dp(act, 42), Ui.dp(act, 14), Ui.dp(act, 42), Ui.dp(act, 6))
+        pills.setPadding(Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 14), Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 6))
         it.addView(pills, Ui.matchWrap())
-        empty.setPadding(Ui.dp(act, 48), Ui.dp(act, 12), Ui.dp(act, 48), 0)
+        empty.setPadding(Ui.dp(act, Phone.edge(act, 48)), Ui.dp(act, 12), Ui.dp(act, Phone.edge(act, 48)), 0)
         it.addView(empty, Ui.matchWrap())
         // The same card size, spacing and edges as the rows on Home. The top space leaves room for the selected card, which grows, to show whole under the filter buttons.
         CardGrid.apply(grid, act, if (wide) 208 else 118, 24, 56)
