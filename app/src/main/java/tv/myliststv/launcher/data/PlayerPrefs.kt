@@ -61,6 +61,10 @@ object PlayerPrefs {
     fun subDelay(metaId: String?): Long = if (metaId == null) 0L else sp().getLong("subDelay_$metaId", 0L)
     fun setSubDelay(metaId: String?, ms: Long) { if (metaId != null) sp().edit().putLong("subDelay_$metaId", ms).apply() }
 
+    /** How far to move a title's sound against the picture, in ms (positive = later). Remembered for each title. */
+    fun audioDelay(metaId: String?): Long = if (metaId == null) 0L else sp().getLong("audioDelay_$metaId", 0L)
+    fun setAudioDelay(metaId: String?, ms: Long) { if (metaId != null) sp().edit().putLong("audioDelay_$metaId", ms).apply() }
+
     /** 0 = Auto, otherwise seconds of video to keep ahead. */
     var bufferSec: Int
         get() = sp().getInt("bufferSec", 0)

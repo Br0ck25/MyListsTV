@@ -11,7 +11,7 @@ object Catalogs {
     fun browseRows(type: String?, limit: Int): List<Pair<Addon, CatalogDef>> {
         val out = ArrayList<Pair<Addon, CatalogDef>>()
         for (a in enabled()) for (c in a.manifest.catalogs) {
-            if (c.searchRequired) continue
+            if (c.searchRequired || c.genreRequired) continue
             if (type != null && c.type != type) continue
             if (c.type != "movie" && c.type != "series") continue
             out += a to c
@@ -31,6 +31,40 @@ object Catalogs {
         val url = Urls.catalog(addon.baseUrl, cat.type, cat.id)
         Http.get(url, CATALOG_TTL) { body, fromCache, _ ->
             cb(body?.let { try { Json.parseMetas(it) } catch (_: Exception) { null } }, fromCache)
+        }
+    }
+
+    /** A catalog that can be filtered by genre: the addon's folder and the catalog. */
+    data class GenreSource(val base: String, val cat: CatalogDef)
+
+    /** Cinemeta's own genre lists, used for Discover and More like this when none of the addons turned on offers genres. */
+    private val cinemetaGenres = listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western")
+    private val fallbackSources = listOf(
+        GenreSource(CINEMETA, CatalogDef("movie", "top", "Popular", false, true, cinemetaGenres)),
+        GenreSource(CINEMETA, CatalogDef("series", "top", "Popular", false, true, cinemetaGenres + listOf("Reality-TV", "Talk-Show", "Game-Show"))),
+    )
+
+    /** The catalogs of [type] that can be filtered by genre (a list of years is not a genre list), else Cinemeta's. */
+    fun genreSources(type: String): List<GenreSource> {
+        val own = enabled().flatMap { a -> a.manifest.catalogs.filter { it.type == type && it.genres.isNotEmpty() && !it.searchRequired && !it.genres.all { g -> g.all(Char::isDigit) } }.map { GenreSource(a.baseUrl, it) } }
+        return own.ifEmpty { fallbackSources.filter { it.cat.type == type } }
+    }
+
+    /** The genres Discover offers for [type]: those of the first catalog that has any, else every catalog's, each once. */
+    fun genres(type: String): List<String> = genreSources(type).flatMap { it.cat.genres }.distinct()
+
+    /** The catalog to ask for [genre] of [type]: the first that lists it (ignoring case). */
+    fun sourceFor(type: String, genre: String): GenreSource? =
+        genreSources(type).firstOrNull { it.cat.genres.any { g -> g.equals(genre, true) } }
+
+    /** A page of [type] titles in [genre] (skipping [skip]). [cb] gets null when no catalog offers the genre or it did not answer. */
+    fun byGenre(type: String, genre: String, skip: Int = 0, cb: (List<Meta>?) -> Unit) {
+        val src = sourceFor(type, genre) ?: run { cb(null); return }
+        val c = src.cat
+        val g = c.genres.first { it.equals(genre, true) }
+        Http.get(Urls.catalog(src.base, c.type, c.id, skip = skip, genre = g), CATALOG_TTL) { body, fromCache, _ ->
+            if (fromCache && skip == 0 && body != null) { /* a fresh copy follows */ }
+            cb(body?.let { try { Json.parseMetas(it) } catch (_: Exception) { null } })
         }
     }
 

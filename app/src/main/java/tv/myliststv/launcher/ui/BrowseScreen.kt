@@ -90,7 +90,7 @@ class BrowseScreen(
         for ((addon, cat) in defs) {
             val title = Catalogs.rowTitle(type, cat)
             val wide = Prefs.horizontalPosters
-            val row = RowModel(title, "via ${if (addon.name.startsWith("My Lists")) "My Lists" else addon.name}", if (wide) CardKind.WIDE else CardKind.POSTER, emptyList(), loaded = false)
+            val row = RowModel(title, "via ${if (addon.name.startsWith("My Lists")) "My Lists" else addon.name}", if (wide) CardKind.WIDE else CardKind.POSTER, emptyList(), loaded = false, more = { tv.myliststv.launcher.screens.ListActivity.open(act, title, addon.baseUrl, cat.type, cat.id) })
             rows += row
             rows.sortBy { Prefs.homeRank(it.title) }
             Catalogs.load(addon, cat) { metas, _ ->

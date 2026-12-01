@@ -48,6 +48,10 @@ data class CatalogDef(
     /** True when the catalog needs a search term (it is a search catalog, not a browse row). */
     val searchRequired: Boolean,
     val supportsSearch: Boolean,
+    /** The genres the addon can filter this catalog by (its manifest's genre options), for Discover and More like this. */
+    val genres: List<String> = emptyList(),
+    /** True when the catalog only answers with a genre chosen. */
+    val genreRequired: Boolean = false,
 )
 
 data class Manifest(

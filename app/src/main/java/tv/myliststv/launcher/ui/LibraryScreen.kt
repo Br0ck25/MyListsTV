@@ -13,7 +13,7 @@ class LibraryScreen(private val act: Activity, private val onMeta: (Meta) -> Uni
     private val pills = Ui.hbox(act, 8)
     private val grid = RecyclerView(act)
     private var filter: String? = null
-    private val wide = Prefs.horizontalPosters
+    private val wide = false   // the Library is always tall posters
 
     val view: View = Ui.vbox(act).also {
         // No page title: the Library tab already says where you are, as it does on Movies and Series.
