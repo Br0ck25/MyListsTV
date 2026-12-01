@@ -34,7 +34,7 @@ object SportsData {
     }
 
     fun init(c: Context) = init(File(c.cacheDir, "sports"))
-    fun init(d: File) { d.mkdirs(); dir = d }
+    fun init(d: File) { d.mkdirs(); dir = d; synchronized(memory) { memory.clear() } }
 
     /** A league id with every run of non-letters/digits turned into "_" ("soccer/eng.1" is "soccer_eng_1"). */
     fun fileName(id: String) = id.replace(Regex("[^A-Za-z0-9]+"), "_")
