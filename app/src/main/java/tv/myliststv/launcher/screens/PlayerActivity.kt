@@ -59,6 +59,7 @@ class PlayerActivity : Activity() {
     private lateinit var errorText: TextView
     private lateinit var playBtn: ImageView
     private lateinit var topInfo: LinearLayout
+    private lateinit var backBtn: View
     private lateinit var clockText: TextView
     private lateinit var endsText: TextView
 
@@ -101,6 +102,7 @@ class PlayerActivity : Activity() {
         // After the app was restarted by Android there is no session to play: go back instead of crashing.
         if (PlaySession.meta == null) { finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Phone.isPhone(this)) Phone.edgeToEdge(this)   // the picture fills the whole screen, under the notch too
         if (PlaySession.resolving) { buildUi(); buildPlayer(); showSlate("Finding the best source…"); resolveFirst(); return }
         current = PlaySession.current ?: run { finish(); return }
         buildUi()
@@ -200,6 +202,9 @@ class PlayerActivity : Activity() {
         topInfo = Ui.vbox(c).apply { addView(clockText); addView(endsText, Ui.wrap().apply { topMargin = Ui.dp(c, 2); gravity = Gravity.END }) }
         root.addView(topInfo, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dp(c, 28); rightMargin = Ui.dp(c, 48) })
 
+        // A phone has no Back key on the remote: a back arrow in the top corner, there while the control bar is.
+        backBtn = Ui.iconButton(c, R.drawable.ic_back, "Back") { saveProgress(force = true); finish() }.apply { visibility = View.GONE }
+        if (Phone.isPhone(c)) root.addView(backBtn, FrameLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44), Gravity.TOP or Gravity.START).apply { topMargin = Ui.dp(c, 20); leftMargin = Ui.dp(c, 24) })
         banner = Ui.text(c, "", 15f, Ui.TEXT, true).apply {
             setPadding(Ui.dp(c, 22), Ui.dp(c, 10), Ui.dp(c, 22), Ui.dp(c, 10)); visibility = View.GONE
             background = Ui.rounded(c, Ui.ELEVATED, Ui.R_PILL, Ui.BRAND_LINE)
@@ -208,13 +213,13 @@ class PlayerActivity : Activity() {
         // Skip intro / recap / credits: shown only while inside one of those; OK skips it.
         skipBtn = Ui.button(c, "", primary = true) { skipTarget()?.let { doSkip(it) }; hideBarNow() }.apply { visibility = View.GONE; Ui.size(this, 16f) }
         root.addView(skipBtn, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = Ui.dp(c, 48); leftMargin = Ui.dp(c, 48) })
-        bottom.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeSkip(); topInfo.visibility = bottom.visibility }
+        bottom.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeSkip(); topInfo.visibility = bottom.visibility; backBtn.visibility = if (Phone.isPhone(this)) bottom.visibility else View.GONE }
         // Live numbers over the picture (settings or the Stream info panel), and the time a seek lands on.
         statsText = Ui.text(c, "", 12f, Ui.TEXT, false).apply {
             setPadding(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PANEL)
             visibility = if (PlayerPrefs.stats) View.VISIBLE else View.GONE
         }
-        root.addView(statsText, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = Ui.dp(c, 28); leftMargin = Ui.dp(c, 48) })
+        root.addView(statsText, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = Ui.dp(c, 28); leftMargin = Ui.dp(c, if (Phone.isPhone(c)) 80 else 48) })
         seekBubble = Ui.text(c, "", 20f, Ui.TEXT, true).apply {
             setPadding(Ui.dp(c, 22), Ui.dp(c, 10), Ui.dp(c, 22), Ui.dp(c, 10)); visibility = View.GONE
             background = Ui.rounded(c, Ui.ELEVATED, Ui.R_PILL, Ui.BRAND_LINE)
@@ -257,6 +262,7 @@ class PlayerActivity : Activity() {
         resumeBox = Ui.vbox(c).apply { gravity = Gravity.CENTER; setBackgroundColor(Ui.OVERLAY); visibility = View.GONE; isClickable = true }
         root.addView(resumeBox, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        if (Phone.isPhone(this)) Phone.immersive(this)   // no status bar, no navigation bar
         root.requestFocus()
         refreshTitle()
     }
@@ -1007,6 +1013,12 @@ class PlayerActivity : Activity() {
             bottom.visibility == View.VISIBLE -> hideBarNow()   // the bar first; Back again leaves
             else -> { saveProgress(force = true); finish() }
         }
+    }
+
+    /** The bars hide again after a swipe brought them back, once the picture has the window's attention again. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && Phone.isPhone(this)) Phone.immersive(this)
     }
 
     override fun onStop() {

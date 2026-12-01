@@ -81,14 +81,17 @@ class DetailsActivity : Activity() {
         body.addView(panel, Ui.matchWrap())
         scroll = ScrollView(c).apply { addView(body); isFillViewport = true; isVerticalScrollBarEnabled = false }
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-        if (Phone.portrait(c)) {
-            // Upright phone: everything sits low on the screen (the picture shows above it), and a back button is in the top corner.
-            body.gravity = Gravity.BOTTOM
+        // On a phone: a back button in the top corner; held upright, everything also sits low on the screen (the picture shows above it).
+        var back: View? = null
+        if (Phone.isPhone(c)) {
             val size = Ui.dp(c, 40)
-            frame.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 12), Ui.dp(c, 12), 0, 0) })
+            back = Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }
+            frame.addView(back, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 12), Ui.dp(c, 12), 0, 0) })
         }
+        if (Phone.portrait(c)) body.gravity = Gravity.BOTTOM
         // Coming back up onto the buttons shows the whole first screen again (the title and logo above them), not only the buttons.
         frame.viewTreeObserver.addOnGlobalFocusChangeListener { _, now -> if (now != null && now.parent === buttons) scroll.post { scroll.smoothScrollTo(0, 0) } }
+        if (Phone.isPhone(c)) { Phone.edgeToEdge(this); Phone.fitBars(frame, listOf(body), listOf(body)) { top, _ -> back?.let { (it.layoutParams as FrameLayout.LayoutParams).topMargin = Ui.dp(c, 12) + top; it.requestLayout() } } }
         setContentView(frame)
         render()
         Catalogs.meta(meta.type, meta.id, meta) { m -> if (m != null && !isFinishing) { meta = m; render() } }

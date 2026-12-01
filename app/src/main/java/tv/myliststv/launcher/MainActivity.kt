@@ -249,7 +249,9 @@ class MainActivity : Activity() {
             root.addView(side, FrameLayout.LayoutParams(sideWidth, -1, Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12)) })
             if (navStyle == 1) { content.setPadding(slimWidth - Ui.dp(this, 12), Ui.dp(this, 64), 0, 0); setSideOpen(false) }
         }
+        if (Phone.isPhone(this)) Phone.edgeToEdge(this)
         setContentView(root)
+        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content, bottomBar))
         // Moving along the tabs switches page; coming up from a page onto the tabs does not (OK does).
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
             val i = tabViews.indexOf(new)
