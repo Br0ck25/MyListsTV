@@ -58,7 +58,7 @@ class DetailsActivity : Activity() {
         val body = Ui.vbox(c).apply { clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 36), Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 32)) }
         // The first screen is the title, buttons and story, sitting low with room above them; Season and Episodes start just below the
         // screen's edge, so they scroll into view whole instead of showing half cut off at the bottom.
-        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = if (Phone.portrait(c)) Ui.dp(c, 120) else resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
+        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = if (Phone.portrait(c)) 0 else resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
         val textWidth = if (Phone.portrait(c)) Int.MAX_VALUE else Ui.dp(c, 560)
         logo = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_START; visibility = View.GONE }
         hero.addView(logo, LinearLayout.LayoutParams(Ui.dp(c, 320), Ui.dp(c, 96)))
@@ -81,6 +81,12 @@ class DetailsActivity : Activity() {
         body.addView(panel, Ui.matchWrap())
         scroll = ScrollView(c).apply { addView(body); isFillViewport = true; isVerticalScrollBarEnabled = false }
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        if (Phone.portrait(c)) {
+            // Upright phone: everything sits low on the screen (the picture shows above it), and a back button is in the top corner.
+            body.gravity = Gravity.BOTTOM
+            val size = Ui.dp(c, 40)
+            frame.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 12), Ui.dp(c, 12), 0, 0) })
+        }
         // Coming back up onto the buttons shows the whole first screen again (the title and logo above them), not only the buttons.
         frame.viewTreeObserver.addOnGlobalFocusChangeListener { _, now -> if (now != null && now.parent === buttons) scroll.post { scroll.smoothScrollTo(0, 0) } }
         setContentView(frame)
