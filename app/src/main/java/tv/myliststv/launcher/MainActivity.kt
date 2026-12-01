@@ -139,7 +139,7 @@ class MainActivity : Activity() {
             row.addView(Ui.iconButton(c, R.drawable.ic_close, "Clear") { clear(); updateBell(); fill(list, panel) }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
             list.addView(row, Ui.matchWrap().apply { bottomMargin = Ui.dp(c, 10) })
         }
-        own.forEach { a -> card("", "My Lists TV", 0L, a.title, a.text, { openMeta(Library.all().firstOrNull { it.id == a.metaId } ?: Meta(a.metaId, a.type, a.title)) }, { Alerts.remove(a.id) }) }
+        own.forEach { a -> card("", "My Lists TV", 0L, a.title, a.text, { if (a.type == "sports") { Alerts.remove(a.id); updateBell(); go("Sports") } else openMeta(Library.all().firstOrNull { it.id == a.metaId } ?: Meta(a.metaId, a.type, a.title)) }, { Alerts.remove(a.id) }) }
         sys.forEach { n -> card(n.pkg, n.app, n.time, n.title, n.text, { try { n.open?.send() } catch (_: Exception) {}; Notices.dismiss(n.key) }, { Notices.dismiss(n.key) }) }
         if (own.isEmpty() && sys.isEmpty()) list.addView(Ui.text(c, if (allowed) "Nothing new. New episodes of series in your Library show up here." else "Nothing new yet.", 14f, Ui.DIM, false, 3))
         if (!allowed) list.addView(Ui.button(c, "Show the TV's own notifications too") {
@@ -323,7 +323,8 @@ class MainActivity : Activity() {
     private fun tabView(t: String) = TabText(this).apply {
         text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
         val v = if (navStyle != 0) 12 else 8
-        setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, v), Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, v))
+        val h = if (navStyle == 0 && tabs.size > 8) 9 else 16   // nine pages in the top bar need tighter tabs to leave room for the bell, settings and clock
+        setPadding(Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v), Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v))
         background = if (navStyle != 0) Ui.menuRowBg(this@MainActivity) else Ui.pillBg(this@MainActivity, Ui.CLEAR); isFocusable = true; isClickable = true
         // The side bar shows an icon before each name, on a small rounded square, in the same colour as the name.
         if (navStyle != 0) {
@@ -352,6 +353,7 @@ class MainActivity : Activity() {
         refreshRailTint()
         (screen as? SearchScreen)?.stop()
         (screen as? LiveScreen)?.stop()
+        (screen as? SportsScreen)?.stop()
         content.removeAllViews()
         screen = null
         showBackdrop(tabs[i] in backdropPages)
@@ -372,6 +374,7 @@ class MainActivity : Activity() {
                     onMeta = ::openMeta, onResume = ::resumeEntry, onApp = ::launch, onAppMenu = ::appMenu, onBackdrop = ::setBackdrop, onFolder = ::openFolder)
                 screen = s; content.addView(s.view); s.start(); keep(s, s.view)
             }
+            "Sports" -> { val s = SportsScreen(this); screen = s; content.addView(s.view); s.start() }
             "Live TV" -> { val s = LiveScreen(this); screen = s; content.addView(s.view); s.start() }
             "Search" -> { val s = SearchScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start(); keep(s, s.view) }
             "Library" -> { val s = LibraryScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start() }
@@ -458,7 +461,7 @@ class MainActivity : Activity() {
     private var seenEpoch = Prefs.epoch
     private var seenLink = Prefs.accountLink
 
-    override fun onPause() { handler.removeCallbacks(clockTick); (screen as? LiveScreen)?.pause(); super.onPause() }
+    override fun onPause() { handler.removeCallbacks(clockTick); (screen as? LiveScreen)?.pause(); (screen as? SportsScreen)?.pause(); super.onPause() }
 
     /** Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; also right after the first load, which onResume cannot do as the pages are not ready yet. */
     private fun syncAccount() {
@@ -474,12 +477,13 @@ class MainActivity : Activity() {
     override fun onResume() {
         if (::clock.isInitialized) { handler.removeCallbacks(clockTick); clockTick.run() }
         super.onResume()
-        (screen as? LiveScreen)?.resume()
+        (screen as? LiveScreen)?.resume(); (screen as? SportsScreen)?.resume()
         if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent) { recreate(); return }
         // Just signed in or out (in Settings or the setup screens): pull the account now, not at the next five-minute sync.
         if (Prefs.accountLink != seenLink) { seenLink = Prefs.accountLink; lastSync = 0L }
         if (ready) {
             Alerts.check { if (::bellBadge.isInitialized) updateBell() }
+            if (SportsFollow.fireReminders() && ::bellBadge.isInitialized) updateBell()
             syncAccount()
         }
         if (Pages.signature(shownPages()) != pageSig) { recreate(); return }   // the owner hid or moved a page
@@ -578,7 +582,7 @@ class MainActivity : Activity() {
                 if (up != null && isIn(up, topBar)) { tabViews[current.coerceIn(0, tabViews.size - 1)].requestFocus(); return true }
             }
             // Down from the top bar's pages goes to the first row's remembered card, as Up and Down do between rows.
-            if (navStyle == 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && f != null && f in tabViews && ready && ((screen as? BrowseScreen)?.enter() == true || (screen as? LiveScreen)?.enter() == true)) return true
+            if (navStyle == 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && f != null && f in tabViews && ready && ((screen as? BrowseScreen)?.enter() == true || (screen as? LiveScreen)?.enter() == true || (screen as? SportsScreen)?.enter() == true)) return true
             // With a side bar, Up from the top row goes to the bell, search and settings at the top right (the one nearest across), not into the side bar.
             if (navStyle != 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_UP && f != null && isInContent(f) && ready) {
                 val up = f.focusSearch(View.FOCUS_UP)
@@ -642,7 +646,7 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onDestroy() { (screen as? SearchScreen)?.stop(); (screen as? LiveScreen)?.stop(); super.onDestroy() }
+    override fun onDestroy() { (screen as? SearchScreen)?.stop(); (screen as? LiveScreen)?.stop(); (screen as? SportsScreen)?.stop(); super.onDestroy() }
 
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_UI_HIDDEN) ImageLoader.trim() }
 }

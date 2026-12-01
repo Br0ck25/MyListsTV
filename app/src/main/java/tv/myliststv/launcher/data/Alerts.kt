@@ -48,6 +48,9 @@ object Alerts {
         return (lib + f.keys().asSequence().filter { id -> lib.none { it.id == id } }.map { Meta(it, "series", f.optString(it)) }).take(30).toList()
     }
 
+    /** Puts one alert in the bell (a game reminder from the Sports page). It raises no phone notification: those are for new episodes. */
+    fun add(a: Item) { if (all().none { it.id == a.id }) write(listOf(a) + all()) }
+
     fun remove(id: String) = write(all().filter { it.id != id })
     fun clear() = write(emptyList())
 

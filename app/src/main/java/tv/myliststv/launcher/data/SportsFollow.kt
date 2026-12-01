@@ -29,13 +29,36 @@ object SportsFollow {
     fun toLoad(): List<String> = (leagues() + teams().map { it.league }).distinct().take(SportsData.MAX_LEAGUES)
 
     /** Games to show for the profile's leagues and teams. */
-    fun mine(all: Collection<SportsGame>): List<SportsGame> = all.filter { it.league in leagues() || involves(it) }
+    fun mine(all: Collection<SportsGame>): List<SportsGame> = all.filter { g -> leagues().any { inLeague(g, it) } || involves(g) }
+
+    /** Is the game in the followed league [key]? Wrestling and boxing are one switch for several feed leagues (WWE, AEW, TNA, boxing). */
+    fun inLeague(g: SportsGame, key: String) = g.league == key || (key == SportsLeagues.WRESTLING && g.league.startsWith("w:"))
 
     // ---- Reminders ("Remind me" on a game that has not started): looked at when the launcher opens, with no service and no new permission
 
     class Reminder(val gameId: String, val start: Long, val title: String)
 
     fun reminders(): List<Reminder> = Prefs.sportsRemind.mapNotNull { l -> l.split('\t').takeIf { it.size == 3 }?.let { p -> p[1].toLongOrNull()?.let { Reminder(p[0], it, p[2]) } } }
+    /** A reminder is due 30 minutes before the start and goes stale 3 hours after it. */
+    const val REMIND_BEFORE_MS = 30 * 60_000L
+    private const val STALE_AFTER_MS = 3 * 3600_000L
+
+    /** The reminders that are due now. Each is taken off the list as it is returned (so it shows once), and ones long past are dropped quietly. */
+    fun dueReminders(now: Long = System.currentTimeMillis()): List<Reminder> {
+        val all = reminders()
+        val due = all.filter { it.start - now <= REMIND_BEFORE_MS && now - it.start <= STALE_AFTER_MS }
+        val gone = all.filter { it.start - now <= REMIND_BEFORE_MS }.map { it.gameId }.toSet()
+        if (gone.isNotEmpty()) Prefs.sportsRemind = Prefs.sportsRemind.filter { l -> gone.none { l.startsWith("$it\t") } }
+        return due
+    }
+
+    /** Puts the due reminders in the bell. Called when the launcher opens (no service, no permission). True when any was added. */
+    fun fireReminders(now: Long = System.currentTimeMillis()): Boolean {
+        val due = dueReminders(now); val fmt = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
+        due.forEach { Alerts.add(Alerts.Item("sports:${it.gameId}", it.gameId, "sports", it.title, if (it.start > now) "Starts at ${fmt.format(it.start)}" else "Has started")) }
+        return due.isNotEmpty()
+    }
+
     fun hasReminder(gameId: String) = reminders().any { it.gameId == gameId }
     fun toggleReminder(g: SportsGame, title: String): Boolean {
         val on = !hasReminder(g.id)

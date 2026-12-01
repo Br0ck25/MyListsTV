@@ -13,6 +13,7 @@ class App : Application() {
         Prefs.init(this)
         CrashGuard.install(this)
         Http.init(this)
+        SportsData.init(this)
         ImageLoader.init(cacheDir, Prefs.memoryCacheBytes())
         AddonStore.init(this)
         SmbShares.init(this)

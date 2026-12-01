@@ -1,0 +1,64 @@
+package tv.myliststv.launcher.data
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.util.Locale
+import java.util.TimeZone
+
+class SportsFormatTest {
+    private val ny = TimeZone.getTimeZone("America/New_York")
+    private val tokyo = TimeZone.getTimeZone("Asia/Tokyo")
+    private val now = SportsParse.iso("2026-12-01T18:00:00Z")   // 1:00 PM in New York, 3:00 AM on the 2nd in Tokyo
+
+    private fun team(score: String?) = SportsTeam("1", "Name", "NAM", null, 0, score)
+    private fun game(state: GameState, start: String = "2026-12-01T20:00:00Z", status: String = "", hasTime: Boolean = true, hs: String? = "3", away: String? = "1") =
+        SportsGame("g", "x/y", "L", SportsParse.iso(start), hasTime, state, team(hs), team(away), "t", status, listOf("ESPN", "ABC"))
+
+    private val time = { ms: Long -> java.text.SimpleDateFormat("h:mm a", Locale.US).also { it.timeZone = ny }.format(ms) }
+
+    @Test fun theStartTimeIsInTheViewersZoneAndNamesTheDay() {
+        assertEquals("Today 3:00 PM", SportsFormat.whenText(game(GameState.UPCOMING), now, ny, time, Locale.US))
+        assertEquals("Tomorrow 3:00 PM", SportsFormat.whenText(game(GameState.UPCOMING, "2026-12-02T20:00:00Z"), now, ny, time, Locale.US))
+        assertEquals("Yesterday 3:00 PM", SportsFormat.whenText(game(GameState.UPCOMING, "2026-11-30T20:00:00Z"), now, ny, time, Locale.US))
+        val early = SportsParse.iso("2026-12-01T10:00:00Z")   // 5:00 AM on the 1st in New York, 7:00 PM on the 1st in Tokyo, where it is already the 2nd
+        assertEquals(0, SportsFormat.dayOffset(early, now, ny)); assertEquals("the same instant is another day in Tokyo", -1, SportsFormat.dayOffset(early, now, tokyo))
+        assertEquals("Fri", SportsFormat.dayName(SportsParse.iso("2026-12-04T20:00:00Z"), now, ny, Locale.US))
+        assertEquals("Dec 20", SportsFormat.dayName(SportsParse.iso("2026-12-20T20:00:00Z"), now, ny, Locale.US))
+    }
+
+    @Test fun aGameWithNoTimeOfDayShowsOnlyItsDate() {
+        assertEquals("Sun, Dec 6", SportsFormat.whenText(game(GameState.UPCOMING, "2026-12-06T12:00:00Z", hasTime = false), now, ny, time, Locale.US))
+    }
+
+    @Test fun theStateLineHasNeverAScore() {
+        assertEquals("LIVE · 3rd - 4:12", SportsFormat.stateText(game(GameState.LIVE, status = "3rd - 4:12"), now, ny, time))
+        assertEquals("LIVE", SportsFormat.stateText(game(GameState.LIVE), now, ny, time))
+        assertEquals("Final/OT", SportsFormat.stateText(game(GameState.FINAL, status = "Final/OT"), now, ny, time))
+        assertEquals("Postponed", SportsFormat.stateText(game(GameState.OTHER, status = "Postponed"), now, ny, time))
+    }
+
+    @Test fun hiddenScoresLeaveNoScoreAndUpcomingGamesHaveNone() {
+        val live = game(GameState.LIVE)
+        assertEquals("3", SportsFormat.score(live.home, live, hide = false)); assertEquals("", SportsFormat.score(live.home, live, hide = true))
+        assertEquals("", SportsFormat.score(game(GameState.UPCOMING, hs = "0").home, game(GameState.UPCOMING, hs = "0"), hide = false))
+        assertEquals("", SportsFormat.score(null, live, false))
+    }
+
+    @Test fun theFooterNamesTheNetworkAndThePlayDayOfAFinishedGame() {
+        assertEquals("ESPN, ABC", SportsFormat.footer(game(GameState.UPCOMING), now, ny))
+        assertEquals("Yesterday · ESPN, ABC", SportsFormat.footer(game(GameState.FINAL, "2026-11-30T20:00:00Z"), now, ny))
+        assertEquals("The Arena", SportsFormat.footer(game(GameState.UPCOMING).copy(networks = emptyList(), venue = "The Arena"), now, ny))
+    }
+
+    @Test fun aTeamColourTintsOnlyWhenItShowsOnTheBackground() {
+        val black = 0xFF000000.toInt()
+        assertEquals("the theme colour when the team has none", 0, SportsFormat.tint(0, black))
+        assertEquals("too dark to see", 0, SportsFormat.tint(0xFF0a0a0a.toInt(), black)); assertEquals("a team's black", 0, SportsFormat.tint(black, black))
+        assertEquals(0xFFbd1c36.toInt(), SportsFormat.tint(0xFFbd1c36.toInt(), black))
+    }
+
+    @Test fun updatedAgoReadsPlainly() {
+        assertEquals("Updated just now", SportsFormat.updated(now, now + 20_000)); assertEquals("Updated 5 min ago", SportsFormat.updated(now, now + 5 * 60_000))
+        assertEquals("Updated 3 h ago", SportsFormat.updated(now, now + 3 * 3600_000)); assertEquals("Updated 2 days ago", SportsFormat.updated(now, now + 49 * 3600_000)); assertEquals("", SportsFormat.updated(0, now))
+    }
+}

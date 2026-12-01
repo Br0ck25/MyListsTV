@@ -108,6 +108,21 @@ class ShotTest {
             File(dir, "qr$i.png").outputStream().use { tv.myliststv.launcher.ui.Qr.bitmap(t, 400).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** The Sports page, with a few games from a fake feed (no network). */
+    @Test fun sports() {
+        Assume.assumeTrue(dir != null)
+        val now = System.currentTimeMillis()
+        val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US).also { it.timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        fun side(id: String, n: String, ab: String, sc: Int) = """{"homeAway":"${if (id == "1") "home" else "away"}","score":"$sc","team":{"id":"$id","abbreviation":"$ab","displayName":"$n","shortDisplayName":"$n","color":"bd1c36"}}"""
+        fun ev(id: String, at: Long, st: String, a: Int, b: Int, d: String) = """{"id":"$id","date":"${iso.format(at)}","name":"x","status":{"type":{"state":"$st","completed":${st == "post"},"shortDetail":"$d"}},"competitions":[{"venue":{"fullName":"Arena"},"broadcasts":[{"names":["ESPN"]}],"competitors":[${side("1", "Hawks", "ATL", a)},${side("2", "Bulls", "CHI", b)}]}]}"""
+        val raw = """{"leagues":[{"name":"NBA"}],"events":[${ev("1", now - 7_200_000, "post", 101, 99, "Final")},${ev("2", now - 900_000, "in", 55, 51, "3rd - 4:12")},${ev("3", now + 7_200_000, "pre", 0, 0, "")}]}"""
+        tv.myliststv.launcher.data.SportsData.fetcher = { _, _, to -> to.writeText(org.json.JSONObject().put("days", org.json.JSONObject().put("d", org.json.JSONObject().put("fetchedAt", now).put("raw", raw))).toString()); 200 to "t" }
+        tv.myliststv.launcher.data.Prefs.sportsLeagues = listOf("basketball/nba"); tv.myliststv.launcher.data.Prefs.pageShown = listOf("Sports")
+        try {
+            val a = Robolectric.buildActivity(MainActivity::class.java, android.content.Intent().putExtra("go", "sports")).setup().get(); settle(2500); shot(a, "sports")
+        } finally { tv.myliststv.launcher.data.SportsData.fetcher = tv.myliststv.launcher.data.Http::fetchConditional; tv.myliststv.launcher.data.Prefs.pageShown = emptyList(); tv.myliststv.launcher.data.Prefs.sportsLeagues = emptyList() }
+    }
+
     @Test fun search() {
         Assume.assumeTrue(dir != null)
         val a = Robolectric.buildActivity(MainActivity::class.java, android.content.Intent().putExtra("go", "search")).setup().get(); settle(1500); shot(a, "search")

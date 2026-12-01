@@ -22,7 +22,7 @@ import tv.myliststv.launcher.data.Watched
 /** How much a card grows when it has focus: it rises above its neighbours. */
 private const val LIFT = 1.15f
 
-enum class CardKind { POSTER, WIDE, APP, EPISODE }
+enum class CardKind { POSTER, WIDE, APP, EPISODE, GAME }
 
 data class CardModel(
     var title: String,
@@ -49,6 +49,8 @@ data class RowModel(
     val kind: CardKind,
     var items: List<CardModel>,
     var loaded: Boolean = true,
+    /** Where the strip opens: this card is scrolled to the left edge (Sports rows open on the live or next game). */
+    var startAt: Int = 0,
     /** Opens the whole list as a page of posters; a row with this shows an arrow after its heading. */
     val more: (() -> Unit)? = null,
 ) {
@@ -77,6 +79,8 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
     }
     val appIcon = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private var wPx = 0; private var hPx = 0
+    /** The inside of a Sports game card (kind GAME). */
+    private val game = if (kind == CardKind.GAME) GameFace(c) else null
 
     /** Both corner badges on a wide card must fit its top edge. When they do not (a big card size), the right one drops its leading word ("Airs in 3 Days" becomes "in 3 Days"), and only then is it cut. */
     private fun fitBadges(m: CardModel) {
@@ -93,7 +97,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
 
     init {
         // App tiles are the same size as wide cards; the size setting scales all of them together.
-        val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; else -> 208 to 117 }
+        val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; CardKind.GAME -> 230 to 130; else -> 208 to 117 }
         // [fitW] is a card width a grid worked out to fill its width evenly (an upright phone); it replaces the card size setting.
         val w = if (fitW > 0) fitW else (Ui.dp(c, bw) * Prefs.cardScale).toInt()
         val h = if (fitW > 0) fitW * bh / bw else (Ui.dp(c, bh) * Prefs.cardScale).toInt()
@@ -103,7 +107,10 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         layoutParams = RecyclerView.LayoutParams(w, h).also { it.setMargins(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6)) }
         isFocusable = true; isClickable = true
         background = Ui.rounded(c, Ui.CARD, Ui.R_CARD); clipToOutline = true
-        if (kind == CardKind.APP) {
+        if (game != null) {
+            addView(game.root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            addView(game.stripe, LayoutParams(Ui.dp(c, 4), LayoutParams.MATCH_PARENT, Gravity.START))
+        } else if (kind == CardKind.APP) {
             addView(appIcon, LayoutParams((Ui.dp(c, 48) * Prefs.cardScale).toInt(), (Ui.dp(c, 48) * Prefs.cardScale).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dp(c, 14) })
             label.gravity = Gravity.CENTER; label.maxLines = 2
             addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(Ui.dp(c, 4), 0, Ui.dp(c, 4), Ui.dp(c, 8)) })
@@ -133,6 +140,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
     }
 
     fun bind(m: CardModel) {
+        if (game != null) { (m.payload as? tv.myliststv.launcher.data.SportsGame)?.let { game.bind(it, Prefs.hideScores) }; return }
         if (kind == CardKind.APP) {
             // A banner is a wide picture that fills the tile; an app without one gets its icon above its name.
             appIcon.setImageDrawable(m.icon)
@@ -356,6 +364,7 @@ class RowsList(
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.
             h.row.strip.setTag(tv.myliststv.launcher.R.id.tag_row_pos, m.lastPos)
             h.row.strip.adapter = CardAdapter(m.kind, m.items, lite, onFocus, onClick, onLong, { m.lastPos = it }).also { m.adapter = it }
+            if (m.startAt > 0) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.startAt, 0) }
         }
     }
 }

@@ -41,6 +41,12 @@ class SportsFollowTest {
         assertFalse(SportsFollow.toggleTeam("football/nfl", "27", "Buccaneers")); assertTrue(SportsFollow.teams().isEmpty()); assertFalse(SportsFollow.toggleTeam("x", "", "no id"))
     }
 
+    @Test fun wrestlingAndBoxingAreOneSwitchForAllTheirEvents() {
+        val ev = SportsParse.wrestling("""{"events":[{"id":"a","name":"Raw","league":"wwe","start":"2026-12-05T00:30:00Z","hasTime":true},{"id":"b","name":"Fight","league":"boxing","start":"2026-12-06T00:00:00Z","hasTime":false}]}""")
+        Prefs.sportsLeagues = listOf("hockey/nhl"); assertTrue(SportsFollow.mine(ev).isEmpty())
+        SportsFollow.setOn(SportsLeagues.WRESTLING, true); assertEquals(listOf("a", "b"), SportsFollow.mine(ev).map { it.id })
+    }
+
     @Test fun atMostTwelveLeaguesAreLoaded() {
         Prefs.sportsLeagues = SportsLeagues.espn.take(20).map { it.key }
         assertEquals(SportsData.MAX_LEAGUES, SportsFollow.toLoad().size)
@@ -77,5 +83,28 @@ class SportsFollowTest {
         val g = game("77")
         assertTrue(SportsFollow.toggleReminder(g, "HHH v AAA")); assertTrue(SportsFollow.hasReminder("77")); assertEquals("HHH v AAA", SportsFollow.reminders().single().title)
         assertFalse(SportsFollow.toggleReminder(g, "HHH v AAA")); assertTrue(SportsFollow.reminders().isEmpty())
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = App::class)
+class SportsReminderTest {
+    @Before @After fun clean() { Prefs.sportsRemind = emptyList(); Alerts.clear() }
+
+    private fun game(id: String, start: Long) = SportsGame(id, "x/y", "L", start, true, GameState.UPCOMING, null, null, "A v B", "")
+
+    @Test fun aReminderShowsInTheBellOnceItsGameIsAboutToStart() {
+        val now = 1_000_000_000_000L
+        SportsFollow.toggleReminder(game("soon", now + 20 * 60_000), "Soon v Game"); SportsFollow.toggleReminder(game("later", now + 5 * 3600_000), "Later v Game")
+        assertTrue(SportsFollow.fireReminders(now))
+        assertEquals(listOf("Soon v Game"), Alerts.all().map { it.title }); assertEquals("sports", Alerts.all().single().type)
+        assertEquals("the later one is kept for later", listOf("later"), SportsFollow.reminders().map { it.gameId })
+        assertFalse("it shows once", SportsFollow.fireReminders(now + 1000)); assertEquals(1, Alerts.all().size)
+    }
+
+    @Test fun aReminderForAGameLongOverIsDroppedWithoutAnAlert() {
+        val now = 1_000_000_000_000L
+        SportsFollow.toggleReminder(game("old", now - 5 * 3600_000), "Old v Game")
+        assertFalse(SportsFollow.fireReminders(now)); assertTrue(Alerts.all().isEmpty()); assertTrue(SportsFollow.reminders().isEmpty())
     }
 }

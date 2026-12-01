@@ -12,6 +12,7 @@ Start here, then `grep -n <name> docs/MAP.md` for the exact file and line. Rules
 | Title details (buttons, cast, episodes, air dates) | `screens/DetailsActivity.kt`, `data/Json.kt` (parse), `data/Models.kt` |
 | Source list, choosing and ranking sources | `screens/StreamsActivity.kt`, `data/StreamRank.kt`, `data/StreamResolver.kt` |
 | Player, controls, fallback, up next, skip intro | `screens/PlayerActivity.kt`, `ui/PlaySession.kt`, `data/Segments.kt` |
+| Sports page (scores, schedules, tables, follow, reminders) | `ui/SportsScreen.kt`, `ui/SportsCard.kt`, `ui/SportsGameSheet.kt`, `ui/SportsFollowSheet.kt`, `data/SportsData.kt` (feed + cache), `data/SportsParse.kt`, `data/SportsLeagues.kt`, `data/SportsFollow.kt`, `data/SportsFormat.kt` |
 | Search | `ui/SearchScreen.kt`, `data/Catalogs.kt` (`search`) |
 | A setting (add, rename, group) | `screens/SettingsActivity.kt` (`rows`; a new group also goes in `sections`), store it in `data/Prefs.kt` |
 | Addons list and adding links | `screens/SettingsActivity.kt` (Content & Discovery, Addons), `data/AddonStore.kt`, `data/Links.kt` |

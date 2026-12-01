@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (47 lines)
+## App.kt (48 lines)
      7 class App
     10   fun onCreate()
-    43   fun onTrimMemory(level: Int)
+    44   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (656 lines) - The home screen.
+## MainActivity.kt (660 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -39,39 +39,39 @@ Find a symbol with grep on this file, then read only that file around the line n
    314   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
    319   fun sideItems()
    323   fun tabView(t: String)
-   344   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
-   346   fun select(i: Int, force: Boolean = false)
-   386   fun reloadAddons()
-   389   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   398   fun openFolder(f: Collections.Folder)
-   400   fun openMeta(m: Meta)
-   404   fun resumeEntry(e: WatchStore.Entry)
-   410   fun launch(a: AppEntry)
-   419   fun appMenu(a: AppEntry)
-   435   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   440   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   446   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   461   fun onPause()
-   464   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   474   fun onResume()
-   500   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   508   fun onNewIntent(intent: Intent)
-   528   fun onBackPressed()
-   552   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   559   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   570   fun dispatchKeyEvent(e: KeyEvent)
-   600   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   606   fun isIn(v: View, container: View)
-   607   fun isInContent(v: View)
-   610   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   616   fun openSide()
-   617   fun closeSide()
-   620   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   640   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   645   fun onDestroy()
-   647   fun onTrimMemory(level: Int)
-   654   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   655   fun setTextColor(color: Int)
+   345   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
+   347   fun select(i: Int, force: Boolean = false)
+   389   fun reloadAddons()
+   392   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   401   fun openFolder(f: Collections.Folder)
+   403   fun openMeta(m: Meta)
+   407   fun resumeEntry(e: WatchStore.Entry)
+   413   fun launch(a: AppEntry)
+   422   fun appMenu(a: AppEntry)
+   438   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   443   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   449   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   464   fun onPause()
+   467   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   477   fun onResume()
+   504   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   512   fun onNewIntent(intent: Intent)
+   532   fun onBackPressed()
+   556   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   563   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   574   fun dispatchKeyEvent(e: KeyEvent)
+   604   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   610   fun isIn(v: View, container: View)
+   611   fun isInContent(v: View)
+   614   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   620   fun openSide()
+   621   fun closeSide()
+   624   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   644   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   649   fun onDestroy()
+   651   fun onTrimMemory(level: Int)
+   658   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   659   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -112,7 +112,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     96   fun load(cb: (List<Addon>)  - Fetches every saved manifest (from cache first), then calls [cb] once on the main thread with those that loade
    118   fun probe(url: String, cb: (Manifest?, String?)  - Fetches a manifest to check it before installing.
 
-## data/Alerts.kt (76 lines) - New-episode alerts for series in the Library, shown in the bell.
+## data/Alerts.kt (79 lines) - New-episode alerts for series in the Library, shown in the bell.
     12 object Alerts  - New-episode alerts for series in the Library, shown in the bell.
     16   class Item
     18   fun sp()
@@ -123,11 +123,12 @@ Find a symbol with grep on this file, then read only that file around the line n
     34   fun isOn(metaId: String)  - Does this show raise alerts: one the viewer turned on, or one in the Library that they have not turned off.
     37   fun setOn(meta: Meta, on: Boolean)  - Turns alerts for one show on or off (the bell button on its page).
     45   fun watchList()  - The shows to look at: the Library's series minus the ones turned off, plus the ones turned on that are not in 
-    51   fun remove(id: String)
-    52   fun clear()
-    55   fun newestAired(videos: List<Video>, now: Long = System.currentTimeMillis()  - The newest episode that has already aired, as season * 10000 + episode, or 0.
-    59   fun compare(meta: Meta, seen: Int, newest: Int)  - Compares one show with what was seen last; returns a new alert or null.
-    63   fun check(force: Boolean = false, done: ()  - Looks at the Library's series now and then.
+    52   fun add(a: Item)  - Puts one alert in the bell (a game reminder from the Sports page).
+    54   fun remove(id: String)
+    55   fun clear()
+    58   fun newestAired(videos: List<Video>, now: Long = System.currentTimeMillis()  - The newest episode that has already aired, as season * 10000 + episode, or 0.
+    62   fun compare(meta: Meta, seen: Int, newest: Int)  - Compares one show with what was seen last; returns a new alert or null.
+    66   fun check(force: Boolean = false, done: ()  - Looks at the Library's series now and then.
 
 ## data/Backup.kt (108 lines) - Encrypted backup of the whole setup.
     19 object Backup  - Encrypted backup of the whole setup.
@@ -679,7 +680,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    123   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
    143   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
 
-## data/SportsData.kt (117 lines) - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
+## data/SportsData.kt (123 lines) - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
      9 class SportsSnapshot  - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
     17 object SportsData  - The sports feed: one third-party public set of JSON files on GitHub (the only place the Sports page ever calls
     36   fun init(c: Context)
@@ -694,9 +695,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     75   fun cached(id: String)  - The summary kept for [id] (from memory or the disk), or null.
     78   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
     84   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
-   106   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
+   106   fun cachedText(path: String)  - The saved copy of a feed file (no network), or null.
+   109   fun inMemory(id: String)  - The summary of a league only if it is already in memory (safe on the main thread).
+   112   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
 
-## data/SportsFollow.kt (45 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
+## data/SportsFollow.kt (68 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      8   class Team
     10   fun leagues()
@@ -708,10 +711,26 @@ Find a symbol with grep on this file, then read only that file around the line n
     26   fun involves(g: SportsGame)  - Does this game have a team the profile follows?
     29   fun toLoad()  - The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MA
     32   fun mine(all: Collection<SportsGame>)  - Games to show for the profile's leagues and teams.
-    36   class Reminder
-    38   fun reminders()
-    39   fun hasReminder(gameId: String)
-    40   fun toggleReminder(g: SportsGame, title: String)
+    35   fun inLeague(g: SportsGame, key: String)  - Is the game in the followed league [key]?
+    39   class Reminder
+    41   fun reminders()
+    47   fun dueReminders(now: Long = System.currentTimeMillis()  - The reminders that are due now.
+    56   fun fireReminders(now: Long = System.currentTimeMillis()  - Puts the due reminders in the bell.
+    62   fun hasReminder(gameId: String)
+    63   fun toggleReminder(g: SportsGame, title: String)
+
+## data/SportsFormat.kt (70 lines) - The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when score
+    11 object SportsFormat  - The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when score
+    13   fun dayOffset(ms: Long, now: Long, tz: TimeZone)  - Days from [now]'s day to [ms]'s day in [tz]: 0 today, 1 tomorrow, -1 yesterday.
+    19   fun dayName(ms: Long, now: Long, tz: TimeZone, locale: Locale = Locale.getDefaul  - "Today", "Tomorrow", "Yesterday", a weekday within a week ("Tue"), or a date ("Dec 12").
+    25   fun whenText(g: SportsGame, now: Long, tz: TimeZone, time: (Long)  - When a game starts: "Today 7:00 PM", or just the day ("Tue, Dec 8") when the feed has no time of day.
+    31   fun stateText(g: SportsGame, now: Long, tz: TimeZone, time: (Long)  - The state line of a card: the start time before it, the clock or period during it, "Final" after it.
+    39   fun score(t: SportsTeam?, g: SportsGame, hide: Boolean)  - A team's score for display: nothing before the game, or when scores are hidden.
+    42   fun networks(g: SportsGame)  - "ESPN, ABC" or empty.
+    45   fun footer(g: SportsGame, now: Long, tz: TimeZone)  - The line under the teams: the day a finished game was played (when not today) and where it is shown, else wher
+    52   fun lum(c: Int)
+    58   fun tint(color: Int, bg: Int)  - A team's feed colour to tint a card edge with, or 0 (use the theme's colour) when it is missing or too dark to
+    65   fun updated(at: Long, now: Long)  - "Updated 3 min ago" for the page's status line.
 
 ## data/SportsLeagues.kt (53 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
      8 class SportsLeague  - The sports leagues the page offers from the feed's ESPN files, in groups.
@@ -1050,7 +1069,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (645 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (647 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1076,36 +1095,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    152   fun signIn()
    166   fun signOut()
    168   fun rows()
-   298   fun subPage()
-   308   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   315   fun addonName(url: String)
-   317   fun provides(a: Addon)
-   328   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   330   fun installAddon(link: String)
-   336   fun addonsRows()
-   363   fun addonRows(url: String)
-   378   fun profileRows()
-   403   fun checkUpdate()
-   414   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   416   fun onCreate(savedInstanceState: Bundle?)
-   426   fun regroup()
-   443   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   453   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   463   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   473   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   482   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   489   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   496   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   501   fun canFocus(v: View)
-   503   fun scrolling(v: View)
-   506   fun mainPage()  - The groups under their small headings.
-   524   fun groupRow(g: Group, i: Int)
-   536   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   569   fun closeSubs()
-   572   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   580   fun view(r: Row, changed: ()
-   642   fun onBackPressed()
-   644   fun onDestroy()
+   300   fun subPage()
+   310   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   317   fun addonName(url: String)
+   319   fun provides(a: Addon)
+   330   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   332   fun installAddon(link: String)
+   338   fun addonsRows()
+   365   fun addonRows(url: String)
+   380   fun profileRows()
+   405   fun checkUpdate()
+   416   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   418   fun onCreate(savedInstanceState: Bundle?)
+   428   fun regroup()
+   445   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   455   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   465   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   475   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   484   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   491   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   498   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   503   fun canFocus(v: View)
+   505   fun scrolling(v: View)
+   508   fun mainPage()  - The groups under their small headings.
+   526   fun groupRow(g: Group, i: Int)
+   538   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   571   fun closeSubs()
+   574   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   582   fun view(r: Row, changed: ()
+   644   fun onBackPressed()
+   646   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1224,36 +1243,36 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (361 lines)
+## ui/Cards.kt (370 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
-    63 class Card  - One tile.
-    82   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
-   135   fun bind(m: CardModel)
-   162 class CardAdapter  - A horizontal strip of cards.
-   174   class H
-   179   fun set(newItems: List<CardModel>)
-   181   fun payloads()
-   184   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   187   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   190   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   195   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   201   fun onBindViewHolder(h: H, position: Int)
-   218   fun getItemCount()
-   222 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   253 class RowsList  - A vertical list of [RowView]s over [rows].
-   264   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   274   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   277   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   293   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   302   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   331   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   333   fun removed(i: Int)
-   337   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   339   fun changed(i: Int)
-   340   fun changedAll()
-   341   fun inserted(i: Int)
+    65 class Card  - One tile.
+    86   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
+   142   fun bind(m: CardModel)
+   170 class CardAdapter  - A horizontal strip of cards.
+   182   class H
+   187   fun set(newItems: List<CardModel>)
+   189   fun payloads()
+   192   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   195   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   198   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   203   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   209   fun onBindViewHolder(h: H, position: Int)
+   226   fun getItemCount()
+   230 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   261 class RowsList  - A vertical list of [RowView]s over [rows].
+   272   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   282   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   285   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   301   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   310   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   339   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   341   fun removed(i: Int)
+   345   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   347   fun changed(i: Int)
+   348   fun changedAll()
+   349   fun inserted(i: Int)
 
 ## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -1448,6 +1467,57 @@ Find a symbol with grep on this file, then read only that file around the line n
     45   fun onDismiss(run: ()
     47   fun focusables(v: View, out: ArrayList<View> = ArrayList()
     52   fun focusFirst(page: View)
+
+## ui/SportsCard.kt (78 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+    20 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+    53   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
+    62   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
+
+## ui/SportsFollowSheet.kt (89 lines) - Picking what the Sports page follows: leagues (in groups), teams (per league), more football leagues (the feed
+    10 object SportsFollowSheet  - Picking what the Sports page follows: leagues (in groups), teams (per league), more football leagues (the feed
+    12   fun show(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String)  - [teamsOf] gives the teams known for a league (the ones seen in its recent games, or the extras' full list); [c
+    31   fun checklist(act: Activity, title: String, note: String?, items: List<Triple<St  - A list of choices that stay open: [items] are (name, line under it, ticked), [toggle] is told which one was pr
+    43   fun fromSettings(act: Activity)  - The Follow menu from Settings: the saved league summaries are read first (off the main thread), so their teams
+    50   fun leagueGroups(act: Activity, mark: ()
+    57   fun leagues(act: Activity, group: String, mark: ()
+    62   fun teamLeagues(act: Activity, teamsOf: (String)
+    72   fun teams(act: Activity, league: String, name: String, all: List<SportsTeam>, ma
+    77   fun moreFootball(act: Activity, index: List<DbLeague>, mark: ()
+
+## ui/SportsGameSheet.kt (81 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
+    18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
+    19   fun titleOf(g: SportsGame)
+    21   fun show(act: Activity, g: SportsGame, table: List<TableRow>)
+    47   fun moments(s: Sheet, g: SportsGame, d: GameDetail)
+    61   fun cell(c: Context, t: String, w: Int, bold: Boolean = false)
+    64   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
+
+## ui/SportsScreen.kt (243 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    26 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    62   fun start()
+    63   fun resume()
+    64   fun pause()
+    65   fun stop()
+    68   fun tick()  - Looks again every 30 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    72   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+    77   fun pass(network: Boolean)  - Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones.
+   100   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   107   fun allGames()
+   109   fun leagueName(key: String)
+   111   fun updatedAt()
+   115   fun drawPills()
+   121   fun teamsOf(league: String)
+   126   fun render(force: Boolean)  - Redraws what is on show.
+   134   fun message(text: String, action: String? = null, run: ()
+   142   fun empty(games: List<SportsGame>)
+   152   fun followNow()
+   154   fun card(g: SportsGame)
+   158   fun firstOpen(l: List<SportsGame>)
+   160   fun home(games: List<SportsGame>)
+   185   fun events(games: List<SportsGame>)
+   212   fun tables()
+   230   fun open(g: SportsGame)
+   232   fun menu(g: SportsGame)
 
 ## ui/TitleMenu.kt (32 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.

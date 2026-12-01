@@ -1,0 +1,70 @@
+package tv.myliststv.launcher.data
+
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when scores are not hidden. Pure functions, so the
+ * rules (a spoiler-free card has no score anywhere) can be tested. [time] writes a clock time the way the box is set to (12 or 24 hour).
+ */
+object SportsFormat {
+    /** Days from [now]'s day to [ms]'s day in [tz]: 0 today, 1 tomorrow, -1 yesterday. */
+    fun dayOffset(ms: Long, now: Long, tz: TimeZone): Int {
+        fun day(t: Long) = Math.floorDiv(t + tz.getOffset(t), 86_400_000L)
+        return (day(ms) - day(now)).toInt()
+    }
+
+    /** "Today", "Tomorrow", "Yesterday", a weekday within a week ("Tue"), or a date ("Dec 12"). */
+    fun dayName(ms: Long, now: Long, tz: TimeZone, locale: Locale = Locale.getDefault()): String = when (val d = dayOffset(ms, now, tz)) {
+        0 -> "Today"; 1 -> "Tomorrow"; -1 -> "Yesterday"
+        else -> SimpleDateFormat(if (d in -6..6) "EEE" else "MMM d", locale).also { it.timeZone = tz }.format(ms)
+    }
+
+    /** When a game starts: "Today 7:00 PM", or just the day ("Tue, Dec 8") when the feed has no time of day. */
+    fun whenText(g: SportsGame, now: Long, tz: TimeZone, time: (Long) -> String, locale: Locale = Locale.getDefault()): String {
+        val day = dayName(g.start, now, tz, locale)
+        return if (g.hasTime) "$day ${time(g.start)}" else SimpleDateFormat("EEE, MMM d", locale).also { it.timeZone = tz }.format(g.start)
+    }
+
+    /** The state line of a card: the start time before it, the clock or period during it, "Final" after it. No score is ever in it. */
+    fun stateText(g: SportsGame, now: Long, tz: TimeZone, time: (Long) -> String): String = when (g.state) {
+        GameState.UPCOMING -> whenText(g, now, tz, time)
+        GameState.LIVE -> if (g.status.isBlank() || g.status.equals("live", true)) "LIVE" else "LIVE · ${g.status}"
+        GameState.FINAL -> g.status.ifBlank { "Final" }
+        GameState.OTHER -> g.status.ifBlank { "Not played" }
+    }
+
+    /** A team's score for display: nothing before the game, or when scores are hidden. */
+    fun score(t: SportsTeam?, g: SportsGame, hide: Boolean): String = if (hide || g.state == GameState.UPCOMING) "" else t?.score.orEmpty()
+
+    /** "ESPN, ABC" or empty. */
+    fun networks(g: SportsGame) = g.networks.take(3).joinToString(", ")
+
+    /** The line under the teams: the day a finished game was played (when not today) and where it is shown, else where it is played. */
+    fun footer(g: SportsGame, now: Long, tz: TimeZone): String {
+        val parts = ArrayList<String>()
+        if ((g.state == GameState.FINAL || g.state == GameState.OTHER) && dayOffset(g.start, now, tz) != 0) parts += dayName(g.start, now, tz)
+        networks(g).takeIf { it.isNotEmpty() }?.let { parts += it }
+        return parts.joinToString(" · ").ifEmpty { g.venue.orEmpty() }
+    }
+
+    private fun lum(c: Int): Double {
+        fun ch(v: Int) = (v / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+        return 0.2126 * ch(c shr 16 and 0xFF) + 0.7152 * ch(c shr 8 and 0xFF) + 0.0722 * ch(c and 0xFF)
+    }
+
+    /** A team's feed colour to tint a card edge with, or 0 (use the theme's colour) when it is missing or too dark to show against [bg]. */
+    fun tint(color: Int, bg: Int): Int {
+        if (color == 0) return 0
+        val a = lum(color) + 0.05; val b = lum(bg) + 0.05
+        return if (maxOf(a, b) / minOf(a, b) >= 3.0) color else 0
+    }
+
+    /** "Updated 3 min ago" for the page's status line. */
+    fun updated(at: Long, now: Long): String {
+        if (at <= 0) return ""
+        val min = ((now - at) / 60_000L).coerceAtLeast(0)
+        return when { min < 1 -> "Updated just now"; min < 60 -> "Updated $min min ago"; min < 1440 -> "Updated ${min / 60} h ago"; else -> "Updated ${min / 1440} days ago" }
+    }
+}
