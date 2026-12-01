@@ -318,7 +318,7 @@ class MainActivity : Activity() {
 
     private fun sideItems(): List<TabText> = tabViews.map { it as TabText }
 
-    private val tabIcons = listOf(R.drawable.ic_home, R.drawable.ic_play, R.drawable.ic_tv, R.drawable.ic_search, R.drawable.ic_bookmark, R.drawable.ic_apps, R.drawable.ic_folder)
+    private val tabIcons = listOf(R.drawable.ic_home, R.drawable.ic_play, R.drawable.ic_tv, R.drawable.ic_live, R.drawable.ic_search, R.drawable.ic_bookmark, R.drawable.ic_apps, R.drawable.ic_folder)
 
     private fun tabView(t: String) = TabText(this).apply {
         text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -351,6 +351,7 @@ class MainActivity : Activity() {
         tabViews.forEachIndexed { idx, v -> v.isSelected = navStyle != 0 && idx == i; if (!v.isFocused) v.setTextColor(if (idx == i) Ui.TEXT else Ui.DIM) }
         refreshRailTint()
         (screen as? SearchScreen)?.stop()
+        (screen as? LiveScreen)?.stop()
         content.removeAllViews()
         screen = null
         showBackdrop(tabs[i] in backdropPages)
@@ -371,6 +372,7 @@ class MainActivity : Activity() {
                     onMeta = ::openMeta, onResume = ::resumeEntry, onApp = ::launch, onAppMenu = ::appMenu, onBackdrop = ::setBackdrop, onFolder = ::openFolder)
                 screen = s; content.addView(s.view); s.start(); keep(s, s.view)
             }
+            "Live TV" -> { val s = LiveScreen(this); screen = s; content.addView(s.view); s.start() }
             "Search" -> { val s = SearchScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start(); keep(s, s.view) }
             "Library" -> { val s = LibraryScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start() }
             "Apps" -> { val s = AppsScreen(this, ::launch, ::appMenu); screen = s; content.addView(s.view); s.start() }
@@ -456,7 +458,7 @@ class MainActivity : Activity() {
     private var seenEpoch = Prefs.epoch
     private var seenLink = Prefs.accountLink
 
-    override fun onPause() { handler.removeCallbacks(clockTick); super.onPause() }
+    override fun onPause() { handler.removeCallbacks(clockTick); (screen as? LiveScreen)?.pause(); super.onPause() }
 
     /** Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; also right after the first load, which onResume cannot do as the pages are not ready yet. */
     private fun syncAccount() {
@@ -472,6 +474,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         if (::clock.isInitialized) { handler.removeCallbacks(clockTick); clockTick.run() }
         super.onResume()
+        (screen as? LiveScreen)?.resume()
         if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent) { recreate(); return }
         // Just signed in or out (in Settings or the setup screens): pull the account now, not at the next five-minute sync.
         if (Prefs.accountLink != seenLink) { seenLink = Prefs.accountLink; lastSync = 0L }
@@ -639,7 +642,7 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onDestroy() { (screen as? SearchScreen)?.stop(); super.onDestroy() }
+    override fun onDestroy() { (screen as? SearchScreen)?.stop(); (screen as? LiveScreen)?.stop(); super.onDestroy() }
 
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_UI_HIDDEN) ImageLoader.trim() }
 }

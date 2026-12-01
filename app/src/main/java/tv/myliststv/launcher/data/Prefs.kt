@@ -181,6 +181,23 @@ object Prefs {
         get() = Secure.unwrap(sp.getString(Profiles.key("accountLink"), "") ?: "").orEmpty()
         set(v) = sp.edit().putString(Profiles.key("accountLink"), Secure.wrap(v)).apply()
 
+    // Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
+    var livePlaylist: String
+        get() = sp.getString(Profiles.key("livePlaylist"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("livePlaylist"), v).apply()
+    var liveEpg: String
+        get() = sp.getString(Profiles.key("liveEpg"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("liveEpg"), v).apply()
+    var liveFavs: String
+        get() = sp.getString(Profiles.key("liveFavs"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("liveFavs"), v).apply()
+    var liveLast: String
+        get() = sp.getString(Profiles.key("liveLast"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("liveLast"), v).apply()
+    var liveGroup: String
+        get() = sp.getString(Profiles.key("liveGroup"), "") ?: ""
+        set(v) = sp.edit().putString(Profiles.key("liveGroup"), v).apply()
+
     /** The My Lists account name of the profile in use, shown as "Signed in as ...". Empty until the account tells us. */
     var accountName: String
         get() = sp.getString(Profiles.key("accountName"), "") ?: ""
