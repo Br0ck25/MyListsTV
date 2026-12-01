@@ -112,6 +112,31 @@ object Http {
         throw IllegalStateException("Too many redirects")
     }
 
+    /**
+     * A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has not changed answers 304 and costs almost
+     * nothing. A changed file is streamed to [to] (through a temporary file, so a failed download keeps the old copy). Returns the status (200 or 304) and the file's ETag.
+     */
+    fun fetchConditional(url: String, etag: String?, to: File): Pair<Int, String?> {
+        var current = url
+        for (hop in 0..5) {
+            val c = URL(current).openConnection() as HttpURLConnection
+            c.connectTimeout = 12_000; c.readTimeout = 30_000; c.instanceFollowRedirects = false
+            c.setRequestProperty("User-Agent", "MyListsTV/0.1")
+            if (!etag.isNullOrEmpty()) c.setRequestProperty("If-None-Match", etag)
+            try {
+                val code = c.responseCode
+                if (code in 300..399 && code != 304) { current = URL(URL(current), c.getHeaderField("Location") ?: throw IllegalStateException("Redirect with no location")).toString(); continue }
+                if (code == 304) return 304 to etag
+                if (code !in 200..299) throw IllegalStateException("HTTP $code")
+                val tmp = File(to.path + ".part")
+                c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                to.delete(); tmp.renameTo(to)
+                return 200 to c.getHeaderField("ETag")
+            } finally { c.disconnect() }
+        }
+        throw IllegalStateException("Too many redirects")
+    }
+
     /** Downloads raw bytes (images). */
     fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000): ByteArray {
         var current = url

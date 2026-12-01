@@ -305,7 +305,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun commands(ip: String)  - The commands to run from a computer, with this box's address filled in.
     62   fun steps(ip: String)  - Each command with a plain sentence on what it does, for the phone page.
 
-## data/Http.kt (159 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
+## data/Http.kt (184 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
     16 object Http  - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
     22   fun init(context: Context)
     29   fun get(url: String, ttlMs: Long, cb: (body: String?, fromCache: Boolean, error:  - Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was olde
@@ -316,12 +316,13 @@ Find a symbol with grep on this file, then read only that file around the line n
     81   fun send(method: String, url: String, body: String?)  - One request with any method.
     94   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
     97   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
-   116   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
-   140   fun file(url: String)
-   142   fun sha1(s: String)
-   145   fun clear()
-   147   fun cacheBytes()
-   149   fun prune(d: File)
+   119   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
+   141   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
+   165   fun file(url: String)
+   167   fun sha1(s: String)
+   170   fun clear()
+   172   fun cacheBytes()
+   174   fun prune(d: File)
 
 ## data/IconPacks.kt (79 lines) - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
     14 object IconPacks  - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
@@ -670,6 +671,59 @@ Find a symbol with grep on this file, then read only that file around the line n
    120   fun dos(path: String)
    123   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
    143   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
+
+## data/SportsData.kt (117 lines) - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
+     9 class SportsSnapshot  - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
+    17 object SportsData  - The sports feed: one third-party public set of JSON files on GitHub (the only place the Sports page ever calls
+    36   fun init(c: Context)
+    37   fun init(d: File)
+    40   fun fileName(id: String)  - A league id with every run of non-letters/digits turned into "_" ("soccer/eng.1" is "soccer_eng_1").
+    41   fun espnUrl(id: String)
+    45   fun cacheFile(id: String)
+    47   fun read(id: String)
+    55   fun write(s: SportsSnapshot)
+    66   fun prune(keep: File? = null)  - Keeps the folder under [CACHE_BUDGET]: the files not touched for longest go first (never [keep]).
+    72   fun cacheBytes()
+    75   fun cached(id: String)  - The summary kept for [id] (from memory or the disk), or null.
+    78   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
+    84   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
+   106   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
+
+## data/SportsParse.kt (318 lines) - Where a game is in its life.
+    11 class GameState  - Where a game is in its life.
+    14 class SportsTeam  - One side of a game.
+    15   fun json()
+    27 class SportsGame  - One game, race, fight card or event, in the small shape the page keeps (the feed's files hold a lot more).
+    32   fun json()
+    46 class EspnResult  - What an ESPN league file gave: the league's own name (when it says one) and its games, merged over the days an
+    49 class TableRow  - A league table row of the football extras.
+    51 class DbResult
+    52 class DbTeam
+    53 class DbLeague
+    54 class Moment
+    55 class StatLine
+    56 class GameDetail
+    62 object SportsParse  - Turns the sports feed's files into [SportsGame]s and the other small models.
+    66   fun JSONObject.str(k: String)  - A text field, empty when it is missing or null (org.json would give the word "null").
+    68   fun JsonReader.str()
+    75   fun JsonReader.num()
+    77   fun JsonReader.bool()
+    83   fun JsonReader.obj(f: (String)  - Calls [f] with each field name of an object (it must read or skip the value); anything that is not an object i
+    88   fun JsonReader.arr(f: ()
+    94   fun iso(s: String?)  - An ISO time such as 2026-12-01T01:15Z (seconds and fractions optional, a zone offset optional and taken as UTC
+   108   fun color(hex: String?)  - A feed colour ("bd1c36", no #) as an opaque ARGB int, or 0.
+   119   fun espn(league: String, reader: Reader)  - One ESPN league file (the outer file with its days, each holding the scoreboard as a second JSON text).
+   142   fun espn(league: String, json: String)
+   145   fun scoreboard(league: String, raw: String, fetched: Long, into: MutableMap<Stri  - One day's scoreboard text.
+   165   fun readStatus(r: JsonReader, e: Ev)
+   183   fun readEvent(r: JsonReader, e: Ev)
+   195   fun readCompetition(r: JsonReader, e: Ev)
+   206   fun readCompetitor(r: JsonReader, c: Comp)
+   232   fun game(league: String, leagueName: String, e: Ev)
+   257   fun index(json: String)
+   268   fun db(leagueId: String, leagueName: String, teams: Map<String, String?>, json:   - One extras league: its matches (about 2 weeks back and 6 ahead) and table.
+   293   fun detail(json: String)  - One played match's key moments and team statistics.
+   305   fun wrestling(json: String)  - The wrestling and boxing cards: dated events (some with no time of day), not scores.
 
 ## data/StreamRank.kt (85 lines) - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
      6 object StreamRank  - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
