@@ -83,7 +83,12 @@ class LiveScreen(private val act: Activity) {
     }
 
     fun pause() { handler.removeCallbacksAndMessages(null); stopPreview() }
-    fun resume() { if (built) { tick(); if (root.findFocus() == null) focusLast() } }
+    /** Back from a full-screen channel: the focus returns to that channel in the guide. (Landing on the tab never takes the focus from it, as the other pages.) */
+    fun resume() { if (built) { tick(); if (cameBack && root.findFocus() == null) focusLast(); cameBack = false } }
+    private var cameBack = false
+
+    /** Down from the tabs: onto what is on now in the channel last watched. False when there is no guide to enter (a phone, or nothing loaded yet). */
+    fun enter(): Boolean { if (!built || phone || body.visibility != View.VISIBLE || list.isEmpty()) return false; focusLast(); return true }
     fun stop() = pause()
 
     private fun tick() {
@@ -99,7 +104,6 @@ class LiveScreen(private val act: Activity) {
         message.addView(Ui.text(act, text, 20f, Ui.TEXT, true).apply { gravity = Gravity.CENTER })
         if (action != null) message.addView(Ui.button(act, action, true) { run?.invoke() }, Ui.wrap().apply { topMargin = Ui.dp(act, 16) })
         message.addView(Ui.button(act, "Playlist settings") { LiveSetup.show(act) { start() } }, Ui.wrap().apply { topMargin = Ui.dp(act, 10) })
-        message.getChildAt(1)?.requestFocus()
     }
 
     private fun showSetup() {
@@ -108,7 +112,6 @@ class LiveScreen(private val act: Activity) {
         message.addView(Ui.text(act, "Add your IPTV playlist (an M3U link, or an Xtream login) and its programme guide to watch live channels here.", 15f, Ui.DIM).apply { gravity = Gravity.CENTER }, Ui.wrap().apply { topMargin = Ui.dp(act, 10) })
         val add = Ui.button(act, "Add a playlist", true) { LiveSetup.show(act) { start() } }
         message.addView(add, Ui.wrap().apply { topMargin = Ui.dp(act, 18) })
-        add.requestFocus()
     }
 
     private fun ready() {
@@ -187,7 +190,6 @@ class LiveScreen(private val act: Activity) {
         scrollPx = 0
         if (phone) phoneList.adapter?.notifyDataSetChanged() else { guide.adapter?.notifyDataSetChanged(); applyScroll(); guide.scrollToPosition(0) }
         if (list.isEmpty()) { infoTitle.text = if (g == LiveTv.FAVOURITES) "No favorites yet. Hold OK on a channel to add it." else ""; return }
-        if (!user) guide.post { focusLast() } else guide.post { guideRow(0)?.focusNow() }
     }
 
     private fun refreshGuide() { if (phone) phoneList.adapter?.notifyDataSetChanged() else { guide.adapter?.notifyDataSetChanged(); nowLine.invalidate(); timeHeader.invalidate() } }
@@ -206,7 +208,7 @@ class LiveScreen(private val act: Activity) {
     private fun play(ch: LiveTv.Channel) {
         stopPreview()
         LiveTv.queue = list
-        Prefs.liveLast = ch.key
+        Prefs.liveLast = ch.key; cameBack = true
         act.startActivity(Intent(act, LivePlayerActivity::class.java).putExtra("key", ch.key))
     }
 
