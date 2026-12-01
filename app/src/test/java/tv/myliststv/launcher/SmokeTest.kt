@@ -84,6 +84,7 @@ class SmokeTest {
     }
 
     @Test fun everyTabBuilds() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("+w960dp-h540dp-land")   // a TV; upright phones have no Apps page
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(3000)
         val tabs = views(a.window.decorView).filterIsInstance<android.widget.TextView>().filter { it.text.toString() in listOf("Movies", "Series", "Library", "Apps") }
