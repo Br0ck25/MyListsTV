@@ -56,7 +56,7 @@ class BrowseScreen(
 
     init {
         val root = Ui.vbox(c)
-        val hero = Ui.vbox(c).apply { setPadding(Ui.dp(c, 48), Ui.dp(c, 10), Ui.dp(c, 420), Ui.dp(c, 6)) }
+        val hero = Ui.vbox(c).apply { setPadding(Ui.dp(c, if (Phone.portrait(c)) 16 else 48), Ui.dp(c, 10), Ui.dp(c, if (Phone.portrait(c)) 16 else 420), Ui.dp(c, 6)) }
         hero.addView(heroTitle); hero.addView(heroMeta); hero.addView(heroDesc)
         (heroMeta.layoutParams as? LinearLayout.LayoutParams)
         root.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 128)))
