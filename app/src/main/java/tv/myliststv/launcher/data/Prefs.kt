@@ -100,7 +100,13 @@ object Prefs {
     /** The top-bar pages in the owner's order, and the ones hidden (see Pages). */
     var pageOrder: List<String> get() = strings("pageOrder"); set(v) = putStrings("pageOrder", v)
     var pageHidden: List<String> get() = strings("pageHidden"); set(v) = putStrings("pageHidden", v)
-    fun pages(): List<String> = Pages.visible(Pages.all, pageOrder, pageHidden)
+    /** The pages that start off ([Pages.offByDefault]) and the owner switched on. */
+    var pageShown: List<String> get() = strings("pageShown"); set(v) = putStrings("pageShown", v)
+    /** Every page the owner has hidden, counting the ones that start off and were never switched on. */
+    fun pagesOff(): List<String> = pageHidden + Pages.offByDefault.filter { it !in pageShown && it !in pageHidden }
+    /** Saves the Arrange pages screen: [hidden] is what it shows as off. */
+    fun savePages(order: List<String>, hidden: List<String>) { pageOrder = order; pageHidden = hidden.filter { it !in Pages.offByDefault }; pageShown = Pages.offByDefault.filter { it !in hidden } }
+    fun pages(): List<String> = Pages.visible(Pages.all, pageOrder, pagesOff())
 
     var appHidden: List<String> get() = strings("appHidden"); set(v) = putStrings("appHidden", v)
 
@@ -195,6 +201,17 @@ object Prefs {
     var liveEpgs: String
         get() = sp.getString(Profiles.key("liveEpgs"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveEpgs"), v).apply()
+    // Sports (per profile; nothing here is secret): the leagues that are on (the region's usual ones until the viewer chooses), followed teams
+    // ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
+    var sportsLeagues: List<String>
+        get() = if (sp.getBoolean(Profiles.key("sportsChosen"), false)) strings(Profiles.key("sportsLeagues")) else SportsLeagues.defaults(java.util.Locale.getDefault().country)
+        set(v) { putStrings(Profiles.key("sportsLeagues"), v); sp.edit().putBoolean(Profiles.key("sportsChosen"), true).apply() }
+    var sportsTeams: List<String> get() = strings(Profiles.key("sportsTeams")); set(v) = putStrings(Profiles.key("sportsTeams"), v)
+    var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
+    var hideScores: Boolean
+        get() = sp.getBoolean(Profiles.key("hideScores"), false)
+        set(v) { sp.edit().putBoolean(Profiles.key("hideScores"), v).apply(); epoch++ }
+
     /** Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such as removing the last playlist is sent too. */
     var liveTouched: Boolean
         get() = sp.getBoolean(Profiles.key("liveTouched"), false)

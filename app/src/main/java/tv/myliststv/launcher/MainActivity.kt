@@ -318,7 +318,7 @@ class MainActivity : Activity() {
 
     private fun sideItems(): List<TabText> = tabViews.map { it as TabText }
 
-    private val tabIcons = listOf(R.drawable.ic_home, R.drawable.ic_play, R.drawable.ic_tv, R.drawable.ic_live, R.drawable.ic_search, R.drawable.ic_bookmark, R.drawable.ic_apps, R.drawable.ic_folder)
+    private val tabIcons = listOf(R.drawable.ic_home, R.drawable.ic_play, R.drawable.ic_tv, R.drawable.ic_live, R.drawable.ic_sports, R.drawable.ic_search, R.drawable.ic_bookmark, R.drawable.ic_apps, R.drawable.ic_folder)
 
     private fun tabView(t: String) = TabText(this).apply {
         text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD

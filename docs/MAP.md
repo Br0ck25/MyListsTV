@@ -426,10 +426,10 @@ Find a symbol with grep on this file, then read only that file around the line n
     74 class Addon  - One installed addon.
     85 class StreamItem  - One playable stream option from an addon.
 
-## data/Pages.kt (16 lines) - Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest.
+## data/Pages.kt (19 lines) - Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest.
      4 object Pages  - Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest.
-     9   fun visible(all: List<String>, order: List<String>, hidden: List<String>)  - Pages named in [order] come first, in that order; any page it does not name (a new one) follows in the standar
-    15   fun signature(pages: List<String>)  - What changed the bar, so it is rebuilt only then.
+    12   fun visible(all: List<String>, order: List<String>, hidden: List<String>)  - Pages named in [order] come first, in that order; any page it does not name (a new one) follows in the standar
+    18   fun signature(pages: List<String>)  - What changed the bar, so it is rebuilt only then.
 
 ## data/Pairing.kt (107 lines) - Sign in with a code.
     12 object Pairing  - Sign in with a code.
@@ -504,7 +504,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (263 lines) - All user settings in one place.
+## data/Prefs.kt (280 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -532,48 +532,55 @@ Find a symbol with grep on this file, then read only that file around the line n
     99   var appOrder
    101   var pageOrder  - The top-bar pages in the owner's order, and the ones hidden (see Pages).
    102   var pageHidden
-   103   fun pages()
-   105   var appHidden
-   108   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
-   111   val appNames  - The names the owner gave apps, by package.
-   113   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
-   118   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
-   121   var navStyle  - Where the pages (Home, Movies...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until
-   126   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
-   131   var buttonMap  - Remote button rules, see ButtonMap.
-   135   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
-   139   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
-   142   var buttonMapOff
-   147   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
-   150   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
-   158   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
-   161   var showAiring
-   166   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
-   170   var showContinue
-   175   var backupCode  - Recovery code for this box's online backup.
-   180   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
-   185   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
-   188   var liveEpg
-   192   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
-   195   var liveEpgs
-   199   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   202   var liveFavs
-   205   var liveLast
-   208   var liveGroup
-   213   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   218   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   220   var lastBackup
-   225   fun forget(id: String)  - Forgets what a removed profile kept here.
-   228   fun export()  - Settings as JSON for a backup.
-   230   fun import(o: org.json.JSONObject)
-   237   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   240   var askedNotes
-   244   var setupDone
-   248   var advanced
-   252   fun isLowRamBox()
-   257   fun lite()
-   260   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   262   fun memoryCacheBytes()
+   104   var pageShown  - The pages that start off ([Pages.offByDefault]) and the owner switched on.
+   106   fun pagesOff()  - Every page the owner has hidden, counting the ones that start off and were never switched on.
+   108   fun savePages(order: List<String>, hidden: List<String>)  - Saves the Arrange pages screen: [hidden] is what it shows as off.
+   109   fun pages()
+   111   var appHidden
+   114   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
+   117   val appNames  - The names the owner gave apps, by package.
+   119   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
+   124   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
+   127   var navStyle  - Where the pages (Home, Movies...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until
+   132   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
+   137   var buttonMap  - Remote button rules, see ButtonMap.
+   141   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
+   145   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
+   148   var buttonMapOff
+   153   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
+   156   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
+   164   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
+   167   var showAiring
+   172   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
+   176   var showContinue
+   181   var backupCode  - Recovery code for this box's online backup.
+   186   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
+   191   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
+   194   var liveEpg
+   198   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
+   201   var liveEpgs
+   206   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
+   209   var sportsTeams
+   210   var sportsRemind
+   211   var hideScores
+   216   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   219   var liveFavs
+   222   var liveLast
+   225   var liveGroup
+   230   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   235   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   237   var lastBackup
+   242   fun forget(id: String)  - Forgets what a removed profile kept here.
+   245   fun export()  - Settings as JSON for a backup.
+   247   fun import(o: org.json.JSONObject)
+   254   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   257   var askedNotes
+   261   var setupDone
+   265   var advanced
+   269   fun isLowRamBox()
+   274   fun lite()
+   277   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   279   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -688,6 +695,30 @@ Find a symbol with grep on this file, then read only that file around the line n
     78   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
     84   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
    106   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
+
+## data/SportsFollow.kt (45 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
+     7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
+     8   class Team
+    10   fun leagues()
+    11   fun isOn(league: String)
+    12   fun setOn(league: String, on: Boolean)
+    14   fun teams()
+    15   fun isTeam(league: String, id: String)
+    18   fun toggleTeam(league: String, id: String, name: String)  - Follows the team, or stops following it.
+    26   fun involves(g: SportsGame)  - Does this game have a team the profile follows?
+    29   fun toLoad()  - The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MA
+    32   fun mine(all: Collection<SportsGame>)  - Games to show for the profile's leagues and teams.
+    36   class Reminder
+    38   fun reminders()
+    39   fun hasReminder(gameId: String)
+    40   fun toggleReminder(g: SportsGame, title: String)
+
+## data/SportsLeagues.kt (53 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
+     8 class SportsLeague  - The sports leagues the page offers from the feed's ESPN files, in groups.
+    10 object SportsLeagues
+    43   fun find(key: String)
+    45   fun isEspn(key: String)
+    48   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
 
 ## data/SportsParse.kt (318 lines) - Where a game is in its life.
     11 class GameState  - Where a game is in its life.
@@ -1502,6 +1533,7 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/drawable/ic_settings.xml
   res/drawable/ic_source.xml
   res/drawable/ic_speed.xml
+  res/drawable/ic_sports.xml
   res/drawable/ic_trailer.xml
   res/drawable/ic_tv.xml
   res/drawable/ic_wrench.xml
