@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.app.Activity
-import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -30,7 +29,7 @@ object Phone {
     fun edgeToEdge(a: Activity) {
         val w = a.window
         WindowCompat.setDecorFitsSystemWindows(w, false)
-        w.statusBarColor = Color.TRANSPARENT; w.navigationBarColor = Color.TRANSPARENT
+        w.statusBarColor = Ui.CLEAR; w.navigationBarColor = Ui.CLEAR
         if (android.os.Build.VERSION.SDK_INT >= 29) w.isNavigationBarContrastEnforced = false
         if (android.os.Build.VERSION.SDK_INT >= 28) w.attributes = w.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
     }

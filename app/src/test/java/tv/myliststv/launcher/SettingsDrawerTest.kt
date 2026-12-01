@@ -38,7 +38,8 @@ class SettingsDrawerTest {
         return (f.get(a) as List<*>).map { g -> g!!.javaClass.getDeclaredField("name").apply { isAccessible = true }.get(g) as String }
     }
 
-    private fun start() = Robolectric.buildActivity(SettingsActivity::class.java).setup().get().also { idle() }
+    /** These pages are the TV's: on a phone Remote & Buttons, Inputs and Android settings are left out. */
+    private fun start(): SettingsActivity { org.robolectric.RuntimeEnvironment.setQualifiers("+television"); return Robolectric.buildActivity(SettingsActivity::class.java).setup().get().also { idle() } }
 
     @Test fun everyGroupIsListedAndThereIsNoAppsPage() {
         val a = start()

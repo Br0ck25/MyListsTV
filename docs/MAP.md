@@ -1084,16 +1084,16 @@ Find a symbol with grep on this file, then read only that file around the line n
    186   fun confirm(act: Activity, title: String, message: String, confirmText: String,   - A yes or no.
    197   fun pickAction(act: Activity, key: Int, press: String, current: String?, done: (  - The jobs a press can do, in groups.
 
-## ui/Phone.kt (78 lines) - A phone held upright.
-    22 object Phone  - A phone held upright.
-    23   fun portrait(c: Context)
-    26   fun isPhone(c: Context)  - A phone or tablet, as opposed to a TV box: no TV user interface and no Leanback feature.
-    30   fun edgeToEdge(a: Activity)  - The page draws behind the status bar at the top and the navigation bar at the bottom (see [fitBars] for keepin
-    42   fun fitBars(root: View, top: List<View>, bottom: List<View>, also: ((Int, Int)  - Keeps controls clear of the bars the page now draws behind: [top] views get the status bar's height added to t
-    56   fun immersive(a: Activity)  - The player: the picture takes the whole screen and both bars hide (a swipe from the edge brings them back for 
-    63   fun edge(c: Context, v: Int)  - A side margin: [v] design units, but only 16 on an upright phone so everything lines up with the page's own ti
-    66   fun bar(c: Context)  - The bar along the bottom edge that holds the pages.
-    71   fun styleTab(c: Context, v: TextView, icon: Int)  - A page button of that bar: its picture over its name, all of them the same width.
+## ui/Phone.kt (77 lines) - A phone held upright.
+    21 object Phone  - A phone held upright.
+    22   fun portrait(c: Context)
+    25   fun isPhone(c: Context)  - A phone or tablet, as opposed to a TV box: no TV user interface and no Leanback feature.
+    29   fun edgeToEdge(a: Activity)  - The page draws behind the status bar at the top and the navigation bar at the bottom (see [fitBars] for keepin
+    41   fun fitBars(root: View, top: List<View>, bottom: List<View>, also: ((Int, Int)  - Keeps controls clear of the bars the page now draws behind: [top] views get the status bar's height added to t
+    55   fun immersive(a: Activity)  - The player: the picture takes the whole screen and both bars hide (a swipe from the edge brings them back for 
+    62   fun edge(c: Context, v: Int)  - A side margin: [v] design units, but only 16 on an upright phone so everything lines up with the page's own ti
+    65   fun bar(c: Context)  - The bar along the bottom edge that holds the pages.
+    70   fun styleTab(c: Context, v: TextView, icon: Int)  - A page button of that bar: its picture over its name, all of them the same width.
 
 ## ui/PhonePicture.kt (28 lines) - For a TV with no file chooser: the phone opens a page on the TV's address (shown as a code), picks a picture, 
     11 object PhonePicture  - For a TV with no file chooser: the phone opens a page on the TV's address (shown as a code), picks a picture, 
