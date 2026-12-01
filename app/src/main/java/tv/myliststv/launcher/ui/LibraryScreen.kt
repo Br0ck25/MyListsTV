@@ -43,6 +43,6 @@ class LibraryScreen(private val act: Activity, private val onMeta: (Meta) -> Uni
         empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         pills.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
         val models = items.map { if (wide) CardModel(it.name, it.background ?: it.poster, null, payload = it, done = Watched.titleDone(it)) else CardModel(it.name, it.poster, payload = it, done = Watched.titleDone(it)) }
-        grid.adapter = CardAdapter(if (wide) CardKind.WIDE else CardKind.POSTER, models, Prefs.lite(), { m -> (m.payload as? Meta)?.let { onBackdrop(it.background ?: it.poster) } }, { m -> (m.payload as? Meta)?.let(onMeta) }, null, null) { show() }
+        grid.adapter = CardGrid.fit(CardAdapter(if (wide) CardKind.WIDE else CardKind.POSTER, models, Prefs.lite(), { m -> (m.payload as? Meta)?.let { onBackdrop(it.background ?: it.poster) } }, { m -> (m.payload as? Meta)?.let(onMeta) }, null, null) { show() }, act, 118)
     }
 }

@@ -60,7 +60,7 @@ data class RowModel(
 }
 
 /** One tile. Posters and wide cards load their image at tile size only. */
-class Card(c: Context, private val kind: CardKind) : FrameLayout(c) {
+class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(c) {
     val img = ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     val label = Ui.text(c, "", 13f, Ui.TEXT, true, 3)
     val subLabel = Ui.text(c, "", 11f, Ui.TEXT2, false, 1)
@@ -94,8 +94,9 @@ class Card(c: Context, private val kind: CardKind) : FrameLayout(c) {
     init {
         // App tiles are the same size as wide cards; the size setting scales all of them together.
         val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; else -> 208 to 117 }
-        val w = (Ui.dp(c, bw) * Prefs.cardScale).toInt()
-        val h = (Ui.dp(c, bh) * Prefs.cardScale).toInt()
+        // [fitW] is a card width a grid worked out to fill its width evenly (an upright phone); it replaces the card size setting.
+        val w = if (fitW > 0) fitW else (Ui.dp(c, bw) * Prefs.cardScale).toInt()
+        val h = if (fitW > 0) fitW * bh / bw else (Ui.dp(c, bh) * Prefs.cardScale).toInt()
         wPx = w; hPx = h
         // The two corner badges share the top edge; bind() fits them side by side whatever the card size.
         badge.maxWidth = w; badgeEnd.maxWidth = w
@@ -172,6 +173,9 @@ class CardAdapter(
 
     class H(val card: Card) : RecyclerView.ViewHolder(card)
 
+    /** A width in pixels for every card (a grid on an upright phone), or 0 for the size the card size setting gives. Set before the cards are made. */
+    var fitW = 0
+
     fun set(newItems: List<CardModel>) { items = newItems; notifyDataSetChanged() }
 
     fun payloads(): List<Any?> = items.map { it.payload }
@@ -189,7 +193,7 @@ class CardAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): H {
-        val card = Card(parent.context, kind)
+        val card = Card(parent.context, kind, fitW)
         Ui.focusScale(card, lite)
         return H(card)
     }
@@ -200,7 +204,8 @@ class CardAdapter(
         h.card.setOnClickListener { onClick(m) }
         h.card.setOnLongClickListener {
             val meta = m.payload as? Meta
-            if (meta != null) { TitleMenu.show(h.card.context as android.app.Activity, meta, { onClick(m) }) { m.done = Watched.titleDone(meta); onTitleChanged?.invoke() ?: notifyItemChanged(h.bindingAdapterPosition) }; true }
+            if (m.airing && onLong != null) { onLong.invoke(m); true }   // an Airing Next card has its own menu (it can take the show off the row)
+            else if (meta != null) { TitleMenu.show(h.card.context as android.app.Activity, meta, { onClick(m) }) { m.done = Watched.titleDone(meta); onTitleChanged?.invoke() ?: notifyItemChanged(h.bindingAdapterPosition) }; true }
             else { onLong?.invoke(m); onLong != null }
         }
         h.card.setOnFocusChangeListener { v, f ->

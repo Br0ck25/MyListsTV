@@ -42,6 +42,21 @@ object Pairing {
         Http.post { cb(s, why) }
     }
 
+    /**
+     * Signs in with the account's username and key (or password) instead of a phone: the same claim the website's Link page makes for [userCode].
+     * [cb] gets null when it worked (the poll then returns the link), else a short reason. The key is sent once, to My Lists, and never kept.
+     */
+    fun claim(userCode: String, username: String, key: String, cb: (String?) -> Unit) = Http.background {
+        val err = try {
+            val body = JSONObject().put("userCode", userCode).put("creatorName", username.trim()).put("creatorKey", key).toString()
+            val (status, text) = Http.send("POST", "$ORIGIN/api/nuvio-tv/device/claim", body)
+            val o = try { JSONObject(text) } catch (_: Exception) { null }
+            if (o?.optBoolean("ok") == true) null
+            else o?.optString("error")?.ifEmpty { null } ?: reason(status)
+        } catch (_: Exception) { "Could not reach My Lists. Check your network." }
+        Http.post { cb(err) }
+    }
+
     fun reason(status: Int) = if (status in 300..399) "mylistsaddon.com answered with a redirect (HTTP $status) instead of the sign-in service. The site's address may be set up wrongly; check its Cloudflare rules."
         else "My Lists answered with an error (HTTP $status). Try again in a moment."
 
