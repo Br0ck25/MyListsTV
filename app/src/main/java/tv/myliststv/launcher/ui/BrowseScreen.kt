@@ -51,6 +51,8 @@ class BrowseScreen(
         }
     })
     val view: View
+    /** The title, details and story of the highlighted card. An upright phone has no highlight, so it shows only the messages that tell what to do next. */
+    private val heroBox: View
 
     private companion object { const val MAX_LISTS = 40 }
 
@@ -60,6 +62,8 @@ class BrowseScreen(
         hero.addView(heroTitle); hero.addView(heroMeta); hero.addView(heroDesc)
         (heroMeta.layoutParams as? LinearLayout.LayoutParams)
         root.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 128)))
+        heroBox = hero
+        if (Phone.portrait(c)) hero.visibility = View.GONE
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         view = root
     }
@@ -73,12 +77,12 @@ class BrowseScreen(
             else Catalogs.browseRows(type, MAX_LISTS)
         if (defs.isEmpty() && Catalogs.enabled().isEmpty()) {
             heroTitle.text = "No catalog addon is on"
-            heroDesc.text = "Turn one on in Settings, then Addons."
+            heroDesc.text = "Turn one on in Settings, then Addons."; heroBox.visibility = View.VISIBLE
         }
         if (withContinue && StreamResolver.providers("movie", "tt0000001").isEmpty()) {
             heroTitle.text = "Welcome to My Lists TV"
             heroMeta.text = "One more step before you can play"
-            heroDesc.text = "Install a stream addon in Settings, then Addons. You can paste its link from your phone."
+            heroDesc.text = "Install a stream addon in Settings, then Addons. You can paste its link from your phone."; heroBox.visibility = View.VISIBLE
         }
         for ((addon, cat) in defs) {
             val title = Catalogs.rowTitle(type, cat)
@@ -246,6 +250,7 @@ class BrowseScreen(
     private var heroId: String? = null
 
     private fun hero(m: CardModel) {
+        if (Phone.portrait(c)) return
         when (val p = m.payload) {
             is Meta -> {
                 onBackdrop(p.background ?: p.poster)

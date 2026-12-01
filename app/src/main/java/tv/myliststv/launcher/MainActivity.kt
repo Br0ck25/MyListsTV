@@ -166,7 +166,14 @@ class MainActivity : Activity() {
     }
 
     private fun showBackdrop(on: Boolean) {
-        if (upright) { bg.visibility = View.GONE; tint.visibility = View.GONE; scrims.forEach { it.visibility = View.GONE }; return }
+        if (upright) {   // nothing is highlighted on a touch screen: black, or the wallpaper the owner picked
+            val wall = Pictures.wallpaperFile(this).exists()
+            val v = if (wall) View.VISIBLE else View.GONE
+            bg.visibility = v; tint.visibility = v; scrims.forEach { it.visibility = View.GONE }
+            if (wall && bg.drawable == null) idleBackdrop()
+            tint.background = if (wall) android.graphics.drawable.ColorDrawable(Ui.SCRIM_SLATE) else null   // dimmed, so the text on top stays readable
+            return
+        }
         val wall = Pictures.wallpaperFile(this).exists()
         val v = if (on || wall) View.VISIBLE else View.GONE
         bg.visibility = v; tint.visibility = v; scrims.forEach { it.visibility = v }
@@ -234,7 +241,7 @@ class MainActivity : Activity() {
         if (upright) bellBtn.visibility = View.GONE
         topBar.addView(bellBtn, LinearLayout.LayoutParams(icon, icon));  topBar.addView(settingsBtn, LinearLayout.LayoutParams(icon, icon))
         clock = Ui.text(this, "", 16f, Ui.TEXT2, true).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(this@MainActivity, 14), 0, 0, 0) }
-        topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
+        if (!upright) topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
         updateProfile()
         root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)); content.setPadding(0, Ui.dp(this, 52), 0, Ui.dp(this, 52)) }
