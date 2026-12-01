@@ -151,6 +151,7 @@ class MainActivity : Activity() {
 
     /** Shows [url] behind the screen after the focus has rested for a moment, so scrolling fast does not load every picture. A null leaves the current one. */
     private fun setBackdrop(url: String?) {
+        if (upright) return   // nothing is highlighted on a touch screen: the pages stay black
         if (url == "") { if (Pictures.wallpaperFile(this).exists()) idleBackdrop(); return }    // "" means no title: show the wallpaper
         if (url == null || url == backdropUrl) return
         backdropJob?.let { handler.removeCallbacks(it) }
@@ -165,6 +166,7 @@ class MainActivity : Activity() {
     }
 
     private fun showBackdrop(on: Boolean) {
+        if (upright) { bg.visibility = View.GONE; tint.visibility = View.GONE; scrims.forEach { it.visibility = View.GONE }; return }
         val wall = Pictures.wallpaperFile(this).exists()
         val v = if (on || wall) View.VISIBLE else View.GONE
         bg.visibility = v; tint.visibility = v; scrims.forEach { it.visibility = v }
