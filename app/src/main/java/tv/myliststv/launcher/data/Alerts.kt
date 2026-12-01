@@ -10,6 +10,9 @@ import tv.myliststv.launcher.App
  * last one it saw. The first look only notes where each show is, so adding a show never fires a pile of alerts.
  */
 object Alerts {
+    /** Heard when a check finds a new episode: a phone posts it as a notification (see EpisodeNotifier). */
+    var onNew: ((Item) -> Unit)? = null
+
     data class Item(val id: String, val metaId: String, val type: String, val title: String, val text: String)
 
     private fun sp() = App.instance.getSharedPreferences("alerts_${Profiles.activeId}", android.content.Context.MODE_PRIVATE)
@@ -66,7 +69,7 @@ object Alerts {
                 val newest = newestAired(m?.videos ?: return@meta)
                 val key = "seen_${show.id}"; val seen = sp().getInt(key, 0)
                 if (newest > seen) sp().edit().putInt(key, newest).apply()
-                compare(show, seen, newest)?.let { a -> if (all().none { it.id == a.id }) { write(listOf(a) + all()); done() } }
+                compare(show, seen, newest)?.let { a -> if (all().none { it.id == a.id }) { write(listOf(a) + all()); onNew?.invoke(a); done() } }
             }
         }
     }
