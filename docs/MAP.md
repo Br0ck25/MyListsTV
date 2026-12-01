@@ -380,7 +380,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
-## data/LiveTv.kt (276 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+## data/LiveTv.kt (283 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     16   class Channel
     17   class Programme
@@ -397,21 +397,22 @@ Find a symbol with grep on this file, then read only that file around the line n
     63   fun playlists()
     74   fun encode(l: List<Source>)
     76   fun savePlaylists(l: List<Source>)
-    79   fun epgs()  - The programme guide links the owner added (a playlist's own header link is used as well, without being listed)
-    84   fun saveEpgs(l: List<String>)
-    87   fun xtream(server: String, user: String, pass: String)  - An Xtream Codes login ([server] such as http://host:port) adds the playlist and guide links the provider serve
-    95   fun reset()  - Forget what was downloaded, so the next load fetches everything again.
-    97   fun clear()
-   101   fun fileFor(dir: File, prefix: String, url: String, ext: String)
-   108   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
-   154   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
-   168 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
-   172   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
-   177   fun parse(text: String)
-   204 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
-   205   fun norm(s: String)
-   207   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
-   261   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+    79   fun restore(playlists: List<Source>, epgs: List<String>)  - The account's lists arrived (see [SetupSync]): they become this profile's, without being sent straight back.
+    86   fun epgs()  - The programme guide links the owner added (a playlist's own header link is used as well, without being listed)
+    91   fun saveEpgs(l: List<String>)
+    94   fun xtream(server: String, user: String, pass: String)  - An Xtream Codes login ([server] such as http://host:port) adds the playlist and guide links the provider serve
+   102   fun reset()  - Forget what was downloaded, so the next load fetches everything again.
+   104   fun clear()
+   108   fun fileFor(dir: File, prefix: String, url: String, ext: String)
+   115   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
+   161   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   175 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   179   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
+   184   fun parse(text: String)
+   211 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   212   fun norm(s: String)
+   214   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   268   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
 
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
@@ -502,7 +503,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (259 lines) - All user settings in one place.
+## data/Prefs.kt (263 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -554,23 +555,24 @@ Find a symbol with grep on this file, then read only that file around the line n
    188   var liveEpg
    192   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
    195   var liveEpgs
-   198   var liveFavs
-   201   var liveLast
-   204   var liveGroup
-   209   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   214   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   216   var lastBackup
-   221   fun forget(id: String)  - Forgets what a removed profile kept here.
-   224   fun export()  - Settings as JSON for a backup.
-   226   fun import(o: org.json.JSONObject)
-   233   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   236   var askedNotes
-   240   var setupDone
-   244   var advanced
-   248   fun isLowRamBox()
-   253   fun lite()
-   256   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   258   fun memoryCacheBytes()
+   199   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   202   var liveFavs
+   205   var liveLast
+   208   var liveGroup
+   213   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   218   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   220   var lastBackup
+   225   fun forget(id: String)  - Forgets what a removed profile kept here.
+   228   fun export()  - Settings as JSON for a backup.
+   230   fun import(o: org.json.JSONObject)
+   237   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   240   var askedNotes
+   244   var setupDone
+   248   var advanced
+   252   fun isLowRamBox()
+   257   fun lite()
+   260   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   262   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -623,16 +625,17 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun at(segs: List<Seg>, posMs: Long)  - The segment [posMs] is inside, if any.
     33   fun load(videoId: String, cb: (List<Seg>)  - Cached for a week: these times almost never change.
 
-## data/SetupSync.kt (65 lines) - Keeps a signed-in profile's stream addons on its account, so a new TV only needs the sign-in.
-    12 object SetupSync  - Keeps a signed-in profile's stream addons on its account, so a new TV only needs the sign-in.
+## data/SetupSync.kt (85 lines) - Keeps a signed-in profile's stream addons and Live TV playlists and guides on its account, so a new TV only ne
+    12 object SetupSync  - Keeps a signed-in profile's stream addons and Live TV playlists and guides on its account, so a new TV only ne
     17   fun sp()
     18   fun on()
     19   fun post(o: JSONObject)
     20   fun isShared(url: String)
     23   fun changed()  - Called when the addon list changes by the viewer's own doing.
-    26   fun payload()  - What is sent: the profile's own addons (not the account link or the default).
-    29   fun push()
-    43   fun pull(changed: ()  - Brings the account's lists in.
+    29   fun payload()  - What is sent: the profile's own addons (not the account link or the default), and its Live TV playlists and gu
+    33   fun liveJson()
+    37   fun push()
+    51   fun pull(changed: ()  - Brings the account's lists in.
 
 ## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
     17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
@@ -820,28 +823,35 @@ Find a symbol with grep on this file, then read only that file around the line n
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (309 lines) - A live channel full screen.
-    37 class LivePlayerActivity  - A live channel full screen.
-    62   fun onCreate(savedInstanceState: Bundle?)
-    75   fun buildUi()
-   144   fun buildPlayer()
-   165   fun setStatus(t: String?)
-   169   fun tune(i: Int)
-   180   fun step(by: Int)
-   182   fun toggleFavourite()
-   193   fun showBanner()
-   204   fun toggleBanner()
-   208   fun openPanel()
-   215   fun closePanel()
-   239   fun dispatchKeyEvent(e: KeyEvent)
-   261   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   267   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   280   fun onUserLeaveHint()
-   286   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   292   fun onWindowFocusChanged(hasFocus: Boolean)
-   297   fun onStop()
-   302   fun onStart()
-   304   fun onDestroy()
+## screens/LivePlayerActivity.kt (400 lines) - A live channel full screen.
+    40 class LivePlayerActivity  - A live channel full screen.
+    74   fun onCreate(savedInstanceState: Bundle?)
+    87   fun buildUi()
+   161   fun buildPlayer()
+   182   fun setStatus(t: String?)
+   186   fun tune(i: Int)
+   197   fun step(by: Int)
+   199   fun toggleFavourite()
+   211   fun behind()  - How far behind live, in ms.
+   216   fun togglePause()
+   223   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   240   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   255   fun updateShift()
+   264   fun clock(ms: Long)
+   266   fun showBanner()
+   279   fun toggleBanner()
+   283   fun openPanel()
+   290   fun closePanel()
+   313   fun menu()  - Holding OK: what the remote has no buttons for.
+   324   fun dispatchKeyEvent(e: KeyEvent)
+   352   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   358   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   371   fun onUserLeaveHint()
+   377   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   383   fun onWindowFocusChanged(hasFocus: Boolean)
+   388   fun onStop()
+   393   fun onStart()
+   395   fun onDestroy()
 
 ## screens/PlayerActivity.kt (1104 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
@@ -1190,30 +1200,30 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun start()
     40   fun show()
 
-## ui/LiveScreen.kt (411 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+## ui/LiveScreen.kt (418 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
     32 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
-    79   fun start()
-    85   fun pause()
-    87   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
-    91   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
-    92   fun stop()
-    94   fun tick()
-   102   fun showMessage(text: String, action: String?, run: (()
-   109   fun showSetup()
-   117   fun ready()
-   128   fun build()
-   170   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
-   181   fun pick(g: String, user: Boolean)
-   195   fun refreshGuide()
-   197   fun focusLast()
-   204   fun guideRow(i: Int)
-   208   fun play(ch: LiveTv.Channel)
-   215   fun menu(ch: LiveTv.Channel)
-   228   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
-   263   fun stopPreview()
-   271   fun scrollTo(px: Int)
-   277   fun applyScroll()
-   282   fun xOf(t: Long)
+    81   fun start()
+    92   fun pause()
+    94   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
+    98   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
+    99   fun stop()
+   101   fun tick()
+   109   fun showMessage(text: String, action: String?, run: (()
+   116   fun showSetup()
+   124   fun ready()
+   135   fun build()
+   177   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
+   188   fun pick(g: String, user: Boolean)
+   202   fun refreshGuide()
+   204   fun focusLast()
+   211   fun guideRow(i: Int)
+   215   fun play(ch: LiveTv.Channel)
+   222   fun menu(ch: LiveTv.Channel)
+   235   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
+   270   fun stopPreview()
+   278   fun scrollTo(px: Int)
+   284   fun applyScroll()
+   289   fun xOf(t: Long)
 
 ## ui/LiveSetup.kt (108 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
     11 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
@@ -1263,19 +1273,20 @@ Find a symbol with grep on this file, then read only that file around the line n
 ## ui/PlaySession.kt (24 lines) - What the player needs, handed over in memory because a stream list is too big and too short-lived for an inten
      8 object PlaySession  - What the player needs, handed over in memory because a stream list is too big and too short-lived for an inten
 
-## ui/PlayerEngine.kt (154 lines) - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
+## ui/PlayerEngine.kt (165 lines) - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
     31 object PlayerEngine  - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
     48   fun renderers(c: Context)
     56   fun bufferPlan(sec: Int, lite: Boolean)  - How much video to keep ahead: (milliseconds, bytes).
-    63   fun loadControl()
-    76   fun mediaSourceFactory(c: Context, headers: Map<String, String>)  - Files and streams over HTTP (and the subtitle files saved on the box).
-    90   fun styleSubtitles(v: SubtitleView)  - Subtitle size and background from the settings.
-   103   class Mode
-   109   fun chooseMode(modes: List<Mode>, current: Mode, fps: Float)  - The display mode whose refresh rate is a whole multiple of the film's frame rate (24 fps on 24 or 48 Hz, 23.97
-   120   fun matchFrameRate(a: Activity, fps: Float)  - Switches the screen to a mode matching [fps] when the setting is "Always".
-   132   fun restoreDisplay(a: Activity)  - Puts the screen back the way it was.
-   139   fun applyColorMode(a: Activity)  - "SDR" asks Android for a standard-range screen, so an HDR film is mapped down by the decoder; "HDR" asks for t
-   149   fun frameRateStrategy()  - What the frame-rate setting tells ExoPlayer to do on its own.
+    67   fun liveLoadControl()  - Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture.
+    74   fun loadControl()
+    87   fun mediaSourceFactory(c: Context, headers: Map<String, String>)  - Files and streams over HTTP (and the subtitle files saved on the box).
+   101   fun styleSubtitles(v: SubtitleView)  - Subtitle size and background from the settings.
+   114   class Mode
+   120   fun chooseMode(modes: List<Mode>, current: Mode, fps: Float)  - The display mode whose refresh rate is a whole multiple of the film's frame rate (24 fps on 24 or 48 Hz, 23.97
+   131   fun matchFrameRate(a: Activity, fps: Float)  - Switches the screen to a mode matching [fps] when the setting is "Always".
+   143   fun restoreDisplay(a: Activity)  - Puts the screen back the way it was.
+   150   fun applyColorMode(a: Activity)  - "SDR" asks Android for a standard-range screen, so an HDR film is mapped down by the decoder; "HDR" asks for t
+   160   fun frameRateStrategy()  - What the frame-rate setting tells ExoPlayer to do on its own.
 
 ## ui/PlayerExtras.kt (84 lines) - Collects what the player says about itself (decoders, dropped frames, network speed) and writes it as lines fo
     18 class PlayerStats  - Collects what the player says about itself (decoders, dropped frames, network speed) and writes it as lines fo
@@ -1415,6 +1426,7 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/drawable/ic_compass.xml
   res/drawable/ic_episodes.xml
   res/drawable/ic_folder.xml
+  res/drawable/ic_forward.xml
   res/drawable/ic_home.xml
   res/drawable/ic_info.xml
   res/drawable/ic_layout.xml
@@ -1431,6 +1443,7 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/drawable/ic_refresh.xml
   res/drawable/ic_remote.xml
   res/drawable/ic_restore.xml
+  res/drawable/ic_rewind.xml
   res/drawable/ic_search.xml
   res/drawable/ic_settings.xml
   res/drawable/ic_source.xml

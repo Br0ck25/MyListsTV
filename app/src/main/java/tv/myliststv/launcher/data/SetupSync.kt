@@ -5,7 +5,7 @@ import org.json.JSONObject
 import tv.myliststv.launcher.App
 
 /**
- * Keeps a signed-in profile's stream addons on its account, so a new TV only needs the sign-in. The account's
+ * Keeps a signed-in profile's stream addons and Live TV playlists and guides on its account, so a new TV only needs the sign-in. The account's
  * own addon link (it holds this TV's pairing secret) and the default addon are not sent: each TV has its own. The server stores
  * the list encrypted at rest. Changes are pushed at once; the account is read when the launcher opens and after signing in.
  */
@@ -22,9 +22,17 @@ object SetupSync {
     /** Called when the addon list changes by the viewer's own doing. */
     fun changed() { if (!applying) push() }
 
-    /** What is sent: the profile's own addons (not the account link or the default). */
+    /**
+     * What is sent: the profile's own addons (not the account link or the default), and its Live TV playlists and guides. The Live TV part is left out
+     * until this profile has joined with the account (or has some of its own), so a box that has never set any cannot empty the account's.
+     */
     internal fun payload(): JSONObject = JSONObject().put("action", "set")
         .put("addons", JSONArray().also { a -> AddonStore.ownSaved().filter { isShared(it.url) }.forEach { a.put(JSONObject().put("url", it.url).put("on", it.enabled)) } })
+        .also { o -> if (Prefs.liveTouched || LiveTv.playlists().isNotEmpty() || LiveTv.epgs().isNotEmpty()) o.put("live", liveJson()) }
+
+    private fun liveJson() = JSONObject()
+        .put("playlists", JSONArray().also { a -> LiveTv.playlists().forEach { a.put(JSONObject().put("name", it.name).put("url", it.url)) } })
+        .put("epgs", JSONArray(LiveTv.epgs()))
 
     fun push() {
         if (!on()) return
@@ -50,6 +58,10 @@ object SetupSync {
                 val o = JSONObject(text); o.optString("username").takeIf { it.isNotEmpty() }?.let { Prefs.accountName = it }; val at = o.optLong("updatedAt")
                 val theirs = o.optJSONArray("addons") ?: JSONArray()
                 val remoteAddons = (0 until theirs.length()).mapNotNull { theirs.optJSONObject(it) }.map { AddonStore.Saved(it.optString("url"), it.optBoolean("on", true)) }.filter { it.url.isNotEmpty() }
+                // The account's Live TV lists (absent from an older server, which then leaves this profile's alone).
+                val liveObj = o.optJSONObject("live")
+                val remoteP = liveObj?.optJSONArray("playlists")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { LiveTv.Source(it.optString("name"), it.optString("url")) }.filter { it.url.isNotEmpty() } }
+                val remoteE = liveObj?.optJSONArray("epgs")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() } }
                 val first = sp().getLong(Profiles.key("syncedAt"), 0L) == 0L
                 if (!first && at <= sp().getLong(Profiles.key("syncedAt"), 0L)) return@background
                 val mineAddons = AddonStore.ownSaved()
@@ -57,7 +69,15 @@ object SetupSync {
                 val addons = base + if (first) remoteAddons + mineAddons.filter { m -> isShared(m.url) && remoteAddons.none { it.url == m.url } } else remoteAddons
                 applying = true
                 try { AddonStore.restore(addons) } finally { applying = false }
-                if (first && (addons.size - base.size != remoteAddons.size || at == 0L)) push() else sp().edit().putLong(Profiles.key("syncedAt"), at).apply()
+                var liveSent = false
+                if (remoteP != null && remoteE != null) {
+                    val mineP = LiveTv.playlists(); val mineE = LiveTv.epgs()
+                    val newP = if (first) remoteP + mineP.filter { m -> remoteP.none { it.url == m.url } } else remoteP
+                    val newE = if (first) remoteE + mineE.filter { it !in remoteE } else remoteE
+                    if (newP != mineP || newE != mineE) LiveTv.restore(newP, newE) else Prefs.liveTouched = true
+                    liveSent = first && (newP.size != remoteP.size || newE.size != remoteE.size)   // this box had some the account did not: send the joined lists
+                }
+                if (first && (addons.size - base.size != remoteAddons.size || at == 0L || liveSent)) push() else sp().edit().putLong(Profiles.key("syncedAt"), at).apply()
                 Http.post(changed)
             } catch (_: Exception) {}
         }
