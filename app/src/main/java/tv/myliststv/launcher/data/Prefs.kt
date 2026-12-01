@@ -205,6 +205,14 @@ object Prefs {
         e.apply()
     }
 
+    /** A phone posts a notification for each new episode of a show in the Library (or one followed with the bell button). */
+    var episodeNotes: Boolean
+        get() = sp.getBoolean("episodeNotes", true)
+        set(v) = sp.edit().putBoolean("episodeNotes", v).apply()
+    var askedNotes: Boolean
+        get() = sp.getBoolean("askedNotes", false)
+        set(v) = sp.edit().putBoolean("askedNotes", v).apply()
+
     var setupDone: Boolean
         get() = sp.getBoolean("setupDone", false)
         set(v) = sp.edit().putBoolean("setupDone", v).apply()

@@ -269,6 +269,8 @@ class MainActivity : Activity() {
 
     /** Safe mode, first-run welcome, or the "who is watching" question, whichever applies. */
     private fun afterStart(safe: Boolean) {
+        // A phone asks once, up front, whether the app may post new-episode notifications.
+        if (Phone.isPhone(this) && !Prefs.askedNotes) { Prefs.askedNotes = true; tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this) }
         if (safe) Sheet.message(this, "Safe mode", "My Lists TV stopped several times in a row, so addons are off for this start.",
             Sheet.Act("Start normally", true) { CrashGuard.clear(this); recreate() },
             Sheet.Act("Reset addons and caches") { AddonStore.reset(); Http.clear(); ImageLoader.clearDisk(); CrashGuard.clear(this); recreate() }, cancelable = false)
@@ -484,7 +486,8 @@ class MainActivity : Activity() {
         if (AddonStore.needsRefresh) { AddonStore.needsRefresh = false; AddonStore.load { dropPages(); select(current.coerceAtLeast(0), force = true) } }
         (screen as? BrowseScreen)?.refreshContinue()
         // Back from a details page: nothing is focused now, so put the focus where it was (otherwise Down lands on whatever sits under the pointer).
-        content.post { if (ready && currentFocus == null) { if ((screen as? BrowseScreen)?.restoreFocus() != true) tabViews.getOrNull(current)?.requestFocus() } }
+        // A finger has no focus to put back, and asking for one would scroll the page to its first row: the page stays where it was.
+        if (!Phone.isPhone(this)) content.post { if (ready && currentFocus == null) { if ((screen as? BrowseScreen)?.restoreFocus() != true) tabViews.getOrNull(current)?.requestFocus() } }
     }
 
     private var pendingHome: Runnable? = null

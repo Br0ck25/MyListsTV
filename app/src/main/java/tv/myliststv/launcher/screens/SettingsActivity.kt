@@ -167,6 +167,7 @@ class SettingsActivity : Activity() {
         add(action("Arrange pages", "Hide Movies, Series, Files or any other page along the top, or put them in a different order.") { arrange("pages") })
         add(action("Arrange Home rows", "Move lists and the apps row up or down, or hide them from Home.") { arrange("rows") })
         if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
+        if (Phone.isPhone(this@SettingsActivity)) add(toggle("New episode notifications", "A notification when a show in your Library, or one you follow with the bell button, has a new episode. Checked about every six hours.", { Prefs.episodeNotes }, { Prefs.episodeNotes = it; tv.myliststv.launcher.services.EpisodeNotifier.apply(this@SettingsActivity); if (it) tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this@SettingsActivity) }))
         add(toggle("Show Airing Next", "The next episode of the shows you follow on My Lists, soonest first.", { Prefs.showAiring }, { Prefs.showAiring = it }))
         if (Prefs.showAiring) add(toggle("Hide upcoming from Continue Watching", "An episode that is in Airing Next is not also shown in Continue Watching.", { Prefs.hideUpcomingContinue }, { Prefs.hideUpcomingContinue = it }))
         add(toggle("Show Continue Watching", "", { Prefs.showContinue }, { Prefs.showContinue = it }))
