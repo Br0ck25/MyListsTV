@@ -68,10 +68,10 @@ object Phone {
 
     /** A page button of that bar: its picture over its name, all of them the same width. */
     fun styleTab(c: Context, v: TextView, icon: Int) {
-        val d = c.getDrawable(icon)!!.mutate(); val s = Ui.dp(c, 24); d.setBounds(0, 0, s, s)
+        val d = c.getDrawable(icon)!!.mutate(); val s = Ui.dp(c, 34); d.setBounds(0, 0, s, s)
         v.setCompoundDrawables(null, d, null, null); v.compoundDrawablePadding = Ui.dp(c, 2)
-        v.gravity = Gravity.CENTER; v.maxLines = 1; Ui.size(v, 11f)
-        v.setPadding(Ui.dp(c, 2), Ui.dp(c, 6), Ui.dp(c, 2), Ui.dp(c, 6))
+        v.gravity = Gravity.CENTER; v.maxLines = 1; Ui.size(v, 12f)
+        v.setPadding(Ui.dp(c, 2), Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8))
         v.layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
     }
 }

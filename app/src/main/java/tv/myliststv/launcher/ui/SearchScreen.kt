@@ -127,8 +127,8 @@ class SearchScreen(private val act: Activity, private val onMeta: (Meta) -> Unit
                         if (q != wanted) return@search
                         status.text = if (list.isEmpty()) "No matches for “$q”." else "${list.size} results"
                         results.visibility = View.VISIBLE; trending?.visibility = View.GONE
-                        grid.adapter = CardAdapter(if (wide) CardKind.WIDE else CardKind.POSTER, list.filter(Profiles::allows).map(::card), Prefs.lite(),
-                            { m -> (m.payload as? Meta)?.let { onBackdrop(it.background ?: it.poster) } }, { m -> (m.payload as? Meta)?.let(onMeta) })
+                        grid.adapter = CardGrid.fit(CardAdapter(if (wide) CardKind.WIDE else CardKind.POSTER, list.filter(Profiles::allows).map(::card), Prefs.lite(),
+                            { m -> (m.payload as? Meta)?.let { onBackdrop(it.background ?: it.poster) } }, { m -> (m.payload as? Meta)?.let(onMeta) }), act, if (wide) 208 else 118)
                     }
                 }, 450)
             }

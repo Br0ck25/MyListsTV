@@ -49,7 +49,7 @@ class ListActivity : Activity() {
         grid = RecyclerView(c)
         CardGrid.apply(grid, c, 118, 24, 56)
         grid.clipChildren = false
-        adapter = CardAdapter(CardKind.POSTER, models, Prefs.lite(), { }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(c, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } })
+        adapter = CardGrid.fit(CardAdapter(CardKind.POSTER, models, Prefs.lite(), { }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(c, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } }), c, 118)
         grid.adapter = adapter
         grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {

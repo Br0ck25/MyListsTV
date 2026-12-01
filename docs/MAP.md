@@ -396,7 +396,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      9   fun visible(all: List<String>, order: List<String>, hidden: List<String>)  - Pages named in [order] come first, in that order; any page it does not name (a new one) follows in the standar
     15   fun signature(pages: List<String>)  - What changed the bar, so it is rebuilt only then.
 
-## data/Pairing.kt (92 lines) - Sign in with a code.
+## data/Pairing.kt (107 lines) - Sign in with a code.
     12 object Pairing  - Sign in with a code.
     14   class Start
     16   fun parseStart(text: String)
@@ -405,14 +405,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     29   fun linkUrl(s: Start)  - The page to open on the phone, and the same as a full link (for the QR code).
     30   fun linkFull(s: Start)
     35   fun start(cb: (Start?, String?)  - [cb] gets the code, or null and a short reason (no network, or My Lists answering with something else, such as
-    45   fun reason(status: Int)
-    48   fun cancel()
-    51   fun poll(s: Start, done: (String?, String)  - Checks every 3 seconds for up to 10 minutes.
-    66   fun parts(manifestUrl: String)
-    69   fun userOf(manifestUrl: String)  - Who the link belongs to, for display: the user in /user/tv/manifest.json.
-    72   fun targetOf(manifestUrl: String)  - What My Lists wants as the TV's id: the secret in /i/<secret>/tv/...
-    74   fun signIn(manifestUrl: String, name: String = "")
-    85   fun signOut()  - Back to the default My Lists catalogs.
+    49   fun claim(userCode: String, username: String, key: String, cb: (String?)  - Signs in with the account's username and key (or password) instead of a phone: the same claim the website's Li
+    60   fun reason(status: Int)
+    63   fun cancel()
+    66   fun poll(s: Start, done: (String?, String)  - Checks every 3 seconds for up to 10 minutes.
+    81   fun parts(manifestUrl: String)
+    84   fun userOf(manifestUrl: String)  - Who the link belongs to, for display: the user in /user/tv/manifest.json.
+    87   fun targetOf(manifestUrl: String)  - What My Lists wants as the TV's id: the secret in /i/<secret>/tv/...
+    89   fun signIn(manifestUrl: String, name: String = "")
+   100   fun signOut()  - Back to the default My Lists catalogs.
 
 ## data/People.kt (18 lines) - Cast photos.
      7 object People  - Cast photos.
@@ -891,7 +892,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (620 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (645 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -912,39 +913,41 @@ Find a symbol with grep on this file, then read only that file around the line n
    111   fun showCode(code: String, extra: String = "")
    115   fun restoreDialog()
    121   fun lastBackupText()
-   123   fun signIn()
-   141   fun signOut()
-   143   fun rows()
-   273   fun subPage()
-   283   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   290   fun addonName(url: String)
-   292   fun provides(a: Addon)
-   303   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   305   fun installAddon(link: String)
-   311   fun addonsRows()
-   338   fun addonRows(url: String)
-   353   fun profileRows()
-   378   fun checkUpdate()
-   389   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   391   fun onCreate(savedInstanceState: Bundle?)
-   401   fun regroup()
-   418   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   428   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   438   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   448   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   457   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   464   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   471   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   476   fun canFocus(v: View)
-   478   fun scrolling(v: View)
-   481   fun mainPage()  - The groups under their small headings.
-   499   fun groupRow(g: Group, i: Int)
-   511   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   544   fun closeSubs()
-   547   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   555   fun view(r: Row, changed: ()
-   617   fun onBackPressed()
-   619   fun onDestroy()
+   124   fun signedIn(link: String?, name: String)  - A code was approved (or the one waiting expired): sign in with the link it brought, and say so.
+   131   fun signInPhone(s: Pairing.Start)  - On a phone the camera has nothing to scan: type the account's username and key or password here, or sign in on
+   152   fun signIn()
+   166   fun signOut()
+   168   fun rows()
+   298   fun subPage()
+   308   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   315   fun addonName(url: String)
+   317   fun provides(a: Addon)
+   328   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   330   fun installAddon(link: String)
+   336   fun addonsRows()
+   363   fun addonRows(url: String)
+   378   fun profileRows()
+   403   fun checkUpdate()
+   414   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   416   fun onCreate(savedInstanceState: Bundle?)
+   426   fun regroup()
+   443   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   453   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   463   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   473   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   482   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   489   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   496   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   501   fun canFocus(v: View)
+   503   fun scrolling(v: View)
+   506   fun mainPage()  - The groups under their small headings.
+   524   fun groupRow(g: Group, i: Int)
+   536   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   569   fun closeSubs()
+   572   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   580   fun view(r: Row, changed: ()
+   642   fun onBackPressed()
+   644   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1053,43 +1056,46 @@ Find a symbol with grep on this file, then read only that file around the line n
    250   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
    255   fun hero(m: CardModel)
 
-## ui/CardGrid.kt (63 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
+## ui/CardGrid.kt (79 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     18   fun edge(c: android.content.Context)
-    20   fun cell(c: Context, bw: Int)
-    23   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
-    57   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
+    24   fun phoneCols(c: Context, bw: Int)  - An upright phone shows every grid 3 posters across (2 wide cards), the cards sized to fill the width with the 
+    27   fun cardWidth(c: Context, bw: Int)  - The width in pixels of one card in such a grid, or 0 when the grid is not one.
+    33   fun fit(a: CardAdapter, c: Context, bw: Int)  - Sizes the cards of [a] for a grid of [bw]-wide cards (see [cardWidth]).
+    35   fun cell(c: Context, bw: Int)
+    38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
+    73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (356 lines)
+## ui/Cards.kt (361 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
     63 class Card  - One tile.
     82   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
-   134   fun bind(m: CardModel)
-   161 class CardAdapter  - A horizontal strip of cards.
-   173   class H
-   175   fun set(newItems: List<CardModel>)
-   177   fun payloads()
-   180   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   183   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   186   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   191   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   197   fun onBindViewHolder(h: H, position: Int)
-   213   fun getItemCount()
-   217 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   248 class RowsList  - A vertical list of [RowView]s over [rows].
-   259   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   269   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   272   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   288   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   297   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   326   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   328   fun removed(i: Int)
-   332   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   334   fun changed(i: Int)
-   335   fun changedAll()
-   336   fun inserted(i: Int)
+   135   fun bind(m: CardModel)
+   162 class CardAdapter  - A horizontal strip of cards.
+   174   class H
+   179   fun set(newItems: List<CardModel>)
+   181   fun payloads()
+   184   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   187   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   190   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   195   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   201   fun onBindViewHolder(h: H, position: Int)
+   218   fun getItemCount()
+   222 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   253 class RowsList  - A vertical list of [RowView]s over [rows].
+   264   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   274   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   277   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   293   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   302   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   331   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   333   fun removed(i: Int)
+   337   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   339   fun changed(i: Int)
+   340   fun changedAll()
+   341   fun inserted(i: Int)
 
 ## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -1220,7 +1226,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    141   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
    163   fun stop()
 
-## ui/Sheet.kt (174 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
+## ui/Sheet.kt (175 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
     29   class Act  - One button of [message].
     36   fun setTitle(t: CharSequence)
@@ -1236,8 +1242,8 @@ Find a symbol with grep on this file, then read only that file around the line n
     80   fun box(v: View)  - A box that is not a button: whatever view is given, on a quiet card.
     83   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
     86   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
-    95   fun field(hint: String, initial: String = "", caps: Boolean = false, done: (Stri  - A line to type in.
-   111   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
+    95   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
+   112   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
 
 ## ui/SidePanel.kt (94 lines) - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
     19 class SidePanel  - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,

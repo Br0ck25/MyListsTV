@@ -120,21 +120,46 @@ class SettingsActivity : Activity() {
 
     private fun lastBackupText() = Prefs.lastBackup.let { if (it == 0L) "Never" else android.text.format.DateFormat.format("MMM d, h:mm a", it).toString() }
 
+    /** A code was approved (or the one waiting expired): sign in with the link it brought, and say so. */
+    private fun signedIn(link: String?, name: String) {
+        if (link == null) Pop.toast(this, "The code expired. Try again.", true)
+        else { Pairing.signIn(link, name); Pop.toast(this, "Signed in as ${name.ifEmpty { "your account" }}. Your lists replace the defaults.", true) }
+        refresh()
+    }
+
+    /** On a phone the camera has nothing to scan: type the account's username and key or password here, or sign in on the website and come back. */
+    private fun signInPhone(s: Pairing.Start) {
+        val sheet = Sheet(this, "Sign in with My Lists", "Enter your account username and key or password.").cancelable(false)
+        sheet.onDismiss { Pairing.cancel() }   // the back arrow ends the wait too (set first: the fields add their keyboard hiding after it)
+        lateinit var user: android.widget.EditText
+        lateinit var pass: android.widget.EditText
+        val go = {
+            val u = user.text.toString().trim(); val k = pass.text.toString()
+            if (u.isEmpty() || k.isEmpty()) Pop.toast(this, "Enter both your username and your key or password.", true)
+            else { Pop.toast(this, "Signing in\u2026"); Pairing.claim(s.userCode, u, k) { err -> if (err != null) Pop.toast(this, err, true) } }   // the poll below finishes it
+        }
+        user = sheet.field("Account username") { pass.requestFocus() }
+        pass = sheet.field("Account key or password", password = true) { go() }
+        sheet.card("Sign in", highlighted = true) { go() }
+        sheet.card("Sign in on the website instead", "Opens mylistsaddon.com. Sign in there and tap Link, then come back here.") {
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Pairing.linkFull(s)))) } catch (_: Exception) { Pop.toast(this, "No browser to open the page. Use your username above.", true) }
+        }
+        sheet.card("Cancel") { Pairing.cancel(); sheet.dismiss() }
+        sheet.show(); user.requestFocus()
+        Pairing.poll(s) { link, name -> sheet.dismiss(); signedIn(link, name) }
+    }
+
     private fun signIn() {
         Pop.toast(this, "Getting a code\u2026")
         Pairing.start { s, why ->
             if (s == null) { Sheet.message(this, "Could not sign in", why ?: "Could not reach My Lists.", Sheet.Act("OK", true)); return@start }
+            if (Phone.isPhone(this)) { signInPhone(s); return@start }
             // Scan the code with a phone camera, or open the link by hand.
             val sheet = Sheet(this, "Sign in with My Lists", "Scan this with your phone's camera, sign in and tap Link. Or open ${Pairing.linkUrl(s)} and enter the code ${s.userCode}.").cancelable(false)
             sheet.image(Qr.bitmap(Pairing.linkFull(s), Ui.dp(this, 190)))
             val cancel = sheet.card("Cancel") { Pairing.cancel(); sheet.dismiss() }
             sheet.show(); cancel.requestFocus()
-            Pairing.poll(s) { link, name ->
-                sheet.dismiss()
-                if (link == null) Pop.toast(this, "The code expired. Try again.", true)
-                else { Pairing.signIn(link, name); Pop.toast(this, "Signed in as ${name.ifEmpty { "your account" }}. Your lists replace the defaults.", true) }
-                refresh()
-            }
+            Pairing.poll(s) { link, name -> sheet.dismiss(); signedIn(link, name) }
         }
     }
 
@@ -144,7 +169,7 @@ class SettingsActivity : Activity() {
         val me = this@SettingsActivity
         add(header("Account", "Account and sync status", R.drawable.ic_person) { if (Prefs.accountLink.isEmpty()) "Signed out" else Prefs.accountName.ifEmpty { "Signed in" } })
         add(card(""))
-        if (Prefs.accountLink.isEmpty()) add(action("Sign in with My Lists", "For ${Profiles.active().name}: replaces the default catalogs with your own lists, and syncs the Library. Takes 30 seconds with your phone.") { signIn() })
+        if (Prefs.accountLink.isEmpty()) add(action("Sign in with My Lists", "For ${Profiles.active().name}: replaces the default catalogs with your own lists, and syncs the Library. ${if (Phone.isPhone(me)) "Type your username and key or password." else "Takes 30 seconds with your phone."}") { signIn() })
         else { add(info("Signed in as", Prefs.accountName.ifEmpty { "your account" })); add(action("Sign out", "Goes back to the default catalogs. Your other addons stay.") { signOut() }) }
         add(card("Backup"))
         add(action("Back up my setup", "An offline copy of ${Profiles.active().name}'s addons and Library, encrypted with a recovery code (the first profile also saves the profile list and settings). Signed in, these also follow the account. Last backup: ${lastBackupText()}.") { backupNow() })

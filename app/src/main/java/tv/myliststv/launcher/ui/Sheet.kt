@@ -92,10 +92,11 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
     }
 
     /** A line to type in. Done on the keyboard calls [done]; the keyboard is closed when the sheet goes away. */
-    fun field(hint: String, initial: String = "", caps: Boolean = false, done: (String) -> Unit): EditText {
+    fun field(hint: String, initial: String = "", caps: Boolean = false, password: Boolean = false, done: (String) -> Unit): EditText {
         val e = EditText(act).apply {
             this.hint = hint; setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); setSingleLine(true); setText(initial); setSelection(initial.length); Ui.size(this, 16f)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or (if (caps) android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS else android.text.InputType.TYPE_TEXT_VARIATION_URI)
+            if (password) inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             imeOptions = EditorInfo.IME_ACTION_DONE
             setPadding(Ui.dp(act, 16), Ui.dp(act, 12), Ui.dp(act, 16), Ui.dp(act, 12))
             background = Ui.rounded(act, Ui.BG, Ui.R_CARD, Ui.FILL_STRONG); foreground = Ui.focusBg(act, Ui.R_CARD, Ui.CLEAR)
