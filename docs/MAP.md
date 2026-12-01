@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (28 lines)
+## App.kt (45 lines)
      7 class App
     10   fun onCreate()
-    24   fun onTrimMemory(level: Int)
+    41   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (648 lines) - The home screen.
+## MainActivity.kt (650 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -33,45 +33,45 @@ Find a symbol with grep on this file, then read only that file around the line n
    168   fun showBackdrop(on: Boolean)
    185   fun idleBackdrop()  - No title is highlighted: the owner's wallpaper, if they picked one.
    194   fun onCreate(savedInstanceState: Bundle?)
-   269   fun afterStart(safe: Boolean)  - Safe mode, first-run welcome, or the "who is watching" question, whichever applies.
-   282   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
-   288   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
-   310   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
-   315   fun sideItems()
-   319   fun tabView(t: String)
-   340   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
-   342   fun select(i: Int, force: Boolean = false)
-   380   fun reloadAddons()
-   383   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   392   fun openFolder(f: Collections.Folder)
-   394   fun openMeta(m: Meta)
-   398   fun resumeEntry(e: WatchStore.Entry)
-   404   fun launch(a: AppEntry)
-   413   fun appMenu(a: AppEntry)
-   429   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   434   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   440   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   455   fun onPause()
-   458   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   468   fun onResume()
-   492   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   500   fun onNewIntent(intent: Intent)
-   520   fun onBackPressed()
-   544   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   551   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   562   fun dispatchKeyEvent(e: KeyEvent)
-   592   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   598   fun isIn(v: View, container: View)
-   599   fun isInContent(v: View)
-   602   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   608   fun openSide()
-   609   fun closeSide()
-   612   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   632   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   637   fun onDestroy()
-   639   fun onTrimMemory(level: Int)
-   646   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   647   fun setTextColor(color: Int)
+   271   fun afterStart(safe: Boolean)  - Safe mode, first-run welcome, or the "who is watching" question, whichever applies.
+   284   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
+   290   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
+   312   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
+   317   fun sideItems()
+   321   fun tabView(t: String)
+   342   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
+   344   fun select(i: Int, force: Boolean = false)
+   382   fun reloadAddons()
+   385   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   394   fun openFolder(f: Collections.Folder)
+   396   fun openMeta(m: Meta)
+   400   fun resumeEntry(e: WatchStore.Entry)
+   406   fun launch(a: AppEntry)
+   415   fun appMenu(a: AppEntry)
+   431   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   436   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   442   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   457   fun onPause()
+   460   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   470   fun onResume()
+   494   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   502   fun onNewIntent(intent: Intent)
+   522   fun onBackPressed()
+   546   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   553   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   564   fun dispatchKeyEvent(e: KeyEvent)
+   594   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   600   fun isIn(v: View, container: View)
+   601   fun isInContent(v: View)
+   604   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   610   fun openSide()
+   611   fun closeSide()
+   614   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   634   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   639   fun onDestroy()
+   641   fun onTrimMemory(level: Int)
+   648   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   649   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -717,120 +717,121 @@ Find a symbol with grep on this file, then read only that file around the line n
     45   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     68   fun done()
 
-## screens/DetailsActivity.kt (396 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (399 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
-    99   fun render()
-   153   fun statusLabel()
-   156   fun nextEpisodeLine()  - "Next episode: S4 \u00b7 E6 \u00b7 Friday, Nov 19" for the first episode that has not aired yet.
-   162   fun chip(text: String)
-   168   fun people()  - People shown in Cast & crew: directors first, then writers, then cast, each name once.
-   172   fun renderPanel()  - The episodes (series) with Cast & Crew under them.
-   184   fun seasonModels()  - The cards of the season on show.
-   191   fun episodeAdapter(rv: RecyclerView)
-   201   fun showSeason()  - Another season, shown in place: the chips and the strip stay where they are (and so does the page and the focu
-   208   fun refreshEpisodeCard(v: Video)  - One episode's check mark changed: only its card is redrawn.
-   215   fun strip(h: Int)
-   225   fun episodesPanel()
-   248   fun episodeBadge(v: Video)  - "EPISODE 6" with its air date: "Nov 12, 2026" once aired, "AIRS Nov 19, 2026" before.
-   255   fun episodeMenu(v: Video)  - Hold OK on an episode: choose a source, or mark it watched or not.
-   263   fun setEpisodeWatched(v: Video, watched: Boolean)  - Ticks or un-ticks one episode here and in the account, then redraws only what changed: its card, and the Play 
-   278   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
-   284   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
-   286   fun toggleWatched(watched: Boolean)
-   296   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
-   299   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
-   302   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
-   312   fun playMain()
-   313   fun sourcesMain()
-   315   fun videoFor(id: String)
-   318   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   331   fun openSources(videoId: String)
-   335   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   347   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   357   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   365   fun onDestroy()
+   102   fun render()
+   156   fun statusLabel()
+   159   fun nextEpisodeLine()  - "Next episode: S4 \u00b7 E6 \u00b7 Friday, Nov 19" for the first episode that has not aired yet.
+   165   fun chip(text: String)
+   171   fun people()  - People shown in Cast & crew: directors first, then writers, then cast, each name once.
+   175   fun renderPanel()  - The episodes (series) with Cast & Crew under them.
+   187   fun seasonModels()  - The cards of the season on show.
+   194   fun episodeAdapter(rv: RecyclerView)
+   204   fun showSeason()  - Another season, shown in place: the chips and the strip stay where they are (and so does the page and the focu
+   211   fun refreshEpisodeCard(v: Video)  - One episode's check mark changed: only its card is redrawn.
+   218   fun strip(h: Int)
+   228   fun episodesPanel()
+   251   fun episodeBadge(v: Video)  - "EPISODE 6" with its air date: "Nov 12, 2026" once aired, "AIRS Nov 19, 2026" before.
+   258   fun episodeMenu(v: Video)  - Hold OK on an episode: choose a source, or mark it watched or not.
+   266   fun setEpisodeWatched(v: Video, watched: Boolean)  - Ticks or un-ticks one episode here and in the account, then redraws only what changed: its card, and the Play 
+   281   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
+   287   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
+   289   fun toggleWatched(watched: Boolean)
+   299   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
+   302   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
+   305   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
+   315   fun playMain()
+   316   fun sourcesMain()
+   318   fun videoFor(id: String)
+   321   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
+   334   fun openSources(videoId: String)
+   338   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   350   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   360   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   368   fun onDestroy()
 
-## screens/PlayerActivity.kt (1028 lines) - Full-screen player.
+## screens/PlayerActivity.kt (1040 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
-    99   fun onCreate(savedInstanceState: Bundle?)
-   114   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
-   134   fun chooseResume(go: (Long)
-   143   fun buildUi()
-   265   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
-   297   fun refreshTitle()
-   311   fun buildPlayer()
-   342   fun playerHasVideo()
-   348   fun begin(s: StreamItem, pos: Long, msg: String)
-   355   fun subMime(url: String)
-   361   fun startStream(s: StreamItem, positionMs: Long, message: String)
-   384   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
-   400   fun onFirstFrame()
-   416   fun onStartupTimeout()
-   421   fun onError(e: PlaybackException)
-   437   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
-   455   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
-   475   fun onEnded()
-   483   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
-   497   fun cancelCountdown(playNow: Boolean)
-   502   fun playNextEpisode(manual: Boolean)
-   511   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
-   534   fun panelOpen()
-   535   fun errorOpen()
-   537   fun openPanel(title: String)
-   545   fun closePanel()
-   553   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
-   568   fun openSources()
-   575   fun renderSources()
-   596   fun chip(label: String, onClick: ()
-   598   fun reloadSources()
-   613   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
-   623   fun openTrackPanel(type: Int)
-   656   fun openEpisodes()  - Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick
-   674   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
-   685   fun saveZoom()
-   687   fun openZoom()
-   689   fun signed(v: Int)
-   691   fun renderZoom()
-   704   fun adjustZoom(dir: Int, repeat: Int)
-   711   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
-   716   fun fillZoom()
-   722   fun openSubDelay()
-   733   fun openSubDelayRefresh()
-   735   fun openSubStyle()
-   746   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
-   764   fun toggleStats()
-   771   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
-   784   fun openReport()
-   796   fun openSpeed()
-   805   fun openInfo()
-   819   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
-   829   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   844   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
-   850   fun hideSlate()
-   851   fun showError(msg: String)
-   852   fun hideError()
-   854   fun bannerShow(text: String)
-   860   fun showControls()
-   861   fun hideBarNow()
-   862   fun scheduleHide()
-   864   fun fmt(ms: Long)
-   867   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
-   877   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
-   886   fun togglePlay()
-   889   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
-   892   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
-   898   fun updateSkip()
-   910   fun doSkip(s: Segments.Seg)
-   914   fun updateProgress()
-   931   fun saveProgress(force: Boolean, ended: Boolean = false)
-   949   fun dispatchKeyEvent(e: KeyEvent)
-   986   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-   991   fun seekBy(deltaMs: Long)
-  1001   fun onBackPressed()
-  1012   fun onStop()
-  1019   fun onDestroy()
+   100   fun onCreate(savedInstanceState: Bundle?)
+   116   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
+   136   fun chooseResume(go: (Long)
+   145   fun buildUi()
+   271   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
+   303   fun refreshTitle()
+   317   fun buildPlayer()
+   348   fun playerHasVideo()
+   354   fun begin(s: StreamItem, pos: Long, msg: String)
+   361   fun subMime(url: String)
+   367   fun startStream(s: StreamItem, positionMs: Long, message: String)
+   390   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
+   406   fun onFirstFrame()
+   422   fun onStartupTimeout()
+   427   fun onError(e: PlaybackException)
+   443   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
+   461   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
+   481   fun onEnded()
+   489   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
+   503   fun cancelCountdown(playNow: Boolean)
+   508   fun playNextEpisode(manual: Boolean)
+   517   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
+   540   fun panelOpen()
+   541   fun errorOpen()
+   543   fun openPanel(title: String)
+   551   fun closePanel()
+   559   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
+   574   fun openSources()
+   581   fun renderSources()
+   602   fun chip(label: String, onClick: ()
+   604   fun reloadSources()
+   619   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
+   629   fun openTrackPanel(type: Int)
+   662   fun openEpisodes()  - Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick
+   680   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
+   691   fun saveZoom()
+   693   fun openZoom()
+   695   fun signed(v: Int)
+   697   fun renderZoom()
+   710   fun adjustZoom(dir: Int, repeat: Int)
+   717   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
+   722   fun fillZoom()
+   728   fun openSubDelay()
+   739   fun openSubDelayRefresh()
+   741   fun openSubStyle()
+   752   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
+   770   fun toggleStats()
+   777   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
+   790   fun openReport()
+   802   fun openSpeed()
+   811   fun openInfo()
+   825   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
+   835   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   850   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
+   856   fun hideSlate()
+   857   fun showError(msg: String)
+   858   fun hideError()
+   860   fun bannerShow(text: String)
+   866   fun showControls()
+   867   fun hideBarNow()
+   868   fun scheduleHide()
+   870   fun fmt(ms: Long)
+   873   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
+   883   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
+   892   fun togglePlay()
+   895   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
+   898   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
+   904   fun updateSkip()
+   916   fun doSkip(s: Segments.Seg)
+   920   fun updateProgress()
+   937   fun saveProgress(force: Boolean, ended: Boolean = false)
+   955   fun dispatchKeyEvent(e: KeyEvent)
+   992   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+   997   fun seekBy(deltaMs: Long)
+  1007   fun onBackPressed()
+  1019   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
+  1024   fun onStop()
+  1031   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (180 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     27 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -857,7 +858,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (618 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (619 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -904,13 +905,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    475   fun canFocus(v: View)
    477   fun scrolling(v: View)
    480   fun mainPage()  - The groups under their small headings.
-   497   fun groupRow(g: Group, i: Int)
-   509   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   542   fun closeSubs()
-   545   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   553   fun view(r: Row, changed: ()
-   615   fun onBackPressed()
-   617   fun onDestroy()
+   498   fun groupRow(g: Group, i: Int)
+   510   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   543   fun closeSubs()
+   546   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   554   fun view(r: Row, changed: ()
+   616   fun onBackPressed()
+   618   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1083,12 +1084,16 @@ Find a symbol with grep on this file, then read only that file around the line n
    186   fun confirm(act: Activity, title: String, message: String, confirmText: String,   - A yes or no.
    197   fun pickAction(act: Activity, key: Int, press: String, current: String?, done: (  - The jobs a press can do, in groups.
 
-## ui/Phone.kt (33 lines) - A phone held upright.
-    14 object Phone  - A phone held upright.
-    15   fun portrait(c: Context)
-    18   fun edge(c: Context, v: Int)  - A side margin: [v] design units, but only 16 on an upright phone so everything lines up with the page's own ti
-    21   fun bar(c: Context)  - The bar along the bottom edge that holds the pages.
-    26   fun styleTab(c: Context, v: TextView, icon: Int)  - A page button of that bar: its picture over its name, all of them the same width.
+## ui/Phone.kt (78 lines) - A phone held upright.
+    22 object Phone  - A phone held upright.
+    23   fun portrait(c: Context)
+    26   fun isPhone(c: Context)  - A phone or tablet, as opposed to a TV box: no TV user interface and no Leanback feature.
+    30   fun edgeToEdge(a: Activity)  - The page draws behind the status bar at the top and the navigation bar at the bottom (see [fitBars] for keepin
+    42   fun fitBars(root: View, top: List<View>, bottom: List<View>, also: ((Int, Int)  - Keeps controls clear of the bars the page now draws behind: [top] views get the status bar's height added to t
+    56   fun immersive(a: Activity)  - The player: the picture takes the whole screen and both bars hide (a swipe from the edge brings them back for 
+    63   fun edge(c: Context, v: Int)  - A side margin: [v] design units, but only 16 on an upright phone so everything lines up with the page's own ti
+    66   fun bar(c: Context)  - The bar along the bottom edge that holds the pages.
+    71   fun styleTab(c: Context, v: TextView, icon: Int)  - A page button of that bar: its picture over its name, all of them the same width.
 
 ## ui/PhonePicture.kt (28 lines) - For a TV with no file chooser: the phone opens a page on the TV's address (shown as a code), picks a picture, 
     11 object PhonePicture  - For a TV with no file chooser: the phone opens a page on the TV's address (shown as a code), picks a picture, 

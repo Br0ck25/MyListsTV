@@ -482,7 +482,8 @@ class SettingsActivity : Activity() {
         mainSig = groups.joinToString("|") { it.name + "=" + it.value }
         val list = Ui.vbox(me).apply { setPadding(Ui.dp(me, 14), Ui.dp(me, 8), Ui.dp(me, 14), Ui.dp(me, 16)) }
         sections.forEach { (name, members) ->
-            val shown = members.map { m -> groups.indexOfFirst { it.name == m } }.filter { it >= 0 }
+            // A phone has no remote, no HDMI inputs and no TV settings to open.
+            val shown = members.map { m -> groups.indexOfFirst { it.name == m } }.filter { it >= 0 && !(Phone.isPhone(me) && groups[it].name in setOf("Remote & Buttons", "Inputs", "Android settings")) }
             if (shown.isEmpty()) return@forEach
             list.addView(Ui.sectionLabel(me, name), Ui.matchWrap().apply { topMargin = Ui.dp(me, 16); leftMargin = Ui.dp(me, 14); bottomMargin = Ui.dp(me, 4) })
             shown.forEach { i -> list.addView(groupRow(groups[i], i), Ui.matchWrap().apply { topMargin = Ui.dp(me, 2) }) }
