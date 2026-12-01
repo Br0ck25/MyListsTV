@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (653 lines) - The home screen.
+## MainActivity.kt (656 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -41,37 +41,37 @@ Find a symbol with grep on this file, then read only that file around the line n
    323   fun tabView(t: String)
    344   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
    346   fun select(i: Int, force: Boolean = false)
-   384   fun reloadAddons()
-   387   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   396   fun openFolder(f: Collections.Folder)
-   398   fun openMeta(m: Meta)
-   402   fun resumeEntry(e: WatchStore.Entry)
-   408   fun launch(a: AppEntry)
-   417   fun appMenu(a: AppEntry)
-   433   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   438   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   444   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   459   fun onPause()
-   462   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   472   fun onResume()
-   497   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   505   fun onNewIntent(intent: Intent)
-   525   fun onBackPressed()
-   549   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   556   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   567   fun dispatchKeyEvent(e: KeyEvent)
-   597   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   603   fun isIn(v: View, container: View)
-   604   fun isInContent(v: View)
-   607   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   613   fun openSide()
-   614   fun closeSide()
-   617   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   637   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   642   fun onDestroy()
-   644   fun onTrimMemory(level: Int)
-   651   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   652   fun setTextColor(color: Int)
+   386   fun reloadAddons()
+   389   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   398   fun openFolder(f: Collections.Folder)
+   400   fun openMeta(m: Meta)
+   404   fun resumeEntry(e: WatchStore.Entry)
+   410   fun launch(a: AppEntry)
+   419   fun appMenu(a: AppEntry)
+   435   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   440   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   446   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   461   fun onPause()
+   464   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   474   fun onResume()
+   500   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   508   fun onNewIntent(intent: Intent)
+   528   fun onBackPressed()
+   552   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   559   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   570   fun dispatchKeyEvent(e: KeyEvent)
+   600   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   606   fun isIn(v: View, container: View)
+   607   fun isInContent(v: View)
+   610   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   616   fun openSide()
+   617   fun closeSide()
+   620   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   640   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   645   fun onDestroy()
+   647   fun onTrimMemory(level: Int)
+   654   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   655   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -380,6 +380,30 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
+## data/LiveTv.kt (223 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+    15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+    16   class Channel
+    17   class Programme
+    31   fun programmes(ch: Channel)
+    32   fun now(ch: Channel, at: Long = System.currentTimeMillis()
+    33   fun next(ch: Channel, at: Long = System.currentTimeMillis()
+    37   fun favourites()
+    38   fun isFavourite(ch: Channel)
+    39   fun toggleFavourite(ch: Channel)
+    45   fun groups(list: List<Channel> = channels)
+    49   fun inGroup(group: String)
+    58   fun xtream(server: String, user: String, pass: String)  - An Xtream Codes login ([server] such as http://host:port) becomes the playlist and guide links the provider se
+    67   fun reset()  - Forget what was downloaded, so the next load fetches both again.
+    69   fun clear()
+    77   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
+   107   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   121 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   124   fun parse(text: String)
+   151 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   152   fun norm(s: String)
+   154   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   208   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
     30 class Video  - An episode of a series.
@@ -469,7 +493,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (235 lines) - All user settings in one place.
+## data/Prefs.kt (252 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -517,20 +541,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    170   var showContinue
    175   var backupCode  - Recovery code for this box's online backup.
    180   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
-   185   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   190   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   192   var lastBackup
-   197   fun forget(id: String)  - Forgets what a removed profile kept here.
-   200   fun export()  - Settings as JSON for a backup.
-   202   fun import(o: org.json.JSONObject)
-   209   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   212   var askedNotes
-   216   var setupDone
-   220   var advanced
-   224   fun isLowRamBox()
-   229   fun lite()
-   232   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   234   fun memoryCacheBytes()
+   185   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
+   188   var liveEpg
+   191   var liveFavs
+   194   var liveLast
+   197   var liveGroup
+   202   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   207   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   209   var lastBackup
+   214   fun forget(id: String)  - Forgets what a removed profile kept here.
+   217   fun export()  - Settings as JSON for a backup.
+   219   fun import(o: org.json.JSONObject)
+   226   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   229   var askedNotes
+   233   var setupDone
+   237   var advanced
+   241   fun isLowRamBox()
+   246   fun lite()
+   249   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   251   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -779,6 +808,29 @@ Find a symbol with grep on this file, then read only that file around the line n
     21 class ListActivity  - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
+
+## screens/LivePlayerActivity.kt (309 lines) - A live channel full screen.
+    37 class LivePlayerActivity  - A live channel full screen.
+    62   fun onCreate(savedInstanceState: Bundle?)
+    75   fun buildUi()
+   144   fun buildPlayer()
+   165   fun setStatus(t: String?)
+   169   fun tune(i: Int)
+   180   fun step(by: Int)
+   182   fun toggleFavourite()
+   193   fun showBanner()
+   204   fun toggleBanner()
+   208   fun openPanel()
+   215   fun closePanel()
+   239   fun dispatchKeyEvent(e: KeyEvent)
+   261   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   267   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   280   fun onUserLeaveHint()
+   286   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   292   fun onWindowFocusChanged(hasFocus: Boolean)
+   297   fun onStop()
+   302   fun onStart()
+   304   fun onDestroy()
 
 ## screens/PlayerActivity.kt (1104 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
@@ -1127,6 +1179,35 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun start()
     40   fun show()
 
+## ui/LiveScreen.kt (409 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+    32 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+    79   fun start()
+    85   fun pause()
+    86   fun resume()
+    87   fun stop()
+    89   fun tick()
+    97   fun showMessage(text: String, action: String?, run: (()
+   105   fun showSetup()
+   114   fun ready()
+   125   fun build()
+   167   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
+   178   fun pick(g: String, user: Boolean)
+   193   fun refreshGuide()
+   195   fun focusLast()
+   202   fun guideRow(i: Int)
+   206   fun play(ch: LiveTv.Channel)
+   213   fun menu(ch: LiveTv.Channel)
+   226   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
+   261   fun stopPreview()
+   269   fun scrollTo(px: Int)
+   275   fun applyScroll()
+   280   fun xOf(t: Long)
+
+## ui/LiveSetup.kt (46 lines) - The Live TV playlist's settings: the playlist link (or an Xtream login), the programme guide link, refreshing 
+     9 object LiveSetup  - The Live TV playlist's settings: the playlist link (or an Xtream login), the programme guide link, refreshing 
+    10   fun show(act: Activity, done: ()
+    30   fun xtream(act: Activity, done: ()
+
 ## ui/MapperDialogs.kt (223 lines) - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
     24 object MapperDialogs  - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
     26   fun iconFor(key: Int)  - The icon of a button's row: its own for the common buttons, otherwise by kind.
@@ -1217,14 +1298,15 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/SearchScreen.kt (164 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
+## ui/SearchScreen.kt (193 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
     24 class SearchScreen  - "Search" as a page like the others: a field to type in with the system keyboard.
-    76   fun buildDiscover()  - The Movies / Series pills and the genres of the one chosen.
-    92   fun card(m: Meta)
-    95   fun loadTrending()  - Trending movies and series from the first catalog of each kind, as rows under the field.
-   111   fun start()
-   141   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
-   163   fun stop()
+    84   fun buildDiscover()  - The Movies / Series pills and the genres of the one chosen.
+   100   fun browseSource()  - The catalog Discover reads for the kind and genre chosen: the genre's own catalog, else the first browse catal
+   107   fun loadBrowse(next: Boolean)  - Fills the poster grid: from the start when the kind or genre changed, else the next page.
+   129   fun card(m: Meta)
+   131   fun start()
+   170   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
+   192   fun stop()
 
 ## ui/Sheet.kt (175 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
@@ -1319,6 +1401,7 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/drawable/ic_info.xml
   res/drawable/ic_layout.xml
   res/drawable/ic_list.xml
+  res/drawable/ic_live.xml
   res/drawable/ic_menu.xml
   res/drawable/ic_mic.xml
   res/drawable/ic_next.xml
@@ -1344,4 +1427,4 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/values/themes.xml
   res/xml/file_paths.xml
   res/xml/home_button_service.xml
-  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.ArrangeActivity, activity .screens.PlayerActivity
+  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.ArrangeActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity
