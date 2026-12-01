@@ -22,10 +22,10 @@ class App : Application() {
         // On a phone the pages draw behind the status and navigation bars. Main, Details and the player place themselves; these just keep their content clear of the bars.
         registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {
-                if (a !is tv.myliststv.launcher.screens.StreamsActivity && a !is tv.myliststv.launcher.screens.ProfilesActivity && a !is tv.myliststv.launcher.screens.ProfileEditActivity &&
-                    a !is tv.myliststv.launcher.screens.CollectionActivity && a !is tv.myliststv.launcher.screens.SetupActivity) return
+                if (a !is tv.myliststv.launcher.screens.StreamsActivity && a !is tv.myliststv.launcher.screens.ProfilesActivity && a !is tv.myliststv.launcher.screens.ProfileEditActivity && a !is tv.myliststv.launcher.screens.SetupActivity) return
                 if (!tv.myliststv.launcher.ui.Phone.isPhone(a)) return
                 tv.myliststv.launcher.ui.Phone.edgeToEdge(a)
+                a.window.setBackgroundDrawable(android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.ColorDrawable(tv.myliststv.launcher.ui.Ui.BG), tv.myliststv.launcher.ui.Ui.wash())))   // the same wash as a collection folder
                 val content = a.window.decorView.findViewById<android.view.View>(android.R.id.content)
                 tv.myliststv.launcher.ui.Phone.fitBars(content, listOf(content), listOf(content))
             }

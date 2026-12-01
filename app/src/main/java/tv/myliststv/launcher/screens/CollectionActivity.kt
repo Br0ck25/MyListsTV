@@ -28,8 +28,13 @@ class CollectionActivity : Activity() {
         val root = FrameLayout(c).apply { setBackgroundColor(Ui.BG) }
         root.addView(View(c).apply { background = Ui.wash() }, FrameLayout.LayoutParams(-1, -1))
         val page = Ui.vbox(c)
-        val head = Ui.vbox(c).apply { setPadding(Ui.dp(c, 48), Ui.dp(c, 28), Ui.dp(c, 48), Ui.dp(c, 8)) }
-        head.addView(Ui.text(c, folder.title, 34f, Ui.TEXT, true, 1))
+        val head = Ui.vbox(c).apply { setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, if (Phone.isPhone(c)) 12 else 28), Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 8)) }
+        val name = Ui.text(c, folder.title, 34f, Ui.TEXT, true, 1)
+        if (Phone.isPhone(c)) head.addView(Ui.hbox(c, 10).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(Ui.iconButton(c, tv.myliststv.launcher.R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
+            addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+        }) else head.addView(name)
         head.addView(Ui.text(c, "Collection", 14f, Ui.ACCENT, true), Ui.wrap().apply { topMargin = Ui.dp(c, 2) })
         note = Ui.text(c, "Loading…", 14f, Ui.DIM)
         head.addView(note, Ui.wrap().apply { topMargin = Ui.dp(c, 6) })
@@ -37,7 +42,9 @@ class CollectionActivity : Activity() {
         list = RowsList(c, rows, Prefs.lite(), { }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(c, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } })
         page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(page, FrameLayout.LayoutParams(-1, -1))
+        if (Phone.isPhone(c)) Phone.edgeToEdge(this)   // the wash reaches up under the status bar
         setContentView(root)
+        if (Phone.isPhone(c)) Phone.fitBars(root, listOf(head), listOf(list))
         load(folder)
     }
 

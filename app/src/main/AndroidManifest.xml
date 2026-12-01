@@ -110,7 +110,7 @@
             android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.ArrangeActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV.Drawer" />
-        <activity android:name=".screens.PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"
+        <activity android:name=".screens.PlayerActivity" android:exported="false" android:supportsPictureInPicture="true" android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|smallestScreenSize|screenLayout|uiMode"
             android:theme="@style/Theme.MyListsTV" />
     </application>
