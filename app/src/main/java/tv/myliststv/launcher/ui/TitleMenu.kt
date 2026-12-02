@@ -14,6 +14,7 @@ object TitleMenu {
             s.dismiss(); val now = Library.toggle(meta)
             tv.myliststv.launcher.ui.Pop.toast(act, if (now) "Added to Library" else "Removed from Library"); changed()
         }
+        s.card("Download", if (meta.type == "series") "Save an episode, a season or all of it" else "Save it on this box, a USB drive or a share") { s.dismiss(); Downloads.menu(act, meta) }
         val done = Watched.titleDone(meta)
         s.card(if (done) "Mark as unwatched" else "Mark as watched", if (done) "Take off the check mark" else "Adds a check mark, and to My Lists when you are signed in") {
             s.dismiss(); setWatched(act, meta, !done); changed()

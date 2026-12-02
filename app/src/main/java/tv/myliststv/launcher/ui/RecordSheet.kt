@@ -24,7 +24,7 @@ object RecordSheet {
     fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?) {
         val now = System.currentTimeMillis()
         val p = prog?.takeIf { it.stop > now }
-        show(act, listOf(ch), p?.title ?: ch.name, p?.start ?: now, p?.stop ?: 0L, Recs.preMin, Recs.postMin, p?.desc?.takeIf { it.isNotBlank() })
+        show(act, listOf(ch), p?.title ?: ch.name, p?.start ?: now, p?.stop ?: 0L, Recs.preMin, Recs.postMin, p?.desc?.takeIf { it.isNotBlank() }, repeatOk = p != null)
     }
 
     /** A game: the channels that show it (best first) are offered, and it records from a few minutes before the start for the sport's usual length. */
@@ -48,10 +48,14 @@ object RecordSheet {
         "soccer" -> 120; "american football" -> 240; "basketball", "hockey" -> 180; "baseball" -> 210; else -> 180
     }
 
-    private fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: Long, stopMs: Long, pre0: Int, post0: Int, note: String?, lengthChoice: Int = 0) {
+    private val KEEP = listOf(0, 3, 5, 10)
+
+    private fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: Long, stopMs: Long, pre0: Int, post0: Int, note: String?, lengthChoice: Int = 0, repeatOk: Boolean = false) {
         var pre = pre0; var post = post0; var pick = 0
+        val chans = ArrayList(channels)
         var length = if (lengthChoice > 0) lengthChoice else if (stopMs > 0) 0 else 60
         var target = Recs.recTarget
+        var repeat = false; var keep = 0
         val now = System.currentTimeMillis()
         val s = Sheet(act, "Record", title)
         fun times(): Pair<Long, Long> {
@@ -62,24 +66,52 @@ object RecordSheet {
             val at = s.focusIndex(); s.clear()
             val (from, to) = times()
             s.text((if (from <= now + 5_000L) "Starts right away" else "Starts " + clock(from)) + "  ·  ends " + clock(to))
-            if (channels.size > 1) { s.label("CHANNEL"); channels.forEachIndexed { i, c -> s.card(c.name, c.group.ifEmpty { null }, selected = i == pick) { pick = i; fill() } } }
-            else s.card("Channel", channels[0].name) { }
+            s.label("CHANNEL")
+            chans.forEachIndexed { i, c -> s.card(c.name, c.group.ifEmpty { null }, selected = i == pick) { pick = i; fill() } }
+            s.card("Another channel…", "Search all your channels") { anotherChannel(act) { c -> val i = chans.indexOfFirst { it.key == c.key }; if (i >= 0) pick = i else { chans += c; pick = chans.size - 1 }; fill() } }
             if (length > 0 || stopMs == 0L) s.card("Length", "How long to record", label(length.coerceAtLeast(30))) { length = next(LENGTHS, length.coerceAtLeast(30)); fill() }
             s.card("Start early", "Before it begins", if (pre == 0) "On time" else "$pre min") { pre = next(PRE, pre); fill() }
             s.card("End late", "After it should end", if (post == 0) "On time" else "$post min") { post = next(POST, post); fill() }
+            if (repeatOk) {
+                s.card("Repeat", "Every time this show is in the guide on this channel", if (repeat) "Every episode" else "Just this one", selected = repeat) { repeat = !repeat; fill() }
+                if (repeat) s.card("Keep", "Older recordings are deleted", if (keep == 0) "Everything" else "The last $keep") { keep = next(KEEP, keep); fill() }
+            }
             val places = RecStorage.choices(act)
             val here = places.firstOrNull { it.id == target } ?: places.first()
             s.card("Save to", null, here.label + (if (here.free > 0) " · " + VideoFiles.sizeText(here.free) + " free" else "")) { target = places[(places.indexOf(here) + 1) % places.size].id; Recs.recTarget = target; fill() }
-            s.card("Record", "Saved in Downloads", highlighted = true) { s.dismiss(); save(act, channels[pick], title, startMs, if (length > 0) startMs + length * 60_000L else stopMs, from, to, target, note) }
+            s.card(if (repeat) "Record every episode" else "Record", "Saved in Downloads", highlighted = true) {
+                s.dismiss(); save(act, chans[pick], title, startMs, if (length > 0) startMs + length * 60_000L else stopMs, from, to, target, if (repeat) RecRule(Recs.newId("x"), title, chans[pick].key, chans[pick].name, RecStorage.resolve(act, target).id, pre, post, keep, chans[pick].logo) else null)
+            }
             s.focusAt(at)
         }
         fill(); s.show(); s.focusAt(0)
     }
 
-    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, note: String?) {
-        val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, target = RecStorage.resolve(act, target).id,
+    /** Any of the viewer's channels, found by typing part of its name. */
+    private fun anotherChannel(act: Activity, chosen: (LiveTv.Channel) -> Unit) {
+        val p = Sheet(act, "Choose a channel", "Type part of its name")
+        val all = LiveTv.channels
+        val field = p.field("Search channels") { }
+        fun results(q: String) {
+            p.clearFrom(1)
+            val words = q.lowercase().split(' ').filter { it.isNotBlank() }
+            val hits = all.filter { c -> words.all { w -> c.name.lowercase().contains(w) || c.group.lowercase().contains(w) } }.take(40)
+            if (hits.isEmpty()) p.text("No channel with that name") else hits.forEach { c -> p.card(c.number.toString() + "  " + c.name, c.group.ifEmpty { null }) { p.dismiss(); chosen(c) } }
+        }
+        field.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { results(s?.toString().orEmpty()) }
+        })
+        results(""); p.show()
+    }
+
+    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, rule: RecRule?) {
+        val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
             startMs = from, stopMs = to, progStartMs = progStart, progStopMs = progStop, state = Rec.SCHEDULED)
+        if (rule != null) { RecRules.add(rule); RecService.armRules(act) }
         RecService.schedule(act, r)
-        Pop.toast(act, if (from <= System.currentTimeMillis() + 5_000L) "Recording " + title else "Scheduled: " + title + " at " + clock(from), true)
+        if (rule != null) Http.background { RecRules.scan(act) }   // the other airings in the guide
+        Pop.toast(act, (if (rule != null) "Recording every episode of " + title + ". " else "") + (if (from <= System.currentTimeMillis() + 5_000L) "Recording " + title else "Scheduled: " + title + " at " + clock(from)), true)
     }
 }

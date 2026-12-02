@@ -18,7 +18,9 @@ import android.os.Looper
 import android.os.PowerManager
 import tv.myliststv.launcher.R
 import tv.myliststv.launcher.data.Rec
+import tv.myliststv.launcher.data.LiveTv
 import tv.myliststv.launcher.data.RecEngine
+import tv.myliststv.launcher.data.RecRules
 import tv.myliststv.launcher.data.RecStorage
 import tv.myliststv.launcher.data.Recs
 import java.util.concurrent.ConcurrentHashMap
@@ -40,7 +42,11 @@ class RecService : Service() {
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         channel(this)
         val n = note(this, "Starting…")
-        try { if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(NOTE_ID, n) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTE_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)   // no daily time limit, unlike data sync on Android 15
+            else if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(NOTE_ID, n)
+        } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+        if (i?.action == ACTION_RULES) checkRules()
         if (!tickOn) { tickOn = true; main.post(tick) }
         return START_STICKY
     }
@@ -63,11 +69,23 @@ class RecService : Service() {
             }
             val busy = running + downloads
             if (busy > 0) hold() else release()
+            if (rulesOn.get()) waiting++
             if (busy == 0 && waiting == 0) { arm(this@RecService); stopSelf(); return }
             val text = listOfNotNull(if (running > 0) "Recording $running" else null, if (downloads > 0) "Downloading $downloads" else null, if (waiting > 0) "$waiting waiting" else null).joinToString("  ·  ")
             try { getSystemService(NotificationManager::class.java).notify(NOTE_ID, note(this@RecService, text.ifEmpty { "Waiting" })) } catch (_: Exception) { }
             main.postDelayed(this, 2_000L)
         }
+    }
+
+    private val rulesOn = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minute and a half. */
+    private fun checkRules() {
+        if (RecRules.all().isEmpty() || !rulesOn.compareAndSet(false, true)) return
+        val ctx = applicationContext; val once = java.util.concurrent.atomic.AtomicBoolean(false)
+        val finish = { if (once.compareAndSet(false, true)) { Thread { try { RecRules.scan(ctx) } finally { rulesOn.set(false) } }.start() } }
+        main.postDelayed({ finish() }, 90_000L)
+        LiveTv.load(ctx, false, { finish() }) { ok, _ -> if (!ok) finish() }
     }
 
     private fun downloadsRunning() = Recs.all().count { workers.containsKey(it.id) && !it.isRec }
@@ -127,6 +145,7 @@ class RecService : Service() {
     companion object {
         private const val NOTE_ID = 4310
         private const val CHANNEL = "recordings"
+        const val ACTION_RULES = "tv.myliststv.launcher.RULES"
         private const val MAX_DOWNLOADS = 2
         /** Recordings and downloads the viewer asked to stop. */
         val stopped: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -154,9 +173,9 @@ class RecService : Service() {
         }
 
         /** Sets the service going (it works out what to do), or does nothing when the system will not allow it right now. */
-        fun kick(c: Context) {
+        fun kick(c: Context, rules: Boolean = false) {
             try {
-                val i = Intent(c.applicationContext, RecService::class.java)
+                val i = Intent(c.applicationContext, RecService::class.java).also { if (rules) it.action = ACTION_RULES }
                 if (Build.VERSION.SDK_INT >= 26) c.applicationContext.startForegroundService(i) else c.applicationContext.startService(i)
             } catch (_: Exception) { }
         }
@@ -173,6 +192,14 @@ class RecService : Service() {
             } catch (_: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
         }
 
+        /** Looks at the guide for the series rules every few hours (set again after each look, at start-up and after a reboot). */
+        fun armRules(c: Context) {
+            val am = c.getSystemService(AlarmManager::class.java) ?: return
+            val pi = PendingIntent.getBroadcast(c, 4312, Intent(c, RecReceiver::class.java).setAction(ACTION_RULES), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            if (RecRules.all().isEmpty()) { am.cancel(pi); return }
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 6 * 3600_000L, pi)
+        }
+
         /** Puts a recording on the schedule (it starts by itself, even with the app closed). */
         fun schedule(c: Context, r: Rec) { Recs.add(r); Recs.flush(); arm(c); if (r.startMs <= System.currentTimeMillis() + 5_000L) kick(c) }
 
@@ -181,11 +208,12 @@ class RecService : Service() {
 
         /** Ends a recording now (what is saved so far is kept) or cancels a download. */
         fun stop(c: Context, r: Rec) {
-            if (r.waiting) { Recs.remove(r.id); arm(c) } else { stopped += r.id; kick(c) }
+            if (r.waiting) { if (r.seriesId.isNotEmpty() && r.isRec) RecRules.skip(r.seriesId, r.progStartMs); Recs.remove(r.id); arm(c) } else { stopped += r.id; kick(c) }
         }
 
         /** Takes it off the list and deletes its file. */
         fun delete(c: Context, r: Rec) {
+            if (r.seriesId.isNotEmpty() && r.state == Rec.SCHEDULED) RecRules.skip(r.seriesId, r.progStartMs)   // cancelled by the viewer: the rule does not put it back
             stopped += r.id; Recs.remove(r.id); Recs.flush(); arm(c)
             Thread { RecStorage.delete(c.applicationContext, r) }.start()
         }
@@ -195,6 +223,8 @@ class RecService : Service() {
 /** The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and what was cut off carries on. */
 class RecReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        if (i.action == RecService.ACTION_RULES) { RecService.kick(c, rules = true); RecService.armRules(c); return }
+        RecService.armRules(c)
         val any = Recs.all().any { it.state == Rec.SCHEDULED || it.state == Rec.QUEUED || it.state == Rec.RECORDING || it.state == Rec.DOWNLOADING }
         if (any) RecService.kick(c) else RecService.arm(c)
     }

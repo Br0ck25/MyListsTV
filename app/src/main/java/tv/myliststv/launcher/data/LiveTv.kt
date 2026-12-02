@@ -153,6 +153,7 @@ object LiveTv {
                 try { g.inputStream().use { Xmltv.parse(it, list, from, to) }.forEach { (k, v) -> merged.getOrPut(k) { ArrayList() } += v } } catch (_: Exception) { }
             }
             guide = merged.mapValues { (_, v) -> v.distinctBy { it.start }.sortedBy { it.start } }
+            try { RecRules.scan(c) } catch (_: Exception) { }   // series rules: schedule what the new guide lists
             Http.post { guideReady() }
         }
     }

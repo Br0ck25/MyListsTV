@@ -24,6 +24,8 @@ class Rec(
     var metaId: String = "",
     var metaType: String = "",
     var videoId: String = "",
+    /** The series rule that scheduled this recording (see [RecRules]), or empty. */
+    var seriesId: String = "",
     /** What to read: a web link for a channel or a stream, or an smb:// address when this is a copy of a file on a share. */
     var source: String = "",
     var userAgent: String? = null,
@@ -47,7 +49,7 @@ class Rec(
     val waiting get() = state == SCHEDULED || state == QUEUED
     val done get() = state == DONE
 
-    fun json(): JSONObject = JSONObject().put("id", id).put("kind", kind).put("title", title).put("sub", sub).put("poster", poster ?: "").put("metaId", metaId).put("metaType", metaType).put("videoId", videoId)
+    fun json(): JSONObject = JSONObject().put("id", id).put("kind", kind).put("title", title).put("sub", sub).put("poster", poster ?: "").put("metaId", metaId).put("metaType", metaType).put("videoId", videoId).put("series", seriesId)
         .put("source", source).put("ua", userAgent ?: "").put("headers", JSONObject(headers)).put("target", target).put("location", location)
         .put("start", startMs).put("stop", stopMs).put("pstart", progStartMs).put("pstop", progStopMs).put("state", state).put("bytes", bytes).put("total", total).put("error", error).put("created", createdAt)
 
@@ -58,7 +60,7 @@ class Rec(
 
         fun from(o: JSONObject): Rec? = try {
             val h = o.optJSONObject("headers")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } } ?: emptyMap()
-            Rec(o.getString("id"), o.optString("kind", "dl"), o.optString("title"), o.optString("sub"), o.optString("poster").ifEmpty { null }, o.optString("metaId"), o.optString("metaType"), o.optString("videoId"),
+            Rec(o.getString("id"), o.optString("kind", "dl"), o.optString("title"), o.optString("sub"), o.optString("poster").ifEmpty { null }, o.optString("metaId"), o.optString("metaType"), o.optString("videoId"), o.optString("series"),
                 o.optString("source"), o.optString("ua").ifEmpty { null }, h, o.optString("target", DEVICE), o.optString("location"), o.optLong("start"), o.optLong("stop"), o.optLong("pstart"), o.optLong("pstop"),
                 o.optString("state", FAILED), o.optLong("bytes"), o.optLong("total"), o.optString("error"), o.optLong("created", System.currentTimeMillis()))
         } catch (_: Exception) { null }

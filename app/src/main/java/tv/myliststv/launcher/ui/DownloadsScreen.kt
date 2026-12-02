@@ -4,30 +4,36 @@ import android.app.Activity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import tv.myliststv.launcher.data.*
 import tv.myliststv.launcher.services.RecService
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 /**
- * "Downloads" as a page: what is recording now, what is scheduled, what is downloading, and what is saved (recordings and downloads, on this device, a USB drive
- * or a network share). OK plays a saved one; holding OK (or a tap on a running one) opens its menu: stop, delete, try again, or copy it to this device.
- * The list follows the recordings and downloads as they change.
+ * "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now, what is scheduled, what is downloading, what failed,
+ * and what is saved (recordings and downloads, on this device, a USB drive or a network share). A card shows its status in the corner and its progress along the
+ * bottom. OK plays a saved one; holding OK (or a tap on one that is not saved yet) opens its menu: stop, delete, try again, or copy it to this device. Under them
+ * are the series rules ("record every episode"). The cards follow the recordings and downloads as they change, without taking the focus.
  */
 class DownloadsScreen(private val act: Activity) {
     private val body = Ui.vbox(act)
     private val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body) }
     private val buttons = Ui.hbox(act, 8)
-    private var shownSig = ""
+    private val lite = Prefs.lite()
+    private var structSig = ""
     private val listener: () -> Unit = { if (running) redraw(false) }
     private var running = false
+
+    /** One grid on the page: its cards, and which recording or download each is. */
+    private class Sec(val adapter: CardAdapter, val ids: List<String>)
+    private val secs = ArrayList<Sec>()
 
     val view: View = Ui.vbox(act).also {
         val side = Ui.dp(act, Phone.edge(act, 48))
         buttons.setPadding(side, Ui.dp(act, 12), side, Ui.dp(act, 4))
         it.addView(android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(buttons) }, Ui.matchWrap())
-        body.setPadding(side, Ui.dp(act, 4), side, Ui.dp(act, 56))
+        body.clipChildren = false; it.clipChildren = false
         it.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
@@ -43,6 +49,7 @@ class DownloadsScreen(private val act: Activity) {
 
     private fun clock(ms: Long) = SimpleDateFormat("EEE h:mm a", Locale.getDefault()).format(ms)
 
+    /** The line under a card's title in its menu. */
     private fun status(r: Rec): String = when (r.state) {
         Rec.RECORDING -> "Recording · " + VideoFiles.sizeText(r.bytes).ifEmpty { "starting" } + " · until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(r.stopMs)
         Rec.SCHEDULED -> "Scheduled · " + clock(r.startMs)
@@ -54,19 +61,53 @@ class DownloadsScreen(private val act: Activity) {
 
     private fun where(r: Rec): String = RecStorage.choices(act).firstOrNull { it.id == r.target }?.label ?: if (r.target.startsWith("smb:")) "Network share" else if (r.target.startsWith("usb:")) "USB drive" else "This device"
 
+    /** The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is. */
+    private fun badgeOf(r: Rec): String? = when (r.state) {
+        Rec.RECORDING -> "● REC"
+        Rec.SCHEDULED -> clock(r.startMs)
+        Rec.QUEUED -> "Waiting"
+        Rec.DOWNLOADING -> if (r.total > 0) "${(r.bytes * 100 / r.total).coerceIn(0, 100)}%" else VideoFiles.sizeText(r.bytes).ifEmpty { "…" }
+        Rec.FAILED -> "Failed"
+        else -> if (r.target.startsWith("smb:")) "Share" else if (r.target.startsWith("usb:")) "USB" else null
+    }
+
+    private fun progressOf(r: Rec): Float = when (r.state) {
+        Rec.DOWNLOADING -> if (r.total > 0) (r.bytes.toFloat() / r.total).coerceIn(0.01f, 1f) else 0f
+        Rec.RECORDING -> if (r.stopMs > r.startMs) ((System.currentTimeMillis() - r.startMs).toFloat() / (r.stopMs - r.startMs)).coerceIn(0.02f, 1f) else 0f
+        else -> 0f
+    }
+
+    private fun fill(m: CardModel, r: Rec) { m.badge = badgeOf(r); m.progress = progressOf(r) }
+
+    /** A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain tile. */
+    private fun model(r: Rec): CardModel {
+        val m = CardModel(if (r.poster.isNullOrEmpty()) r.title + (if (r.sub.isNotEmpty()) "\n" + r.sub else "") else r.title, r.poster, r.sub.ifEmpty { null }, payload = r.id)
+        fill(m, r); return m
+    }
+
     private fun redraw(force: Boolean) {
         val all = Recs.all().sortedByDescending { it.createdAt }
-        // Only when something shown has changed: a download reports every second and a rebuild would take the focus away.
-        val sig = all.joinToString("|") { it.id + it.state + (it.bytes / (1 shl 20)) + it.error + it.title }
-        if (!force && sig == shownSig) return
-        shownSig = sig
-        val focused = (0 until body.childCount).firstOrNull { body.getChildAt(it).hasFocus() } ?: -1
-        body.removeAllViews()
-        if (all.isEmpty()) body.addView(Ui.text(act, "Nothing here yet. Record a show from Live TV or a game from Sports, or download a movie or episode from its page.", 14f, Ui.DIM, false, 4).apply { setPadding(0, Ui.dp(act, 16), 0, 0) }, Ui.matchWrap())
+        val rules = RecRules.all()
+        // The page is rebuilt only when what is on it changed; progress alone updates the cards where they are, so the focus stays.
+        val struct = all.joinToString("|") { it.id + it.state + it.error + it.title + it.poster + it.target } + "#" + rules.joinToString("|") { it.id + it.keepLast }
+        if (!force && struct == structSig) {
+            secs.forEach { sec -> sec.ids.forEachIndexed { i, id -> Recs.find(id)?.let { r -> sec.adapter.refresh(i) { m -> fill(m, r) } } } }
+            return
+        }
+        structSig = struct
+        val side = Ui.dp(act, Phone.edge(act, 48))
+        val keepAt = scroll.scrollY
+        body.removeAllViews(); secs.clear()
+        if (all.isEmpty() && rules.isEmpty()) body.addView(Ui.text(act, "Nothing here yet. Record a show from Live TV or a game from Sports, or download a movie or episode from its page.", 14f, Ui.DIM, false, 4).apply { setPadding(side, Ui.dp(act, 16), side, 0) }, Ui.matchWrap())
         fun section(title: String, list: List<Rec>) {
             if (list.isEmpty()) return
-            body.addView(Ui.text(act, title.uppercase() + " · " + list.size, 13f, Ui.DIM, true), Ui.matchWrap().apply { topMargin = Ui.dp(act, 14); bottomMargin = Ui.dp(act, 4); leftMargin = Ui.dp(act, 4) })
-            list.forEach { body.addView(row(it), Ui.matchWrap().apply { topMargin = Ui.dp(act, 6) }) }
+            body.addView(Ui.text(act, title.uppercase() + " · " + list.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 4); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val models = list.map(::model)
+            val ad = CardAdapter(CardKind.POSTER, models, lite, { }, { m -> Recs.find(m.payload as? String ?: "")?.let { r -> if (r.done || r.state == Rec.RECORDING) play(r) else menu(r) } }, { m -> Recs.find(m.payload as? String ?: "")?.let(::menu) })
+            grid.adapter = CardGrid.fit(ad, act, 118)
+            secs += Sec(ad, list.map { it.id })
+            body.addView(grid, Ui.matchWrap())
         }
         section("Recording now", all.filter { it.isRec && it.state == Rec.RECORDING })
         section("Scheduled", all.filter { it.isRec && it.state == Rec.SCHEDULED }.sortedBy { it.startMs })
@@ -74,19 +115,27 @@ class DownloadsScreen(private val act: Activity) {
         section("Failed", all.filter { it.state == Rec.FAILED })
         section("Recordings", all.filter { it.isRec && it.done })
         section("Downloads", all.filter { !it.isRec && it.done })
-        if (focused >= 0) body.getChildAt(focused.coerceAtMost(body.childCount - 1))?.let { if (it.isFocusable) it.requestFocus() }
+        if (rules.isNotEmpty()) {
+            body.addView(Ui.text(act, "SERIES RULES · " + rules.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+            rules.forEach { body.addView(ruleRow(it), Ui.matchWrap().apply { topMargin = Ui.dp(act, 6); leftMargin = side; rightMargin = side }) }
+        }
+        body.setPadding(0, 0, 0, Ui.dp(act, 56))
+        scroll.post { scroll.scrollTo(0, keepAt) }
     }
 
-    private fun row(r: Rec): View {
+    private fun ruleRow(rule: RecRule): View {
         val c = act
         val v = Ui.hbox(c, 12).apply { setPadding(Ui.dp(c, 14), Ui.dp(c, 10), Ui.dp(c, 14), Ui.dp(c, 10)); Ui.rowStyle(c, this); isFocusable = true; isClickable = true }
         val mid = Ui.vbox(c)
-        mid.addView(Ui.text(c, r.title, 16f, Ui.TEXT, true, 1))
-        mid.addView(Ui.text(c, listOf(r.sub).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { if (r.isRec) "Recording" else "Download" }, 13f, Ui.DIM, false, 1))
-        mid.addView(Ui.text(c, status(r), 13f, when (r.state) { Rec.FAILED -> Ui.BAD; Rec.RECORDING -> Ui.BAD; Rec.DONE -> Ui.TEXT2; else -> Ui.ACCENT }, false, 2))
+        mid.addView(Ui.text(c, rule.title, 16f, Ui.TEXT, true, 1))
+        mid.addView(Ui.text(c, "Every episode on " + rule.channelName + (if (rule.keepLast > 0) " · keeps the last ${rule.keepLast}" else ""), 13f, Ui.DIM, false, 1))
         v.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
-        v.setOnClickListener { if (r.done || r.state == Rec.RECORDING) play(r) else menu(r) }
-        v.setOnLongClickListener { menu(r); true }
+        val open = {
+            Sheet.menu(act, rule.title, "Records every episode on ${rule.channelName}", listOf(
+                "Keep: " + (if (rule.keepLast == 0) "everything" else "the last ${rule.keepLast}") + "  (change)" to { rule.keepLast = listOf(0, 3, 5, 10).let { l -> l[(l.indexOf(rule.keepLast).coerceAtLeast(0) + 1) % l.size] }; RecRules.add(rule); RecRules.scan(act) },
+                "Stop recording every episode" to { RecRules.remove(rule.id); Recs.all().filter { it.seriesId == rule.id && it.state == Rec.SCHEDULED }.forEach { RecService.delete(act, it) }; Pop.toast(act, "Stopped") }))
+        }
+        v.setOnClickListener { open() }; v.setOnLongClickListener { open(); true }
         return v
     }
 

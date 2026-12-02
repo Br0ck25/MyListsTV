@@ -41,11 +41,18 @@ class RecTest {
     }
 
     @Test fun aRecordKeepsEverythingThroughItsJson() {
-        val r = Rec("r1", "rec", "Game", "ESPN", "p.png", "tt1", "movie", "v1", "http://x/y.ts", "UA", mapOf("A" to "b"), "smb:s1", "a/b.ts", 10, 20, 11, 19, Rec.SCHEDULED, 5, 6, "e", 7)
+        val r = Rec("r1", "rec", "Game", "ESPN", "p.png", "tt1", "movie", "v1", "s1", "http://x/y.ts", "UA", mapOf("A" to "b"), "smb:s1", "a/b.ts", 10, 20, 11, 19, Rec.SCHEDULED, 5, 6, "e", 7)
         val b = Rec.from(r.json())
         assertNotNull(b)
         assertEquals(r.json().toString(), b!!.json().toString())
         assertEquals(mapOf("A" to "b"), b.headers)
+        assertEquals("s1", b.seriesId)
         assertTrue(b.waiting); assertFalse(b.live)
+    }
+
+    @Test fun aShowIsMatchedByItsTitleWithoutMarksOrPunctuation() {
+        assertEquals(RecRules.key("The Office"), RecRules.key("the office (2005) [HD]"))
+        assertEquals(RecRules.key("Law & Order: SVU"), RecRules.key("Law & Order SVU (S5E2)"))
+        assertFalse(RecRules.key("The Office") == RecRules.key("The Office UK"))
     }
 }

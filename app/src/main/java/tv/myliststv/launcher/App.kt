@@ -18,6 +18,8 @@ class App : Application() {
         AddonStore.init(this)
         SmbShares.init(this)
         Recs.init(this)
+        RecRules.init(this)
+        tv.myliststv.launcher.services.RecService.armRules(this)
         tv.myliststv.launcher.services.RecService.arm(this)
         if (Recs.all().any { it.live || it.waiting }) tv.myliststv.launcher.services.RecService.kick(this)   // cut off by the app being closed: carry on
         FileIndex.init(this)

@@ -13,7 +13,7 @@ Start here, then `grep -n <name> docs/MAP.md` for the exact file and line. Rules
 | Source list, choosing and ranking sources | `screens/StreamsActivity.kt`, `data/StreamRank.kt`, `data/StreamResolver.kt` |
 | Player, controls, fallback, up next, skip intro | `screens/PlayerActivity.kt`, `ui/PlaySession.kt`, `data/Segments.kt` |
 | Sports page (scores, schedules, tables, follow, reminders) | `ui/SportsScreen.kt`, `ui/SportsCard.kt`, `ui/SportsGameSheet.kt`, `ui/SportsFollowSheet.kt`, `data/SportsData.kt` (feed + cache), `data/SportsParse.kt`, `data/SportsLeagues.kt`, `data/SportsFollow.kt`, `data/SportsFormat.kt` |
-| Recording Live TV and Sports, and downloading movies and episodes (storage: this device, USB, share) | `data/Rec.kt` (list and settings), `data/RecStorage.kt` (where files go), `data/RecEngine.kt` (reads a stream or file into one), `services/RecService.kt` (foreground service, alarm), `ui/RecordSheet.kt`, `ui/DownloadsScreen.kt`, `data/Downloads.kt` |
+| Recording Live TV and Sports, and downloading movies and episodes (storage: this device, USB, share) | `data/Rec.kt` (list and settings), `data/RecStorage.kt` (where files go), `data/RecEngine.kt` (reads a stream or file into one), `services/RecService.kt` (foreground service, alarm), `ui/RecordSheet.kt`, `ui/DownloadsScreen.kt`, `data/Downloads.kt` (season and menu), `data/RecRules.kt` (record every episode) |
 | Search | `ui/SearchScreen.kt`, `data/Catalogs.kt` (`search`) |
 | A setting (add, rename, group) | `screens/SettingsActivity.kt` (`rows`; a new group also goes in `sections`), store it in `data/Prefs.kt` |
 | Addons list and adding links | `screens/SettingsActivity.kt` (Content & Discovery, Addons), `data/AddonStore.kt`, `data/Links.kt` |

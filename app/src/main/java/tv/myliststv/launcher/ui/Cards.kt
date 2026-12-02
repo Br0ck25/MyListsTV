@@ -28,7 +28,7 @@ data class CardModel(
     var title: String,
     var image: String?,
     var sub: String? = null,
-    val progress: Float = 0f,
+    var progress: Float = 0f,
     val payload: Any? = null,
     val icon: android.graphics.drawable.Drawable? = null,
     /** For apps: true when [icon] is a wide TV banner that fills the whole tile. */
@@ -131,6 +131,8 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
                 addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 8), Ui.dp(c, 8), 0, 0) })
             }
             addView(tick, LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24), Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(c, 8), Ui.dp(c, 8), 0) })
+            if (kind == CardKind.POSTER) addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 6), Ui.dp(c, 6), 0, 0) })   // a status on a poster (Downloads)
+            if (kind == CardKind.POSTER) addView(bar, LayoutParams(0, Ui.dp(c, 4), Gravity.BOTTOM or Gravity.START))
             if (kind == CardKind.WIDE) {
                 addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 8), Ui.dp(c, 8), 0, 0) })
                 addView(badgeEnd, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(c, 8), Ui.dp(c, 8), 0) })
@@ -163,7 +165,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         badge.text = m.badge ?: ""; badge.visibility = if (m.badge == null) GONE else VISIBLE
         badgeEnd.text = m.badgeEnd ?: ""; badgeEnd.visibility = if (m.badgeEnd == null) GONE else VISIBLE
         fitBadges(m)
-        if (kind == CardKind.WIDE || kind == CardKind.EPISODE) {
+        if (kind == CardKind.WIDE || kind == CardKind.EPISODE || kind == CardKind.POSTER) {
             bar.visibility = if (m.progress > 0f) VISIBLE else GONE
             (bar.layoutParams as LayoutParams).width = (wPx * m.progress).toInt()
             bar.requestLayout()

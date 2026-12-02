@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (54 lines)
+## App.kt (56 lines)
      7 class App
     10   fun onCreate()
-    50   fun onTrimMemory(level: Int)
+    52   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -245,14 +245,18 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun penaltyOf(s: StreamItem, caps: DeviceCaps)
    108   fun sorted(ranked: List<StreamItem>, caps: DeviceCaps)  - Stable: only files that probably will not play here move down; everything else keeps the order the addons and 
 
-## data/Downloads.kt (74 lines) - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
+## data/Downloads.kt (121 lines) - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
      9 object Downloads  - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
     11   fun saveable(s: StreamItem)  - A source can be saved only when it is a plain web link (a torrent with no link has nothing to download).
     13   fun episodeLabel(v: Video)
-    16   fun start(act: Activity, meta: Meta, v: Video?, s: StreamItem)  - Puts [s] in the download queue for [meta] (and the episode [v] for a series).
-    30   fun best(act: Activity, meta: Meta, v: Video?)  - The best source the box can find for [v] (or the movie), downloaded without asking.
-    43   fun copyHere(act: Activity, r: Rec)  - Copies a recording or download that is on a share or a drive to this device.
-    52   fun play(act: Activity, r: Rec)  - Plays the saved file (also one still being recorded), from where it was left.
+    15   fun say(act: Activity, text: String, long: Boolean = false)
+    18   fun start(act: Activity, meta: Meta, v: Video?, s: StreamItem, quiet: Boolean =   - Puts [s] in the download queue for [meta] (and the episode [v] for a series).
+    32   fun best(act: Activity, meta: Meta, v: Video?, quiet: Boolean = false, then: (Bo  - The best source the box can find for [v] (or the movie), downloaded without asking.
+    46   fun season(act: Activity, meta: Meta, episodes: List<Video>)  - Queues the best source of each of [episodes] that has aired and is not saved yet, one after another (each need
+    60   fun choose(act: Activity, meta: Meta, videoId: String)  - The source list, to save the one the viewer picks.
+    68   fun menu(act: Activity, meta0: Meta, v: Video? = null)  - What can be downloaded: a movie (best source, or choose one), an episode ([v]: the same), or a series (each se
+    90   fun copyHere(act: Activity, r: Rec)  - Copies a recording or download that is on a share or a drive to this device.
+    99   fun play(act: Activity, r: Rec)  - Plays the saved file (also one still being recorded), from where it was left.
 
 ## data/EpisodesLeft.kt (39 lines) - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
      7 object EpisodesLeft  - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
@@ -393,7 +397,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
-## data/LiveTv.kt (283 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+## data/LiveTv.kt (284 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     16   class Channel
     17   class Programme
@@ -418,14 +422,14 @@ Find a symbol with grep on this file, then read only that file around the line n
    104   fun clear()
    108   fun fileFor(dir: File, prefix: String, url: String, ext: String)
    115   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
-   161   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
-   175 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
-   179   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
-   184   fun parse(text: String)
-   211 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
-   212   fun norm(s: String)
-   214   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
-   268   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+   162   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   176 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   180   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
+   185   fun parse(text: String)
+   212 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   213   fun norm(s: String)
+   215   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   269   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
 
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
@@ -652,20 +656,20 @@ Find a symbol with grep on this file, then read only that file around the line n
    115   fun send(url: String, body: String, result: ((Boolean, String)  - Sends one request to the account and says how it went: [result] gets (accepted, a short reason) on the main th
    129   fun report(e: WatchStore.Entry, force: Boolean)  - Sends at most once a minute unless [force] (leaving the player, or the end of the title).
 
-## data/Rec.kt (121 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
+## data/Rec.kt (123 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     17 class Rec  - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
-    50   fun json()
-    69 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
-    76   fun init(c: Context)
-    82   fun all()
-    83   fun find(id: String)
-    84   fun add(r: Rec)
-    85   fun remove(id: String)
-   100   fun listen(l: ()
-   101   fun unlisten(l: ()
-   104   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
-   108   fun set()
-   120   fun newId(prefix: String)
+    52   fun json()
+    71 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
+    78   fun init(c: Context)
+    84   fun all()
+    85   fun find(id: String)
+    86   fun add(r: Rec)
+    87   fun remove(id: String)
+   102   fun listen(l: ()
+   103   fun unlisten(l: ()
+   106   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
+   110   fun set()
+   122   fun newId(prefix: String)
 
 ## data/RecEngine.kt (216 lines) - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
     11 object Hls  - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
@@ -687,6 +691,19 @@ Find a symbol with grep on this file, then read only that file around the line n
    148   fun hls(r: Rec, sink: RecStorage.Sink, endAt: Long, stopped: ()  - An HLS stream: each new piece is fetched, unlocked when it is locked, and written after the last.
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
+
+## data/RecRules.kt (79 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
+    14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
+    27   fun json()
+    31 object RecRules
+    36   fun init(c: Context)
+    48   fun all()
+    49   fun forShow(title: String, channelKey: String)
+    50   fun save()
+    51   fun add(r: RecRule)
+    52   fun remove(id: String)
+    53   fun skip(ruleId: String, progStart: Long)
+    56   fun key(title: String)  - A guide title as a key: no marks in brackets (a year, S5E2), no case, no punctuation.
 
 ## data/RecStorage.kt (185 lines) - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
     18 object RecStorage  - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
@@ -1144,7 +1161,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     54   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     78   fun done()
 
-## screens/DetailsActivity.kt (440 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (435 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
@@ -1174,12 +1191,12 @@ Find a symbol with grep on this file, then read only that file around the line n
    348   fun sourcesMain()
    350   fun videoFor(id: String)
    353   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   368   fun downloadMenu(v: Video?)  - Download: the best source the box can find, or one the viewer picks from the list.
-   375   fun openSources(videoId: String)
-   379   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   391   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   401   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   409   fun onDestroy()
+   368   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
+   370   fun openSources(videoId: String)
+   374   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   386   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   396   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   404   fun onDestroy()
 
 ## screens/ListActivity.kt (93 lines) - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     21 class ListActivity  - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
@@ -1521,21 +1538,22 @@ Find a symbol with grep on this file, then read only that file around the line n
     51   fun dismissAll()
     52   fun component(c: Context)
 
-## services/RecService.kt (201 lines) - Runs the recordings and downloads.
-    32 class RecService  - Runs the recordings and downloads.
-    38   fun onBind(i: Intent?)
-    40   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
-    48   fun onDestroy()
-    73   fun downloadsRunning()
-    75   fun allowedNow()
-    82   fun hold()
-    85   fun release()
-    88   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
-    94   fun launch(r: Rec)
-   100   fun work(c: Context, r: Rec)
-   125   fun fail(r: Rec, why: String)
-   196 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
-   197   fun onReceive(c: Context, i: Intent)
+## services/RecService.kt (231 lines) - Runs the recordings and downloads.
+    34 class RecService  - Runs the recordings and downloads.
+    40   fun onBind(i: Intent?)
+    42   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
+    54   fun onDestroy()
+    83   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
+    91   fun downloadsRunning()
+    93   fun allowedNow()
+   100   fun hold()
+   103   fun release()
+   106   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
+   112   fun launch(r: Rec)
+   118   fun work(c: Context, r: Rec)
+   143   fun fail(r: Rec, why: String)
+   224 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
+   225   fun onReceive(c: Context, i: Intent)
 
 ## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
     23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
@@ -1596,52 +1614,56 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (398 lines)
+## ui/Cards.kt (400 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
     70 class Card  - One tile.
     91   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
-   147   fun bind(m: CardModel)
-   175 class CardAdapter  - A horizontal strip of cards.
-   187   class H
-   192   fun set(newItems: List<CardModel>)
-   194   fun payloads()
-   197   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   200   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   203   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   208   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   214   fun onBindViewHolder(h: H, position: Int)
-   231   fun getItemCount()
-   235 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   270 class RowsList  - A vertical list of [RowView]s over [rows].
-   283   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   293   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   296   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   312   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   321   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   350   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   352   fun removed(i: Int)
-   356   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   358   fun changed(i: Int)
-   359   fun changedAll()
-   360   fun inserted(i: Int)
+   149   fun bind(m: CardModel)
+   177 class CardAdapter  - A horizontal strip of cards.
+   189   class H
+   194   fun set(newItems: List<CardModel>)
+   196   fun payloads()
+   199   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   202   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   205   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   210   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   216   fun onBindViewHolder(h: H, position: Int)
+   233   fun getItemCount()
+   237 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   272 class RowsList  - A vertical list of [RowView]s over [rows].
+   285   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   295   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   298   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   314   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   323   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   352   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   354   fun removed(i: Int)
+   358   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   360   fun changed(i: Int)
+   361   fun changedAll()
+   362   fun inserted(i: Int)
 
-## ui/DownloadsScreen.kt (142 lines) - "Downloads" as a page: what is recording now, what is scheduled, what is downloading, and what is saved (recor
-    18 class DownloadsScreen  - "Downloads" as a page: what is recording now, what is scheduled, what is downloading, and what is saved (recor
-    34   fun start()
-    42   fun stop()
-    44   fun clock(ms: Long)
-    46   fun status(r: Rec)
-    55   fun where(r: Rec)
-    57   fun redraw(force: Boolean)
-    80   fun row(r: Rec)
-    93   fun play(r: Rec)
-    95   fun menu(r: Rec)
-   114 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   117   fun mins(v: Int)
-   118   fun next(list: List<Int>, v: Int)
-   120   fun show(act: Activity, changed: ()
+## ui/DownloadsScreen.kt (191 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+    19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+    40   fun start()
+    48   fun stop()
+    50   fun clock(ms: Long)
+    53   fun status(r: Rec)  - The line under a card's title in its menu.
+    62   fun where(r: Rec)
+    65   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+    74   fun progressOf(r: Rec)
+    80   fun fill(m: CardModel, r: Rec)
+    83   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+    88   fun redraw(force: Boolean)
+   126   fun ruleRow(rule: RecRule)
+   142   fun play(r: Rec)
+   144   fun menu(r: Rec)
+   163 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   166   fun mins(v: Int)
+   167   fun next(list: List<Int>, v: Int)
+   169   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -1801,7 +1823,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (85 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (117 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
@@ -1809,8 +1831,9 @@ Find a symbol with grep on this file, then read only that file around the line n
     24   fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?)  - A show in the guide, or "now" for a channel with no guide: [prog] null records from now for a length the viewe
     31   fun game(act: Activity, g: SportsGame)  - A game: the channels that show it (best first) are offered, and it records from a few minutes before the start
     47   fun usualMinutes(g: SportsGame)  - About how long the game runs, by sport, so the recording does not stop before the end.
-    51   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
-    79   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
+    53   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
+    91   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
+   109   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
 
 ## ui/SearchScreen.kt (193 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
     24 class SearchScreen  - "Search" as a page like the others: a field to type in with the system keyboard.
@@ -1959,10 +1982,10 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun show(act: Activity, changed: ()
     46   fun groups(act: Activity, back: ()  - The groups of the viewer's channels, to tick the ones to put first.
 
-## ui/TitleMenu.kt (32 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
+## ui/TitleMenu.kt (33 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      9   fun show(act: Activity, meta: Meta, open: ()
-    25   fun setWatched(act: Activity, meta: Meta, watched: Boolean)  - Marks a whole title watched (or not), here and in the account's watched history.
+    26   fun setWatched(act: Activity, meta: Meta, watched: Boolean)  - Marks a whole title watched (or not), here and in the account's watched history.
 
 ## ui/Toggle.kt (21 lines) - An on/off switch: a pill with a white knob, brand blue when on.
      9 class Toggle  - An on/off switch: a pill with a white knob, brand blue when on.

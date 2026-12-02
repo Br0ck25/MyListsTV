@@ -364,13 +364,8 @@ class DetailsActivity : Activity() {
         startActivity(Intent(this, PlayerActivity::class.java))
     }
 
-    /** Download: the best source the box can find, or one the viewer picks from the list. */
-    private fun downloadMenu(v: Video?) {
-        val vid = v?.id ?: meta.id
-        Sheet.menu(this, "Download", meta.name + (v?.let { "  ·  S${it.season} E${it.episode}" } ?: ""), listOf(
-            "Best source" to { Downloads.best(this, meta, v) },
-            "Choose a source" to { startActivity(Intent(this, StreamsActivity::class.java).putExtra("meta", Json.metaToJson(meta)).putExtra("videoId", vid).putExtra("download", true)) }))
-    }
+    /** Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season. */
+    private fun downloadMenu(v: Video?) = Downloads.menu(this, meta, v)
 
     private fun openSources(videoId: String) {
         startActivity(Intent(this, StreamsActivity::class.java).putExtra("meta", Json.metaToJson(meta)).putExtra("videoId", videoId))
