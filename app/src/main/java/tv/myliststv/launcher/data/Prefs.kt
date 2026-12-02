@@ -208,6 +208,8 @@ object Prefs {
         set(v) { putStrings(Profiles.key("sportsLeagues"), v); sp.edit().putBoolean(Profiles.key("sportsChosen"), true).apply() }
     var sportsTeams: List<String> get() = strings(Profiles.key("sportsTeams")); set(v) = putStrings(Profiles.key("sportsTeams"), v)
     var sportsWords: List<String> get() = strings(Profiles.key("sportsWords")); set(v) = putStrings(Profiles.key("sportsWords"), v)
+    var sportsPicks: List<String> get() = strings(Profiles.key("sportsPicks")); set(v) = putStrings(Profiles.key("sportsPicks"), v)
+    var sportsOrder: List<String> get() = strings(Profiles.key("sportsOrder")); set(v) = putStrings(Profiles.key("sportsOrder"), v)
     var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
     var hideScores: Boolean
         get() = sp.getBoolean(Profiles.key("hideScores"), false)

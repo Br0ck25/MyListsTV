@@ -41,6 +41,16 @@ object SportsRows {
         return (recent + ahead).distinctBy { it.id }
     }
 
+    /** The rows in the viewer's own order ("Arrange"): the keys already placed come first, in that order; new ones follow in their natural order; gone ones are dropped. */
+    fun order(natural: List<String>, saved: List<String>): List<String> = saved.filter { it in natural }.distinct() + natural.filter { it !in saved }
+
+    /** [list] with the item at [from] moved by [by] places (up is negative), kept inside the list. */
+    fun <T> move(list: List<T>, from: Int, by: Int): List<T> {
+        if (from !in list.indices) return list
+        val to = (from + by).coerceIn(0, list.size - 1)
+        return list.toMutableList().also { it.add(to, it.removeAt(from)) }
+    }
+
     /** All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then what is next by time, then results. */
     fun dayOrder(shown: List<SportsGame>): List<SportsGame> =
         shown.sortedWith(compareBy({ when { it.state == GameState.LIVE && it.hasTime -> 0; it.state == GameState.LIVE -> 1; it.state == GameState.FINAL -> 3; else -> 2 } }, { if (it.state == GameState.FINAL) -it.start else it.start }))

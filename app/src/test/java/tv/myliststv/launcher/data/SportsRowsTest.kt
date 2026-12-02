@@ -53,4 +53,11 @@ class SportsRowsTest {
     @Test fun sportsComeFromTheLeague() {
         assertEquals("Football", SportsLeagues.sportOf("football/nfl")); assertEquals("Soccer", SportsLeagues.sportOf("db:4328")); assertEquals("Fighting", SportsLeagues.sportOf("w:wwe"))
     }
+
+    @Test fun rowsKeepTheViewersOrderAndNewOnesGoLast() {
+        assertEquals(listOf("b", "a", "c", "d"), SportsRows.order(listOf("a", "b", "c", "d"), listOf("b", "gone", "a")))
+        assertEquals(listOf("a", "b"), SportsRows.order(listOf("a", "b"), emptyList()))
+        assertEquals(listOf("b", "a", "c"), SportsRows.move(listOf("a", "b", "c"), 1, -1)); assertEquals(listOf("a", "c", "b"), SportsRows.move(listOf("a", "b", "c"), 1, 1))
+        assertEquals("not past the ends", listOf("a", "b", "c"), SportsRows.move(listOf("a", "b", "c"), 0, -1))
+    }
 }
