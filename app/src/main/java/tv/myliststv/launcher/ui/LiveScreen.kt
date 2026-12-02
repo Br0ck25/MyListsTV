@@ -223,6 +223,7 @@ class LiveScreen(private val act: Activity) {
         val fav = LiveTv.isFavourite(ch)
         Sheet.menu(act, ch.name, ch.group.ifEmpty { null }, listOf(
             "Watch" to { play(ch) },
+            "Record" to { RecordSheet.channel(act, ch, LiveTv.now(ch)) },
             (if (fav) "Remove from favorites" else "Add to favorites") to {
                 LiveTv.toggleFavourite(ch)
                 Pop.toast(act, if (fav) "Removed from favorites" else "Added to favorites")

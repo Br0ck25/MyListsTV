@@ -19,6 +19,8 @@ class StreamsActivity : Activity() {
     private lateinit var status: TextView
     private var session: StreamResolver.Session? = null
     private var latest: List<StreamItem> = emptyList()
+    /** Opened from Download: the source chosen is saved, not played. */
+    private val download by lazy { intent.getBooleanExtra("download", false) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +30,7 @@ class StreamsActivity : Activity() {
         status = Ui.text(this, "Finding sources…", 14f, Ui.DIM)
         val root = Ui.vbox(this).apply { setBackgroundColor(Ui.BG); setPadding(Ui.dp(this@StreamsActivity, 48), Ui.dp(this@StreamsActivity, 24), Ui.dp(this@StreamsActivity, 48), Ui.dp(this@StreamsActivity, 12)) }
         val v = meta.videos.firstOrNull { it.id == videoId }
-        root.addView(Ui.text(this, "Choose a source", 26f, Ui.TEXT, true))
+        root.addView(Ui.text(this, if (download) "Choose a source to download" else "Choose a source", 26f, Ui.TEXT, true))
         root.addView(Ui.text(this, meta.name + (v?.let { "  ·  S${it.season} E${it.episode}" } ?: ""), 14f, Ui.DIM, false, 1))
         root.addView(status, Ui.wrap().apply { topMargin = Ui.dp(this@StreamsActivity, 6); bottomMargin = Ui.dp(this@StreamsActivity, 10) })
         val scroll = ScrollView(this).apply { addView(list); isFillViewport = true }
@@ -82,6 +84,7 @@ class StreamsActivity : Activity() {
 
     private fun choose(ranked: List<StreamItem>, s: StreamItem) {
         val v = meta.videos.firstOrNull { it.id == videoId }
+        if (download) { if (Downloads.start(this, meta, v, s)) finish(); return }
         val resume = WatchStore.forMeta(meta.id)
         PlaySession.apply {
             this.meta = this@StreamsActivity.meta; this.videoId = this@StreamsActivity.videoId

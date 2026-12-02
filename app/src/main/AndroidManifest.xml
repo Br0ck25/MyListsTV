@@ -16,6 +16,11 @@
     <!-- Phones: new-episode notifications (Android 13 and later ask first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Recordings and downloads: keep running with the screen off, and start a scheduled recording on time. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <queries>
         <!-- The other Home apps (the TV's own launcher has no LAUNCHER entry), which the Home button fallback has to recognise. -->
@@ -92,6 +97,10 @@
         <activity android:name=".screens.StreamsActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" />
         <receiver android:name=".services.SportsReminderReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <service android:name=".services.RecService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <receiver android:name=".services.RecReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
         <service android:name=".services.EpisodeJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />

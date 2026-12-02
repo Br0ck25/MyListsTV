@@ -30,6 +30,7 @@ object SportsGameSheet {
         if (g.state == GameState.UPCOMING) s.card(if (SportsFollow.hasReminder(g.id)) "Cancel the reminder" else "Remind me", "Shows in the bell when it is about to start") {
             val on = SportsFollow.toggleReminder(g, titleOf(g)); Pop.toast(act, tv.myliststv.launcher.services.SportsReminderNotifier.message(act, on)); s.dismiss()
         }
+        if (g.state != GameState.FINAL && g.home != null) s.card("Record", "Saves it from a channel that shows it") { s.dismiss(); RecordSheet.game(act, g) }
         s.show()
         SportsGameExtras.attach(act, s, g)
         // Key moments and statistics for a played match (the football extras): fetched when the sheet is open, never when scores are hidden.

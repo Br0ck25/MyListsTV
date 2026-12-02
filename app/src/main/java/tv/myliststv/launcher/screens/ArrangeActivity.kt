@@ -44,7 +44,7 @@ class ArrangeActivity : Activity() {
             val all = AppRepository.load(this).sortedBy { order.indexOf(it.component.packageName).let { i -> if (i < 0) Int.MAX_VALUE else i } }
             Http.post { fill(all.map { Triple(it.component.packageName, it.label, "Installed app") }, Prefs.appHidden) { o, h -> Prefs.appOrder = o; Prefs.appHidden = h } }
         } else if (pagesMode) {
-            val sub = mapOf("Home" to "Continue Watching and your rows", "Search" to "Find a title or a file", "Sports" to "Scores, schedules and tables (off until you switch it on)", "Library" to "Titles you saved", "Apps" to "Everything installed", "Files" to "Videos on this box, USB drives and your network")
+            val sub = mapOf("Home" to "Continue Watching and your rows", "Search" to "Find a title or a file", "Sports" to "Scores, schedules and tables (off until you switch it on)", "Library" to "Titles you saved", "Apps" to "Everything installed", "Files" to "Videos on this box, USB drives and your network", "Downloads" to "Recordings, downloads and what is scheduled")
             val named = Prefs.pageOrder.filter { it in Pages.all }
             fill((named + Pages.all.filter { it !in named }).filter { !(Phone.portrait(this) && it == "Apps") }.map { Triple(it, it, sub[it] ?: "") }, Prefs.pagesOff().filter { it != "Home" }) { o, h -> Prefs.savePages(o, h.filter { it != "Home" }) }
         } else {

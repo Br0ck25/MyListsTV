@@ -135,6 +135,7 @@ class DetailsActivity : Activity() {
                 }.also { it.isSelected = on }, LinearLayout.LayoutParams(round, round))
             }
             buttons.addView(Ui.iconButton(c, R.drawable.ic_list, "Choose a source") { sourcesMain() }, LinearLayout.LayoutParams(round, round))
+            buttons.addView(Ui.iconButton(c, R.drawable.ic_download, "Download") { downloadMenu(mainVideo()) }.also { it.isSelected = Recs.downloadOf(meta.id, mainVideoId())?.done == true }, LinearLayout.LayoutParams(round, round))
             meta.trailers.firstOrNull()?.let { id -> buttons.addView(Ui.iconButton(c, R.drawable.ic_trailer, "Trailer") { openTrailer(id) }, LinearLayout.LayoutParams(round, round)) }
             if (meta.type == "movie") buttons.addView(Ui.iconButton(c, R.drawable.ic_check, if (watched) "Mark unwatched" else "Mark watched") { toggleWatched(watched) }.also { it.isSelected = watched }, LinearLayout.LayoutParams(round, round))
             if (!focusedOnce || hadFocus) { focusedOnce = true; play.post { play.requestFocus() } }
@@ -260,6 +261,7 @@ class DetailsActivity : Activity() {
         val done = Watched.has(meta.id, v.id)
         Sheet.menu(this, "S${v.season} \u00b7 E${v.episode}", v.title, listOf(
             "Choose a source" to { openSources(v.id) },
+            "Download" to { downloadMenu(v) },
             (if (done) "Mark as unwatched" else "Mark as watched") to { setEpisodeWatched(v, !done) }))
     }
 
@@ -349,6 +351,7 @@ class DetailsActivity : Activity() {
 
     /** Starts the player at once; it shows the title's artwork while it finds the best source. With auto-pick off it opens the stream list instead. */
     private fun playVideo(videoId: String) {
+        Recs.downloadOf(meta.id, videoId)?.takeIf { it.done }?.let { Downloads.play(this, it); return }   // saved on this box or a drive: no need to look for a source
         if (!Prefs.autoPick) { reveal(); openSources(videoId); return }
         val v = videoFor(videoId)
         val resume = WatchStore.forMeta(meta.id)
@@ -359,6 +362,14 @@ class DetailsActivity : Activity() {
             resumeMs = if (resume != null && resume.videoId == videoId && resume.fraction in 0.02f..0.93f) resume.positionMs else 0L
         }
         startActivity(Intent(this, PlayerActivity::class.java))
+    }
+
+    /** Download: the best source the box can find, or one the viewer picks from the list. */
+    private fun downloadMenu(v: Video?) {
+        val vid = v?.id ?: meta.id
+        Sheet.menu(this, "Download", meta.name + (v?.let { "  ·  S${it.season} E${it.episode}" } ?: ""), listOf(
+            "Best source" to { Downloads.best(this, meta, v) },
+            "Choose a source" to { startActivity(Intent(this, StreamsActivity::class.java).putExtra("meta", Json.metaToJson(meta)).putExtra("videoId", vid).putExtra("download", true)) }))
     }
 
     private fun openSources(videoId: String) {

@@ -169,6 +169,7 @@ class SportsGameActivity : Activity() {
             label(); b.setOnClickListener { val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(c, tv.myliststv.launcher.services.SportsReminderNotifier.message(c as android.app.Activity, on)); label() }
             chips.addView(b)
         }
+        if (g.state != GameState.FINAL && g.home != null) chips.addView(Ui.button(c, "●  Record") { RecordSheet.game(c, g) })
         teams().forEach { t ->
             val b = Ui.button(c, "") { }
             fun label() { b.text = (if (SportsFollow.isTeam(g.league, t.id)) "★  " else "☆  ") + t.name }

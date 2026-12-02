@@ -315,6 +315,7 @@ class LivePlayerActivity : Activity() {
         val fav = LiveTv.isFavourite(ch)
         Sheet.menu(this, ch.name, ch.group.ifEmpty { null }, listOfNotNull(
             "Channel list" to { openPanel() },
+            "Record" to { RecordSheet.channel(this, ch, LiveTv.now(ch)) },
             (if (fav) "Remove from favorites" else "Add to favorites") to { toggleFavourite(); showBanner() },
             if (behind() >= 1_500L) "Back to live" to { goLive() } else null))
     }

@@ -87,8 +87,8 @@ class SmokeTest {
         org.robolectric.RuntimeEnvironment.setQualifiers("+w960dp-h540dp-land")   // a TV; upright phones have no Apps page
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(3000)
-        val tabs = views(a.window.decorView).filterIsInstance<android.widget.TextView>().filter { it.text.toString() in listOf("Library", "Apps") }
-        assertEquals("two pages here; addons live in Settings now", 2, tabs.size)
+        val tabs = views(a.window.decorView).filterIsInstance<android.widget.TextView>().filter { it.text.toString() in listOf("Library", "Apps", "Downloads") }
+        assertEquals("three pages here; addons live in Settings now", 3, tabs.size)
         tabs.forEach { it.performClick(); settle(1500) }
     }
 

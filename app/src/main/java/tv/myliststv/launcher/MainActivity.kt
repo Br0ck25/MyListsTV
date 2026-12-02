@@ -357,6 +357,7 @@ class MainActivity : Activity() {
         (screen as? SearchScreen)?.stop()
         (screen as? LiveScreen)?.stop()
         (screen as? SportsScreen)?.stop()
+        (screen as? DownloadsScreen)?.stop()
         content.removeAllViews()
         screen = null
         showBackdrop(tabs[i] in backdropPages)
@@ -383,6 +384,7 @@ class MainActivity : Activity() {
             "Library" -> { val s = LibraryScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start() }
             "Apps" -> { val s = AppsScreen(this, ::launch, ::appMenu); screen = s; content.addView(s.view); s.start() }
             "Files" -> { val s = FilesScreen(this); screen = s; content.addView(s.view); s.start() }
+            "Downloads" -> { val s = DownloadsScreen(this); screen = s; content.addView(s.view); s.start() }
         }
     }
 

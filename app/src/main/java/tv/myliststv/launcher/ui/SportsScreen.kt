@@ -384,6 +384,7 @@ class SportsScreen(private val act: Activity) {
         if (g.state == GameState.UPCOMING) items += (if (SportsFollow.hasReminder(g.id)) "Cancel the reminder" else "Remind me") to {
             val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(act, tv.myliststv.launcher.services.SportsReminderNotifier.message(act, on))
         }
+        if (g.state != GameState.FINAL && g.home != null) items += "Record" to { RecordSheet.game(act, g) }
         Sheet.menu(act, SportsGameSheet.titleOf(g), g.leagueName, items)
     }
 }
