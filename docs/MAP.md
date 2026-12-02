@@ -1620,36 +1620,36 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (400 lines)
+## ui/Cards.kt (403 lines)
     25 class CardKind
     27 class CardModel
-    46 class RowModel
-    70 class Card  - One tile.
-    91   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
-   149   fun bind(m: CardModel)
-   177 class CardAdapter  - A horizontal strip of cards.
-   189   class H
-   194   fun set(newItems: List<CardModel>)
-   196   fun payloads()
-   199   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   202   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   205   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   210   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   216   fun onBindViewHolder(h: H, position: Int)
-   233   fun getItemCount()
-   237 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   272 class RowsList  - A vertical list of [RowView]s over [rows].
-   285   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   295   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   298   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   314   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   323   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   352   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   354   fun removed(i: Int)
-   358   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   360   fun changed(i: Int)
-   361   fun changedAll()
-   362   fun inserted(i: Int)
+    48 class RowModel
+    72 class Card  - One tile.
+    93   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
+   151   fun bind(m: CardModel)
+   180 class CardAdapter  - A horizontal strip of cards.
+   192   class H
+   197   fun set(newItems: List<CardModel>)
+   199   fun payloads()
+   202   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   205   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   208   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   213   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   219   fun onBindViewHolder(h: H, position: Int)
+   236   fun getItemCount()
+   240 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   275 class RowsList  - A vertical list of [RowView]s over [rows].
+   288   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   298   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   301   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   317   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   326   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   355   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   357   fun removed(i: Int)
+   361   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   363   fun changed(i: Int)
+   364   fun changedAll()
+   365   fun inserted(i: Int)
 
 ## ui/DownloadsScreen.kt (247 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
@@ -1697,6 +1697,12 @@ Find a symbol with grep on this file, then read only that file around the line n
    201 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
    202   fun play(act: Activity, f: FileItem)
    220   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+
+## ui/FolderArt.kt (48 lines) - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
+    20 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
+    26   fun draw(canvas: Canvas)
+    45   fun setAlpha(a: Int)
+    46   fun setColorFilter(f: ColorFilter?)
 
 ## ui/LibraryScreen.kt (48 lines) - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
     11 class LibraryScreen  - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
@@ -2014,41 +2020,42 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/Ui.kt (224 lines) - Colors and small view builders.
+## ui/Ui.kt (227 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.
-    30   class Accent  - A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries whi
-    65   fun ambient(b: android.graphics.Bitmap)  - The colour a title's backdrop gives the room: its average, made vivid enough to show as a tint.
-    76   fun glow(c: Context, color: Int)  - A soft glow of [color] from the top right, laid over the backdrop so the room takes on the focused title's col
-    82   fun fade(o: GradientDrawable.Orientation, vararg colors: Int)  - The three dark fades laid over artwork so text stays readable: from the left, from the bottom, from the top, a
-    83   fun scrimLeft()
-    84   fun scrimBottom()
-    85   fun scrimTop()
-    86   fun scrimShade()
-    88   fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR)
-    92   fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR)  - A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a f
-   100   fun halfBand(color: Int, outerLeft: Boolean)  - One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when t
-   107   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
-   115   fun scale(c: Context)  - Every size is designed for a 960-unit-wide screen and scaled by the real screen width, because TV boxes report
-   116   fun dp(c: Context, v: Int)
-   117   fun dpf(c: Context, v: Float)
-   118   fun size(t: TextView, sp: Float)
-   121   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
-   133   fun avatarColor(id: String)
-   136   fun oval(color: Int)  - A filled circle.
-   139   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
-   145   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
-   148   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
-   158   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
-   165   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
-   168   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
-   178   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
-   187   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
-   196   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
-   205   fun hbox(c: Context, gapDp: Int = 0)
-   210   fun vbox(c: Context)
-   212   fun matchWrap()
-   213   fun wrap()
-   216   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
+    24   fun paintSize(p: android.graphics.Paint, px: Float)  - Sets the size of a paint's text in pixels (for text drawn by hand on a canvas).
+    33   class Accent  - A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries whi
+    68   fun ambient(b: android.graphics.Bitmap)  - The colour a title's backdrop gives the room: its average, made vivid enough to show as a tint.
+    79   fun glow(c: Context, color: Int)  - A soft glow of [color] from the top right, laid over the backdrop so the room takes on the focused title's col
+    85   fun fade(o: GradientDrawable.Orientation, vararg colors: Int)  - The three dark fades laid over artwork so text stays readable: from the left, from the bottom, from the top, a
+    86   fun scrimLeft()
+    87   fun scrimBottom()
+    88   fun scrimTop()
+    89   fun scrimShade()
+    91   fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR)
+    95   fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR)  - A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a f
+   103   fun halfBand(color: Int, outerLeft: Boolean)  - One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when t
+   110   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
+   118   fun scale(c: Context)  - Every size is designed for a 960-unit-wide screen and scaled by the real screen width, because TV boxes report
+   119   fun dp(c: Context, v: Int)
+   120   fun dpf(c: Context, v: Float)
+   121   fun size(t: TextView, sp: Float)
+   124   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
+   136   fun avatarColor(id: String)
+   139   fun oval(color: Int)  - A filled circle.
+   142   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
+   148   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
+   151   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
+   161   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
+   168   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
+   171   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
+   181   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
+   190   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
+   199   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
+   208   fun hbox(c: Context, gapDp: Int = 0)
+   213   fun vbox(c: Context)
+   215   fun matchWrap()
+   216   fun wrap()
+   219   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml
