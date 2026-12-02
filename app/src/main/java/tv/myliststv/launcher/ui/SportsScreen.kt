@@ -90,7 +90,7 @@ class SportsScreen(private val act: Activity) {
     /** Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thread. */
     private fun loadPlaces() {
         val now = System.currentTimeMillis(); if (now - placesAt < 10 * 60_000L) return
-        val teams = SportsFollow.teams().filter { SportsEspn.hasStandings(it.league) && !it.league.contains("college") }   // the college tables are 6 MB: only when opened
+        val teams = SportsFollow.teams().filter { SportsEspn.hasStandings(it.league) }
         val leagues = teams.map { it.league }.distinct().take(8)
         if (leagues.isEmpty()) return
         placesAt = now
@@ -334,7 +334,7 @@ class SportsScreen(private val act: Activity) {
         list = null; homeCol = null; content.removeAllViews()
         val leagues = SportsFollow.scope().filter { (it.startsWith(SportsLeagues.DB) && db[it]?.table?.isNotEmpty() == true) || SportsEspn.hasStandings(it) }
         if (leagues.isEmpty()) { message("Tables come with the leagues that have standings (the big team leagues and the football extras). Follow some in Follow.", "Follow") { followNow() }; return }
-        if (tableLeague !in leagues) tableLeague = leagues.firstOrNull { !it.contains("college") } ?: leagues.first()   // a college table is 6 MB: not the one opened by itself
+        if (tableLeague !in leagues) tableLeague = leagues.first()
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val sw = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
         leagues.forEach { k -> sw.addView(SportsChips.logoPill(act, leagueName(k), SportsTeamBook.leagueLogo(k), k == tableLeague) { tableLeague = k; render(true) }) }
