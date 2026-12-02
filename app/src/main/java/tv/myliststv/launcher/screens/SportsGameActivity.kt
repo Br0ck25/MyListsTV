@@ -217,7 +217,7 @@ class SportsGameActivity : Activity() {
         mid.addView(Ui.text(c, listOfNotNull(t.record.takeIf { it.isNotEmpty() }, side, place.takeIf { upright }).joinToString("  ·  "), 14f, Ui.TEXT2, false, 1), Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
         row.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         if (!upright) {
-            stat(row, "TABLE", Ui.text(c, place ?: "–", 24f, Ui.TEXT, true, 1))
+            stat(row, "TABLE", Ui.text(c, place ?: "–", 17f, Ui.TEXT, true, 2).apply { maxWidth = Ui.dp(c, 220); gravity = Gravity.CENTER })   // a long place ("16th in Southeastern Conference") wraps instead of pushing FORM off the card
             val f = forms[t.id].orEmpty()
             if (f.isNotEmpty()) stat(row, "FORM", squares(f, 18))
             val w = winOf(t, g)
