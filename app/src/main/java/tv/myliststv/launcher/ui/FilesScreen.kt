@@ -96,7 +96,7 @@ class FilesScreen(private val act: Activity) {
         val wide = Prefs.horizontalPosters
         val gen = generation
         val models = items.map { f ->
-            if (f.isDir) CardModel(f.name, null, if (f.count > 0) "${f.count} video${if (f.count == 1) "" else "s"}" else null, payload = f)
+            if (f.isDir) CardModel(f.name, null, if (f.count > 0) "${f.count} video${if (f.count == 1) "" else "s"}" else null, payload = f, folder = true)
             else {
                 val seen = WatchStore.forMeta(VideoFiles.playId(f.uri))?.takeIf { it.fraction in 0.02f..0.93f }
                 CardModel(VideoFiles.title(f.name), null, listOfNotNull(VideoFiles.sizeText(f.size).ifEmpty { null }, seen?.let { "Resume at ${(it.fraction * 100).toInt()}%" }).joinToString("  \u00b7  ").ifEmpty { null }, seen?.fraction ?: 0f, payload = f)

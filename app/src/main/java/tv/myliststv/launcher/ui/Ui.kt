@@ -20,6 +20,9 @@ import tv.myliststv.launcher.data.Prefs
 /** Colors and small view builders. Everything is built in code on plain Views, no XML layouts and no theme library. */
 object Ui {
     // The My Lists palette (dark values) and shape scale. The rules are in docs/DESIGN.md.
+    /** Sets the size of a paint's text in pixels (for text drawn by hand on a canvas). */
+    fun paintSize(p: android.graphics.Paint, px: Float) { p.textSize = px }
+
     const val BG = 0xFF000000.toInt()
     const val CARD = 0xFF1C1C1E.toInt()
     const val ELEVATED = 0xFF2C2C2E.toInt()

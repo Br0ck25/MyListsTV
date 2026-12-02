@@ -41,6 +41,8 @@ data class CardModel(
     var done: Boolean = false,
     /** A card of the Airing Next row (its menu can take the show off that row). */
     val airing: Boolean = false,
+    /** A folder, drive or share: with no picture it gets a generated poster with its name. */
+    val folder: Boolean = false,
 )
 
 data class RowModel(
@@ -158,9 +160,10 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
             return
         }
         // A poster already shows its art with the title baked in for most catalogs; keep the title only when there is no image.
-        label.text = if (kind == CardKind.POSTER && !m.image.isNullOrEmpty()) "" else m.title
+        label.text = if (kind == CardKind.POSTER && !m.image.isNullOrEmpty() || m.folder && m.image.isNullOrEmpty()) "" else m.title
         subLabel.text = m.sub ?: ""
         ImageLoader.load(img, m.image, wPx, hPx)
+        if (m.folder && m.image.isNullOrEmpty()) img.setImageDrawable(FolderArt(context, m.title))
         tick.visibility = if (m.done || (m.payload as? Meta)?.let { Watched.titleDone(it) } == true) VISIBLE else GONE
         badge.text = m.badge ?: ""; badge.visibility = if (m.badge == null) GONE else VISIBLE
         badgeEnd.text = m.badgeEnd ?: ""; badgeEnd.visibility = if (m.badgeEnd == null) GONE else VISIBLE
