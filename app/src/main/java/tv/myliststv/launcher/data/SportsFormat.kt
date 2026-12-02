@@ -35,6 +35,31 @@ object SportsFormat {
         GameState.OTHER -> g.status.ifBlank { "Not played" }
     }
 
+    /**
+     * The feed's copy can be old (a game it still calls live or not started hours after it began). A game "live" for over 8 hours is over, and one
+     * "not started" more than 20 minutes after its start is not shown as upcoming: up to 4 hours after the start it is counted as live, later as over.
+     * Games with only a date (wrestling, boxing) are left as they are.
+     */
+    fun fresh(g: SportsGame, now: Long): SportsGame {
+        if (!g.hasTime) return g
+        val age = now - g.start
+        return when {
+            g.state == GameState.LIVE && age > LIVE_MAX_MS -> g.copy(state = GameState.FINAL, status = "Final")
+            g.state == GameState.UPCOMING && age > 4 * 3600_000L -> g.copy(state = GameState.FINAL, status = "Final")
+            g.state == GameState.UPCOMING && age > STARTED_GRACE_MS -> g.copy(state = GameState.LIVE, status = "")
+            else -> g
+        }
+    }
+    const val LIVE_MAX_MS = 8 * 3600_000L
+    const val STARTED_GRACE_MS = 20 * 60_000L
+
+    /** Is the game worth a place in "On now and next": live now, or starting within 36 hours (never one that began hours ago)? */
+    fun onNowOrNext(g: SportsGame, now: Long): Boolean = when (g.state) {
+        GameState.LIVE -> !g.hasTime || now - g.start <= LIVE_MAX_MS
+        GameState.UPCOMING -> g.start <= now + 36 * 3600_000L && (!g.hasTime || g.start >= now - STARTED_GRACE_MS) && (g.hasTime || dayOffset(g.start, now, java.util.TimeZone.getDefault()) >= 0)
+        else -> false
+    }
+
     /** A team's score for display: nothing before the game, or when scores are hidden. */
     fun score(t: SportsTeam?, g: SportsGame, hide: Boolean): String = if (hide || g.state == GameState.UPCOMING) "" else t?.score.orEmpty()
 

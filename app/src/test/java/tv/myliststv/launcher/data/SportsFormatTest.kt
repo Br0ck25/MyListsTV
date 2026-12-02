@@ -61,4 +61,22 @@ class SportsFormatTest {
         assertEquals("Updated just now", SportsFormat.updated(now, now + 20_000)); assertEquals("Updated 5 min ago", SportsFormat.updated(now, now + 5 * 60_000))
         assertEquals("Updated 3 h ago", SportsFormat.updated(now, now + 3 * 3600_000)); assertEquals("Updated 2 days ago", SportsFormat.updated(now, now + 49 * 3600_000)); assertEquals("", SportsFormat.updated(0, now))
     }
+
+    @Test fun oldGamesAreNeverOnNowAndNext() {
+        val h = 3600_000L
+        fun at(hoursFromNow: Double) = SportsParse.iso("2026-12-01T18:00:00Z") + (hoursFromNow * h).toLong()
+        fun g(state: GameState, hoursFromNow: Double) = game(state).copy(start = at(hoursFromNow))
+        // The feed still says "not started" or "live" for games that began hours ago
+        assertFalse(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.UPCOMING, -5.0), now), now))
+        assertFalse(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.LIVE, -9.0), now), now))
+        assertEquals(GameState.FINAL, SportsFormat.fresh(g(GameState.LIVE, -9.0), now).state)
+        assertEquals(GameState.FINAL, SportsFormat.fresh(g(GameState.UPCOMING, -5.0), now).state)
+        // One that should have started an hour ago is counted as live
+        assertEquals(GameState.LIVE, SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now).state)
+        assertTrue(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now), now))
+        assertTrue(SportsFormat.onNowOrNext(g(GameState.LIVE, -2.0), now)); assertTrue(SportsFormat.onNowOrNext(g(GameState.UPCOMING, 5.0), now))
+        assertFalse(SportsFormat.onNowOrNext(g(GameState.UPCOMING, 40.0), now)); assertFalse(SportsFormat.onNowOrNext(g(GameState.FINAL, -1.0), now))
+        // A game that is just about to start still shows
+        assertTrue(SportsFormat.onNowOrNext(g(GameState.UPCOMING, -0.1), now))
+    }
 }

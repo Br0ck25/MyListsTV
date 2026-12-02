@@ -104,7 +104,7 @@ class SportsScreen(private val act: Activity) {
 
     // ---- What is known
 
-    private fun allGames(): List<SportsGame> = synchronized(snaps) { snaps.values.flatMap { it.games } } + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())
+    private fun allGames(): List<SportsGame> { val now = System.currentTimeMillis(); return (synchronized(snaps) { snaps.values.flatMap { it.games } } + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())).map { SportsFormat.fresh(it, now) } }
 
     private fun leagueName(key: String) = SportsLeagues.find(key)?.name ?: if (key == SportsLeagues.WRESTLING) "Wrestling and boxing" else dbIndex.firstOrNull { SportsLeagues.DB + it.id == key }?.name ?: snaps[key]?.name ?: key
 
@@ -161,7 +161,7 @@ class SportsScreen(private val act: Activity) {
         if (empty(games)) return
         val now = System.currentTimeMillis()
         val mine = SportsFollow.mine(games)
-        val soon = mine.filter { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && it.start <= now + 36 * 3600_000L) }.sortedWith(compareBy({ it.state != GameState.LIVE }, { it.start })).take(24)
+        val soon = mine.filter { SportsFormat.onNowOrNext(it, now) }.sortedWith(compareBy({ it.state != GameState.LIVE }, { it.start })).take(24)
         val out = ArrayList<RowModel>()
         if (soon.isNotEmpty()) out += RowModel("On now and next", null, CardKind.GAME, soon.map(::card))
         for (t in SportsFollow.teams()) {
