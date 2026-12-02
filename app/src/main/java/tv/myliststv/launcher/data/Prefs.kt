@@ -210,6 +210,9 @@ object Prefs {
     var sportsWords: List<String> get() = strings(Profiles.key("sportsWords")); set(v) = putStrings(Profiles.key("sportsWords"), v)
     var sportsPicks: List<String> get() = strings(Profiles.key("sportsPicks")); set(v) = putStrings(Profiles.key("sportsPicks"), v)
     var sportsOrder: List<String> get() = strings(Profiles.key("sportsOrder")); set(v) = putStrings(Profiles.key("sportsOrder"), v)
+    /** Leagues the viewer added to All events without following them, and usual leagues of the country the viewer took off it. */
+    var sportsShown: List<String> get() = strings(Profiles.key("sportsShown")); set(v) = putStrings(Profiles.key("sportsShown"), v)
+    var sportsHidden: List<String> get() = strings(Profiles.key("sportsHidden")); set(v) = putStrings(Profiles.key("sportsHidden"), v)
     var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
     var hideScores: Boolean
         get() = sp.getBoolean(Profiles.key("hideScores"), false)

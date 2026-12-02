@@ -16,15 +16,14 @@ object SportsFollowSheet {
         val items = list.mapIndexed { i, l -> Item(l.key, l.name, if (i == 0 || list[i - 1].group != l.group) l.group else null) } + Item(SportsLeagues.WRESTLING, "Wrestling and boxing", "Wrestling and boxing")
         val s = Sheet(act, "Leagues on All events", "Press OK to show or hide a league. Press Done when finished.")
         s.onDismiss { if (dirty) { dirty = false; changed() } }
-        var state = items.map { SportsFollow.isOn(it.key) }
+        var state = items.map { SportsFollow.shows(it.key) }
         fun fill() {
             s.clear()
             s.card("Done") { s.dismiss() }
             items.forEachIndexed { i, it ->
                 it.header?.let { h -> s.label(h) }
                 s.card(it.name, null, selected = state[i]) {
-                    SportsFollow.setOn(it.key, !state[i]); dirty = true
-                    state = state.toMutableList().also { x -> x[i] = !x[i] }
+                    if (!SportsFollow.setShown(it.key, !state[i])) Pop.toast(act, "It stays on while you follow one of its teams") else { dirty = true; state = state.toMutableList().also { x -> x[i] = !x[i] } }
                     val at = s.focusIndex(); fill(); s.focusAt(at)
                 }
             }

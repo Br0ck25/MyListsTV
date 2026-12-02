@@ -16,7 +16,7 @@ class SportsFollowTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     /** Back to a profile that has never chosen: the keys are removed, not set to empty. */
-    @Before @After fun clean() { ctx.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().remove("sportsChosen").remove("sportsLeagues").apply(); Prefs.sportsTeams = emptyList(); Prefs.sportsRemind = emptyList(); Prefs.hideScores = false; Prefs.pageShown = emptyList(); Prefs.pageHidden = emptyList() }
+    @Before @After fun clean() { ctx.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().remove("sportsChosen").remove("sportsLeagues").apply(); Prefs.sportsTeams = emptyList(); Prefs.sportsRemind = emptyList(); Prefs.sportsShown = emptyList(); Prefs.sportsHidden = emptyList(); Prefs.hideScores = false; Prefs.pageShown = emptyList(); Prefs.pageHidden = emptyList() }
 
     private fun game(id: String, league: String = "football/nfl", home: String = "27", away: String = "29") =
         SportsGame(id, league, "NFL", 1L, true, GameState.UPCOMING, SportsTeam(home, "H", "HHH", null, 0, null), SportsTeam(away, "A", "AAA", null, 0, null), "t", "")
@@ -35,6 +35,17 @@ class SportsFollowTest {
         SportsFollow.setOn("racing/f1", true); assertTrue(SportsFollow.isOn("racing/f1")); assertEquals("followed things come first", "racing/f1", SportsFollow.scope().first())
         Prefs.sportsLeagues = listOf("golf/pga"); SportsFollow.setOn("golf/pga", false); assertTrue(SportsFollow.leagues().isEmpty())
         assertTrue("unfollowing never empties All events", SportsFollow.scope().containsAll(usual))
+    }
+
+    @Test fun theChooseLeaguesTicksAndTheCountAreTheSameList() {
+        Prefs.sportsShown = emptyList(); Prefs.sportsHidden = emptyList()
+        val usual = SportsLeagues.defaults(java.util.Locale.getDefault().country)
+        assertEquals(usual.size, SportsFollow.scope().size)
+        assertTrue(SportsFollow.setShown(usual.first(), false)); assertFalse(SportsFollow.shows(usual.first())); assertEquals(usual.size - 1, SportsFollow.scope().size)
+        assertTrue(SportsFollow.setShown("golf/pga", true)); assertTrue(SportsFollow.shows("golf/pga")); assertEquals(usual.size, SportsFollow.scope().size)
+        assertTrue(SportsFollow.setShown(usual.first(), true)); assertEquals(usual.size + 1, SportsFollow.scope().size)
+        SportsFollow.toggleTeam("tennis/atp", "1", "A"); assertFalse("a followed team keeps its league on", SportsFollow.setShown("tennis/atp", false)); assertTrue(SportsFollow.shows("tennis/atp"))
+        SportsFollow.toggleTeam("tennis/atp", "1", "A")
     }
 
     @Test fun allEventsHasEveryGameOfTheLeaguesItLooksAt() {

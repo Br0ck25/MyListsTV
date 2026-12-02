@@ -204,7 +204,8 @@ class SportsScreen(private val act: Activity) {
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
     private fun render(force: Boolean) {
         val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|${places.size}|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
-        status.text = listOfNotNull(SportsFormat.updated(updatedAt(), System.currentTimeMillis()).ifEmpty { null }, if (offline) "offline: showing the last copy" else null, if (mode != 2) "OK: details · hold OK: follow or remind" else null).joinToString(" · ")
+        status.text = if (offline) "offline: showing the last copy" else ""
+        status.visibility = if (offline) View.VISIBLE else View.GONE
         if (!force && s == sig) return
         sig = s
         val live = SportsFollow.everything(games).count { it.state == GameState.LIVE && it.hasTime }
@@ -265,6 +266,7 @@ class SportsScreen(private val act: Activity) {
         list = l
         val c = col ?: LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }.also { homeCol = it }
         c.removeAllViews()
+        (hero.view.parent as? android.view.ViewGroup)?.removeView(hero.view)   // it may still sit in an older page
         val side = Ui.dp(act, Phone.edge(act, 48))
         c.addView(hero.view, Ui.matchWrap().apply { setMargins(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) })
         c.addView(l, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -301,7 +303,7 @@ class SportsScreen(private val act: Activity) {
         val days = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
         for (d in -7..7) {
             val label = when (d) { -1 -> "Yesterday"; 0 -> "Today"; 1 -> "Tomorrow"; else -> SimpleDateFormat("EEE d", Locale.getDefault()).also { it.timeZone = tz }.format(now + d * 86_400_000L) }
-            chip(days, "d$d", label, d == day) { day = d; render(true) }
+            days.addView(SportsChips.dayTab(act, label, d == day) { focusTag = "d$d"; day = d; render(true) }.also { it.tag = "d$d" })
         }
         bars += days
         val sp = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, 4)) }

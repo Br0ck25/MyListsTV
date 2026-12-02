@@ -98,4 +98,13 @@ class SportsScreenTest {
         assertTrue("a row of wrestling and boxing: $t", "Wrestling and boxing" in t)
         assertTrue("the cards: $t", "Friday Night SmackDown" in t && "Big Fight" in t); s.pause()
     }
+
+    @Test fun goingBackAndForthBetweenThePagesNeverCrashes() {
+        val a = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val s = SportsScreen(a); a.setContentView(s.view); s.start(); settle(3000)
+        fun press(label: String) { views(s.view).filterIsInstance<TextView>().first { it.text.toString().contains(label) }.performClick(); settle(1000) }
+        // My Sports builds the big card, All events and Tables replace it, My Sports must build it again
+        repeat(3) { press("My Sports"); press("All events"); press("Tables"); press("My Sports") }
+        s.pause()
+    }
 }

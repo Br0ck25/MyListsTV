@@ -39,6 +39,15 @@ object SportsFollowViews {
 
 /** A pill like [Ui.button] with a small picture in front of its name (a league's logo). Without a logo it is just the name. */
 object SportsChips {
+    /** A day in the All events bar: plain text, with a ring around the day that is on. */
+    fun dayTab(c: Context, label: String, selected: Boolean, run: () -> Unit): View =
+        Ui.text(c, label, 16f, if (selected) Ui.TEXT else Ui.DIM, selected, 1).apply {
+            gravity = Gravity.CENTER; setPadding(Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8))
+            background = if (selected) Ui.rounded(c, Ui.CLEAR, Ui.R_PILL, Ui.TEXT) else null
+            foreground = Ui.focusBg(c, Ui.R_PILL, Ui.CLEAR)
+            isFocusable = true; isClickable = true; setOnClickListener { run() }
+        }
+
     fun logoPill(c: Context, label: String, logo: String?, selected: Boolean, run: () -> Unit): View {
         val pill = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL

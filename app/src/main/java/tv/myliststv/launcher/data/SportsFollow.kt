@@ -46,7 +46,27 @@ object SportsFollow {
      * What All events looks at: the leagues of followed teams, the followed leagues, then the usual leagues of the viewer's country, so the page is never
      * empty because little is followed (and unfollowing a league never empties it). Followed things come first, so they load first.
      */
-    fun scope(): List<String> = (teams().map { it.league } + leagues() + SportsLeagues.defaults(java.util.Locale.getDefault().country)).distinct()
+    fun scope(): List<String> = (teams().map { it.league } + leagues() + Prefs.sportsShown + SportsLeagues.defaults(java.util.Locale.getDefault().country).filter { it !in Prefs.sportsHidden }).distinct()
+
+    /** Is the league on All events (the "Choose leagues" ticks and "Showing N leagues" both come from [scope])? */
+    fun shows(league: String) = league in scope()
+
+    /**
+     * Turns a league on or off for All events. A league of a followed team stays on (returns false: nothing changed). Turning one off also stops following
+     * it as a league; turning one on that is not a usual league of the country adds it to the viewer's own list.
+     */
+    fun setShown(league: String, on: Boolean): Boolean {
+        if (!on && teams().any { it.league == league }) return false
+        val usual = SportsLeagues.defaults(java.util.Locale.getDefault().country)
+        if (on) {
+            Prefs.sportsHidden = Prefs.sportsHidden.filter { it != league }
+            if (league !in scope()) Prefs.sportsShown = Prefs.sportsShown + league
+        } else {
+            Prefs.sportsShown = Prefs.sportsShown.filter { it != league }; setOn(league, false)
+            if (league in usual && league !in Prefs.sportsHidden) Prefs.sportsHidden = Prefs.sportsHidden + league
+        }
+        return true
+    }
 
     /** Every game of the leagues in [scope] (All events). */
     fun everything(all: Collection<SportsGame>): List<SportsGame> { val s = scope(); return all.filter { g -> s.any { inLeague(g, it) } } }
