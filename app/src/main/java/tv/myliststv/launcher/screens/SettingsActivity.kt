@@ -194,7 +194,7 @@ class SettingsActivity : Activity() {
         if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
         if (Phone.isPhone(this@SettingsActivity)) add(toggle("New episode notifications", "A notification when a show in your Library, or one you follow with the bell button, has a new episode. Checked about every six hours.", { Prefs.episodeNotes }, { Prefs.episodeNotes = it; tv.myliststv.launcher.services.EpisodeNotifier.apply(this@SettingsActivity); if (it) tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this@SettingsActivity) }))
         add(toggle("Hide scores", "Sports: show times and teams only, never a score.", { Prefs.hideScores }, { Prefs.hideScores = it }))
-        add(action("Sports leagues and teams", "Choose what the Sports page follows. Switch the page on in Arrange pages.") { tv.myliststv.launcher.ui.SportsFollowSheet.fromSettings(this@SettingsActivity) })
+        add(action("Sports leagues and teams", "Choose what the Sports page follows. Switch the page on in Arrange pages.") { startActivity(android.content.Intent(this@SettingsActivity, SportsPickActivity::class.java)) })
         add(toggle("Show Airing Next", "The next episode of the shows you follow on My Lists, soonest first.", { Prefs.showAiring }, { Prefs.showAiring = it }))
         if (Prefs.showAiring) add(toggle("Hide upcoming from Continue Watching", "An episode that is in Airing Next is not also shown in Continue Watching.", { Prefs.hideUpcomingContinue }, { Prefs.hideUpcomingContinue = it }))
         add(toggle("Show Continue Watching", "", { Prefs.showContinue }, { Prefs.showContinue = it }))

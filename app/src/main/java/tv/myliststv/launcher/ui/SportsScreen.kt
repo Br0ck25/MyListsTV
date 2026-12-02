@@ -33,12 +33,13 @@ class SportsScreen(private val act: Activity) {
     private val content = FrameLayout(act)
     private val lite = Prefs.lite()
 
-    private var mode = 0                 // 0 Home, 1 All events, 2 Live, 3 Tables
-    private var sport: String? = null    // All events and Live: one sport only
+    private var mode = -1                // 0 My Sports, 1 All events, 2 Tables (-1: chosen when the page first opens)
+    private var sport: String? = null    // All events: one sport only
+    private var mySport: String? = null  // My Sports: one sport only
     private var focusTag: String? = null // the chip to give focus back to after the page is rebuilt
     private val hero = SportsHero(act, { open(it) }, { menu(it) })
     private var homeCol: LinearLayout? = null
-    private var liveBtn: TextView? = null
+    private var allBtn: TextView? = null
     private var day = 0                  // All events: days from today
     private var onlyTeams = false        // All events: only the followed teams' games
     private var tableLeague = ""
@@ -65,8 +66,8 @@ class SportsScreen(private val act: Activity) {
 
     // ---- Lifecycle
 
-    fun start() { running = true; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
-    fun resume() { if (!running) { running = true; Http.background { pass(network = true) }; tick() } }
+    fun start() { running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
+    fun resume() { if (!running) { running = true; drawPills(); Http.background { pass(network = true) }; tick(); render(true) } }
     fun pause() { running = false; handler.removeCallbacksAndMessages(null) }
     fun stop() = pause()
 
@@ -120,27 +121,26 @@ class SportsScreen(private val act: Activity) {
 
     private fun drawPills() {
         pills.removeAllViews()
-        listOf("Home", "All events", "Live", "Tables").forEachIndexed { i, label ->
-            val b = Ui.button(act, label) { mode = i; sport = null; drawPills(); render(true) }.also { it.isSelected = i == mode }
-            if (i == 2) liveBtn = b
-            pills.addView(b)
-        }
-        pills.addView(Ui.button(act, "Follow") { followNow() })
+        fun pill(label: String, selected: Boolean, run: () -> Unit) = Ui.button(act, label) { run() }.also { it.isSelected = selected; pills.addView(it) }
+        pill("My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
+        allBtn = pill("All events", mode == 1) { mode = 1; sport = null; drawPills(); render(true) }
+        pill("Tables", mode == 2) { mode = 2; drawPills(); render(true) }
+        // A chip for each sport that has something followed: My Sports for that sport only
+        val sports = (SportsFollow.teams().map { SportsLeagues.sportOf(it.league) } + SportsFollow.leagues().map { SportsLeagues.sportOf(it) }).distinct()
+            .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
+        if (sports.size > 1) sports.forEach { s -> pill(s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
+        pill("Follow", false) { followNow() }
     }
-
-    private fun teamsOf(league: String): List<SportsTeam> =
-        if (league.startsWith(SportsLeagues.DB)) dbIndex.firstOrNull { SportsLeagues.DB + it.id == league }?.teams.orEmpty().map { SportsTeam(it.id, it.name, it.name.take(3).uppercase(), it.badge, 0, null) }
-        else synchronized(snaps) { snaps[league]?.teams.orEmpty() }
 
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
     private fun render(force: Boolean) {
-        val games = allGames(); val s = "$mode|$day|$sport|$onlyTeams|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
-        status.text = listOfNotNull(SportsFormat.updated(updatedAt(), System.currentTimeMillis()).ifEmpty { null }, if (offline) "offline: showing the last copy" else null).joinToString(" · ")
+        val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
+        status.text = listOfNotNull(SportsFormat.updated(updatedAt(), System.currentTimeMillis()).ifEmpty { null }, if (offline) "offline: showing the last copy" else null, if (mode != 2) "OK: details · hold OK: follow or remind" else null).joinToString(" · ")
         if (!force && s == sig) return
         sig = s
-        val live = SportsFollow.mine(games).count { it.state == GameState.LIVE }
-        liveBtn?.text = if (live > 0) "Live · $live" else "Live"
-        when (mode) { 0 -> home(games); 1 -> events(games, false); 2 -> events(games, true); else -> tables() }
+        val live = SportsFollow.mine(games).count { it.state == GameState.LIVE && it.hasTime }
+        allBtn?.text = if (live > 0) "All events · $live live" else "All events"
+        when (mode) { 0 -> home(games); 1 -> events(games); else -> tables() }
     }
 
     private fun message(text: String, action: String? = null, run: () -> Unit = {}) {
@@ -161,7 +161,7 @@ class SportsScreen(private val act: Activity) {
         return false
     }
 
-    private fun followNow() = SportsFollowSheet.fromPage(act, dbIndex, { k -> teamsOf(k) }, { k -> leagueName(k) }) { drawPills(); Http.background { pass(network = true) }; render(true) }
+    private fun followNow() = act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsPickActivity::class.java))
 
     private fun card(g: SportsGame) = CardModel(g.title, null, payload = g)
 
@@ -170,14 +170,16 @@ class SportsScreen(private val act: Activity) {
     private fun home(games: List<SportsGame>) {
         if (empty(games)) return
         val now = System.currentTimeMillis()
-        val soon = SportsRows.soon(SportsFollow.mine(games), now)
+        val sp = mySport
+        fun inSport(league: String) = sp == null || SportsLeagues.sportOf(league) == sp
+        val soon = SportsRows.soon(SportsFollow.mine(games).filter { inSport(it.league) }, now)
         hero.set(SportsRows.heroes(soon, now))
         val out = ArrayList<RowModel>()
         fun add(title: String, sub: String?, tl: SportsRows.Timeline) { if (tl.games.isNotEmpty()) out += RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt } }
         if (soon.isNotEmpty()) out += RowModel("On now and next", "the next 7 days", CardKind.GAME, soon.map(::card))
-        for (t in SportsFollow.teams()) add(t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
-        for (w in SportsFollow.words()) add("\u201C$w\u201D", "a name you follow", SportsRows.timeline(games.filter { SportsFollow.matchesWord(it, w) }, now))
-        for (k in SportsFollow.leagues()) add(leagueName(k), null, SportsRows.timeline(SportsRows.leagueGames(games.filter { SportsFollow.inLeague(it, k) }, now), now, SportsRows.LEAGUE_RESULTS))
+        for (t in SportsFollow.teams().filter { inSport(it.league) }) add(t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
+        for (w in (if (sp == null) SportsFollow.words() else emptyList())) add("\u201C$w\u201D", "a name you follow", SportsRows.timeline(games.filter { SportsFollow.matchesWord(it, w) }, now))
+        for (k in SportsFollow.leagues().filter { inSport(it) }) add(leagueName(k), null, SportsRows.timeline(SportsRows.leagueGames(games.filter { SportsFollow.inLeague(it, k) }, now), now, SportsRows.LEAGUE_RESULTS))
         if (out.isEmpty()) { homeCol = null; message("No games in your leagues right now."); return }
         val keep = list; val col = homeCol
         if (keep != null && col != null && content.childCount == 1 && content.getChildAt(0) === col) { rows.clear(); rows += out; keep.changedAll(); return }
@@ -194,45 +196,58 @@ class SportsScreen(private val act: Activity) {
 
     // ---- All events (a tab for each day) and Live (everything on now), each with a chip for every sport that has games
 
+    /** A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own). */
+    private fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Boolean) {
+        if (games.isEmpty()) return
+        val side = Ui.dp(act, Phone.edge(act, 48))
+        body.addView(Ui.text(act, "$title \u00B7 ${games.size}", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+        val grid = RecyclerView(act); CardGrid.apply(grid, act, 230, 6, if (last) 56 else 4)
+        grid.isNestedScrollingEnabled = false
+        grid.adapter = CardGrid.fit(CardAdapter(CardKind.GAME, games.take(80).map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
+        body.addView(grid, Ui.matchWrap())
+    }
+
     private fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: () -> Unit) {
         row.addView(Ui.button(act, label) { focusTag = tag; run() }.also { it.isSelected = selected; it.tag = tag })
     }
 
-    private fun events(games: List<SportsGame>, liveOnly: Boolean) {
+    /** All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under another. */
+    private fun events(games: List<SportsGame>) {
         list = null; homeCol = null; content.removeAllViews()
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val now = System.currentTimeMillis(); val tz = TimeZone.getDefault()
         val mineGames = if (onlyTeams) games.filter { SportsFollow.involves(it) || SportsFollow.involvesWord(it) } else SportsFollow.mine(games)
-        val pool = if (liveOnly) mineGames.filter { it.state == GameState.LIVE } else mineGames.filter { SportsRows.onDay(it, day, now, tz) }
+        val pool = mineGames.filter { SportsRows.onDay(it, day, now, tz) }
         val sports = pool.map { SportsLeagues.sportOf(it.league) }.distinct().sorted()
         if (sport != null && sport !in sports) sport = null
         val bars = ArrayList<LinearLayout>()
         val days = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
-        if (!liveOnly) {
-            for (d in -7..7) {
-                val label = if (d == 0) "Today" else SimpleDateFormat("EEE d", Locale.getDefault()).also { it.timeZone = tz }.format(now + d * 86_400_000L)
-                chip(days, "d$d", label, d == day) { day = d; render(true) }
-            }
+        for (d in -7..7) {
+            val label = if (d == 0) "Today" else SimpleDateFormat("EEE d", Locale.getDefault()).also { it.timeZone = tz }.format(now + d * 86_400_000L)
+            chip(days, "d$d", label, d == day) { day = d; render(true) }
         }
-        chip(days, "mine", if (onlyTeams) "My teams" else "My leagues", onlyTeams) { onlyTeams = !onlyTeams; render(true) }
         bars += days
-        if (sports.size > 1) {
-            val sp = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, 4)) }
-            chip(sp, "s*", "All sports", sport == null) { sport = null; render(true) }
-            sports.forEach { s -> chip(sp, "s$s", s, sport == s) { sport = s; render(true) } }
-            bars += sp
-        }
+        val sp = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, 4)) }
+        if (sports.size > 1) { chip(sp, "s*", "All sports", sport == null) { sport = null; render(true) }; sports.forEach { s -> chip(sp, "s$s", s, sport == s) { sport = s; render(true) } } }
+        chip(sp, "mine", if (onlyTeams) "Only my teams" else "My leagues", onlyTeams) { onlyTeams = !onlyTeams; render(true) }
+        chip(sp, "leagues", "Showing ${SportsFollow.leagues().size} leagues", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
+        bars += sp
         var dayScroll: HorizontalScrollView? = null
         for (bar in bars) { val sc = HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }; col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }
-        val shown = SportsRows.dayOrder(pool.filter { sport == null || SportsLeagues.sportOf(it.league) == sport })
-        if (shown.isEmpty()) col.addView(Ui.text(act, if (empty(games)) "" else if (liveOnly) "Nothing is on right now." else "No games on this day.", 14f, Ui.DIM).apply { setPadding(side, Ui.dp(act, 24), side, 0) })
+        val shown = pool.filter { sport == null || SportsLeagues.sportOf(it.league) == sport }
+        if (shown.isEmpty()) col.addView(Ui.text(act, if (empty(games)) "" else "No games on this day.", 14f, Ui.DIM).apply { setPadding(side, Ui.dp(act, 24), side, 0) })
         else {
-            val grid = RecyclerView(act); CardGrid.apply(grid, act, 230, 12, 56)
-            grid.adapter = CardGrid.fit(CardAdapter(CardKind.GAME, shown.map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
-            col.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+            val body = Ui.vbox(act)
+            val live = shown.filter { it.state == GameState.LIVE && it.hasTime }.sortedBy { it.start }
+            val week = shown.filter { it.state == GameState.LIVE && !it.hasTime }
+            val up = shown.filter { it.state == GameState.UPCOMING || it.state == GameState.OTHER }.sortedBy { it.start }
+            val fin = shown.filter { it.state == GameState.FINAL }.sortedByDescending { it.start }
+            val parts = listOf("LIVE NOW" to live, "THIS WEEK" to week, "COMING UP" to up, "FINAL" to fin).filter { it.second.isNotEmpty() }
+            parts.forEachIndexed { i, (title, l) -> section(body, title, l, i == parts.lastIndex) }
+            col.addView(ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         content.addView(col, FrameLayout.LayoutParams(-1, -1))
-        dayScroll?.post { if (!liveOnly) days.getChildAt(day + 7)?.let { dayScroll.scrollTo((it.left - side).coerceAtLeast(0), 0) } }
+        dayScroll?.post { days.getChildAt(day + 7)?.let { dayScroll.scrollTo((it.left - side).coerceAtLeast(0), 0) } }
         focusTag?.let { tag -> focusTag = null; col.post { bars.firstNotNullOfOrNull { b -> (0 until b.childCount).map { b.getChildAt(it) }.firstOrNull { it.tag == tag } }?.requestFocus() } }
     }
 
