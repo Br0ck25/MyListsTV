@@ -51,11 +51,17 @@ object RecStorage {
 
     /** The folder inside the place, by what is saved ("Recordings", "Downloads/Movies", "Downloads/Shows/Name"). */
     fun folderFor(r: Rec): String = when {
-        r.isRec -> "Recordings"
-        r.metaType == "series" -> "Downloads/Shows/" + safe(r.title)
-        r.metaType == "movie" -> "Downloads/Movies"
-        else -> "Downloads"
+        r.recordingLike -> ""
+        r.metaType == "series" -> "Shows/" + safe(r.title)
+        r.metaType == "movie" -> "Movies"
+        else -> ""
     }
+
+    /** The folder chosen for [r]'s place, then the sub-folder for what it is; no leading or trailing slash. */
+    fun pathFor(r: Rec, placeId: String): String = listOf(clean(if (r.recordingLike) Recs.recFolder(placeId) else Recs.dlFolder(placeId)), folderFor(r)).filter { it.isNotEmpty() }.joinToString("/")
+
+    /** A folder path typed or picked: slashes either way, no empty or unsafe parts. */
+    fun clean(p: String): String = p.replace("\\", "/").split('/').map { it.trim() }.filter { it.isNotEmpty() && it != "." && it != ".." }.joinToString("/") { safe(it) }
 
     /** What the player is given for the saved file. */
     fun uriOf(c: Context, r: Rec): String {
@@ -97,11 +103,10 @@ object RecStorage {
      */
     fun open(c: Context, r: Rec, ext: String, append: Boolean): Sink {
         val ch = resolve(c, r.target)
-        val folder = folderFor(r)
+        val rel = pathFor(r, ch.id)
         val stem = fileStem(r)
         if (ch.share != null) {
             val d = SmbClients.share(ch.share)
-            val rel = "MyListsTV/$folder"
             var acc = ""
             for (seg in rel.split('/')) { acc = if (acc.isEmpty()) seg else "$acc/$seg"; if (!d.folderExists(dos(acc))) d.mkdir(dos(acc)) }
             val keep = append && r.location.isNotEmpty()
@@ -109,7 +114,7 @@ object RecStorage {
             r.location = if (keep) r.location else "$rel/$name"
             return SmbSink(ch.share, r.location, keep)
         }
-        val base = File(ch.dir ?: c.filesDir, "MyListsTV/$folder").also { it.mkdirs() }
+        val base = File(ch.dir ?: c.filesDir, rel).also { it.mkdirs() }
         val keep = append && r.location.isNotEmpty() && File(r.location).exists()
         val f = if (keep) File(r.location) else File(base, uniqueName({ File(base, it).exists() }, stem, ext))
         r.location = f.absolutePath
@@ -118,7 +123,7 @@ object RecStorage {
 
     /** "Channel - Show 2026-12-02 1900", "Show S01E02 - Title" or "Movie (2019)": what a person would call the file. */
     fun fileStem(r: Rec): String {
-        if (r.isRec) {
+        if (r.recordingLike) {
             val at = java.text.SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(if (r.progStartMs > 0) r.progStartMs else r.startMs)
             return safe((if (r.sub.isNotEmpty()) r.sub + " - " else "") + r.title + " " + at)
         }

@@ -19,7 +19,7 @@ import tv.myliststv.launcher.screens.PlayerActivity
  * Back goes up one, and hold OK on a network share to change or remove it. What you watch here shows in Continue Watching.
  */
 class FilesScreen(private val act: Activity) {
-    private enum class Kind { ROOT, LOCAL, SMB }
+    private enum class Kind { LOCAL, SMB }
 
     /** One level of folders you have opened. [focus] is the row to come back to when you go up. */
     private class Page(val title: String, val kind: Kind, val path: String, val share: SmbShare? = null, var focus: String? = null)
@@ -44,7 +44,11 @@ class FilesScreen(private val act: Activity) {
         it.addView(android.widget.FrameLayout(act).apply { addView(scroll, android.widget.FrameLayout.LayoutParams(-1, -1)); addView(grid, android.widget.FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
-    fun start() { stack.clear(); stack += Page("Files", Kind.ROOT, ""); render() }
+    /** Opens a drive on this box ([share] null, [path] its root) or a network share at its start folder. */
+    fun startAt(title: String, path: String, share: SmbShare?) { stack.clear(); stack += Page(title, if (share == null) Kind.LOCAL else Kind.SMB, path, share); render() }
+
+    /** Hands the scan of the drives (already made) over, so a local drive opens at once. */
+    fun useVideos(v: List<LocalFiles.Video>) { videos = v }
 
     /** Back goes up a folder. False when already at the top, so the launcher's own Back applies. */
     fun back(): Boolean {
@@ -55,27 +59,23 @@ class FilesScreen(private val act: Activity) {
         return true
     }
 
-    /** The answer to the permission question the page asked. */
-    fun onPermission() { if (stack.lastOrNull()?.kind == Kind.ROOT) render() }
-
     // ---------------------------------------------------------------- pages
 
     private fun render() {
         val page = stack.last()
         val gen = ++generation
         wantFocus = view.hasFocus()
-        heading.text = if (page.kind == Kind.ROOT) "Files" else page.title
-        where.text = if (page.kind == Kind.ROOT) "Videos on this box, on USB drives and on your network" else crumb()
+        heading.text = page.title
+        where.text = crumb()
         body.removeAllViews(); scroll.visibility = View.VISIBLE; grid.visibility = View.GONE; adapter = null
         when (page.kind) {
-            Kind.ROOT -> root(page, gen)
             Kind.LOCAL -> { add(info("Loading…")); background(gen) { LocalFiles.children(videos.ifEmpty { LocalFiles.scan(act).also { v -> videos = v } }, page.path) } }
             Kind.SMB -> { add(info("Loading…")); background(gen, onError = { e -> showError(page, e) }) { SmbClients.list(page.share!!, page.path) } }
         }
     }
 
     /** The drive or share, then each folder you opened, in the order you opened them. */
-    private fun crumb() = stack.drop(1).joinToString("  ›  ") { it.title }
+    private fun crumb() = stack.drop(1).ifEmpty { stack }.joinToString("  ›  ") { it.title }
 
     /** Runs [work] off the main thread and lists what it returns, unless the page has moved on. */
     private fun background(gen: Int, onError: ((Throwable) -> Unit)? = null, work: () -> List<FileItem>) {
@@ -86,40 +86,6 @@ class FilesScreen(private val act: Activity) {
                 result.onSuccess { list(it) }.onFailure { onError?.invoke(it) ?: showError(stack.last(), it) }
             }
         }
-    }
-
-    private fun root(page: Page, gen: Int) {
-        add(Ui.sectionLabel(act, "On this box and drives"), 16)
-        if (!LocalFiles.allowed(act)) {
-            add(row(R.drawable.ic_info, "Allow access to videos", "So the videos on this box and on a USB drive can be listed.", null, { act.requestPermissions(arrayOf(LocalFiles.permission), REQ) }))
-        } else {
-            add(info("Looking for videos…"))
-            val slot = body.childCount - 1
-            var startedOn: View? = null
-            body.post { startedOn = body.findFocus() }
-            Http.background {
-                val found = try { LocalFiles.scan(act) } catch (_: Throwable) { emptyList() }
-                val labels = LocalFiles.labels(act)
-                Http.post {
-                    if (gen != generation) return@post
-                    videos = found
-                    body.removeViewAt(slot)
-                    val roots = LocalFiles.roots(found, labels)
-                    if (roots.isEmpty()) body.addView(info("No videos found. Plug in a USB drive and give the box a minute to scan it."), slot, Ui.matchWrap())
-                    roots.forEachIndexed { i, r ->
-                        body.addView(row(R.drawable.ic_folder, r.name, "${r.count} video${if (r.count == 1) "" else "s"}", null, { open(Page(r.name, Kind.LOCAL, r.path)) }), slot + i, rowParams())
-                    }
-                    // The focus was put on the first row that existed while the drives were still being looked for; move it to the first drive.
-                    if (wantFocus && roots.isNotEmpty() && (body.findFocus() == null || body.findFocus() === startedOn)) body.getChildAt(slot)?.requestFocus()
-                }
-            }
-        }
-        add(Ui.sectionLabel(act, "Network shares"), 16)
-        SmbShares.all().forEach { s ->
-            add(row(R.drawable.ic_source, s.name, s.host + (if (s.port != 445) ":${s.port}" else "") + (if (s.startPath.isNotEmpty()) "  ›  ${s.startPath.replace("/", "  ›  ")}" else ""), null, { open(Page(s.name, Kind.SMB, s.startPath, s)) }, { shareMenu(s) }))
-        }
-        add(row(R.drawable.ic_add, "Add a network share", "A NAS or another computer. You need its address and the folder it shares.", null, { editShare(null) }))
-        focusFirst(page)
     }
 
     /** The folders and videos as cards in a grid. A poster and proper name come in as each lookup answers; only that card is redrawn. */
@@ -174,7 +140,6 @@ class FilesScreen(private val act: Activity) {
         body.removeAllViews()
         add(info(friendly(e)))
         add(row(R.drawable.ic_refresh, "Try again", null, null, { render() }))
-        if (page.kind == Kind.SMB && page.path.isEmpty()) add(row(R.drawable.ic_wrench, "Change this share", null, null, { editShare(page.share) }))
         focusFirst(page)
     }
 
@@ -211,52 +176,6 @@ class FilesScreen(private val act: Activity) {
         body.post {
             val rows = (0 until body.childCount).map { body.getChildAt(it) }.filter { it.isFocusable }
             (rows.firstOrNull { it.tag == page.focus } ?: rows.firstOrNull())?.requestFocus()
-        }
-    }
-
-    // ---------------------------------------------------------------- shares
-
-    private fun shareMenu(s: SmbShare) {
-        Sheet.menu(act, s.name, s.host, listOf(
-            "Change" to { editShare(s) },
-            "Remove" to { Sheet.confirm(act, "Remove ${s.name}?", "The box forgets its address and password. Nothing on the share changes.", "Remove", "Keep") { SmbShares.remove(s.id); render() } },
-        ))
-    }
-
-    /** Address, share name and sign-in on one sheet; the connection is tried before it is kept. */
-    private fun editShare(existing: SmbShare?) {
-        val s = Sheet(act, if (existing == null) "Add a network share" else "Change ${existing.name}",
-            "Address is the NAS or computer (nas, or 192.168.1.20). Share is the folder it offers (Movies). Start folder is where to open inside it (media). Leave the username empty to join as a guest.")
-        // The keyboard's check key moves to the next field, and from the last one to the button (hiding the keyboard).
-        lateinit var share: EditText; lateinit var start: EditText; lateinit var user: EditText; lateinit var pass: EditText; lateinit var go: View
-        val addr = s.field("Address", existing?.let { it.host + if (it.port != 445) ":${it.port}" else "" }.orEmpty()) { share.requestFocus() }
-        share = s.field("Share name", existing?.share.orEmpty()) { start.requestFocus() }
-        start = s.field("Start folder (optional, such as media)", existing?.startPath.orEmpty()) { user.requestFocus() }
-        user = s.field("Username (empty for guest)", existing?.user.orEmpty()) { pass.requestFocus() }
-        pass = s.field("Password", existing?.password.orEmpty()) {
-            (act.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(pass.windowToken, 0)
-            go.requestFocus()
-        }.apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; transformationMethod = PasswordTransformationMethod.getInstance() }
-        go = s.card("Connect and save", highlighted = true) {
-            val (host, port, inAddress) = SmbShares.parseAddress(addr.text.toString())
-            val (name, startIn) = SmbShares.splitShare(share.text.toString(), inAddress, start.text.toString())
-            if (host.isEmpty() || name.isEmpty()) { Pop.toast(act, "Both the address and the share name are needed", true); return@card }
-            s.dismiss()
-            tryShare(SmbShare(existing?.id ?: SmbShares.newId(), "$name on $host", host, name, user.text.toString().trim(), pass.text.toString(), "", port, startIn))
-        }
-        s.card("Cancel") { s.dismiss() }
-        s.show(); addr.requestFocus()
-    }
-
-    private fun tryShare(sh: SmbShare) {
-        Pop.toast(act, "Connecting to ${sh.host}…")
-        Http.background {
-            val error = try { SmbClients.forget(sh); SmbClients.list(sh, sh.startPath); null } catch (e: Throwable) { e }
-            Http.post {
-                if (error == null) { SmbShares.save(sh); Pop.toast(act, "Connected"); stack.clear(); stack += Page("Files", Kind.ROOT, ""); stack.last().focus = sh.name; render() }
-                else Sheet.message(act, "Could not connect", friendly(error),
-                    Sheet.Act("Change it", true) { editShare(sh) }, Sheet.Act("Save anyway") { SmbShares.save(sh); render() }, Sheet.Act("Cancel"))
-            }
         }
     }
 

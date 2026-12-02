@@ -322,7 +322,7 @@ class MainActivity : Activity() {
     private fun sideItems(): List<TabText> = tabViews.map { it as TabText }
 
     /** The icon of each page, by its name (not by its place in the list, which changes when a page is added or removed). */
-    private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Files" to R.drawable.ic_folder, "Downloads" to R.drawable.ic_download)
+    private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Downloads" to R.drawable.ic_download)
     private fun iconOf(page: String) = tabIcons[page] ?: R.drawable.ic_home
 
     private fun tabView(t: String) = TabText(this).apply {
@@ -385,7 +385,6 @@ class MainActivity : Activity() {
             "Search" -> { val s = SearchScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start(); keep(s, s.view) }
             "Library" -> { val s = LibraryScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start() }
             "Apps" -> { val s = AppsScreen(this, ::launch, ::appMenu); screen = s; content.addView(s.view); s.start() }
-            "Files" -> { val s = FilesScreen(this); screen = s; content.addView(s.view); s.start() }
             "Downloads" -> { val s = DownloadsScreen(this); screen = s; content.addView(s.view); s.start() }
         }
     }
@@ -444,7 +443,7 @@ class MainActivity : Activity() {
     private val pictures = PicturePicker(this, 42)
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == FilesScreen.REQ) (screen as? FilesScreen)?.onPermission()
+        if (requestCode == FilesScreen.REQ) (screen as? DownloadsScreen)?.onPermission()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -537,7 +536,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Back walks toward the top; the launcher itself never closes.")
     override fun onBackPressed() {
-        if ((screen as? FilesScreen)?.back() == true) return   // up one folder first
+        if ((screen as? DownloadsScreen)?.back() == true) return   // up one folder first
         val f = currentFocus
         val inBar = f != null && (f.parent === tabViews[0].parent)
         if (inBar || current < 0) return   // On the tab bar, Back does nothing: this is the home screen.

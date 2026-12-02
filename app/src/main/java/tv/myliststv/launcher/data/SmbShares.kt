@@ -28,6 +28,8 @@ data class SmbShare(
     val port: Int = 445,
     /** A folder inside the share to open at ("media" for server/media). Empty opens the top of the share. */
     val startPath: String = "",
+    /** Listed on the Downloads page. */
+    val shown: Boolean = true,
 ) {
     /** What the player is given for a file in it. No password is ever put in it; the player looks the share up by host, port and name. */
     fun uriFor(path: String): String {
@@ -45,13 +47,13 @@ object SmbShares {
     fun all(): List<SmbShare> = try {
         val a = JSONArray(sp.getString("list", "[]"))
         (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
-            SmbShare(o.getString("id"), o.getString("name"), o.getString("host"), o.getString("share"), o.optString("user"), (Secure.unwrap(o.optString("pw")) ?: ""), o.optString("domain"), o.optInt("port", 445), o.optString("start"))
+            SmbShare(o.getString("id"), o.getString("name"), o.getString("host"), o.getString("share"), o.optString("user"), (Secure.unwrap(o.optString("pw")) ?: ""), o.optString("domain"), o.optInt("port", 445), o.optString("start"), o.optBoolean("shown", true))
         }
     } catch (_: Exception) { emptyList() }
 
     private fun write(l: List<SmbShare>) {
         val a = JSONArray()
-        l.forEach { s -> a.put(JSONObject().put("id", s.id).put("name", s.name).put("host", s.host).put("share", s.share).put("user", s.user).put("pw", Secure.wrap(s.password)).put("domain", s.domain).put("port", s.port).put("start", s.startPath)) }
+        l.forEach { s -> a.put(JSONObject().put("id", s.id).put("name", s.name).put("host", s.host).put("share", s.share).put("user", s.user).put("pw", Secure.wrap(s.password)).put("domain", s.domain).put("port", s.port).put("start", s.startPath).put("shown", s.shown)) }
         sp.edit().putString("list", a.toString()).apply()
     }
 

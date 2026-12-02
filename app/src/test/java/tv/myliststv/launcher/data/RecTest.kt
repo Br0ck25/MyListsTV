@@ -36,8 +36,8 @@ class RecTest {
         assertEquals("Show S01E02 - Pilot", RecStorage.fileStem(Rec("1", "dl", "Show", "S01E02 - Pilot", metaType = "series")))
         assertEquals("Movie (2019)", RecStorage.fileStem(Rec("2", "dl", "Movie", "2019", metaType = "movie")))
         assertTrue(RecStorage.fileStem(Rec("3", "rec", "Game", "ESPN", progStartMs = 1_700_000_000_000L)).startsWith("ESPN - Game 2023-11-"))
-        assertEquals("Recordings", RecStorage.folderFor(Rec("3", "rec", "x")))
-        assertEquals("Downloads/Shows/Show", RecStorage.folderFor(Rec("1", "dl", "Show", metaType = "series")))
+        assertEquals("", RecStorage.folderFor(Rec("3", "rec", "x")))
+        assertEquals("Shows/Show", RecStorage.folderFor(Rec("1", "dl", "Show", metaType = "series")))
     }
 
     @Test fun aRecordKeepsEverythingThroughItsJson() {

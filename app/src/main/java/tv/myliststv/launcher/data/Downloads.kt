@@ -86,13 +86,14 @@ object Downloads {
         tv.myliststv.launcher.ui.Sheet.menu(act, "Download", meta.name, items)
     }
 
-    /** Copies a recording or download that is on a share or a drive to this device. */
-    fun copyHere(act: Activity, r: Rec) {
+    /** Copies a saved recording or download to [placeId] (this device, a drive or a share); with [move], the original is deleted once the copy is whole. */
+    fun transfer(act: Activity, r: Rec, placeId: String, move: Boolean) {
         val src = RecStorage.uriOf(act, r)
-        val copy = Rec(Recs.newId("d"), "dl", r.title, r.sub, r.poster, r.metaId, r.metaType, r.videoId, source = src, target = Rec.DEVICE, state = Rec.QUEUED, total = r.bytes,
-            progStartMs = r.progStartMs, startMs = r.startMs)
+        val place = RecStorage.choices(act).firstOrNull { it.id == placeId }?.label ?: "there"
+        val copy = Rec(Recs.newId("d"), "dl", r.title, r.sub, r.poster, r.metaId, r.metaType, r.videoId, source = src, target = placeId, state = Rec.QUEUED, total = r.bytes,
+            progStartMs = r.progStartMs, startMs = r.startMs, moveOf = if (move) r.id else "", origin = if (r.recordingLike) "rec" else r.origin)
         RecService.enqueue(act, copy)
-        Pop.toast(act, "Copying to this device")
+        Pop.toast(act, (if (move) "Moving to " else "Copying to ") + place)
     }
 
     /** Plays the saved file (also one still being recorded), from where it was left. */

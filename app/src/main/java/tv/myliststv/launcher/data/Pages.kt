@@ -3,7 +3,7 @@ package tv.myliststv.launcher.data
 /** Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest. */
 object Pages {
     /** Every page, in the order a fresh install shows them. */
-    val all = listOf("Home", "Live TV", "Sports", "Search", "Library", "Apps", "Files", "Downloads")
+    val all = listOf("Home", "Live TV", "Sports", "Search", "Library", "Apps", "Downloads")
 
     /** Pages that are off until the owner switches them on (Settings, Layout, Arrange pages). */
     val offByDefault = setOf("Sports")

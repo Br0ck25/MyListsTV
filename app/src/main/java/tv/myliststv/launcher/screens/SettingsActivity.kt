@@ -48,7 +48,7 @@ class SettingsActivity : Activity() {
     private val sections = listOf(
         "You" to listOf("Account", "Profiles"),
         "Home" to listOf("Layout", "Content & Discovery"),
-        "Watching" to listOf("Playback", "Remote & Buttons"),
+        "Watching" to listOf("Downloads & Storage", "Playback", "Remote & Buttons"),
         "This TV" to listOf("Inputs", "Android settings", "Default Launcher", "Advanced", "About"),
     )
     private var cat = 0
@@ -189,7 +189,7 @@ class SettingsActivity : Activity() {
         }
         add(action("Wallpaper", "Your own picture behind Home when no title is highlighted (apps, the Apps page). Pick one from the TV's files.") { wallpaperMenu() })
         add(card("Home rows"))
-        add(action("Arrange pages", "Hide Files or any other page along the top, or put them in a different order.") { arrange("pages") })
+        add(action("Arrange pages", "Hide any page along the top, or put them in a different order.") { arrange("pages") })
         add(action("Arrange Home rows", "Move lists and the apps row up or down, or hide them from Home.") { arrange("rows") })
         if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
         if (Phone.isPhone(this@SettingsActivity)) add(toggle("New episode notifications", "A notification when a show in your Library, or one you follow with the bell button, has a new episode. Checked about every six hours.", { Prefs.episodeNotes }, { Prefs.episodeNotes = it; tv.myliststv.launcher.services.EpisodeNotifier.apply(this@SettingsActivity); if (it) tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this@SettingsActivity) }))
@@ -204,6 +204,14 @@ class SettingsActivity : Activity() {
         add(card(""))
         add(action("Addons", "Manage addons, catalog order, and what each one provides", icon = R.drawable.ic_puzzle) { openSub("addons") })
         add(action("Test my sources", "Asks every stream addon for a well-known movie and says which answered, how fast, and why not if one did not.") { testSources() })
+        add(header("Downloads & Storage", "Network shares, drives, and where recordings and downloads are saved", R.drawable.ic_folder) { SmbShares.all().size.let { "$it share" + if (it == 1) "" else "s" } })
+        add(card("Files"))
+        add(action("Network shares", "Every NAS or computer folder you keep media on. Each one can be shown or hidden on the Downloads page.") { StorageSettings.shares(this@SettingsActivity) { refresh() } })
+        add(action("Drives on this box", "Show or hide the internal storage and each USB drive on the Downloads page.") { StorageSettings.local(this@SettingsActivity) { refresh() } })
+        add(card("Saving"))
+        add(action("Recordings folder", "Where Live TV and Sports recordings are saved.", value = { RecStorage.resolve(this@SettingsActivity, Recs.recTarget).label + "  ·  " + Recs.recFolder(RecStorage.resolve(this@SettingsActivity, Recs.recTarget).id) }) { StorageSettings.saveTo(this@SettingsActivity, true) { refresh() } })
+        add(action("Downloads folder", "Where movies and episodes are saved.", value = { RecStorage.resolve(this@SettingsActivity, Recs.dlTarget).label + "  ·  " + Recs.dlFolder(RecStorage.resolve(this@SettingsActivity, Recs.dlTarget).id) }) { StorageSettings.saveTo(this@SettingsActivity, false) { refresh() } })
+        add(action("Recording times and downloads", "How early recordings start and how late they end, and Wi-Fi only downloads.") { RecSettingsSheet.show(this@SettingsActivity) { refresh() } })
         add(header("Playback", "How video starts and plays", R.drawable.ic_play))
         add(card("Starting playback"))
         add(toggle("Auto-pick the best source", "Play starts at once. Off shows the source list first.", { Prefs.autoPick }, { Prefs.autoPick = it }))

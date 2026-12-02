@@ -43,7 +43,12 @@ class Rec(
     var total: Long = 0L,
     var error: String = "",
     val createdAt: Long = System.currentTimeMillis(),
+    /** A move in progress: the saved item this is a copy of, deleted when the copy is whole. */
+    var moveOf: String = "",
+    /** "rec" for a copy of a recording (it is filed and listed with the recordings). */
+    var origin: String = "",
 ) {
+    val recordingLike get() = isRec || origin == "rec"
     val isRec get() = kind == "rec"
     val live get() = state == RECORDING || state == DOWNLOADING
     val waiting get() = state == SCHEDULED || state == QUEUED
@@ -51,7 +56,7 @@ class Rec(
 
     fun json(): JSONObject = JSONObject().put("id", id).put("kind", kind).put("title", title).put("sub", sub).put("poster", poster ?: "").put("metaId", metaId).put("metaType", metaType).put("videoId", videoId).put("series", seriesId)
         .put("source", source).put("ua", userAgent ?: "").put("headers", JSONObject(headers)).put("target", target).put("location", location)
-        .put("start", startMs).put("stop", stopMs).put("pstart", progStartMs).put("pstop", progStopMs).put("state", state).put("bytes", bytes).put("total", total).put("error", error).put("created", createdAt)
+        .put("start", startMs).put("stop", stopMs).put("pstart", progStartMs).put("pstop", progStopMs).put("state", state).put("bytes", bytes).put("total", total).put("error", error).put("created", createdAt).put("moveOf", moveOf).put("origin", origin)
 
     companion object {
         const val DEVICE = "device"
@@ -62,7 +67,7 @@ class Rec(
             val h = o.optJSONObject("headers")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } } ?: emptyMap()
             Rec(o.getString("id"), o.optString("kind", "dl"), o.optString("title"), o.optString("sub"), o.optString("poster").ifEmpty { null }, o.optString("metaId"), o.optString("metaType"), o.optString("videoId"), o.optString("series"),
                 o.optString("source"), o.optString("ua").ifEmpty { null }, h, o.optString("target", DEVICE), o.optString("location"), o.optLong("start"), o.optLong("stop"), o.optLong("pstart"), o.optLong("pstop"),
-                o.optString("state", FAILED), o.optLong("bytes"), o.optLong("total"), o.optString("error"), o.optLong("created", System.currentTimeMillis()))
+                o.optString("state", FAILED), o.optLong("bytes"), o.optLong("total"), o.optString("error"), o.optLong("created", System.currentTimeMillis()), o.optString("moveOf"), o.optString("origin"))
         } catch (_: Exception) { null }
     }
 }
@@ -116,6 +121,14 @@ object Recs {
     var sportsPostMin: Int get() = set().getInt("recSportsPost", 30); set(v) { set().edit().putInt("recSportsPost", v).apply() }
     var recTarget: String get() = set().getString("recTarget", Rec.DEVICE) ?: Rec.DEVICE; set(v) { set().edit().putString("recTarget", v).apply() }
     var dlTarget: String get() = set().getString("dlTarget", Rec.DEVICE) ?: Rec.DEVICE; set(v) { set().edit().putString("dlTarget", v).apply() }
+    /** The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place keeps its own. */
+    fun recFolder(place: String): String = set().getString("recFolder:$place", null)?.takeIf { it.isNotBlank() } ?: "MyListsTV/Recordings"
+    fun dlFolder(place: String): String = set().getString("dlFolder:$place", null)?.takeIf { it.isNotBlank() } ?: "MyListsTV/Downloads"
+    fun setRecFolder(place: String, v: String) { set().edit().putString("recFolder:$place", v).apply() }
+    fun setDlFolder(place: String, v: String) { set().edit().putString("dlFolder:$place", v).apply() }
+    /** Local drives the owner switched off in Settings so they are not listed on Downloads (a share has its own switch). */
+    var hiddenSources: Set<String> get() = set().getStringSet("hiddenSrc", emptySet()) ?: emptySet(); set(v) { set().edit().putStringSet("hiddenSrc", v).apply() }
+
     /** Download only over Wi-Fi or a cable. */
     var dlWifiOnly: Boolean get() = set().getBoolean("dlWifiOnly", false); set(v) { set().edit().putBoolean("dlWifiOnly", v).apply() }
 

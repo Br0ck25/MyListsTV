@@ -29,13 +29,21 @@ class DownloadsScreen(private val act: Activity) {
     private class Sec(val adapter: CardAdapter, val ids: List<String>)
     private val secs = ArrayList<Sec>()
 
-    val view: View = Ui.vbox(act).also {
+    private val column = Ui.vbox(act)
+    /** Drives on this box (those not switched off in Settings) and the scan of its videos, made once when the page opens. */
+    private var roots: List<FileItem> = emptyList()
+    private var videos: List<LocalFiles.Video> = emptyList()
+    private var browser: FilesScreen? = null
+
+    val view: View = android.widget.FrameLayout(act).also { f -> f.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1)) }
+
+    init { column.also {
         val side = Ui.dp(act, Phone.edge(act, 48))
         buttons.setPadding(side, Ui.dp(act, 12), side, Ui.dp(act, 4))
         it.addView(android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(buttons) }, Ui.matchWrap())
         body.clipChildren = false; it.clipChildren = false
         it.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-    }
+    } }
 
     fun start() {
         running = true
@@ -43,9 +51,39 @@ class DownloadsScreen(private val act: Activity) {
         buttons.addView(Ui.button(act, "Settings") { RecSettingsSheet.show(act) { redraw(true) } })
         Recs.listen(listener)
         redraw(true)
+        loadRoots()
     }
 
-    fun stop() { running = false; Recs.unlisten(listener) }
+    fun stop() { running = false; Recs.unlisten(listener); closeBrowser() }
+
+    private fun loadRoots() {
+        if (!LocalFiles.allowed(act)) return
+        Http.background {
+            val v = try { LocalFiles.scan(act) } catch (_: Throwable) { emptyList() }
+            val r = LocalFiles.roots(v, LocalFiles.labels(act))
+            Http.post { if (running) { videos = v; roots = r; redraw(true) } }
+        }
+    }
+
+    /** The answer to the question about reading the videos on this box. */
+    fun onPermission() { loadRoots(); redraw(true) }
+
+    private fun openBrowser(title: String, path: String, share: SmbShare?) {
+        val b = FilesScreen(act).also { it.useVideos(videos); it.startAt(title, path, share) }
+        browser = b; column.visibility = View.GONE; (view as android.widget.FrameLayout).addView(b.view, android.widget.FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun closeBrowser() {
+        val b = browser ?: return
+        browser = null; (view as android.widget.FrameLayout).removeView(b.view); column.visibility = View.VISIBLE
+    }
+
+    /** Back goes up a folder, then out of the files to the page. False when the page itself is showing. */
+    fun back(): Boolean {
+        val b = browser ?: return false
+        if (!b.back()) closeBrowser()
+        return true
+    }
 
     private fun clock(ms: Long) = SimpleDateFormat("EEE h:mm a", Locale.getDefault()).format(ms)
 
@@ -85,11 +123,20 @@ class DownloadsScreen(private val act: Activity) {
         fill(m, r); return m
     }
 
+    /** What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings. Key, card, opener. */
+    private fun sources(): List<Triple<String, CardModel, () -> Unit>> {
+        val out = ArrayList<Triple<String, CardModel, () -> Unit>>()
+        if (!LocalFiles.allowed(act)) out += Triple("allow", CardModel("Allow access to videos", null, "So videos on this box and on USB drives can be listed"), { act.requestPermissions(arrayOf(LocalFiles.permission), FilesScreen.REQ) })
+        roots.filter { it.path !in Recs.hiddenSources }.forEach { r -> out += Triple("l" + r.path + r.count, CardModel(r.name, null, "${r.count} video${if (r.count == 1) "" else "s"}"), { openBrowser(r.name, r.path, null) }) }
+        SmbShares.all().filter { it.shown }.forEach { sh -> out += Triple("s" + sh.id + sh.name, CardModel(sh.name, null, sh.host), { openBrowser(sh.name, sh.startPath, sh) }) }
+        return out
+    }
+
     private fun redraw(force: Boolean) {
         val all = Recs.all().sortedByDescending { it.createdAt }
         val rules = RecRules.all()
         // The page is rebuilt only when what is on it changed; progress alone updates the cards where they are, so the focus stays.
-        val struct = all.joinToString("|") { it.id + it.state + it.error + it.title + it.poster + it.target } + "#" + rules.joinToString("|") { it.id + it.keepLast }
+        val struct = all.joinToString("|") { it.id + it.state + it.error + it.title + it.poster + it.target } + "#" + sources().joinToString("|") { it.first } + "#" + rules.joinToString("|") { it.id + it.keepLast }
         if (!force && struct == structSig) {
             secs.forEach { sec -> sec.ids.forEachIndexed { i, id -> Recs.find(id)?.let { r -> sec.adapter.refresh(i) { m -> fill(m, r) } } } }
             return
@@ -113,8 +160,16 @@ class DownloadsScreen(private val act: Activity) {
         section("Scheduled", all.filter { it.isRec && it.state == Rec.SCHEDULED }.sortedBy { it.startMs })
         section("Downloading", all.filter { !it.isRec && (it.live || it.waiting) })
         section("Failed", all.filter { it.state == Rec.FAILED })
-        section("Recordings", all.filter { it.isRec && it.done })
-        section("Downloads", all.filter { !it.isRec && it.done })
+        section("Recordings", all.filter { it.recordingLike && it.done })
+        section("Downloads", all.filter { !it.recordingLike && it.done })
+        val src = sources()
+        if (src.isNotEmpty()) {
+            body.addView(Ui.text(act, "FILES ON THIS BOX AND YOUR NETWORK", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 4); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val ad = CardAdapter(CardKind.POSTER, src.map { it.second }, lite, { }, { m -> src.firstOrNull { it.second === m }?.third?.invoke() })
+            grid.adapter = CardGrid.fit(ad, act, 118)
+            body.addView(grid, Ui.matchWrap())
+        }
         if (rules.isNotEmpty()) {
             body.addView(Ui.text(act, "SERIES RULES · " + rules.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
             rules.forEach { body.addView(ruleRow(it), Ui.matchWrap().apply { topMargin = Ui.dp(act, 6); leftMargin = side; rightMargin = side }) }
@@ -152,7 +207,9 @@ class DownloadsScreen(private val act: Activity) {
             items += "Remove from the list" to { RecService.delete(act, r) }
         }
         if (r.done) {
-            if (r.target != Rec.DEVICE) items += "Download to this device" to { Downloads.copyHere(act, r) }
+            val here = RecStorage.resolve(act, r.target).id
+            RecStorage.choices(act).filter { it.id != here }.forEach { p -> items += "Move to " + p.label to { Downloads.transfer(act, r, p.id, true) } }
+            if (here != Rec.DEVICE) items += "Copy to this device" to { Downloads.transfer(act, r, Rec.DEVICE, false) }
             items += "Delete the file" to { Sheet.confirm(act, "Delete " + r.title + "?", "The file is deleted from " + where(r) + ".", "Delete", "Keep") { RecService.delete(act, r); Pop.toast(act, "Deleted") } }
         }
         Sheet.menu(act, r.title, status(r), items)
@@ -176,12 +233,11 @@ object RecSettingsSheet {
             s.label("SPORTS")
             s.card("Start early", "Before a game starts", mins(Recs.sportsPreMin)) { Recs.sportsPreMin = next(listOf(5, 10, 15, 20, 30), Recs.sportsPreMin); fill() }
             s.card("End late", "For overtime and the wrap-up", mins(Recs.sportsPostMin)) { Recs.sportsPostMin = next(listOf(0, 15, 30, 45, 60, 90), Recs.sportsPostMin); fill() }
-            val places = RecStorage.choices(act)
-            fun name(id: String) = (places.firstOrNull { it.id == id } ?: places.first()).label
-            fun cycle(id: String) = places[(places.indexOfFirst { it.id == id }.coerceAtLeast(0) + 1) % places.size].id
             s.label("SAVE TO")
-            s.card("Recordings", "Where new recordings go", name(Recs.recTarget)) { Recs.recTarget = cycle(Recs.recTarget); fill() }
-            s.card("Downloads", "Where movies and episodes go", name(Recs.dlTarget)) { Recs.dlTarget = cycle(Recs.dlTarget); fill() }
+            s.card("Recordings", "Place and folder", RecStorage.resolve(act, Recs.recTarget).label + "  ·  " + Recs.recFolder(RecStorage.resolve(act, Recs.recTarget).id)) { StorageSettings.saveTo(act, true) { fill() } }
+            s.card("Downloads", "Place and folder", RecStorage.resolve(act, Recs.dlTarget).label + "  ·  " + Recs.dlFolder(RecStorage.resolve(act, Recs.dlTarget).id)) { StorageSettings.saveTo(act, false) { fill() } }
+            s.card("Network shares", "Add, change or hide", SmbShares.all().size.toString()) { StorageSettings.shares(act) { fill() } }
+            s.card("Drives on this box", "Show or hide on this page") { StorageSettings.local(act) { fill() } }
             s.card("Download over Wi-Fi only", null, if (Recs.dlWifiOnly) "On" else "Off", selected = Recs.dlWifiOnly) { Recs.dlWifiOnly = !Recs.dlWifiOnly; fill() }
             s.card("Done") { s.dismiss(); changed() }
             s.focusAt(at)

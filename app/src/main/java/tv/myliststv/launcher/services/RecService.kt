@@ -135,6 +135,10 @@ class RecService : Service() {
                 r.bytes <= 0L -> { r.state = Rec.FAILED; r.error = if (r.isRec) "Nothing was recorded (the channel did not answer)" else "Nothing came through" }
                 else -> { r.state = Rec.DONE; if (!r.isRec) r.total = r.bytes }
             }
+            if (r.state == Rec.DONE && r.moveOf.isNotEmpty()) {   // a move: the copy is whole, so the original goes
+                Recs.find(r.moveOf)?.let { o -> RecStorage.delete(c, o); Recs.remove(o.id) }
+                r.moveOf = ""
+            }
             Recs.changed()
         } catch (e: Throwable) { fail(r, e.message ?: e.javaClass.simpleName) }
         finally { workers.remove(r.id); stopped.remove(r.id); Recs.flush() }

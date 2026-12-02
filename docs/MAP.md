@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (667 lines) - The home screen.
+## MainActivity.kt (666 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -43,37 +43,37 @@ Find a symbol with grep on this file, then read only that file around the line n
    328   fun tabView(t: String)
    350   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
    352   fun select(i: Int, force: Boolean = false)
-   396   fun reloadAddons()
-   399   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   408   fun openFolder(f: Collections.Folder)
-   410   fun openMeta(m: Meta)
-   414   fun resumeEntry(e: WatchStore.Entry)
-   420   fun launch(a: AppEntry)
-   429   fun appMenu(a: AppEntry)
-   445   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   450   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   456   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   471   fun onPause()
-   474   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   484   fun onResume()
-   511   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   519   fun onNewIntent(intent: Intent)
-   539   fun onBackPressed()
-   563   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   570   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   581   fun dispatchKeyEvent(e: KeyEvent)
-   611   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   617   fun isIn(v: View, container: View)
-   618   fun isInContent(v: View)
-   621   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   627   fun openSide()
-   628   fun closeSide()
-   631   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   651   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   656   fun onDestroy()
-   658   fun onTrimMemory(level: Int)
-   665   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   666   fun setTextColor(color: Int)
+   395   fun reloadAddons()
+   398   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   407   fun openFolder(f: Collections.Folder)
+   409   fun openMeta(m: Meta)
+   413   fun resumeEntry(e: WatchStore.Entry)
+   419   fun launch(a: AppEntry)
+   428   fun appMenu(a: AppEntry)
+   444   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   449   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   455   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   470   fun onPause()
+   473   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   483   fun onResume()
+   510   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   518   fun onNewIntent(intent: Intent)
+   538   fun onBackPressed()
+   562   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   569   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   580   fun dispatchKeyEvent(e: KeyEvent)
+   610   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   616   fun isIn(v: View, container: View)
+   617   fun isInContent(v: View)
+   620   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   626   fun openSide()
+   627   fun closeSide()
+   630   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   650   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   655   fun onDestroy()
+   657   fun onTrimMemory(level: Int)
+   664   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   665   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -245,7 +245,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun penaltyOf(s: StreamItem, caps: DeviceCaps)
    108   fun sorted(ranked: List<StreamItem>, caps: DeviceCaps)  - Stable: only files that probably will not play here move down; everything else keeps the order the addons and 
 
-## data/Downloads.kt (121 lines) - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
+## data/Downloads.kt (122 lines) - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
      9 object Downloads  - Starts downloads: a source of a movie or an episode, the best source the box can find, or a copy of a recordin
     11   fun saveable(s: StreamItem)  - A source can be saved only when it is a plain web link (a torrent with no link has nothing to download).
     13   fun episodeLabel(v: Video)
@@ -255,8 +255,8 @@ Find a symbol with grep on this file, then read only that file around the line n
     46   fun season(act: Activity, meta: Meta, episodes: List<Video>)  - Queues the best source of each of [episodes] that has aired and is not saved yet, one after another (each need
     60   fun choose(act: Activity, meta: Meta, videoId: String)  - The source list, to save the one the viewer picks.
     68   fun menu(act: Activity, meta0: Meta, v: Video? = null)  - What can be downloaded: a movie (best source, or choose one), an episode ([v]: the same), or a series (each se
-    90   fun copyHere(act: Activity, r: Rec)  - Copies a recording or download that is on a share or a drive to this device.
-    99   fun play(act: Activity, r: Rec)  - Plays the saved file (also one still being recorded), from where it was left.
+    90   fun transfer(act: Activity, r: Rec, placeId: String, move: Boolean)  - Copies a saved recording or download to [placeId] (this device, a drive or a share); with [move], the original
+   100   fun play(act: Activity, r: Rec)  - Plays the saved file (also one still being recorded), from where it was left.
 
 ## data/EpisodesLeft.kt (39 lines) - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
      7 object EpisodesLeft  - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
@@ -656,20 +656,24 @@ Find a symbol with grep on this file, then read only that file around the line n
    115   fun send(url: String, body: String, result: ((Boolean, String)  - Sends one request to the account and says how it went: [result] gets (accepted, a short reason) on the main th
    129   fun report(e: WatchStore.Entry, force: Boolean)  - Sends at most once a minute unless [force] (leaving the player, or the end of the title).
 
-## data/Rec.kt (123 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
+## data/Rec.kt (136 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     17 class Rec  - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
-    52   fun json()
-    71 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
-    78   fun init(c: Context)
-    84   fun all()
-    85   fun find(id: String)
-    86   fun add(r: Rec)
-    87   fun remove(id: String)
-   102   fun listen(l: ()
-   103   fun unlisten(l: ()
-   106   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
-   110   fun set()
-   122   fun newId(prefix: String)
+    57   fun json()
+    76 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
+    83   fun init(c: Context)
+    89   fun all()
+    90   fun find(id: String)
+    91   fun add(r: Rec)
+    92   fun remove(id: String)
+   107   fun listen(l: ()
+   108   fun unlisten(l: ()
+   111   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
+   115   fun set()
+   125   fun recFolder(place: String)  - The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place 
+   126   fun dlFolder(place: String)
+   127   fun setRecFolder(place: String, v: String)
+   128   fun setDlFolder(place: String, v: String)
+   135   fun newId(prefix: String)
 
 ## data/RecEngine.kt (216 lines) - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
     11 object Hls  - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
@@ -705,7 +709,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     53   fun skip(ruleId: String, progStart: Long)
     56   fun key(title: String)  - A guide title as a key: no marks in brackets (a year, S5E2), no case, no punctuation.
 
-## data/RecStorage.kt (185 lines) - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
+## data/RecStorage.kt (190 lines) - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
     18 object RecStorage  - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
     19   class Choice
     25   interface Sink  - Somewhere to write bytes, in order.
@@ -713,14 +717,16 @@ Find a symbol with grep on this file, then read only that file around the line n
     47   fun resolve(c: Context, id: String)  - The chosen place, or this device when it is not there any more (a drive taken out, a share removed).
     50   fun safe(name: String)  - Letters, digits and a few marks only: nothing a file system or a share would refuse.
     53   fun folderFor(r: Rec)  - The folder inside the place, by what is saved ("Recordings", "Downloads/Movies", "Downloads/Shows/Name").
-    61   fun uriOf(c: Context, r: Rec)  - What the player is given for the saved file.
-    67   fun exists(c: Context, r: Rec)  - Is the file there to be played?
-    72   fun sizeOf(c: Context, r: Rec)
-    77   fun delete(c: Context, r: Rec)
-    86   fun dos(p: String)
-    88   fun uniqueName(taken: (String)
-    98   fun open(c: Context, r: Rec, ext: String, append: Boolean)  - Opens the file for [r] in its place and sets [Rec.location].
-   120   fun fileStem(r: Rec)  - "Channel - Show 2026-12-02 1900", "Show S01E02 - Title" or "Movie (2019)": what a person would call the file.
+    61   fun pathFor(r: Rec, placeId: String)  - The folder chosen for [r]'s place, then the sub-folder for what it is; no leading or trailing slash.
+    64   fun clean(p: String)  - A folder path typed or picked: slashes either way, no empty or unsafe parts.
+    67   fun uriOf(c: Context, r: Rec)  - What the player is given for the saved file.
+    73   fun exists(c: Context, r: Rec)  - Is the file there to be played?
+    78   fun sizeOf(c: Context, r: Rec)
+    83   fun delete(c: Context, r: Rec)
+    92   fun dos(p: String)
+    94   fun uniqueName(taken: (String)
+   104   fun open(c: Context, r: Rec, ext: String, append: Boolean)  - Opens the file for [r] in its place and sets [Rec.location].
+   125   fun fileStem(r: Rec)  - "Channel - Show 2026-12-02 1900", "Show S01E02 - Title" or "Movie (2019)": what a person would call the file.
 
 ## data/Secure.kt (56 lines) - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
     18 object Secure  - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
@@ -764,25 +770,25 @@ Find a symbol with grep on this file, then read only that file around the line n
     90   fun getResponseHeaders()
     91   fun close()
 
-## data/SmbShares.kt (147 lines) - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
+## data/SmbShares.kt (149 lines) - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
     20 class SmbShare  - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
-    33   fun uriFor(path: String)  - What the player is given for a file in it.
-    40 object SmbShares  - The shares this box knows.
-    43   fun init(c: Context)
-    45   fun all()
-    52   fun write(l: List<SmbShare>)
-    59   fun save(s: SmbShare)  - Adds a share, or replaces the one with the same id.
-    61   fun remove(id: String)
-    63   fun find(host: String, port: Int, share: String)
-    65   fun newId()
-    71   fun splitShare(shareField: String, addressPath: String, startField: String)  - The share and the folder to start in.
-    79   fun parseAddress(text: String)  - "nas", "nas:4445", "smb://nas/Movies" or "\\\\nas\\Movies" read as a host, a port and (when given) a share nam
-    90 object SmbClients  - Connections to shares, kept open between pages and while a video plays, and made again when one drops.
-    94   fun key(s: SmbShare)
-   118   fun close(c: Conn)
-   120   fun dos(path: String)
-   123   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
-   143   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
+    35   fun uriFor(path: String)  - What the player is given for a file in it.
+    42 object SmbShares  - The shares this box knows.
+    45   fun init(c: Context)
+    47   fun all()
+    54   fun write(l: List<SmbShare>)
+    61   fun save(s: SmbShare)  - Adds a share, or replaces the one with the same id.
+    63   fun remove(id: String)
+    65   fun find(host: String, port: Int, share: String)
+    67   fun newId()
+    73   fun splitShare(shareField: String, addressPath: String, startField: String)  - The share and the folder to start in.
+    81   fun parseAddress(text: String)  - "nas", "nas:4445", "smb://nas/Movies" or "\\\\nas\\Movies" read as a host, a port and (when given) a share nam
+    92 object SmbClients  - Connections to shares, kept open between pages and while a video plays, and made again when one drops.
+    96   fun key(s: SmbShare)
+   120   fun close(c: Conn)
+   122   fun dos(path: String)
+   125   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
+   145   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
 
 ## data/SportsAddonSource.kt (46 lines) - Games from the sports addons the viewer already has installed.
      8 object SportsAddonSource  - Games from the sports addons the viewer already has installed.
@@ -1357,7 +1363,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (647 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (655 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1383,36 +1389,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    152   fun signIn()
    166   fun signOut()
    168   fun rows()
-   300   fun subPage()
-   310   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   317   fun addonName(url: String)
-   319   fun provides(a: Addon)
-   330   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   332   fun installAddon(link: String)
-   338   fun addonsRows()
-   365   fun addonRows(url: String)
-   380   fun profileRows()
-   405   fun checkUpdate()
-   416   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   418   fun onCreate(savedInstanceState: Bundle?)
-   428   fun regroup()
-   445   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   455   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   465   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   475   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   484   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   491   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   498   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   503   fun canFocus(v: View)
-   505   fun scrolling(v: View)
-   508   fun mainPage()  - The groups under their small headings.
-   526   fun groupRow(g: Group, i: Int)
-   538   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   571   fun closeSubs()
-   574   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   582   fun view(r: Row, changed: ()
-   644   fun onBackPressed()
-   646   fun onDestroy()
+   308   fun subPage()
+   318   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   325   fun addonName(url: String)
+   327   fun provides(a: Addon)
+   338   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   340   fun installAddon(link: String)
+   346   fun addonsRows()
+   373   fun addonRows(url: String)
+   388   fun profileRows()
+   413   fun checkUpdate()
+   424   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   426   fun onCreate(savedInstanceState: Bundle?)
+   436   fun regroup()
+   453   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   463   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   473   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   483   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   492   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   499   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   506   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   511   fun canFocus(v: View)
+   513   fun scrolling(v: View)
+   516   fun mainPage()  - The groups under their small headings.
+   534   fun groupRow(g: Group, i: Int)
+   546   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   579   fun closeSubs()
+   582   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   590   fun view(r: Row, changed: ()
+   652   fun onBackPressed()
+   654   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1538,7 +1544,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     51   fun dismissAll()
     52   fun component(c: Context)
 
-## services/RecService.kt (231 lines) - Runs the recordings and downloads.
+## services/RecService.kt (235 lines) - Runs the recordings and downloads.
     34 class RecService  - Runs the recordings and downloads.
     40   fun onBind(i: Intent?)
     42   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
@@ -1551,9 +1557,9 @@ Find a symbol with grep on this file, then read only that file around the line n
    106   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
    112   fun launch(r: Rec)
    118   fun work(c: Context, r: Rec)
-   143   fun fail(r: Rec, why: String)
-   224 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
-   225   fun onReceive(c: Context, i: Intent)
+   147   fun fail(r: Rec, why: String)
+   228 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
+   229   fun onReceive(c: Context, i: Intent)
 
 ## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
     23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
@@ -1645,50 +1651,52 @@ Find a symbol with grep on this file, then read only that file around the line n
    361   fun changedAll()
    362   fun inserted(i: Int)
 
-## ui/DownloadsScreen.kt (191 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (247 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
-    40   fun start()
-    48   fun stop()
-    50   fun clock(ms: Long)
-    53   fun status(r: Rec)  - The line under a card's title in its menu.
-    62   fun where(r: Rec)
-    65   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
-    74   fun progressOf(r: Rec)
-    80   fun fill(m: CardModel, r: Rec)
-    83   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
-    88   fun redraw(force: Boolean)
-   126   fun ruleRow(rule: RecRule)
-   142   fun play(r: Rec)
-   144   fun menu(r: Rec)
-   163 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   166   fun mins(v: Int)
-   167   fun next(list: List<Int>, v: Int)
-   169   fun show(act: Activity, changed: ()
+    48   fun start()
+    57   fun stop()
+    59   fun loadRoots()
+    69   fun onPermission()  - The answer to the question about reading the videos on this box.
+    71   fun openBrowser(title: String, path: String, share: SmbShare?)
+    76   fun closeBrowser()
+    82   fun back()  - Back goes up a folder, then out of the files to the page.
+    88   fun clock(ms: Long)
+    91   fun status(r: Rec)  - The line under a card's title in its menu.
+   100   fun where(r: Rec)
+   103   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+   112   fun progressOf(r: Rec)
+   118   fun fill(m: CardModel, r: Rec)
+   121   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+   127   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
+   135   fun redraw(force: Boolean)
+   181   fun ruleRow(rule: RecRule)
+   197   fun play(r: Rec)
+   199   fun menu(r: Rec)
+   220 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   223   fun mins(v: Int)
+   224   fun next(list: List<Int>, v: Int)
+   226   fun show(act: Activity, changed: ()
 
-## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
+## ui/FilesScreen.kt (221 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
-    47   fun start()
-    50   fun back()  - Back goes up a folder.
-    59   fun onPermission()  - The answer to the permission question the page asked.
-    63   fun render()
+    48   fun startAt(title: String, path: String, share: SmbShare?)  - Opens a drive on this box ([share] null, [path] its root) or a network share at its start folder.
+    51   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
+    54   fun back()  - Back goes up a folder.
+    64   fun render()
     78   fun crumb()  - The drive or share, then each folder you opened, in the order you opened them.
     81   fun background(gen: Int, onError: ((Throwable)  - Runs [work] off the main thread and lists what it returns, unless the page has moved on.
-    91   fun root(page: Page, gen: Int)
-   126   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
-   155   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
-   171   fun open(p: Page)
-   173   fun showError(page: Page, e: Throwable)
-   183   fun rowParams()
-   185   fun add(v: View, topDp: Int = 0)
-   187   fun info(text: String)
-   189   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
-   209   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
-   219   fun shareMenu(s: SmbShare)
-   227   fun editShare(existing: SmbShare?)  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
-   251   fun tryShare(sh: SmbShare)
-   282 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
-   283   fun play(act: Activity, f: FileItem)
-   301   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+    92   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
+   121   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
+   137   fun open(p: Page)
+   139   fun showError(page: Page, e: Throwable)
+   148   fun rowParams()
+   150   fun add(v: View, topDp: Int = 0)
+   152   fun info(text: String)
+   154   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
+   174   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
+   201 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
+   202   fun play(act: Activity, f: FileItem)
+   220   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
 ## ui/LibraryScreen.kt (48 lines) - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
     11 class LibraryScreen  - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
@@ -1981,6 +1989,20 @@ Find a symbol with grep on this file, then read only that file around the line n
      9 object SportsSettingsSheet  - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
     12   fun show(act: Activity, changed: ()
     46   fun groups(act: Activity, back: ()  - The groups of the viewer's channels, to tick the ones to put first.
+
+## ui/StorageSettings.kt (168 lines) - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
+    12 object StorageSettings  - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
+    13   fun addressOf(s: SmbShare)
+    17   fun shares(act: Activity, changed: ()
+    31   fun shareMenu(act: Activity, sh: SmbShare, done: ()
+    41   fun editShare(act: Activity, existing: SmbShare?, done: ()  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
+    64   fun tryShare(act: Activity, sh: SmbShare, done: ()
+    78   fun local(act: Activity, changed: ()
+   106   fun saveTo(act: Activity, forRec: Boolean, changed: ()  - The place and the folder inside it that [forRec] (recordings) or downloads are saved to.
+   127   fun dos(p: String)
+   129   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
+   134   fun make(act: Activity, p: RecStorage.Choice, path: String)
+   140   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
 
 ## ui/TitleMenu.kt (33 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
