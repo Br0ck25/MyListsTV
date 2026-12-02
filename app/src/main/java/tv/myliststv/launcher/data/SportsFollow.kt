@@ -22,14 +22,29 @@ object SportsFollow {
         return on
     }
 
+    // ---- Names: a player, driver, fighter or team followed by name; a game counts when its title or a team name has the word
+
+    fun words(): List<String> = Prefs.sportsWords
+    fun isWord(w: String) = words().any { it.equals(w.trim(), true) }
+    /** Follows the name, or stops following it. Returns true when it is followed now. */
+    fun toggleWord(w: String): Boolean {
+        val x = w.trim(); if (x.length < 2) return false
+        val on = !isWord(x)
+        Prefs.sportsWords = Prefs.sportsWords.filter { !it.equals(x, true) } + (if (on) listOf(x) else emptyList())
+        return on
+    }
+    fun matchesWord(g: SportsGame, w: String) = g.title.contains(w, true) || g.home?.name?.contains(w, true) == true || g.away?.name?.contains(w, true) == true
+    fun involvesWord(g: SportsGame) = words().any { matchesWord(g, it) }
+
     /** Does this game have a team the profile follows? */
     fun involves(g: SportsGame): Boolean = teams().let { t -> t.any { f -> f.league == g.league && (f.id == g.home?.id || f.id == g.away?.id) } }
 
     /** The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MAX_LEAGUES] (the football extras and wrestling count too). */
     fun toLoad(): List<String> = (leagues() + teams().map { it.league }).distinct().take(SportsData.MAX_LEAGUES)
+    fun any(): Boolean = leagues().isNotEmpty() || teams().isNotEmpty() || words().isNotEmpty()
 
     /** Games to show for the profile's leagues and teams. */
-    fun mine(all: Collection<SportsGame>): List<SportsGame> = all.filter { g -> leagues().any { inLeague(g, it) } || involves(g) }
+    fun mine(all: Collection<SportsGame>): List<SportsGame> = all.filter { g -> leagues().any { inLeague(g, it) } || involves(g) || involvesWord(g) }
 
     /** Is the game in the followed league [key]? Wrestling and boxing are one switch for several feed leagues (WWE, AEW, TNA, boxing). */
     fun inLeague(g: SportsGame, key: String) = g.league == key || (key == SportsLeagues.WRESTLING && g.league.startsWith("w:"))

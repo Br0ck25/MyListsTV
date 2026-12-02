@@ -4,29 +4,61 @@ import android.app.Activity
 import tv.myliststv.launcher.data.*
 
 /**
- * Picking what the Sports page follows: leagues (in groups), teams (per league), more football leagues (the feed's extras), wrestling and boxing, and
- * Hide scores. Every list is a checklist: OK ticks or unticks, the list stays open, and the page refreshes when it is closed.
+ * Picking what the Sports page follows, on one screen: a search box (a team, a league, or any name such as a player or driver), what is followed now
+ * (OK stops following it), and the lists to browse: every league by sport, every team, more football leagues, wrestling and boxing, Hide scores.
+ * Every list is a checklist: OK ticks or unticks, the list stays open, and the page refreshes when it is closed.
  */
 object SportsFollowSheet {
     private var dirty = false
 
-    /** [teamsOf] gives the teams known for a league (the ones seen in its recent games, or the extras' full list); [changed] runs when the Follow menu closes after a change. */
+    /** The saved team lists of every league (read off the main thread), for finding a team by name. */
+    private fun savedTeams(): Map<String, List<SportsTeam>> = SportsLeagues.espn.associate { it.key to SportsData.savedTeams(it.key) }.filterValues { it.isNotEmpty() }
+
+    /** [teamsOf] gives the teams known for a league (the ones seen in its games, or the extras' full list); [changed] runs when the Follow screen closes after a change. */
     fun show(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String) -> List<SportsTeam>, nameOf: (String) -> String, changed: () -> Unit) {
         val mark = { dirty = true }
         val done = { if (dirty) { dirty = false; changed() } }
-        fun menu() {
-            val s = Sheet(act, "Follow", "Choose what the Sports page shows.")
-            s.onDismiss { done() }
-            s.card("Leagues", "${SportsFollow.leagues().count { SportsLeagues.isEspn(it) }} on") { s.dismiss(); leagues(act, mark) { done() } }
-            s.card("Teams", "${SportsFollow.teams().size} followed") { s.dismiss(); teams(act, teamsOf, nameOf, mark) { done() } }
-            s.card("More football leagues", "${SportsFollow.leagues().count { it.startsWith(SportsLeagues.DB) }} on, with tables") { s.dismiss(); moreFootball(act, dbIndex, mark) { done() } }
-            s.card("Wrestling and boxing", if (SportsFollow.isOn(SportsLeagues.WRESTLING)) "On" else "Off", selected = SportsFollow.isOn(SportsLeagues.WRESTLING)) {
-                SportsFollow.setOn(SportsLeagues.WRESTLING, !SportsFollow.isOn(SportsLeagues.WRESTLING)); mark(); s.dismiss(); menu()
+        val s = Sheet(act, "Follow", "Search for a team, league, player or driver, or pick from the lists below.")
+        s.onDismiss { done() }
+        var q = ""
+        fun allTeams(): List<Pair<String, SportsTeam>> =
+            SportsLeagues.espn.flatMap { l -> teamsOf(l.key).filter { it.id.isNotEmpty() }.map { l.key to it } } +
+                SportsFollow.leagues().filter { it.startsWith(SportsLeagues.DB) }.flatMap { k -> teamsOf(k).map { k to it } }
+
+        fun fill() {
+            s.clearFrom(1)
+            val at = s.focusIndex()
+            if (q.isBlank()) {
+                val n = SportsFollow.leagues().size + SportsFollow.teams().size + SportsFollow.words().size
+                if (n > 0) s.label("FOLLOWING · $n  (OK stops following)")
+                SportsFollow.leagues().forEach { k -> s.card(nameOf(k), "League", selected = true) { SportsFollow.setOn(k, false); mark(); fill() } }
+                SportsFollow.teams().forEach { f -> s.card(f.name, nameOf(f.league), selected = true) { SportsFollow.toggleTeam(f.league, f.id, f.name); mark(); fill() } }
+                SportsFollow.words().forEach { w -> s.card(w, "A name you follow", selected = true) { SportsFollow.toggleWord(w); mark(); fill() } }
+                s.label("BROWSE")
+                s.card("Leagues by sport", "${SportsFollow.leagues().count { SportsLeagues.isEspn(it) }} on") { s.dismiss(); leagues(act, mark) { done() } }
+                s.card("Teams", "${SportsFollow.teams().size} followed") { s.dismiss(); teams(act, teamsOf, nameOf, mark) { done() } }
+                s.card("More football leagues", "${SportsFollow.leagues().count { it.startsWith(SportsLeagues.DB) }} on, with tables") { s.dismiss(); moreFootball(act, dbIndex, mark) { done() } }
+                s.card("Wrestling and boxing", if (SportsFollow.isOn(SportsLeagues.WRESTLING)) "On" else "Off", selected = SportsFollow.isOn(SportsLeagues.WRESTLING)) { SportsFollow.setOn(SportsLeagues.WRESTLING, !SportsFollow.isOn(SportsLeagues.WRESTLING)); mark(); fill() }
+                s.card("Hide scores", if (Prefs.hideScores) "On: times and teams only" else "Off", selected = Prefs.hideScores) { Prefs.hideScores = !Prefs.hideScores; mark(); fill() }
+            } else {
+                val w = q.trim()
+                val lg = SportsLeagues.espn.filter { it.name.contains(w, true) || it.group.contains(w, true) }.take(12)
+                val tm = allTeams().filter { it.second.name.contains(w, true) || it.second.abbr.equals(w, true) }.distinctBy { it.first + it.second.id }.take(30)
+                if (lg.isNotEmpty()) s.label("LEAGUES")
+                lg.forEach { l -> s.card(l.name, l.group, selected = SportsFollow.isOn(l.key)) { SportsFollow.setOn(l.key, !SportsFollow.isOn(l.key)); mark(); fill() } }
+                if (tm.isNotEmpty()) s.label("TEAMS")
+                tm.forEach { (k, x) -> s.card(x.name, nameOf(k), selected = SportsFollow.isTeam(k, x.id)) { SportsFollow.toggleTeam(k, x.id, x.name); mark(); fill() } }
+                if (w.length >= 2) { s.label("A NAME"); s.card("“$w”", "Follow any game with this name, such as a player, driver or fighter", selected = SportsFollow.isWord(w)) { SportsFollow.toggleWord(w); mark(); fill() } }
             }
-            s.card("Hide scores", if (Prefs.hideScores) "On: times and teams only" else "Off", selected = Prefs.hideScores) { Prefs.hideScores = !Prefs.hideScores; mark(); s.dismiss(); menu() }
-            s.show()
+            s.focusAt(at)
         }
-        menu()
+        val field = s.field("Search teams, leagues and names", "") { v -> q = v; fill() }
+        field.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            override fun afterTextChanged(e: android.text.Editable?) { q = e?.toString().orEmpty(); fill() }
+        })
+        fill(); s.show()
     }
 
     /** One row of a checklist: [header] is a heading shown above it (when it starts a new group). */
@@ -45,11 +77,19 @@ object SportsFollowSheet {
         fill(); s.show(); s.focusAt(1)
     }
 
-    /** The Follow menu from Settings: the saved league summaries are read first (off the main thread), so their teams can be listed. */
+    /** The Follow screen from Settings and from the page: the saved team lists are read first (off the main thread), so teams can be found by name. */
     fun fromSettings(act: Activity) {
         Http.background {
-            SportsFollow.toLoad().filter { SportsLeagues.isEspn(it) }.forEach { SportsData.cached(it) }
-            Http.post { show(act, emptyList(), { k -> if (k.startsWith(SportsLeagues.DB)) emptyList() else SportsData.inMemory(k)?.teams.orEmpty() }, { k -> SportsLeagues.find(k)?.name ?: k }) { } }
+            val saved = savedTeams()
+            Http.post { show(act, emptyList(), { k -> saved[k].orEmpty() }, { k -> SportsLeagues.find(k)?.name ?: k }) { } }
+        }
+    }
+
+    /** Same, for the Sports page, which knows more (the teams of the leagues on screen, the football extras). */
+    fun fromPage(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String) -> List<SportsTeam>, nameOf: (String) -> String, changed: () -> Unit) {
+        Http.background {
+            val saved = savedTeams()
+            Http.post { show(act, dbIndex, { k -> (teamsOf(k) + saved[k].orEmpty()).distinctBy { it.id } }, nameOf, changed) }
         }
     }
 

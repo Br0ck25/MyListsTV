@@ -53,10 +53,10 @@ object SportsFormat {
     const val LIVE_MAX_MS = 8 * 3600_000L
     const val STARTED_GRACE_MS = 20 * 60_000L
 
-    /** Is the game worth a place in "On now and next": live now, or starting within 36 hours (never one that began hours ago)? */
+    /** Is the game worth a place in "On now and next": live now, or starting within 8 days (never one that began hours ago)? */
     fun onNowOrNext(g: SportsGame, now: Long): Boolean = when (g.state) {
         GameState.LIVE -> !g.hasTime || now - g.start <= LIVE_MAX_MS
-        GameState.UPCOMING -> g.start <= now + 36 * 3600_000L && (!g.hasTime || g.start >= now - STARTED_GRACE_MS) && (g.hasTime || dayOffset(g.start, now, java.util.TimeZone.getDefault()) >= 0)
+        GameState.UPCOMING -> g.start <= now + 8 * 86_400_000L && (!g.hasTime || g.start >= now - STARTED_GRACE_MS) && (g.hasTime || dayOffset(g.start, now, java.util.TimeZone.getDefault()) >= 0)
         else -> false
     }
 

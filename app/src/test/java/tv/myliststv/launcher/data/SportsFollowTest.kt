@@ -107,4 +107,13 @@ class SportsReminderTest {
         SportsFollow.toggleReminder(game("old", now - 5 * 3600_000), "Old v Game")
         assertFalse(SportsFollow.fireReminders(now)); assertTrue(Alerts.all().isEmpty()); assertTrue(SportsFollow.reminders().isEmpty())
     }
+
+    @Test fun aNameMatchesAGamesTitleOrTeams() {
+        Prefs.sportsWords = emptyList()
+        assertTrue(SportsFollow.toggleWord("  hamilton ")); assertTrue(SportsFollow.isWord("Hamilton"))
+        val race = SportsGame("r", "racing/f1", "F1", 1L, true, GameState.UPCOMING, null, null, "Lewis Hamilton leads the Monaco Grand Prix", "")
+        assertTrue(SportsFollow.involvesWord(race)); assertTrue(SportsFollow.mine(listOf(race, game("g", 1L))).contains(race)); assertFalse(SportsFollow.mine(listOf(game("g", 1L))).isNotEmpty())
+        assertFalse("a one-letter name is refused", SportsFollow.toggleWord("a"))
+        assertFalse(SportsFollow.toggleWord("HAMILTON")); assertTrue(SportsFollow.words().isEmpty())
+    }
 }

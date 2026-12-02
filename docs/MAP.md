@@ -505,7 +505,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (280 lines) - All user settings in one place.
+## data/Prefs.kt (281 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -562,26 +562,27 @@ Find a symbol with grep on this file, then read only that file around the line n
    201   var liveEpgs
    206   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
    209   var sportsTeams
-   210   var sportsRemind
-   211   var hideScores
-   216   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   219   var liveFavs
-   222   var liveLast
-   225   var liveGroup
-   230   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   235   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   237   var lastBackup
-   242   fun forget(id: String)  - Forgets what a removed profile kept here.
-   245   fun export()  - Settings as JSON for a backup.
-   247   fun import(o: org.json.JSONObject)
-   254   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   257   var askedNotes
-   261   var setupDone
-   265   var advanced
-   269   fun isLowRamBox()
-   274   fun lite()
-   277   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   279   fun memoryCacheBytes()
+   210   var sportsWords
+   211   var sportsRemind
+   212   var hideScores
+   217   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   220   var liveFavs
+   223   var liveLast
+   226   var liveGroup
+   231   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   236   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   238   var lastBackup
+   243   fun forget(id: String)  - Forgets what a removed profile kept here.
+   246   fun export()  - Settings as JSON for a backup.
+   248   fun import(o: org.json.JSONObject)
+   255   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   258   var askedNotes
+   262   var setupDone
+   266   var advanced
+   270   fun isLowRamBox()
+   275   fun lite()
+   278   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   280   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -680,7 +681,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    123   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
    143   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
 
-## data/SportsData.kt (123 lines) - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
+## data/SportsData.kt (129 lines) - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
      9 class SportsSnapshot  - What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), t
     17 object SportsData  - The sports feed: one third-party public set of JSON files on GitHub (the only place the Sports page ever calls
     36   fun init(c: Context)
@@ -692,14 +693,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     55   fun write(s: SportsSnapshot)
     66   fun prune(keep: File? = null)  - Keeps the folder under [CACHE_BUDGET]: the files not touched for longest go first (never [keep]).
     72   fun cacheBytes()
-    75   fun cached(id: String)  - The summary kept for [id] (from memory or the disk), or null.
-    78   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
-    84   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
-   106   fun cachedText(path: String)  - The saved copy of a feed file (no network), or null.
-   109   fun inMemory(id: String)  - The summary of a league only if it is already in memory (safe on the main thread).
-   112   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
+    75   fun savedTeams(id: String)  - The teams known for a league (from memory or the saved copy, read without taking a place in memory).
+    81   fun cached(id: String)  - The summary kept for [id] (from memory or the disk), or null.
+    84   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
+    90   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
+   112   fun cachedText(path: String)  - The saved copy of a feed file (no network), or null.
+   115   fun inMemory(id: String)  - The summary of a league only if it is already in memory (safe on the main thread).
+   118   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
 
-## data/SportsFollow.kt (68 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
+## data/SportsFollow.kt (83 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      8   class Team
     10   fun leagues()
@@ -708,36 +710,45 @@ Find a symbol with grep on this file, then read only that file around the line n
     14   fun teams()
     15   fun isTeam(league: String, id: String)
     18   fun toggleTeam(league: String, id: String, name: String)  - Follows the team, or stops following it.
-    26   fun involves(g: SportsGame)  - Does this game have a team the profile follows?
-    29   fun toLoad()  - The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MA
-    32   fun mine(all: Collection<SportsGame>)  - Games to show for the profile's leagues and teams.
-    35   fun inLeague(g: SportsGame, key: String)  - Is the game in the followed league [key]?
-    39   class Reminder
-    41   fun reminders()
-    47   fun dueReminders(now: Long = System.currentTimeMillis()  - The reminders that are due now.
-    56   fun fireReminders(now: Long = System.currentTimeMillis()  - Puts the due reminders in the bell.
-    62   fun hasReminder(gameId: String)
-    63   fun toggleReminder(g: SportsGame, title: String)
+    27   fun words()
+    28   fun isWord(w: String)
+    30   fun toggleWord(w: String)  - Follows the name, or stops following it.
+    36   fun matchesWord(g: SportsGame, w: String)
+    37   fun involvesWord(g: SportsGame)
+    40   fun involves(g: SportsGame)  - Does this game have a team the profile follows?
+    43   fun toLoad()  - The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MA
+    44   fun any()
+    47   fun mine(all: Collection<SportsGame>)  - Games to show for the profile's leagues and teams.
+    50   fun inLeague(g: SportsGame, key: String)  - Is the game in the followed league [key]?
+    54   class Reminder
+    56   fun reminders()
+    62   fun dueReminders(now: Long = System.currentTimeMillis()  - The reminders that are due now.
+    71   fun fireReminders(now: Long = System.currentTimeMillis()  - Puts the due reminders in the bell.
+    77   fun hasReminder(gameId: String)
+    78   fun toggleReminder(g: SportsGame, title: String)
 
-## data/SportsFormat.kt (70 lines) - The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when score
+## data/SportsFormat.kt (95 lines) - The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when score
     11 object SportsFormat  - The words on a game card: when it starts (in the viewer's time zone), where it is, and a score only when score
     13   fun dayOffset(ms: Long, now: Long, tz: TimeZone)  - Days from [now]'s day to [ms]'s day in [tz]: 0 today, 1 tomorrow, -1 yesterday.
     19   fun dayName(ms: Long, now: Long, tz: TimeZone, locale: Locale = Locale.getDefaul  - "Today", "Tomorrow", "Yesterday", a weekday within a week ("Tue"), or a date ("Dec 12").
     25   fun whenText(g: SportsGame, now: Long, tz: TimeZone, time: (Long)  - When a game starts: "Today 7:00 PM", or just the day ("Tue, Dec 8") when the feed has no time of day.
     31   fun stateText(g: SportsGame, now: Long, tz: TimeZone, time: (Long)  - The state line of a card: the start time before it, the clock or period during it, "Final" after it.
-    39   fun score(t: SportsTeam?, g: SportsGame, hide: Boolean)  - A team's score for display: nothing before the game, or when scores are hidden.
-    42   fun networks(g: SportsGame)  - "ESPN, ABC" or empty.
-    45   fun footer(g: SportsGame, now: Long, tz: TimeZone)  - The line under the teams: the day a finished game was played (when not today) and where it is shown, else wher
-    52   fun lum(c: Int)
-    58   fun tint(color: Int, bg: Int)  - A team's feed colour to tint a card edge with, or 0 (use the theme's colour) when it is missing or too dark to
-    65   fun updated(at: Long, now: Long)  - "Updated 3 min ago" for the page's status line.
+    43   fun fresh(g: SportsGame, now: Long)  - The feed's copy can be old (a game it still calls live or not started hours after it began).
+    57   fun onNowOrNext(g: SportsGame, now: Long)  - Is the game worth a place in "On now and next": live now, or starting within 8 days (never one that began hour
+    64   fun score(t: SportsTeam?, g: SportsGame, hide: Boolean)  - A team's score for display: nothing before the game, or when scores are hidden.
+    67   fun networks(g: SportsGame)  - "ESPN, ABC" or empty.
+    70   fun footer(g: SportsGame, now: Long, tz: TimeZone)  - The line under the teams: the day a finished game was played (when not today) and where it is shown, else wher
+    77   fun lum(c: Int)
+    83   fun tint(color: Int, bg: Int)  - A team's feed colour to tint a card edge with, or 0 (use the theme's colour) when it is missing or too dark to
+    90   fun updated(at: Long, now: Long)  - "Updated 3 min ago" for the page's status line.
 
-## data/SportsLeagues.kt (53 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
+## data/SportsLeagues.kt (56 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
      8 class SportsLeague  - The sports leagues the page offers from the feed's ESPN files, in groups.
     10 object SportsLeagues
     43   fun find(key: String)
-    45   fun isEspn(key: String)
-    48   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
+    46   fun sportOf(key: String)  - The sport a league key belongs to (for the sport chips): its group, football extras are Soccer, wrestling and 
+    48   fun isEspn(key: String)
+    51   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
 
 ## data/SportsParse.kt (318 lines) - Where a game is in its life.
     11 class GameState  - Where a game is in its life.
@@ -774,6 +785,16 @@ Find a symbol with grep on this file, then read only that file around the line n
    268   fun db(leagueId: String, leagueName: String, teams: Map<String, String?>, json:   - One extras league: its matches (about 2 weeks back and 6 ahead) and table.
    293   fun detail(json: String)  - One played match's key moments and team statistics.
    305   fun wrestling(json: String)  - The wrestling and boxing cards: dated events (some with no time of day), not scores.
+
+## data/SportsRows.kt (51 lines) - What the Sports home rows hold.
+     8 object SportsRows  - What the Sports home rows hold.
+    17   class Timeline  - A row of games and the place it opens at.
+    20   fun soon(mine: List<SportsGame>, now: Long)  - Live games first, then the ones starting soonest.
+    24   fun heroes(soon: List<SportsGame>, now: Long)  - The big card's games: ones at a set time, live now or starting within the hour before and after.
+    28   fun timeline(games: List<SportsGame>, now: Long, results: Int = TEAM_RESULTS)  - The last [results] results, then every game that is not over; it opens on the first of those.
+    38   fun leagueGames(all: List<SportsGame>, now: Long)  - A league's games for its row: the last two days' results and what is on or ahead (at most 60, so a busy league
+    45   fun dayOrder(shown: List<SportsGame>)  - All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then
+    49   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
 
 ## data/StreamRank.kt (85 lines) - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
      6 object StreamRank  - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
@@ -1441,24 +1462,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    170   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
    192   fun stop()
 
-## ui/Sheet.kt (175 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
+## ui/Sheet.kt (177 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
     29   class Act  - One button of [message].
     36   fun setTitle(t: CharSequence)
     59   fun show()
     65   fun dismiss()
     66   fun clear()
-    68   fun onDismiss(run: ()  - Runs when the sheet goes away, however it goes.
-    69   fun cancelable(on: Boolean)
-    72   fun focusIndex()  - Index among the cards of the one that has focus, so a redraw can put it back.
-    73   fun focusAt(i: Int)
-    74   fun cards()
-    77   fun label(t: String)  - A small heading over a group of cards.
-    80   fun box(v: View)  - A box that is not a button: whatever view is given, on a quiet card.
-    83   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
-    86   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
-    95   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
-   112   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
+    68   fun clearFrom(n: Int)  - Takes off everything after the first [n] rows (a search box stays, its results change).
+    70   fun onDismiss(run: ()  - Runs when the sheet goes away, however it goes.
+    71   fun cancelable(on: Boolean)
+    74   fun focusIndex()  - Index among the cards of the one that has focus, so a redraw can put it back.
+    75   fun focusAt(i: Int)
+    76   fun cards()
+    79   fun label(t: String)  - A small heading over a group of cards.
+    82   fun box(v: View)  - A box that is not a button: whatever view is given, on a quiet card.
+    85   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
+    88   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
+    97   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
+   114   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
 
 ## ui/SidePanel.kt (94 lines) - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
     19 class SidePanel  - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
@@ -1473,16 +1495,16 @@ Find a symbol with grep on this file, then read only that file around the line n
     53   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
     62   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
 
-## ui/SportsFollowSheet.kt (89 lines) - Picking what the Sports page follows: leagues (in groups), teams (per league), more football leagues (the feed
-    10 object SportsFollowSheet  - Picking what the Sports page follows: leagues (in groups), teams (per league), more football leagues (the feed
-    12   fun show(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String)  - [teamsOf] gives the teams known for a league (the ones seen in its recent games, or the extras' full list); [c
-    31   fun checklist(act: Activity, title: String, note: String?, items: List<Triple<St  - A list of choices that stay open: [items] are (name, line under it, ticked), [toggle] is told which one was pr
-    43   fun fromSettings(act: Activity)  - The Follow menu from Settings: the saved league summaries are read first (off the main thread), so their teams
-    50   fun leagueGroups(act: Activity, mark: ()
-    57   fun leagues(act: Activity, group: String, mark: ()
-    62   fun teamLeagues(act: Activity, teamsOf: (String)
-    72   fun teams(act: Activity, league: String, name: String, all: List<SportsTeam>, ma
-    77   fun moreFootball(act: Activity, index: List<DbLeague>, mark: ()
+## ui/SportsFollowSheet.kt (127 lines) - Picking what the Sports page follows, on one screen: a search box (a team, a league, or any name such as a pla
+    11 object SportsFollowSheet  - Picking what the Sports page follows, on one screen: a search box (a team, a league, or any name such as a pla
+    15   fun savedTeams()  - The saved team lists of every league (read off the main thread), for finding a team by name.
+    18   fun show(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String)  - [teamsOf] gives the teams known for a league (the ones seen in its games, or the extras' full list); [changed]
+    68   fun checklist(act: Activity, title: String, note: String?, items: List<Item>, to  - A list of choices that stay open: OK ticks or unticks, and [toggle] is told which one was pressed.
+    81   fun fromSettings(act: Activity)  - The Follow screen from Settings and from the page: the saved team lists are read first (off the main thread), 
+    89   fun fromPage(act: Activity, dbIndex: List<DbLeague>, teamsOf: (String)  - Same, for the Sports page, which knows more (the teams of the leagues on screen, the football extras).
+    97   fun leagues(act: Activity, mark: ()  - Every league in one list, a heading for each sport, so there is nothing to dig through.
+   104   fun teams(act: Activity, teamsOf: (String)  - Every team of every league that is on, in one list (followed ones first), with its league under its name.
+   115   fun moreFootball(act: Activity, index: List<DbLeague>, mark: ()
 
 ## ui/SportsGameSheet.kt (81 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
@@ -1492,32 +1514,39 @@ Find a symbol with grep on this file, then read only that file around the line n
     61   fun cell(c: Context, t: String, w: Int, bold: Boolean = false)
     64   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
-## ui/SportsScreen.kt (243 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    26 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    62   fun start()
-    63   fun resume()
-    64   fun pause()
-    65   fun stop()
-    68   fun tick()  - Looks again every 30 seconds; a league that is not due costs nothing, a due one asks with its ETag.
-    72   fun enter()  - Down from the tabs: onto the first row's card (Home only).
-    77   fun pass(network: Boolean)  - Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones.
-   100   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
-   107   fun allGames()
-   109   fun leagueName(key: String)
-   111   fun updatedAt()
-   115   fun drawPills()
-   121   fun teamsOf(league: String)
-   126   fun render(force: Boolean)  - Redraws what is on show.
-   134   fun message(text: String, action: String? = null, run: ()
-   142   fun empty(games: List<SportsGame>)
-   152   fun followNow()
-   154   fun card(g: SportsGame)
-   158   fun firstOpen(l: List<SportsGame>)
-   160   fun home(games: List<SportsGame>)
-   185   fun events(games: List<SportsGame>)
-   212   fun tables()
-   230   fun open(g: SportsGame)
-   232   fun menu(g: SportsGame)
+## ui/SportsHero.kt (62 lines) - The big card at the top of Sports Home: the game that is on now (or the next one).
+    16 class SportsHero  - The big card at the top of Sports Home: the game that is on now (or the next one).
+    44   fun go(d: Int)
+    46   fun draw()
+    53   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
+    61   fun focus()
+
+## ui/SportsScreen.kt (272 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    68   fun start()
+    69   fun resume()
+    70   fun pause()
+    71   fun stop()
+    74   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    78   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+    83   fun pass(network: Boolean)  - Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones.
+   106   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   113   fun allGames()
+   115   fun leagueName(key: String)
+   117   fun updatedAt()
+   121   fun drawPills()
+   131   fun teamsOf(league: String)
+   136   fun render(force: Boolean)  - Redraws what is on show.
+   146   fun message(text: String, action: String? = null, run: ()
+   154   fun empty(games: List<SportsGame>)
+   164   fun followNow()
+   166   fun card(g: SportsGame)
+   170   fun home(games: List<SportsGame>)
+   197   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
+   201   fun events(games: List<SportsGame>, liveOnly: Boolean)
+   241   fun tables()
+   259   fun open(g: SportsGame)
+   261   fun menu(g: SportsGame)
 
 ## ui/TitleMenu.kt (32 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.

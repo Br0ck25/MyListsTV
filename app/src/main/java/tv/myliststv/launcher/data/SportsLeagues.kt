@@ -42,6 +42,9 @@ object SportsLeagues {
 
     fun find(key: String): SportsLeague? = espn.firstOrNull { it.key == key }
 
+    /** The sport a league key belongs to (for the sport chips): its group, football extras are Soccer, wrestling and boxing are Fighting. */
+    fun sportOf(key: String): String = find(key)?.group ?: if (key.startsWith(DB)) "Soccer" else "Fighting"
+
     fun isEspn(key: String) = !key.startsWith(DB) && key != WRESTLING
 
     /** The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK the English ones, everyone else the big soccer leagues). */

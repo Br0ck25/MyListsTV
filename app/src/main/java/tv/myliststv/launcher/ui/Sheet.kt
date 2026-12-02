@@ -64,6 +64,8 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
     }
     fun dismiss() = dialog.dismiss()
     fun clear() = list.removeAllViews()
+    /** Takes off everything after the first [n] rows (a search box stays, its results change). */
+    fun clearFrom(n: Int) { while (list.childCount > n) list.removeViewAt(list.childCount - 1) }
     /** Runs when the sheet goes away, however it goes. */
     fun onDismiss(run: () -> Unit): Sheet { onClose = run; return this }
     fun cancelable(on: Boolean): Sheet { dialog.setCancelable(on); return this }

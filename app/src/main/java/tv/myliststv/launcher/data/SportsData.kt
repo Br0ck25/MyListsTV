@@ -20,7 +20,7 @@ object SportsData {
     /** At most this many leagues are held in memory at once. */
     const val MAX_LEAGUES = 12
     /** A league with a live game is looked at again after a minute (while the page is open), any other after ten. */
-    const val LIVE_REFRESH_MS = 60_000L
+    const val LIVE_REFRESH_MS = 15_000L
     const val IDLE_REFRESH_MS = 10 * 60_000L
     /** Games older than this are dropped from the summaries. */
     private const val KEEP_BACK_MS = 7 * 24 * 3600_000L
@@ -70,6 +70,12 @@ object SportsData {
     }
 
     fun cacheBytes(): Long = dir?.listFiles()?.sumOf { it.length() } ?: 0L
+
+    /** The teams known for a league (from memory or the saved copy, read without taking a place in memory). Call off the main thread. */
+    fun savedTeams(id: String): List<SportsTeam> = synchronized(memory) { memory[id] }?.teams ?: try {
+        val t = JSONObject((cacheFile(id)?.takeIf { it.exists() } ?: return emptyList()).readText()).optJSONArray("teams") ?: JSONArray()
+        (0 until t.length()).map { SportsTeam.from(t.getJSONObject(it)) }
+    } catch (_: Exception) { emptyList() }
 
     /** The summary kept for [id] (from memory or the disk), or null. Quick: for opening the page before the network has answered. Call off the main thread. */
     fun cached(id: String): SportsSnapshot? = read(id)
