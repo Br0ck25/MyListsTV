@@ -31,6 +31,7 @@ object SportsGameSheet {
             val on = SportsFollow.toggleReminder(g, titleOf(g)); Pop.toast(act, if (on) "You will see this in the bell when it is about to start" else "Reminder cancelled"); s.dismiss()
         }
         s.show()
+        SportsGameExtras.attach(act, s, g)
         // Key moments and statistics for a played match (the football extras): fetched when the sheet is open, never when scores are hidden.
         if (!hide && g.league.startsWith(SportsLeagues.DB) && g.state != GameState.UPCOMING) Http.background {
             val d = SportsData.text("sportsdb/games/${g.id}.json").first?.let { SportsParse.detail(it) }
@@ -59,6 +60,31 @@ object SportsGameSheet {
     // ---- The Tables page
 
     private fun cell(c: Context, t: String, w: Int, bold: Boolean = false): TextView = Ui.text(c, t, 13f, if (bold) Ui.TEXT else Ui.TEXT2, bold, 1).apply { gravity = Gravity.END }.also { it.layoutParams = LinearLayout.LayoutParams(Ui.dp(c, w), -2) }
+
+    /** ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; followed teams stand out. */
+    fun standingRows(c: Context, st: SportsEspn.Standings, league: String): List<View> {
+        val out = ArrayList<View>()
+        for (grp in st.groups) {
+            out += Ui.text(c, grp.name, 13f, Ui.DIM, true).apply { setPadding(Ui.dp(c, 10), Ui.dp(c, 12), Ui.dp(c, 10), Ui.dp(c, 2)) }
+            out += Ui.hbox(c, 6).apply {
+                setPadding(Ui.dp(c, 10), Ui.dp(c, 2), Ui.dp(c, 10), Ui.dp(c, 2)); gravity = Gravity.CENTER_VERTICAL
+                addView(Ui.text(c, "#", 12f, Ui.DIM).also { it.layoutParams = LinearLayout.LayoutParams(Ui.dp(c, 24), -2) }); addView(View(c), LinearLayout.LayoutParams(Ui.dp(c, 22), 1))
+                addView(Ui.text(c, "Team", 12f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
+                st.headers.forEach { h -> addView(cell(c, h, 40).also { it.setTextColor(Ui.DIM); Ui.size(it, 12f) }) }
+            }
+            grp.rows.forEachIndexed { i, r ->
+                out += Ui.hbox(c, 6).apply {
+                    gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 6))
+                    Ui.rowStyle(c, this, fill = if (SportsFollow.isTeam(league, r.id)) Ui.BRAND_SOFT else Ui.CARD); isFocusable = true
+                    addView(Ui.text(c, (i + 1).toString(), 13f, Ui.DIM, true, 1).also { it.layoutParams = LinearLayout.LayoutParams(Ui.dp(c, 24), -2) })
+                    addView(ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER; if (!r.logo.isNullOrEmpty()) ImageLoader.load(this, r.logo, Ui.dp(c, 22), Ui.dp(c, 22), alpha = true) }, LinearLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22)))
+                    addView(Ui.text(c, r.name, 14f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
+                    r.cells.forEachIndexed { k, v -> addView(cell(c, v, 40, k == r.cells.lastIndex && st.headers.last() == "Pts")) }
+                }
+            }
+        }
+        return out
+    }
 
     /** The header and a row for each team; the teams in [marked] stand out. Rows can take the focus, so the remote can scroll the table. */
     fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>): List<View> {

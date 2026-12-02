@@ -82,6 +82,38 @@ class LivePlayerActivity : Activity() {
         buildUi()
         buildPlayer()
         tune(index)
+        startPin()
+    }
+
+    // ---- The score pinned in the corner while a game is watched (opened from a game on the Sports page; extras "league" and "game")
+
+    private var pin: TextView? = null
+    private val pinLoop = object : Runnable {
+        override fun run() {
+            val lg = intent.getStringExtra("league") ?: return; val id = intent.getStringExtra("game") ?: return
+            Http.background {
+                val g = try { SportsData.refresh(lg).first?.games?.firstOrNull { it.id == id } } catch (_: Exception) { null }
+                val text = g?.let { pinText(it) }
+                Http.post { if (text != null) pin?.let { it.text = text; it.visibility = View.VISIBLE } }
+            }
+            handler.postDelayed(this, 15_000)
+        }
+    }
+
+    /** "TB 20 – CAR 38 · 4th 2:11": the score and where the game is; with scores hidden only the teams and where it is. */
+    private fun pinText(g: SportsGame): String {
+        val hide = Prefs.hideScores; val a = g.away; val h = g.home
+        val state = SportsFormat.stateText(g, System.currentTimeMillis(), java.util.TimeZone.getDefault()) { ms -> hm.format(Date(ms)) }
+        return if (a != null && h != null && !hide && g.state != GameState.UPCOMING) "${a.abbr} ${a.score.orEmpty()} – ${h.abbr} ${h.score.orEmpty()} · $state" else if (a != null && h != null) "${a.abbr} at ${h.abbr} · $state" else g.title
+    }
+
+    private fun startPin() {
+        val lg = intent.getStringExtra("league") ?: return
+        if (!SportsLeagues.isEspn(lg)) return
+        val c = this
+        val v = Ui.text(c, "", 20f, Ui.TEXT, true, 1).apply { visibility = View.GONE; setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_CARD) }
+        root.addView(v, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = Ui.dp(c, 24); leftMargin = Ui.dp(c, 24) })
+        pin = v; pinLoop.run()
     }
 
     private fun buildUi() {

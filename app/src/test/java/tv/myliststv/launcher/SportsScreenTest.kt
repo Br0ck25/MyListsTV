@@ -38,10 +38,11 @@ class SportsScreenTest {
     }
 
     @Before fun setUp() {
+        tv.myliststv.launcher.data.SportsEspn.get = { throw java.io.IOException("no network in tests") }
         SportsData.fetcher = { _, _, to -> to.writeText(fixture()); 200 to "t" }
         Prefs.sportsLeagues = listOf("football/nfl"); Prefs.hideScores = false
     }
-    @After fun tearDown() { SportsData.fetcher = Http::fetchConditional; Prefs.hideScores = false; Prefs.sportsLeagues = emptyList() }
+    @After fun tearDown() { tv.myliststv.launcher.data.SportsEspn.get = { "" }; SportsData.fetcher = Http::fetchConditional; Prefs.hideScores = false; Prefs.sportsLeagues = emptyList() }
 
     @Test fun theCardShowsScoresUnlessTheyAreHidden() {
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()

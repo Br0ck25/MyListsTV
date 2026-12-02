@@ -505,7 +505,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (281 lines) - All user settings in one place.
+## data/Prefs.kt (283 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -563,26 +563,28 @@ Find a symbol with grep on this file, then read only that file around the line n
    206   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
    209   var sportsTeams
    210   var sportsWords
-   211   var sportsRemind
-   212   var hideScores
-   217   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   220   var liveFavs
-   223   var liveLast
-   226   var liveGroup
-   231   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   236   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   238   var lastBackup
-   243   fun forget(id: String)  - Forgets what a removed profile kept here.
-   246   fun export()  - Settings as JSON for a backup.
-   248   fun import(o: org.json.JSONObject)
-   255   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   258   var askedNotes
-   262   var setupDone
-   266   var advanced
-   270   fun isLowRamBox()
-   275   fun lite()
-   278   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   280   fun memoryCacheBytes()
+   211   var sportsPicks
+   212   var sportsOrder
+   213   var sportsRemind
+   214   var hideScores
+   219   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   222   var liveFavs
+   225   var liveLast
+   228   var liveGroup
+   233   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   238   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   240   var lastBackup
+   245   fun forget(id: String)  - Forgets what a removed profile kept here.
+   248   fun export()  - Settings as JSON for a backup.
+   250   fun import(o: org.json.JSONObject)
+   257   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   260   var askedNotes
+   264   var setupDone
+   268   var advanced
+   272   fun isLowRamBox()
+   277   fun lite()
+   280   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   282   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -701,6 +703,27 @@ Find a symbol with grep on this file, then read only that file around the line n
    115   fun inMemory(id: String)  - The summary of a league only if it is already in memory (safe on the main thread).
    118   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
 
+## data/SportsEspn.kt (138 lines) - What the shared sports feed does not hold, read from ESPN's public site API when it is wanted (CLAUDE.md rule 
+    11 object SportsEspn  - What the shared sports feed does not hold, read from ESPN's public site API when it is wanted (CLAUDE.md rule 
+    24   class StandRow
+    25   class StandGroup
+    26   class Standings
+    29   fun hasStandings(league: String)
+    31   fun standingsUrl(league: String)
+    34   fun spec(league: String)
+    41   fun logoOf(team: JSONObject)
+    44   fun parseStandings(league: String, text: String)  - The table: every node of ESPN's tree that has entries is a group (a division, a conference, the league).
+    69   fun standings(league: String)  - A league's standings (kept 30 minutes in memory), or null when ESPN cannot be reached or has none.
+    79   class Period
+    80   class Play
+    81   class Video
+    82   class Summary
+    85   fun periodLabels(sport: String, n: Int)  - Column labels for [n] periods of a game in [sport]: 1 2 3 4 then OT, 2OT; hockey 1 2 3 OT SO; baseball innings
+    97   fun clipUrl(v: JSONObject)
+   103   fun play(p: JSONObject)
+   107   fun parseSummary(league: String, text: String)
+   131   fun summary(league: String, id: String, live: Boolean)  - One game's extras: kept 30 seconds while it is live, 10 minutes otherwise.
+
 ## data/SportsFollow.kt (83 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      8   class Team
@@ -786,19 +809,34 @@ Find a symbol with grep on this file, then read only that file around the line n
    293   fun detail(json: String)  - One played match's key moments and team statistics.
    305   fun wrestling(json: String)  - The wrestling and boxing cards: dated events (some with no time of day), not scores.
 
-## data/SportsRows.kt (51 lines) - What the Sports home rows hold.
+## data/SportsRows.kt (61 lines) - What the Sports home rows hold.
      8 object SportsRows  - What the Sports home rows hold.
     17   class Timeline  - A row of games and the place it opens at.
     20   fun soon(mine: List<SportsGame>, now: Long)  - Live games first, then the ones starting soonest.
     24   fun heroes(soon: List<SportsGame>, now: Long)  - The big card's games: ones at a set time, live now or starting within the hour before and after.
     28   fun timeline(games: List<SportsGame>, now: Long, results: Int = TEAM_RESULTS)  - The last [results] results, then every game that is not over; it opens on the first of those.
     38   fun leagueGames(all: List<SportsGame>, now: Long)  - A league's games for its row: the last two days' results and what is on or ahead (at most 60, so a busy league
-    45   fun dayOrder(shown: List<SportsGame>)  - All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then
-    49   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
+    45   fun order(natural: List<String>, saved: List<String>)  - The rows in the viewer's own order ("Arrange"): the keys already placed come first, in that order; new ones fo
+    48   fun move(list: List<T>, from: Int, by: Int)  - [list] with the item at [from] moved by [by] places (up is negative), kept inside the list.
+    55   fun dayOrder(shown: List<SportsGame>)  - All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then
+    59   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
 
 ## data/SportsTeamBook.kt (21 lines) - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
     11 object SportsTeamBook  - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
     12   fun load(c: Context)
+
+## data/SportsWatch.kt (70 lines) - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
+     8 object SportsWatch  - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
+    10   class Why  - [why]: PICKED, GUIDE (the guide shows this game) or NETWORK (the game's network, so it may be on it).
+    11   class Match
+    18   fun norm(s: String)  - Lower case letters and digits only, so "Tampa Bay" and "tampa-bay" are the same.
+    20   fun tokens(s: String)
+    23   fun isNetwork(channelName: String, network: String)  - Does the channel's name say it is [network]?
+    31   fun showsGame(g: SportsGame, p: LiveTv.Programme)  - Does the programme text have both teams?
+    42   fun find(g: SportsGame, channels: List<LiveTv.Channel>, guide: (LiveTv.Channel)  - The channels to offer for [g], best first (at most [MAX]).
+    60   fun picksFor(g: SportsGame)
+    63   fun pick(g: SportsGame, channelKey: String, everyGame: Boolean)
+    69   fun unpick(g: SportsGame, channelKey: String)  - Takes the viewer's pick off (for this game and for its league).
 
 ## data/StreamRank.kt (85 lines) - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
      6 object StreamRank  - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
@@ -905,6 +943,12 @@ Find a symbol with grep on this file, then read only that file around the line n
    126   fun persist()
    129   fun onBackPressed()
 
+## screens/ClipActivity.kt (51 lines) - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
+    19 class ClipActivity  - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
+    22   fun onCreate(savedInstanceState: Bundle?)
+    49   fun onStop()
+    50   fun onDestroy()
+
 ## screens/CollectionActivity.kt (83 lines) - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
     16 class CollectionActivity  - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
     24   fun onCreate(savedInstanceState: Bundle?)
@@ -952,35 +996,37 @@ Find a symbol with grep on this file, then read only that file around the line n
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (400 lines) - A live channel full screen.
+## screens/LivePlayerActivity.kt (432 lines) - A live channel full screen.
     40 class LivePlayerActivity  - A live channel full screen.
     74   fun onCreate(savedInstanceState: Bundle?)
-    87   fun buildUi()
-   161   fun buildPlayer()
-   182   fun setStatus(t: String?)
-   186   fun tune(i: Int)
-   197   fun step(by: Int)
-   199   fun toggleFavourite()
-   211   fun behind()  - How far behind live, in ms.
-   216   fun togglePause()
-   223   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
-   240   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
-   255   fun updateShift()
-   264   fun clock(ms: Long)
-   266   fun showBanner()
-   279   fun toggleBanner()
-   283   fun openPanel()
-   290   fun closePanel()
-   313   fun menu()  - Holding OK: what the remote has no buttons for.
-   324   fun dispatchKeyEvent(e: KeyEvent)
-   352   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   358   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   371   fun onUserLeaveHint()
-   377   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   383   fun onWindowFocusChanged(hasFocus: Boolean)
-   388   fun onStop()
-   393   fun onStart()
-   395   fun onDestroy()
+   104   fun pinText(g: SportsGame)  - "TB 20 – CAR 38 · 4th 2:11": the score and where the game is; with scores hidden only the teams and where it i
+   110   fun startPin()
+   119   fun buildUi()
+   193   fun buildPlayer()
+   214   fun setStatus(t: String?)
+   218   fun tune(i: Int)
+   229   fun step(by: Int)
+   231   fun toggleFavourite()
+   243   fun behind()  - How far behind live, in ms.
+   248   fun togglePause()
+   255   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   272   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   287   fun updateShift()
+   296   fun clock(ms: Long)
+   298   fun showBanner()
+   311   fun toggleBanner()
+   315   fun openPanel()
+   322   fun closePanel()
+   345   fun menu()  - Holding OK: what the remote has no buttons for.
+   356   fun dispatchKeyEvent(e: KeyEvent)
+   384   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   390   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   403   fun onUserLeaveHint()
+   409   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   415   fun onWindowFocusChanged(hasFocus: Boolean)
+   420   fun onStop()
+   425   fun onStart()
+   427   fun onDestroy()
 
 ## screens/PlayerActivity.kt (1104 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
@@ -1506,6 +1552,13 @@ Find a symbol with grep on this file, then read only that file around the line n
     47   fun focusables(v: View, out: ArrayList<View> = ArrayList()
     52   fun focusFirst(page: View)
 
+## ui/SportsArrange.kt (50 lines) - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
+    10 object SportsArrange  - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
+    12   fun keys()  - The keys of everything followed: "t:league:id" a team, "w:name" a name, "l:league" a league.
+    14   fun ordered()
+    16   fun label(k: String, nameOf: (String)
+    23   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
+
 ## ui/SportsCard.kt (78 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     20 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     53   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
@@ -1515,13 +1568,23 @@ Find a symbol with grep on this file, then read only that file around the line n
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     13   fun chooseLeagues(act: Activity, changed: ()
 
-## ui/SportsGameSheet.kt (81 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
+## ui/SportsGameExtras.kt (135 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+    18 object SportsGameExtras  - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+    19   fun attach(act: Activity, s: Sheet, g: SportsGame)
+    32   fun watch(act: Activity, s: Sheet, g: SportsGame)
+    44   fun draw(act: Activity, s: Sheet, g: SportsGame, found: List<SportsWatch.Match>,
+    65   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
+    90   fun summary(act: Activity, s: Sheet, g: SportsGame, sum: SportsEspn.Summary)
+   124   fun standing(s: Sheet, g: SportsGame, st: SportsEspn.Standings)
+
+## ui/SportsGameSheet.kt (107 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     19   fun titleOf(g: SportsGame)
     21   fun show(act: Activity, g: SportsGame, table: List<TableRow>)
-    47   fun moments(s: Sheet, g: SportsGame, d: GameDetail)
-    61   fun cell(c: Context, t: String, w: Int, bold: Boolean = false)
-    64   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
+    48   fun moments(s: Sheet, g: SportsGame, d: GameDetail)
+    62   fun cell(c: Context, t: String, w: Int, bold: Boolean = false)
+    65   fun standingRows(c: Context, st: SportsEspn.Standings, league: String)  - ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; 
+    90   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
 ## ui/SportsHero.kt (62 lines) - The big card at the top of Sports Home: the game that is on now (or the next one).
     16 class SportsHero  - The big card at the top of Sports Home: the game that is on now (or the next one).
@@ -1530,32 +1593,32 @@ Find a symbol with grep on this file, then read only that file around the line n
     53   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
     61   fun focus()
 
-## ui/SportsScreen.kt (287 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+## ui/SportsScreen.kt (302 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    69   fun start()
-    70   fun resume()
-    71   fun pause()
-    72   fun stop()
-    75   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
-    79   fun enter()  - Down from the tabs: onto the first row's card (Home only).
-    84   fun pass(network: Boolean)  - Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones.
-   107   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
-   114   fun allGames()
-   116   fun leagueName(key: String)
-   118   fun updatedAt()
-   122   fun drawPills()
-   136   fun render(force: Boolean)  - Redraws what is on show.
-   146   fun message(text: String, action: String? = null, run: ()
-   154   fun empty(games: List<SportsGame>)
-   164   fun followNow()
-   166   fun card(g: SportsGame)
-   170   fun home(games: List<SportsGame>)
-   200   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
-   210   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
-   215   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
-   256   fun tables()
-   274   fun open(g: SportsGame)
-   276   fun menu(g: SportsGame)
+    71   fun start()
+    72   fun resume()
+    73   fun pause()
+    74   fun stop()
+    77   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    81   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+    86   fun pass(network: Boolean)  - Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones.
+   109   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   116   fun allGames()
+   118   fun leagueName(key: String)
+   120   fun updatedAt()
+   124   fun drawPills()
+   139   fun render(force: Boolean)  - Redraws what is on show.
+   149   fun message(text: String, action: String? = null, run: ()
+   157   fun empty(games: List<SportsGame>)
+   167   fun followNow()
+   169   fun card(g: SportsGame)
+   173   fun home(games: List<SportsGame>)
+   205   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
+   215   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
+   220   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
+   261   fun tables()
+   289   fun open(g: SportsGame)
+   291   fun menu(g: SportsGame)
 
 ## ui/TitleMenu.kt (32 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
@@ -1652,4 +1715,4 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/values/themes.xml
   res/xml/file_paths.xml
   res/xml/home_button_service.xml
-  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.ArrangeActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity
+  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.ArrangeActivity, activity .screens.ClipActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity

@@ -47,6 +47,8 @@ class SportsScreen(private val act: Activity) {
     private val db = HashMap<String, DbResult>()
     private var dbIndex: List<DbLeague> = emptyList()
     private var wrestling: List<SportsGame> = emptyList()
+    private val espnTables = HashMap<String, SportsEspn.Standings>()
+    private val tableFailed = HashSet<String>()
     private var offline = false
     private var loaded = false
     private var running = false
@@ -130,6 +132,7 @@ class SportsScreen(private val act: Activity) {
             .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
         if (sports.size > 1) sports.forEach { s -> pill(s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
         pill("Follow", false) { followNow() }
+        if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
     }
 
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
@@ -175,11 +178,13 @@ class SportsScreen(private val act: Activity) {
         val soon = SportsRows.soon(SportsFollow.mine(games).filter { inSport(it.league) }, now)
         hero.set(SportsRows.heroes(soon, now))
         val out = ArrayList<RowModel>()
-        fun add(title: String, sub: String?, tl: SportsRows.Timeline) { if (tl.games.isNotEmpty()) out += RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt } }
+        val keyed = LinkedHashMap<String, RowModel>()
+        fun add(key: String, title: String, sub: String?, tl: SportsRows.Timeline) { if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt } }
         if (soon.isNotEmpty()) out += RowModel("On now and next", "the next 7 days", CardKind.GAME, soon.map(::card))
-        for (t in SportsFollow.teams().filter { inSport(it.league) }) add(t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
-        for (w in (if (sp == null) SportsFollow.words() else emptyList())) add("\u201C$w\u201D", "a name you follow", SportsRows.timeline(games.filter { SportsFollow.matchesWord(it, w) }, now))
-        for (k in SportsFollow.leagues().filter { inSport(it) }) add(leagueName(k), null, SportsRows.timeline(SportsRows.leagueGames(games.filter { SportsFollow.inLeague(it, k) }, now), now, SportsRows.LEAGUE_RESULTS))
+        for (t in SportsFollow.teams().filter { inSport(it.league) }) add("t:${t.league}:${t.id}", t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
+        for (w in (if (sp == null) SportsFollow.words() else emptyList())) add("w:$w", "\u201C$w\u201D", "a name you follow", SportsRows.timeline(games.filter { SportsFollow.matchesWord(it, w) }, now))
+        for (k in SportsFollow.leagues().filter { inSport(it) }) add("l:$k", leagueName(k), null, SportsRows.timeline(SportsRows.leagueGames(games.filter { SportsFollow.inLeague(it, k) }, now), now, SportsRows.LEAGUE_RESULTS))
+        SportsArrange.ordered().forEach { k -> keyed[k]?.let { out += it } }
         if (out.isEmpty()) { homeCol = null; message("No games in your leagues right now."); return }
         val keep = list; val col = homeCol
         if (keep != null && col != null && content.childCount == 1 && content.getChildAt(0) === col) { rows.clear(); rows += out; keep.changedAll(); return }
@@ -255,8 +260,8 @@ class SportsScreen(private val act: Activity) {
 
     private fun tables() {
         list = null; homeCol = null; content.removeAllViews()
-        val leagues = SportsFollow.leagues().filter { it.startsWith(SportsLeagues.DB) && db[it]?.table?.isNotEmpty() == true }
-        if (leagues.isEmpty()) { message("Tables come with the more football leagues. Add some in Follow, under More football leagues.", "Follow") { followNow() }; return }
+        val leagues = SportsFollow.leagues().filter { (it.startsWith(SportsLeagues.DB) && db[it]?.table?.isNotEmpty() == true) || SportsEspn.hasStandings(it) }
+        if (leagues.isEmpty()) { message("Tables come with the leagues that have standings (the big team leagues and the football extras). Follow some in Follow.", "Follow") { followNow() }; return }
         if (tableLeague !in leagues) tableLeague = leagues.first()
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val sw = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
@@ -264,7 +269,17 @@ class SportsScreen(private val act: Activity) {
         col.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(sw) }, Ui.matchWrap())
         val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false }
         val body = Ui.vbox(act).apply { setPadding(side, Ui.dp(act, 4), side, Ui.dp(act, 56)) }
-        SportsGameSheet.tableRows(act, db[tableLeague]?.table.orEmpty(), emptySet()).forEach { body.addView(it, Ui.matchWrap().apply { topMargin = Ui.dp(act, 3) }) }
+        val k = tableLeague
+        if (k.startsWith(SportsLeagues.DB)) SportsGameSheet.tableRows(act, db[k]?.table.orEmpty(), emptySet()).forEach { body.addView(it, Ui.matchWrap().apply { topMargin = Ui.dp(act, 3) }) }
+        else {
+            val st = espnTables[k]
+            if (st != null) SportsGameSheet.standingRows(act, st, k).forEach { body.addView(it, Ui.matchWrap().apply { topMargin = Ui.dp(act, 3) }) }
+            else if (k in tableFailed) body.addView(Ui.text(act, "The table could not be loaded. Check your network.", 15f, Ui.DIM).apply { setPadding(0, Ui.dp(act, 16), 0, 0) })
+            else {
+                body.addView(Ui.text(act, "Loading the table…", 15f, Ui.DIM).apply { setPadding(0, Ui.dp(act, 16), 0, 0) })
+                Http.background { val s = try { SportsEspn.standings(k) } catch (_: Exception) { null }; Http.post { if (s != null) espnTables[k] = s else tableFailed += k; if (running && mode == 2) render(true) } }
+            }
+        }
         scroll.addView(body); col.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         content.addView(col, FrameLayout.LayoutParams(-1, -1))
     }
