@@ -53,7 +53,7 @@ object SportsGameExtras {
             }
             s.card("${m.channel.number}  ${m.channel.name}", sub, if (m.onNow && m.why != SportsWatch.Why.NETWORK) "LIVE" else null) {
                 LiveTv.queue = found.map { it.channel }
-                act.startActivity(Intent(act, LivePlayerActivity::class.java).putExtra("key", m.channel.key).putExtra("league", g.league).putExtra("game", g.id))
+                act.startActivity(Intent(act, LivePlayerActivity::class.java).putExtra("key", m.channel.key))
                 s.dismiss()
             }
         }
