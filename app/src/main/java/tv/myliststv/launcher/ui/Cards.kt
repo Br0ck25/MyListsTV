@@ -375,8 +375,11 @@ class RowsList(
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.
             h.row.strip.setTag(tv.myliststv.launcher.R.id.tag_row_pos, m.lastPos)
             h.row.strip.adapter = CardAdapter(m.kind, m.items, lite, onFocus, onClick, onLong, { m.lastPos = it }).also { m.adapter = it }
-            if (m.atEnd && m.items.size > 1) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.items.size - 1, 0); h.row.strip.scrollBy(Int.MAX_VALUE / 4, 0) }
-            else if (m.startAt > 0) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.startAt, 0) }
+            // A row that opens part-way (Sports: results to the left, what is on or next from the left edge) gets room at its end, so the card it opens on can sit at the left edge even when few follow it.
+            val st = h.row.strip; val c = st.context
+            st.setPadding(st.paddingLeft, st.paddingTop, if (m.atEnd || m.startAt > 0) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
+            val open = if (m.atEnd) m.items.size - 1 else m.startAt
+            if (open > 0) st.post { (st.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(open, 0) }
         }
     }
 }

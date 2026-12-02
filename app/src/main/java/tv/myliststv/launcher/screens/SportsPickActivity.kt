@@ -85,7 +85,7 @@ class SportsPickActivity : Activity() {
 
         // What is followed now: OK on one stops following it
         followBar = Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6)) }
-        val panel = HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; background = Ui.rounded(c, Ui.FILL, Ui.R_PILL); addView(followBar) }
+        val panel = HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; background = Ui.rounded(c, Ui.FILL, Ui.R_PILL); clipToOutline = true; addView(followBar) }   // clipped to the rounded bar, so a long list never shows past its end
         page.addView(panel, Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(c, 4)) })
         page.addView(Ui.text(c, "OK on one to stop following it", 12f, Ui.DIM).apply { setPadding(side + Ui.dp(c, 8), 0, side, Ui.dp(c, 8)) }, Ui.matchWrap())
 

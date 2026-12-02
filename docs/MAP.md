@@ -1515,7 +1515,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (382 lines)
+## ui/Cards.kt (385 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
