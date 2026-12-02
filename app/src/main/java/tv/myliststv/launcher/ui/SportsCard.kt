@@ -38,11 +38,14 @@ class GameFace(private val c: Context) {
     /** A thin edge in the home team's colour (or the theme's), drawn at the left of the card. */
     val stripe = View(c)
     private val league = Ui.text(c, "", 11f, Ui.DIM, false, 1)
+    private val leagueLogo = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val state = Ui.text(c, "", 12f, Ui.TEXT, true, 1)
     private val away = Side(c)
     private val home = Side(c)
     private val title = Ui.text(c, "", 15f, Ui.TEXT, true, 2)
     private val footer = Ui.text(c, "", 12f, Ui.DIM, false, 1)
+    private val net = Ui.text(c, "", 11f, Ui.TEXT, true, 1).apply { setPadding(Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8), Ui.dp(c, 2)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL) }
+    private val foot = Ui.hbox(c, 6).apply { gravity = Gravity.CENTER_VERTICAL }
     private val done = View(c).apply { setBackgroundColor(Ui.BAD) }
     private val left = View(c).apply { setBackgroundColor(Ui.TRACK) }
     private val bar = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
@@ -50,13 +53,15 @@ class GameFace(private val c: Context) {
     init {
         val pad = Ui.dp(c, 12)
         val top = Ui.hbox(c, 6).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(pad, 0, pad, 0) }
+        top.addView(leagueLogo, LinearLayout.LayoutParams(Ui.dp(c, 18), Ui.dp(c, 18)).apply { rightMargin = Ui.dp(c, 6) })
         top.addView(league, LinearLayout.LayoutParams(0, -2, 1f)); top.addView(state)
         root.addView(top, Ui.matchWrap())
         root.addView(away.row, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
         root.addView(home.row, Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
-        title.setPadding(pad, 0, pad, 0); footer.setPadding(pad, 0, pad, 0)
+        title.setPadding(pad, 0, pad, 0); foot.setPadding(pad, 0, pad, 0)
         root.addView(title, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
-        root.addView(footer, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
+        foot.addView(footer, LinearLayout.LayoutParams(0, -2, 1f)); foot.addView(net)
+        root.addView(foot, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
         bar.addView(done, LinearLayout.LayoutParams(0, -1, 0.5f)); bar.addView(left, LinearLayout.LayoutParams(0, -1, 0.5f))
         root.addView(bar, Ui.matchWrap().apply { setMargins(pad, Ui.dp(c, 6), pad, 0); height = Ui.dp(c, 3) })
     }
@@ -79,14 +84,22 @@ class GameFace(private val c: Context) {
         val time = { ms: Long -> android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date(ms)) }
         val size = Ui.dp(c, 26)
         league.text = tv.myliststv.launcher.data.SportsLeagues.find(g.league)?.name ?: g.leagueName
+        val logo = tv.myliststv.launcher.data.SportsTeamBook.leagueLogo(g.league)
+        if (logo.isNullOrEmpty()) leagueLogo.visibility = View.GONE else { leagueLogo.visibility = View.VISIBLE; ImageLoader.load(leagueLogo, logo, Ui.dp(c, 18), Ui.dp(c, 18), alpha = true) }
         state.text = SportsFormat.stateText(g, now, tz, time)
+        state.visibility = if (g.state == GameState.UPCOMING) View.GONE else View.VISIBLE   // an upcoming game shows its time at the bottom
         state.setTextColor(if (g.state == GameState.LIVE) Ui.BAD else Ui.TEXT)
         side(away, g.away, g, hide, size); side(home, g.home, g, hide, size)
         // A game with no two teams (golf, racing, wrestling) shows what it is called.
         title.visibility = if (g.home == null || g.away == null) View.VISIBLE else View.GONE
         title.text = g.title
-        footer.text = if (g.home == null && g.away == null && g.networks.isEmpty()) g.venue.orEmpty() else SportsFormat.footer(g, now, tz)
-        footer.visibility = if (footer.text.isEmpty()) View.GONE else View.VISIBLE
+        val parts = ArrayList<String>()
+        if (g.state == GameState.UPCOMING) parts += SportsFormat.whenText(g, now, tz, time)
+        else if ((g.state == GameState.FINAL || g.state == GameState.OTHER) && SportsFormat.dayOffset(g.start, now, tz) != 0) parts += SportsFormat.dayName(g.start, now, tz)
+        g.venue?.takeIf { it.isNotEmpty() }?.let { parts += it }
+        footer.text = parts.joinToString("  \u00B7  ")
+        net.text = g.networks.take(2).joinToString(", "); net.visibility = if (net.text.isEmpty()) View.GONE else View.VISIBLE
+        foot.visibility = if (footer.text.isEmpty() && net.text.isEmpty()) View.GONE else View.VISIBLE
         val p = SportsFormat.progress(g)
         bar.visibility = if (p == null) View.GONE else View.VISIBLE
         if (p != null) { (done.layoutParams as LinearLayout.LayoutParams).weight = p.coerceAtLeast(0.02f); (left.layoutParams as LinearLayout.LayoutParams).weight = (1f - p).coerceAtLeast(0.0001f); bar.requestLayout() }

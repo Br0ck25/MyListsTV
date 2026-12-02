@@ -37,6 +37,21 @@ object SportsEspn {
         return g
     }
 
+    private val scheduleMemory = object : LinkedHashMap<String, Pair<Long, List<SportsGame>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<Long, List<SportsGame>>>) = size > 40
+    }
+    private const val SCHEDULE_FRESH_MS = 20 * 60_000L
+
+    /** One team's season as ESPN lists it (results and what is ahead), about 35 KB on the wire, kept 20 minutes. Null when ESPN cannot be reached. Blocks. */
+    fun teamSchedule(league: String, teamId: String): List<SportsGame>? {
+        val key = "$league|$teamId"; val now = clock()
+        synchronized(scheduleMemory) { scheduleMemory[key]?.takeIf { now - it.first < SCHEDULE_FRESH_MS }?.let { return it.second } }
+        val g = try { SportsParse.espnGames(league, get(STANDINGS.replace("apis/v2", "apis/site/v2") + league + "/teams/" + java.net.URLEncoder.encode(teamId, "UTF-8") + "/schedule")) } catch (_: Exception) { null }
+            ?: return synchronized(scheduleMemory) { scheduleMemory[key]?.second }
+        synchronized(scheduleMemory) { scheduleMemory[key] = now to g }
+        return g
+    }
+
     // ---- Standings
 
     class StandRow(val id: String, val name: String, val logo: String?, val cells: List<String>)

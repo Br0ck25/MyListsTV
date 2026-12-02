@@ -53,6 +53,9 @@ data class RowModel(
     var startAt: Int = 0,
     /** Opens the whole list as a page of posters; a row with this shows an arrow after its heading. */
     val more: (() -> Unit)? = null,
+    /** A small picture before the title (a team or league logo) and a line at the right end of the heading ("3 games ahead"). */
+    val icon: String? = null,
+    val end: String? = null,
 ) {
     /** The strip showing this row, so a card can be redrawn on its own without rebuilding the row (and losing focus). */
     var adapter: CardAdapter? = null
@@ -230,6 +233,8 @@ class CardAdapter(
 class RowView(c: Context) : LinearLayout(c) {
     val title = Ui.text(c, "", 16f, Ui.TEXT, true)
     val source = Ui.text(c, "", 12f, Ui.DIM)
+    val icon = android.widget.ImageView(c).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; visibility = GONE }
+    val end = Ui.text(c, "", 13f, Ui.DIM, false, 1).apply { gravity = android.view.Gravity.END }
     val strip = RecyclerView(c).apply {
         layoutManager = LinearLayoutManager(c, LinearLayoutManager.HORIZONTAL, false)
         clipToPadding = false
@@ -249,7 +254,9 @@ class RowView(c: Context) : LinearLayout(c) {
         val head = Ui.hbox(c, 10)
         head.setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 6), Ui.dp(c, Phone.edge(c, 48)), 0)
         head.gravity = android.view.Gravity.CENTER_VERTICAL
+        head.addView(icon, LinearLayout.LayoutParams(Ui.dp(c, 28), Ui.dp(c, 28)))
         head.addView(title); head.addView(arrow, LinearLayout.LayoutParams(Ui.dp(c, 28), Ui.dp(c, 28))); head.addView(source)
+        head.addView(end, LinearLayout.LayoutParams(0, -2, 1f))
         arrow.visibility = GONE; arrow.isFocusable = false   // a finger taps it; the remote presses Right past the last card
         addView(head, Ui.matchWrap())
         addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -359,6 +366,8 @@ class RowsList(
             h.row.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, if (show) LayoutParams.WRAP_CONTENT else 0)
             h.row.title.text = m.title
             h.row.source.text = m.source ?: ""
+            h.row.end.text = m.end ?: ""
+            if (m.icon.isNullOrEmpty()) h.row.icon.visibility = View.GONE else { h.row.icon.visibility = View.VISIBLE; tv.myliststv.launcher.data.ImageLoader.load(h.row.icon, m.icon, Ui.dp(h.row.context, 28), Ui.dp(h.row.context, 28), alpha = true) }
             h.row.arrow.visibility = if (m.more != null) VISIBLE else GONE
             h.row.arrow.setOnClickListener { m.more?.invoke() }
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.

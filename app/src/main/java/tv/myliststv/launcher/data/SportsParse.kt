@@ -205,7 +205,7 @@ object SportsParse {
             "date" -> if (e.date.isEmpty()) e.date = r.str() else r.skipValue()
             "status" -> if (e.state.isEmpty()) readStatus(r, e) else r.skipValue()
             "venue" -> r.obj { v -> if (v == "fullName") e.venue = r.str().ifEmpty { null } else r.skipValue() }
-            "broadcasts" -> r.arr { r.obj { b -> if (b == "names") r.arr { r.str().takeIf { it.isNotBlank() }?.let { n -> e.nets += n.trim() } } else r.skipValue() } }
+            "broadcasts" -> r.arr { r.obj { b -> when (b) { "names" -> r.arr { r.str().takeIf { it.isNotBlank() }?.let { n -> e.nets += n.trim() } }; "media" -> r.obj { m -> if (m == "shortName") r.str().takeIf { it.isNotBlank() }?.let { n -> e.nets += n.trim() } else r.skipValue() }; else -> r.skipValue() } } }
             "competitors" -> r.arr { val c = Comp(); readCompetitor(r, c); e.comps += c }
             else -> r.skipValue()
         }
@@ -223,6 +223,7 @@ object SportsParse {
                     "abbreviation" -> c.abbr = r.str()
                     "color" -> c.color = color(r.str())
                     "logo" -> c.logo = r.str().ifEmpty { null }
+                    "logos" -> r.arr { var first = true; r.obj { l -> if (l == "href" && first) { first = false; if (c.logo == null) c.logo = r.str().takeIf { it.startsWith("http") } else r.skipValue() } else r.skipValue() } }
                     else -> r.skipValue()
                 }
             }

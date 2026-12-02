@@ -75,8 +75,10 @@ class SportsPickActivity : Activity() {
         }
         val head = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(side, Ui.dp(c, if (Phone.isPhone(c)) 12 else 22), side, Ui.dp(c, 8)) }
         if (Phone.isPhone(c)) head.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
-        head.addView(Ui.text(c, "Follow Teams & Leagues", 26f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
+        if (sideList) head.addView(Ui.button(c, "‹  Sports") { finish() })
+        head.addView(Ui.text(c, "Follow Teams & Leagues", 24f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
         if (sideList) head.addView(search, LinearLayout.LayoutParams(Ui.dp(c, 300), -2))
+        head.addView(Ui.button(c, "↕  Arrange") { SportsArrange.show(c, { nameOf(it) }, { draw() }) })
         head.addView(Ui.button(c, "✓  Done", true) { finish() })
         page.addView(head, Ui.matchWrap())
         if (!sideList) page.addView(search, Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(c, 6)) })
@@ -84,7 +86,8 @@ class SportsPickActivity : Activity() {
         // What is followed now: OK on one stops following it
         followBar = Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6)) }
         val panel = HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; background = Ui.rounded(c, Ui.FILL, Ui.R_PILL); addView(followBar) }
-        page.addView(panel, Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(c, 8)) })
+        page.addView(panel, Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(c, 4)) })
+        page.addView(Ui.text(c, "OK on one to stop following it", 12f, Ui.DIM).apply { setPadding(side + Ui.dp(c, 8), 0, side, Ui.dp(c, 8)) }, Ui.matchWrap())
 
         sportBox = if (sideList) Ui.vbox(c) else Ui.hbox(c, 8)
         leagueRow = Ui.hbox(c, 8)
@@ -103,7 +106,7 @@ class SportsPickActivity : Activity() {
         right.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
         if (sideList) {
             val body = Ui.hbox(c, 16).apply { setPadding(side, 0, side, 0) }
-            body.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; addView(sportBox) }, LinearLayout.LayoutParams(Ui.dp(c, 194), -1))
+            body.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; addView(sportBox) }, LinearLayout.LayoutParams(Ui.dp(c, 214), -1))
             body.addView(right, LinearLayout.LayoutParams(0, -1, 1f))
             page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         } else {
@@ -162,8 +165,9 @@ class SportsPickActivity : Activity() {
         val sports = SportsLeagues.groups + listOf(FIGHT, MORE)
         sports.forEach { s ->
             val label = (if (s == FIGHT) SportsLeagues.glyph("Fighting") else if (s == MORE) SportsLeagues.glyph("Football") else SportsLeagues.glyph(s)) + "  " + s
-            val b = Ui.button(c, label) { query = ""; search.setText(""); sport = s; league = null; draw() }.also { it.isSelected = s == sport && !searching }
-            if (sideList) { b.gravity = Gravity.CENTER_VERTICAL or Gravity.START; sportBox.addView(b, Ui.matchWrap().apply { bottomMargin = Ui.dp(c, 6) }) } else sportBox.addView(b)
+            val count = SportsFollow.teams().count { SportsLeagues.sportOf(it.league) == s || (s == MORE && it.league.startsWith(SportsLeagues.DB)) } + SportsFollow.leagues().count { SportsLeagues.sportOf(it) == s && !it.startsWith(SportsLeagues.DB) }
+            val b = SportsFollowViews.sportRow(c, label, count, s == sport && !searching, sideList) { query = ""; search.setText(""); sport = s; league = null; draw() }
+            if (sideList) sportBox.addView(b, Ui.matchWrap().apply { bottomMargin = Ui.dp(c, 6) }) else sportBox.addView(b)
         }
 
         var teams: List<Entry> = emptyList()
@@ -182,7 +186,11 @@ class SportsPickActivity : Activity() {
         } else {
             val lgs = leaguesOf(sport)
             if (league == null || lgs.none { it.first == league }) league = lgs.firstOrNull()?.first
-            lgs.forEach { (k, nm) -> leagueRow.addView(SportsChips.logoPill(c, nm, SportsTeamBook.leagueLogo(k), k == league) { league = k; draw() }) }
+            lgs.forEach { (k, nm) ->
+                val followedTeams = SportsFollow.teams().count { it.league == k }
+                val sub = if (followedTeams > 0) "$followedTeams followed" else if (SportsFollow.isOn(k)) "Following" else if (k == SportsLeagues.WRESTLING) "Shows and fights" else "Teams"
+                leagueRow.addView(SportsFollowViews.leagueCard(c, nm, SportsTeamBook.leagueLogo(k), sub, k == league) { league = k; draw() })
+            }
             val k = league
             if (k != null) {
                 want(k)
@@ -217,10 +225,10 @@ class SportsPickActivity : Activity() {
         val n = SportsFollow.teams().size + SportsFollow.leagues().size + SportsFollow.words().size
         followBar.addView(Ui.text(c, "FOLLOWING · $n", 12f, Ui.DIM, true))
         if (n == 0) followBar.addView(Ui.text(c, "Nothing yet: pick a team below.", 14f, Ui.TEXT2))
-        fun pill(label: String, run: () -> Unit) { followBar.addView(Ui.button(c, "$label  ✕") { run() }) }
-        SportsFollow.teams().forEach { t -> pill(t.name) { SportsFollow.toggleTeam(t.league, t.id, t.name); draw() } }
-        SportsFollow.leagues().forEach { k -> pill(nameOf(k)) { SportsFollow.setOn(k, false); draw() } }
-        SportsFollow.words().forEach { w -> pill("“$w”") { SportsFollow.toggleWord(w); draw() } }
+        fun pill(label: String, logo: String?, run: () -> Unit) { followBar.addView(SportsChips.logoPill(c, "$label  ✕", logo, false) { run() }) }
+        SportsFollow.teams().forEach { t -> pill(t.name + " · " + shortOf(t.league), teamsOf(t.league).firstOrNull { it.id == t.id }?.logo) { SportsFollow.toggleTeam(t.league, t.id, t.name); draw() } }
+        SportsFollow.leagues().forEach { k -> pill(nameOf(k), SportsTeamBook.leagueLogo(k)) { SportsFollow.setOn(k, false); draw() } }
+        SportsFollow.words().forEach { w -> pill("“$w”", null) { SportsFollow.toggleWord(w); draw() } }
     }
 
     // ---- The grid of teams, under letter headings

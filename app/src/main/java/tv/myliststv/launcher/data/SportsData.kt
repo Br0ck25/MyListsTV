@@ -114,14 +114,14 @@ object SportsData {
      * Puts games read straight from ESPN (more current than the feed's files) into [id]'s summary, replacing the same games; the summary's data time becomes now.
      * Returns the new summary, or null when there is none to put them in and no games to start one with.
      */
-    fun merge(id: String, live: List<SportsGame>): SportsSnapshot? {
+    fun merge(id: String, live: List<SportsGame>, fresh: Boolean = true): SportsSnapshot? {
         if (live.isEmpty()) return read(id)
         val old = read(id); val now = clock()
         val ids = live.mapTo(HashSet()) { it.id }
         val games = ((old?.games.orEmpty().filter { it.id !in ids }) + live).filter { it.start >= now - KEEP_BACK_MS }.sortedBy { it.start }
         val seen = LinkedHashMap<String, SportsTeam>()
         (old?.teams.orEmpty() + live.flatMap { listOfNotNull(it.home, it.away) }.map { it.copy(score = null) }).forEach { if (it.id.isNotEmpty()) seen[it.id] = it }
-        return SportsSnapshot(id, old?.name ?: live.first().leagueName, games, seen.values.take(150), old?.updatedAt ?: 0L, old?.etag, now).also { write(it) }
+        return SportsSnapshot(id, old?.name ?: live.first().leagueName, games, seen.values.take(150), old?.updatedAt ?: 0L, old?.etag, if (fresh) now else (old?.dataAt ?: 0L)).also { write(it) }
     }
 
     // ---- The other small files (the football extras, wrestling and boxing)

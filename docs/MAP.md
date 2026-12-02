@@ -699,37 +699,38 @@ Find a symbol with grep on this file, then read only that file around the line n
     82   fun cached(id: String)  - The summary kept for [id] (from memory or the disk), or null.
     85   fun maxAge(s: SportsSnapshot?)  - How long before [s] is looked at again.
     91   fun refresh(id: String, force: Boolean = false)  - Brings [id] up to date if it is older than its refresh time (or [force]) and returns it with whether it is cur
-   117   fun merge(id: String, live: List<SportsGame>)  - Puts games read straight from ESPN (more current than the feed's files) into [id]'s summary, replacing the sam
+   117   fun merge(id: String, live: List<SportsGame>, fresh: Boolean = true)  - Puts games read straight from ESPN (more current than the feed's files) into [id]'s summary, replacing the sam
    130   fun cachedText(path: String)  - The saved copy of a feed file (no network), or null.
    133   fun inMemory(id: String)  - The summary of a league only if it is already in memory (safe on the main thread).
    136   fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS)  - Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag.
 
-## data/SportsEspn.kt (190 lines) - What the shared sports feed does not hold, read from ESPN's public site API when it is wanted (CLAUDE.md rule 
+## data/SportsEspn.kt (205 lines) - What the shared sports feed does not hold, read from ESPN's public site API when it is wanted (CLAUDE.md rule 
     13 object SportsEspn  - What the shared sports feed does not hold, read from ESPN's public site API when it is wanted (CLAUDE.md rule 
     32   fun scoreboard(league: String)  - A league's games as ESPN has them now (about 15 to 20 KB on the wire), kept 10 seconds.
-    42   class StandRow
-    43   class StandGroup
-    44   class Standings
-    47   fun hasStandings(league: String)
-    49   fun standingsUrl(league: String)
-    52   fun spec(league: String)
-    59   fun logoOf(team: JSONObject)
-    61   fun JsonReader.text()
-    68   fun entry(r: JsonReader, spec: Spec)  - One standings entry: the team and the few numbers the table shows, read as a stream (the college files are 6 M
-    88   fun node(r: JsonReader, spec: Spec, out: MutableList<StandGroup>)
-   102   fun parseStandings(league: String, text: String)  - The table: every node of ESPN's tree that has entries is a group (a division, a conference, the league).
-   108   fun ordinal(n: Int)  - "1st", "2nd", "3rd", "11th", "21st".
-   111   fun placeOf(st: Standings, teamId: String)  - "2nd in AFC East": where a team stands in the group of the table that has it (a season prefix such as "2026-27
-   121   fun standings(league: String)  - A league's standings (kept 30 minutes in memory), or null when ESPN cannot be reached or has none.
-   131   class Period
-   132   class Play
-   133   class Video
-   134   class Summary
-   137   fun periodLabels(sport: String, n: Int)  - Column labels for [n] periods of a game in [sport]: 1 2 3 4 then OT, 2OT; hockey 1 2 3 OT SO; baseball innings
-   149   fun clipUrl(v: JSONObject)
-   155   fun play(p: JSONObject)
-   159   fun parseSummary(league: String, text: String)
-   183   fun summary(league: String, id: String, live: Boolean)  - One game's extras: kept 30 seconds while it is live, 10 minutes otherwise.
+    46   fun teamSchedule(league: String, teamId: String)  - One team's season as ESPN lists it (results and what is ahead), about 35 KB on the wire, kept 20 minutes.
+    57   class StandRow
+    58   class StandGroup
+    59   class Standings
+    62   fun hasStandings(league: String)
+    64   fun standingsUrl(league: String)
+    67   fun spec(league: String)
+    74   fun logoOf(team: JSONObject)
+    76   fun JsonReader.text()
+    83   fun entry(r: JsonReader, spec: Spec)  - One standings entry: the team and the few numbers the table shows, read as a stream (the college files are 6 M
+   103   fun node(r: JsonReader, spec: Spec, out: MutableList<StandGroup>)
+   117   fun parseStandings(league: String, text: String)  - The table: every node of ESPN's tree that has entries is a group (a division, a conference, the league).
+   123   fun ordinal(n: Int)  - "1st", "2nd", "3rd", "11th", "21st".
+   126   fun placeOf(st: Standings, teamId: String)  - "2nd in AFC East": where a team stands in the group of the table that has it (a season prefix such as "2026-27
+   136   fun standings(league: String)  - A league's standings (kept 30 minutes in memory), or null when ESPN cannot be reached or has none.
+   146   class Period
+   147   class Play
+   148   class Video
+   149   class Summary
+   152   fun periodLabels(sport: String, n: Int)  - Column labels for [n] periods of a game in [sport]: 1 2 3 4 then OT, 2OT; hockey 1 2 3 OT SO; baseball innings
+   164   fun clipUrl(v: JSONObject)
+   170   fun play(p: JSONObject)
+   174   fun parseSummary(league: String, text: String)
+   198   fun summary(league: String, id: String, live: Boolean)  - One game's extras: kept 30 seconds while it is live, 10 minutes otherwise.
 
 ## data/SportsFollow.kt (92 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
@@ -785,7 +786,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     72   fun isEspn(key: String)
     75   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
 
-## data/SportsParse.kt (327 lines) - Where a game is in its life.
+## data/SportsParse.kt (328 lines) - Where a game is in its life.
     11 class GameState  - Where a game is in its life.
     14 class SportsTeam  - One side of a game.
     15   fun json()
@@ -816,11 +817,11 @@ Find a symbol with grep on this file, then read only that file around the line n
    191   fun readEvent(r: JsonReader, e: Ev)
    203   fun readCompetition(r: JsonReader, e: Ev)
    214   fun readCompetitor(r: JsonReader, c: Comp)
-   241   fun game(league: String, leagueName: String, e: Ev)
-   266   fun index(json: String)
-   277   fun db(leagueId: String, leagueName: String, teams: Map<String, String?>, json:   - One extras league: its matches (about 2 weeks back and 6 ahead) and table.
-   302   fun detail(json: String)  - One played match's key moments and team statistics.
-   314   fun wrestling(json: String)  - The wrestling and boxing cards: dated events (some with no time of day), not scores.
+   242   fun game(league: String, leagueName: String, e: Ev)
+   267   fun index(json: String)
+   278   fun db(leagueId: String, leagueName: String, teams: Map<String, String?>, json:   - One extras league: its matches (about 2 weeks back and 6 ahead) and table.
+   303   fun detail(json: String)  - One played match's key moments and team statistics.
+   315   fun wrestling(json: String)  - The wrestling and boxing cards: dated events (some with no time of day), not scores.
 
 ## data/SportsRows.kt (61 lines) - What the Sports home rows hold.
      8 object SportsRows  - What the Sports home rows hold.
@@ -1222,18 +1223,18 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun done(s: Step)
     67   fun render()  - Draws the page again, but only when something changed, so the focus is not taken away each second.
 
-## screens/SportsPickActivity.kt (269 lines) - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
+## screens/SportsPickActivity.kt (277 lines) - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
     31 class SportsPickActivity  - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
     57   fun onCreate(savedInstanceState: Bundle?)
-   131   fun leaguesOf(sport: String)
-   137   fun nameOf(key: String)
-   138   fun shortOf(key: String)
-   140   fun teamsOf(key: String)
-   145   fun want(key: String)  - A league's grid also fills from the feed when first looked at (its file lists the teams of its games), for a t
-   155   fun chip(row: LinearLayout, label: String, selected: Boolean, run: ()
-   157   fun draw()
-   207   fun jump(key: String)  - A league found by search: its sport and league are opened, with the search cleared.
-   214   fun drawFollowOnly()  - Just the bar of what is followed (so the grid keeps its place and focus when a team is ticked).
+   134   fun leaguesOf(sport: String)
+   140   fun nameOf(key: String)
+   141   fun shortOf(key: String)
+   143   fun teamsOf(key: String)
+   148   fun want(key: String)  - A league's grid also fills from the feed when first looked at (its file lists the teams of its games), for a t
+   158   fun chip(row: LinearLayout, label: String, selected: Boolean, run: ()
+   160   fun draw()
+   215   fun jump(key: String)  - A league found by search: its sport and league are opened, with the search cleared.
+   222   fun drawFollowOnly()  - Just the bar of what is followed (so the grid keeps its place and focus when a team is ticked).
 
 ## screens/StreamsActivity.kt (97 lines) - The stream picker: every source from every stream addon, best first.
     15 class StreamsActivity  - The stream picker: every source from every stream addon, best first.
@@ -1343,36 +1344,36 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (370 lines)
+## ui/Cards.kt (379 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
-    65 class Card  - One tile.
-    86   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
-   142   fun bind(m: CardModel)
-   170 class CardAdapter  - A horizontal strip of cards.
-   182   class H
-   187   fun set(newItems: List<CardModel>)
-   189   fun payloads()
-   192   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   195   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   198   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   203   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   209   fun onBindViewHolder(h: H, position: Int)
-   226   fun getItemCount()
-   230 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   261 class RowsList  - A vertical list of [RowView]s over [rows].
-   272   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   282   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   285   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   301   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   310   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   339   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   341   fun removed(i: Int)
-   345   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   347   fun changed(i: Int)
-   348   fun changedAll()
-   349   fun inserted(i: Int)
+    68 class Card  - One tile.
+    89   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
+   145   fun bind(m: CardModel)
+   173 class CardAdapter  - A horizontal strip of cards.
+   185   class H
+   190   fun set(newItems: List<CardModel>)
+   192   fun payloads()
+   195   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   198   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   201   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   206   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   212   fun onBindViewHolder(h: H, position: Int)
+   229   fun getItemCount()
+   233 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   268 class RowsList  - A vertical list of [RowView]s over [rows].
+   279   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   289   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   292   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   308   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   317   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   346   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   348   fun removed(i: Int)
+   352   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   354   fun changed(i: Int)
+   355   fun changedAll()
+   356   fun inserted(i: Int)
 
 ## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -1576,15 +1577,18 @@ Find a symbol with grep on this file, then read only that file around the line n
     16   fun label(k: String, nameOf: (String)
     23   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
 
-## ui/SportsCard.kt (96 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+## ui/SportsCard.kt (109 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     22 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
-    64   fun colorOf(g: SportsGame, t: SportsTeam)
-    66   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
-    77   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
+    69   fun colorOf(g: SportsGame, t: SportsTeam)
+    71   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
+    82   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
 
-## ui/SportsChips.kt (23 lines) - A pill like [Ui.button] with a small picture in front of its name (a league's logo).
-    11 object SportsChips  - A pill like [Ui.button] with a small picture in front of its name (a league's logo).
-    12   fun logoPill(c: Context, label: String, logo: String?, selected: Boolean, run: (
+## ui/SportsChips.kt (53 lines) - A sport in the Follow page's list: its picture and name, and how many things in it are followed.
+    11 object SportsFollowViews  - A sport in the Follow page's list: its picture and name, and how many things in it are followed.
+    12   fun sportRow(c: Context, label: String, count: Int, selected: Boolean, wide: Boo
+    24   fun leagueCard(c: Context, name: String, logo: String?, sub: String, selected: B
+    41 object SportsChips  - A pill like [Ui.button] with a small picture in front of its name (a league's logo).
+    42   fun logoPill(c: Context, label: String, logo: String?, selected: Boolean, run: (
 
 ## ui/SportsFollowSheet.kt (34 lines) - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
@@ -1617,35 +1621,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    106   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
    115   fun focus()
 
-## ui/SportsScreen.kt (353 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+## ui/SportsScreen.kt (374 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    73   fun start()
-    74   fun resume()
-    75   fun pause()
-    76   fun stop()
-    79   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
-    83   fun enter()  - Down from the tabs: onto the first row's card (Home only).
-    89   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
-   108   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
-   114   fun passOnce(network: Boolean)
-   138   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
-   145   fun allGames()
-   147   fun leagueName(key: String)
-   149   fun updatedAt()
-   158   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
-   171   fun drawPills()
-   186   fun render(force: Boolean)  - Redraws what is on show.
-   196   fun message(text: String, action: String? = null, run: ()
-   204   fun empty(games: List<SportsGame>)
-   214   fun followNow()
-   216   fun card(g: SportsGame)
-   220   fun home(games: List<SportsGame>)
-   256   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
-   266   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
-   271   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
-   312   fun tables()
-   340   fun open(g: SportsGame)
-   342   fun menu(g: SportsGame)
+    75   fun start()
+    76   fun resume()
+    77   fun pause()
+    78   fun stop()
+    81   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    85   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+    91   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
+   110   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
+   116   fun passOnce(network: Boolean)
+   140   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   148   fun loadSchedules()  - Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time.
+   163   fun allGames()
+   166   fun leagueName(key: String)
+   168   fun updatedAt()
+   177   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
+   190   fun drawPills()
+   205   fun render(force: Boolean)  - Redraws what is on show.
+   215   fun message(text: String, action: String? = null, run: ()
+   223   fun empty(games: List<SportsGame>)
+   233   fun followNow()
+   235   fun card(g: SportsGame)
+   239   fun home(games: List<SportsGame>)
+   277   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
+   287   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
+   292   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
+   333   fun tables()
+   361   fun open(g: SportsGame)
+   363   fun menu(g: SportsGame)
 
 ## ui/TitleMenu.kt (32 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.

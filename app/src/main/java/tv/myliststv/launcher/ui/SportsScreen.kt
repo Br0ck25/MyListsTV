@@ -48,6 +48,8 @@ class SportsScreen(private val act: Activity) {
     private var dbIndex: List<DbLeague> = emptyList()
     private var wrestling: List<SportsGame> = emptyList()
     private val espnTables = HashMap<String, SportsEspn.Standings>()
+    private val teamGames = java.util.concurrent.ConcurrentHashMap<String, List<SportsGame>>()   // "league|teamId" -> that team's season
+    private var schedulesAt = 0L
     private val places = HashMap<String, String>()   // "t:league:id" to "2nd in AFC East", for the team rows' headers
     private var placesAt = 0L
     private val tableFailed = HashSet<String>()
@@ -70,8 +72,8 @@ class SportsScreen(private val act: Activity) {
 
     // ---- Lifecycle
 
-    fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty() || SportsFollow.leagues().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
-    fun resume() { if (!running) { running = true; placesAt = 0L; drawPills(); Http.background { pass(network = true) }; tick(); render(true); loadPlaces() } }
+    fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty() || SportsFollow.leagues().isNotEmpty()) 0 else 1; drawPills(); loadPlaces(); loadSchedules(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
+    fun resume() { if (!running) { running = true; placesAt = 0L; schedulesAt = 0L; drawPills(); Http.background { pass(network = true) }; tick(); render(true); loadPlaces(); loadSchedules() } }
     fun pause() { running = false; handler.removeCallbacksAndMessages(null) }
     fun stop() = pause()
 
@@ -142,7 +144,24 @@ class SportsScreen(private val act: Activity) {
 
     // ---- What is known
 
-    private fun allGames(): List<SportsGame> { val now = System.currentTimeMillis(); return (synchronized(snaps) { snaps.values.flatMap { it.games } } + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())).map { SportsFormat.fresh(it, now) } }
+    /** Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time. Off the main thread. */
+    private fun loadSchedules() {
+        val now = System.currentTimeMillis(); if (now - schedulesAt < 20 * 60_000L) return
+        val teams = SportsFollow.teams().filter { SportsLeagues.isEspn(it.league) }.take(30)
+        if (teams.isEmpty()) return
+        schedulesAt = now
+        Http.background {
+            var any = false
+            for (t in teams) {
+                val g = try { SportsEspn.teamSchedule(t.league, t.id) } catch (_: Exception) { null } ?: continue
+                teamGames["${t.league}|${t.id}"] = g; any = true
+                if (any) Http.post { if (running && mode == 0) render(false) }
+            }
+        }
+    }
+
+    private fun allGames(): List<SportsGame> { val now = System.currentTimeMillis(); val live = synchronized(snaps) { snaps.values.flatMap { it.games } }; val liveIds = live.mapTo(HashSet()) { it.id }
+        return (teamGames.values.flatten().filter { it.id !in liveIds }.distinctBy { it.id } + live + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())).map { SportsFormat.fresh(it, now) } }
 
     private fun leagueName(key: String) = SportsLeagues.find(key)?.name ?: if (key == SportsLeagues.WRESTLING) "Wrestling and boxing" else dbIndex.firstOrNull { SportsLeagues.DB + it.id == key }?.name ?: snaps[key]?.name ?: key
 
@@ -228,8 +247,10 @@ class SportsScreen(private val act: Activity) {
         val keyed = LinkedHashMap<String, RowModel>()
         fun add(key: String, title: String, sub0: String?, tl: SportsRows.Timeline) {
             val ahead = tl.games.count { it.state == GameState.UPCOMING || it.state == GameState.LIVE }
-            val sub = listOfNotNull(places[key], sub0, "$ahead ${if (ahead == 1) "game" else "games"} ahead").joinToString(" \u00B7 ")
-            if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt }
+            val sub = listOfNotNull(places[key], sub0).joinToString(" \u00B7 ")
+            val icon = if (key.startsWith("t:")) key.split(':', limit = 3).let { p -> tl.games.firstNotNullOfOrNull { g -> listOfNotNull(g.home, g.away).firstOrNull { it.id == p[2] }?.logo } }
+                else if (key.startsWith("l:")) SportsTeamBook.leagueLogo(key.removePrefix("l:")) else null
+            if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, icon = icon, end = "$ahead ${if (ahead == 1) "game" else "games"} ahead", items = tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt }
         }
         if (soon.isNotEmpty()) out += RowModel("Live & Upcoming", "everything you follow, soonest first", CardKind.GAME, soon.map(::card))
         for (t in SportsFollow.teams().filter { inSport(it.league) }) add("t:${t.league}:${t.id}", t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
