@@ -51,16 +51,31 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
         tag.setPadding(Ui.dp(c, 10), Ui.dp(c, 4), Ui.dp(c, 10), Ui.dp(c, 4)); tag.background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL)
         card.addView(tag, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 12), 0, 0) })
 
-        val awayBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
-        awayBox.addView(awayLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64))); awayBox.addView(awayName)
-        card.addView(awayBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = pad })
-        val homeBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
-        homeBox.addView(homeName); homeBox.addView(homeLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64)))
-        card.addView(homeBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { rightMargin = pad })
         middle.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 12), Ui.dp(c, 6)); middle.background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL)
-        card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        card.addView(info, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, 0, Ui.dp(c, 12)) })
-        card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 12)) })
+        if (!Phone.portrait(c)) {
+            val awayBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
+            awayBox.addView(awayLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64))); awayBox.addView(awayName)
+            card.addView(awayBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = pad })
+            val homeBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
+            homeBox.addView(homeName); homeBox.addView(homeLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64)))
+            card.addView(homeBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { rightMargin = pad })
+            card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            card.addView(info, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, 0, Ui.dp(c, 12)) })
+            card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 12)) })
+        } else {
+            // An upright phone has no room for two names side by side: the away team on top, "AT", the home team under it, each name on one line.
+            Ui.size(awayName, 24f); Ui.size(homeName, 24f); homeName.gravity = Gravity.START
+            val awayBox = Ui.hbox(c, 10).apply { gravity = Gravity.CENTER_VERTICAL }
+            awayBox.addView(awayLogo, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44))); awayBox.addView(awayName, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(awayBox, FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 44), pad, 0) })
+            card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad + Ui.dp(c, 4), Ui.dp(c, 94), 0, 0) })
+            val homeBox = Ui.hbox(c, 10).apply { gravity = Gravity.CENTER_VERTICAL }
+            homeBox.addView(homeLogo, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44))); homeBox.addView(homeName, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(homeBox, FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 126), pad, 0) })
+            info.maxLines = 2
+            card.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, pad, Ui.dp(c, 30)) })
+            card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 10)) })
+        }
 
         card.setOnClickListener { games.getOrNull(at)?.let(open) }
         card.setOnLongClickListener { games.getOrNull(at)?.let(menu); true }
@@ -71,7 +86,7 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
         // Touch only: with a remote, left and right on the card do this, so the arrows are not a stop on the way down.
         fun arrow(label: String, d: Int) = Ui.button(c, label) { go(d) }.also { it.isFocusable = false }
         arrows.addView(arrow("‹", -1)); arrows.addView(arrow("›", 1))
-        view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, 150)))
+        view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, if (Phone.portrait(c)) 250 else 150)))
         view.addView(arrows, Ui.matchWrap().apply { topMargin = Ui.dp(c, 4) })
         view.visibility = View.GONE
     }

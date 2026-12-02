@@ -214,6 +214,10 @@ object Prefs {
     var sportsShown: List<String> get() = strings(Profiles.key("sportsShown")); set(v) = putStrings(Profiles.key("sportsShown"), v)
     var sportsHidden: List<String> get() = strings(Profiles.key("sportsHidden")); set(v) = putStrings(Profiles.key("sportsHidden"), v)
     var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
+    /** Show the score of the game being watched in a corner of the player (opened from a game on the Sports page). */
+    var pinScore: Boolean
+        get() = sp.getBoolean(Profiles.key("pinScore"), true)
+        set(v) { sp.edit().putBoolean(Profiles.key("pinScore"), v).apply(); epoch++ }
     var hideScores: Boolean
         get() = sp.getBoolean(Profiles.key("hideScores"), false)
         set(v) { sp.edit().putBoolean(Profiles.key("hideScores"), v).apply(); epoch++ }

@@ -71,9 +71,7 @@ object SportsGameExtras {
             if (all.isEmpty()) s.text("No channel matches.")
             all.forEach { c -> s.card("${c.number}  ${c.name}", c.group.takeIf { it.isNotEmpty() }) {
                 s.dismiss()
-                Sheet.menu(act, c.name, "Use it for…", listOf(
-                    "Just this game" to { SportsWatch.pick(g, c.key, false); Pop.toast(act, "Remembered for this game") },
-                    "Every ${SportsLeagues.find(g.league)?.name ?: g.leagueName} game" to { SportsWatch.pick(g, c.key, true); Pop.toast(act, "Remembered for every ${SportsLeagues.find(g.league)?.name ?: g.leagueName} game") }))
+                Sheet.menu(act, c.name, "Use it for…", SportsWatch.scopes(g, SportsLeagues.find(g.league)?.name ?: g.leagueName).map { (label, scope) -> label to { SportsWatch.pick(g, c.key, scope); Pop.toast(act, "Remembered: " + label.replaceFirstChar { it.lowercase() }) } })
             } }
         }
         val field = s.field("Search channels", "") { v -> q = v; fill() }

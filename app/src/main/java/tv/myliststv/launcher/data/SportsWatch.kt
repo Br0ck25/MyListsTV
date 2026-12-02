@@ -55,16 +55,23 @@ object SportsWatch {
         return out.values.sortedWith(compareBy({ it.why.ordinal }, { !it.onNow }, { it.channel.number })).take(MAX)
     }
 
-    // ---- Channels the viewer picked: "game:<id>\t<channelKey>" for one game, "league:<league>\t<channelKey>" for every game of a league
+    // ---- Channels the viewer picked, kept as "<scope>\t<channelKey>": the scope is one game ("game:<id>"), one team ("team:<league>:<teamId>"), or, for an
+    // event with no two teams, its league ("league:<league>")
 
-    fun picksFor(g: SportsGame): Set<String> = Prefs.sportsPicks.mapNotNull { l -> l.split('\t').takeIf { it.size == 2 } }
-        .filter { it[0] == "game:${g.id}" || it[0] == "league:${g.league}" }.map { it[1] }.toSet()
+    /** The scopes a channel can be picked for on [g]: this game, each team of it (so "Every Kentucky game"), or the league when there are no teams. */
+    fun scopes(g: SportsGame, leagueName: String): List<Pair<String, String>> =
+        listOf("Just this game" to "game:${g.id}") +
+            (listOfNotNull(g.home, g.away).filter { it.id.isNotEmpty() }.map { "Every ${it.name} game" to "team:${g.league}:${it.id}" }.ifEmpty { listOf("Every $leagueName game" to "league:${g.league}") })
 
-    fun pick(g: SportsGame, channelKey: String, everyGame: Boolean) {
-        val k = if (everyGame) "league:${g.league}" else "game:${g.id}"
-        Prefs.sportsPicks = (Prefs.sportsPicks.filter { it != "$k\t$channelKey" } + "$k\t$channelKey").takeLast(60)
+    private fun keysOf(g: SportsGame) = setOfNotNull("game:${g.id}", "league:${g.league}", g.home?.takeIf { it.id.isNotEmpty() }?.let { "team:${g.league}:${it.id}" }, g.away?.takeIf { it.id.isNotEmpty() }?.let { "team:${g.league}:${it.id}" })
+
+    fun picksFor(g: SportsGame): Set<String> { val k = keysOf(g); return Prefs.sportsPicks.mapNotNull { l -> l.split('\t').takeIf { it.size == 2 } }.filter { it[0] in k }.map { it[1] }.toSet() }
+
+    /** Remembers [channelKey] for [scope] (one of the keys from [scopes]). */
+    fun pick(g: SportsGame, channelKey: String, scope: String) {
+        Prefs.sportsPicks = (Prefs.sportsPicks.filter { it != "$scope\t$channelKey" } + "$scope\t$channelKey").takeLast(80)
     }
 
-    /** Takes the viewer's pick off (for this game and for its league). */
-    fun unpick(g: SportsGame, channelKey: String) { Prefs.sportsPicks = Prefs.sportsPicks.filter { it != "game:${g.id}\t$channelKey" && it != "league:${g.league}\t$channelKey" } }
+    /** Takes the viewer's pick off for this game and for its teams. */
+    fun unpick(g: SportsGame, channelKey: String) { val k = keysOf(g); Prefs.sportsPicks = Prefs.sportsPicks.filter { l -> l.split('\t').let { it.size != 2 || it[1] != channelKey || it[0] !in k } } }
 }

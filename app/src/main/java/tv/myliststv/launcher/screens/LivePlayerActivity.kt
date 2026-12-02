@@ -109,7 +109,7 @@ class LivePlayerActivity : Activity() {
 
     private fun startPin() {
         val lg = intent.getStringExtra("league") ?: return
-        if (!SportsLeagues.isEspn(lg)) return
+        if (!SportsLeagues.isEspn(lg) || !Prefs.pinScore) return
         val c = this
         val v = Ui.text(c, "", 20f, Ui.TEXT, true, 1).apply { visibility = View.GONE; setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_CARD) }
         root.addView(v, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = Ui.dp(c, 24); leftMargin = Ui.dp(c, 24) })

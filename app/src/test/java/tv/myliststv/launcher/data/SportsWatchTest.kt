@@ -48,16 +48,29 @@ class SportsWatchTest {
         assertTrue(SportsWatch.find(game(listOf(), -2.0, GameState.FINAL), listOf(ch("b", "L", 7)), { g[it.key].orEmpty() }, emptySet(), now).isEmpty())
     }
 
-    @Test fun aChannelThePickedIsFirstAndPicksAreRemembered() {
+    @Test fun aChannelThePickedIsFirstAndIsRememberedForTheGameOrTheTeamNotTheLeague() {
         val chans = listOf(ch("a", "ESPN2", 30), ch("z", "Sports Bar", 55))
         val g = game()
-        SportsWatch.pick(g, "z", everyGame = false)
+        val scopes = SportsWatch.scopes(g, "NFL")
+        assertEquals(listOf("Just this game", "Every Panthers game", "Every Buccaneers game"), scopes.map { it.first })
+        SportsWatch.pick(g, "z", scopes[0].second)
         assertEquals(setOf("z"), SportsWatch.picksFor(g))
         val m = SportsWatch.find(g, chans, { emptyList() }, SportsWatch.picksFor(g), now)
         assertEquals(listOf("z", "a"), m.map { it.channel.key }); assertEquals(SportsWatch.Why.PICKED, m[0].why)
         assertTrue("another game does not have it", SportsWatch.picksFor(g.copy(id = "g2")).isEmpty())
-        SportsWatch.pick(g, "z", everyGame = true); assertEquals("every game of the league", setOf("z"), SportsWatch.picksFor(g.copy(id = "g2")))
+        // for a team: every game of that team, and not another team's game in the same league
+        SportsWatch.pick(g, "z", scopes[1].second)
+        assertEquals("a later game of the Panthers", setOf("z"), SportsWatch.picksFor(g.copy(id = "g2")))
+        val other = g.copy(id = "g3", home = SportsTeam("90", "Jets", "NYJ", null, 0, null), away = SportsTeam("91", "Dolphins", "MIA", null, 0, null))
+        assertTrue("a game of two other teams in the same league has no pick", SportsWatch.picksFor(other).isEmpty())
         SportsWatch.unpick(g, "z"); assertTrue(SportsWatch.picksFor(g).isEmpty())
+    }
+
+    @Test fun anEventWithNoTeamsIsPickedForItsLeague() {
+        val race = game().copy(home = null, away = null, league = "racing/f1")
+        val scopes = SportsWatch.scopes(race, "Formula 1")
+        assertEquals(listOf("Just this game", "Every Formula 1 game"), scopes.map { it.first })
+        SportsWatch.pick(race, "z", scopes[1].second); assertEquals(setOf("z"), SportsWatch.picksFor(race.copy(id = "next")))
     }
 
     @Test fun atMostEightChannelsAreOffered() {

@@ -505,7 +505,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (286 lines) - All user settings in one place.
+## data/Prefs.kt (290 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -568,25 +568,26 @@ Find a symbol with grep on this file, then read only that file around the line n
    214   var sportsShown  - Leagues the viewer added to All events without following them, and usual leagues of the country the viewer too
    215   var sportsHidden
    216   var sportsRemind
-   217   var hideScores
-   222   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   225   var liveFavs
-   228   var liveLast
-   231   var liveGroup
-   236   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   241   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   243   var lastBackup
-   248   fun forget(id: String)  - Forgets what a removed profile kept here.
-   251   fun export()  - Settings as JSON for a backup.
-   253   fun import(o: org.json.JSONObject)
-   260   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   263   var askedNotes
-   267   var setupDone
-   271   var advanced
-   275   fun isLowRamBox()
-   280   fun lite()
-   283   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   285   fun memoryCacheBytes()
+   218   var pinScore  - Show the score of the game being watched in a corner of the player (opened from a game on the Sports page).
+   221   var hideScores
+   226   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   229   var liveFavs
+   232   var liveLast
+   235   var liveGroup
+   240   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   245   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   247   var lastBackup
+   252   fun forget(id: String)  - Forgets what a removed profile kept here.
+   255   fun export()  - Settings as JSON for a backup.
+   257   fun import(o: org.json.JSONObject)
+   264   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   267   var askedNotes
+   271   var setupDone
+   275   var advanced
+   279   fun isLowRamBox()
+   284   fun lite()
+   287   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   289   fun memoryCacheBytes()
 
 ## data/Profiles.kt (86 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -846,7 +847,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     21   fun loadLogos(c: Context)
     29   fun load(c: Context)
 
-## data/SportsWatch.kt (70 lines) - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
+## data/SportsWatch.kt (77 lines) - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
      8 object SportsWatch  - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
     10   class Why  - [why]: PICKED, GUIDE (the guide shows this game) or NETWORK (the game's network, so it may be on it).
     11   class Match
@@ -855,9 +856,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     23   fun isNetwork(channelName: String, network: String)  - Does the channel's name say it is [network]?
     31   fun showsGame(g: SportsGame, p: LiveTv.Programme)  - Does the programme text have both teams?
     42   fun find(g: SportsGame, channels: List<LiveTv.Channel>, guide: (LiveTv.Channel)  - The channels to offer for [g], best first (at most [MAX]).
-    60   fun picksFor(g: SportsGame)
-    63   fun pick(g: SportsGame, channelKey: String, everyGame: Boolean)
-    69   fun unpick(g: SportsGame, channelKey: String)  - Takes the viewer's pick off (for this game and for its league).
+    62   fun scopes(g: SportsGame, leagueName: String)  - The scopes a channel can be picked for on [g]: this game, each team of it (so "Every Kentucky game"), or the l
+    66   fun keysOf(g: SportsGame)
+    68   fun picksFor(g: SportsGame)
+    71   fun pick(g: SportsGame, channelKey: String, scope: String)  - Remembers [channelKey] for [scope] (one of the keys from [scopes]).
+    76   fun unpick(g: SportsGame, channelKey: String)  - Takes the viewer's pick off for this game and for its teams.
 
 ## data/StreamRank.kt (85 lines) - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
      6 object StreamRank  - Reading quality out of addon stream text, ranking, and the next-source choice for fallback.
@@ -1161,7 +1164,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (647 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (648 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1187,36 +1190,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    152   fun signIn()
    166   fun signOut()
    168   fun rows()
-   300   fun subPage()
-   310   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   317   fun addonName(url: String)
-   319   fun provides(a: Addon)
-   330   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   332   fun installAddon(link: String)
-   338   fun addonsRows()
-   365   fun addonRows(url: String)
-   380   fun profileRows()
-   405   fun checkUpdate()
-   416   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   418   fun onCreate(savedInstanceState: Bundle?)
-   428   fun regroup()
-   445   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   455   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   465   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   475   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   484   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   491   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   498   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   503   fun canFocus(v: View)
-   505   fun scrolling(v: View)
-   508   fun mainPage()  - The groups under their small headings.
-   526   fun groupRow(g: Group, i: Int)
-   538   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   571   fun closeSubs()
-   574   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   582   fun view(r: Row, changed: ()
-   644   fun onBackPressed()
-   646   fun onDestroy()
+   301   fun subPage()
+   311   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   318   fun addonName(url: String)
+   320   fun provides(a: Addon)
+   331   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   333   fun installAddon(link: String)
+   339   fun addonsRows()
+   366   fun addonRows(url: String)
+   381   fun profileRows()
+   406   fun checkUpdate()
+   417   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   419   fun onCreate(savedInstanceState: Bundle?)
+   429   fun regroup()
+   446   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   456   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   466   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   476   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   485   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   492   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   499   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   504   fun canFocus(v: View)
+   506   fun scrolling(v: View)
+   509   fun mainPage()  - The groups under their small headings.
+   527   fun groupRow(g: Group, i: Int)
+   539   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   572   fun closeSubs()
+   575   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   583   fun view(r: Row, changed: ()
+   645   fun onBackPressed()
+   647   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1599,14 +1602,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     13   fun chooseLeagues(act: Activity, changed: ()
 
-## ui/SportsGameExtras.kt (135 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+## ui/SportsGameExtras.kt (133 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     18 object SportsGameExtras  - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     19   fun attach(act: Activity, s: Sheet, g: SportsGame)
     32   fun watch(act: Activity, s: Sheet, g: SportsGame)
     44   fun draw(act: Activity, s: Sheet, g: SportsGame, found: List<SportsWatch.Match>,
     65   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
-    90   fun summary(act: Activity, s: Sheet, g: SportsGame, sum: SportsEspn.Summary)
-   124   fun standing(s: Sheet, g: SportsGame, st: SportsEspn.Standings)
+    88   fun summary(act: Activity, s: Sheet, g: SportsGame, sum: SportsEspn.Summary)
+   122   fun standing(s: Sheet, g: SportsGame, st: SportsEspn.Standings)
 
 ## ui/SportsGameSheet.kt (111 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
@@ -1617,14 +1620,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     65   fun standingRows(c: Context, st: SportsEspn.Standings, league: String)  - ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; 
     94   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
-## ui/SportsHero.kt (116 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
+## ui/SportsHero.kt (131 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
     25 class SportsHero  - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
-    79   fun colorOf(g: SportsGame, t: SportsTeam)
-    81   fun go(d: Int)
-    83   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
-    91   fun draw()
-   106   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
-   115   fun focus()
+    94   fun colorOf(g: SportsGame, t: SportsTeam)
+    96   fun go(d: Int)
+    98   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
+   106   fun draw()
+   121   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
+   130   fun focus()
 
 ## ui/SportsScreen.kt (376 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
