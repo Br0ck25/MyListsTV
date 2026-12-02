@@ -3,6 +3,8 @@ package tv.myliststv.launcher.ui
 import android.app.Activity
 import android.widget.EditText
 import tv.myliststv.launcher.data.LiveTv
+import tv.myliststv.launcher.data.Prefs
+import tv.myliststv.launcher.data.SetupSync
 
 /**
  * The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login that adds one of each, refreshing, and
@@ -15,10 +17,22 @@ object LiveSetup {
             "Playlists (${pl.size})" to { playlists(act, done) },
             "Program guides (${ep.size})" to { guides(act, done) },
             "Xtream login" to { xtream(act, done) },
+            "Categories (${Prefs.liveHiddenGroups.size} hidden)" to { categories(act, done) },
             "Refresh playlists and guides" to { LiveTv.reset(); done() },
             "Remove everything" to {
                 Sheet.confirm(act, "Remove all playlists and guides?", "Live TV goes back to empty. Your favorites stay.", "Remove", "Keep") { LiveTv.clear(); done() }
             }))
+    }
+
+    // ---- Categories: hide the group buttons (Broadcast, News, ...) that are not wanted; their channels stay in All channels
+
+    private fun categories(act: Activity, done: () -> Unit) {
+        val groups = LiveTv.groups(); val hidden = Prefs.liveHiddenGroups
+        val s = Sheet(act, "Categories", if (groups.isEmpty()) "The playlist has no categories yet." else "Choose the categories to show above the channels. Hidden ones stay in All channels.")
+        val first = groups.map { g -> s.card(g, trailing = if (g in hidden) "Hidden" else "Shown", selected = g !in hidden) { s.dismiss(); Prefs.liveHiddenGroups = if (g in hidden) hidden - g else hidden + g; SetupSync.changed(); done(); categories(act, done) } }.firstOrNull()
+        if (hidden.isNotEmpty()) s.card("Show all categories") { s.dismiss(); Prefs.liveHiddenGroups = emptyList(); SetupSync.changed(); done(); categories(act, done) }
+        val back = s.card("Back") { s.dismiss(); show(act, done) }
+        s.show(); (first ?: back).requestFocus()
     }
 
     // ---- Playlists

@@ -176,7 +176,7 @@ class LiveScreen(private val act: Activity) {
     /** Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end. */
     private fun fillGroups() {
         groupsRow.removeAllViews()
-        val names = listOf(LiveTv.FAVOURITES to "★ Favorites", "" to "All channels") + LiveTv.groups().map { it to it }
+        val names = listOf(LiveTv.FAVOURITES to "★ Favorites", "" to "All channels") + LiveTv.groups().filter { it !in Prefs.liveHiddenGroups }.map { it to it }
         // Down from a group goes to what is on now in the first channel in view.
         val down = View.OnKeyListener { _, k, e ->
             if (!phone && k == android.view.KeyEvent.KEYCODE_DPAD_DOWN && e.action == android.view.KeyEvent.ACTION_DOWN) { (guide.getChildAt(0) as? GuideRow)?.focusNow(); true } else false

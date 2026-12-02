@@ -28,7 +28,7 @@ object SportsGameSheet {
         if (hide && g.home != null && g.state != GameState.UPCOMING) s.text("Scores are hidden. Turn that off in Follow to see them.")
         listOfNotNull(g.venue, g.round, SportsFormat.networks(g).takeIf { it.isNotEmpty() }?.let { "On $it" }).forEach { s.text(it) }
         if (g.state == GameState.UPCOMING) s.card(if (SportsFollow.hasReminder(g.id)) "Cancel the reminder" else "Remind me", "Shows in the bell when it is about to start") {
-            val on = SportsFollow.toggleReminder(g, titleOf(g)); Pop.toast(act, if (on) "You will see this in the bell when it is about to start" else "Reminder cancelled"); s.dismiss()
+            val on = SportsFollow.toggleReminder(g, titleOf(g)); Pop.toast(act, tv.myliststv.launcher.services.SportsReminderNotifier.message(act, on)); s.dismiss()
         }
         s.show()
         SportsGameExtras.attach(act, s, g)

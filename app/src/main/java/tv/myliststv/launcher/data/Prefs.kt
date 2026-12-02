@@ -233,6 +233,8 @@ object Prefs {
     var liveTouched: Boolean
         get() = sp.getBoolean(Profiles.key("liveTouched"), false)
         set(v) = sp.edit().putBoolean(Profiles.key("liveTouched"), v).apply()
+    /** Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons. */
+    var liveHiddenGroups: List<String> get() = strings(Profiles.key("liveHiddenGroups")); set(v) = putStrings(Profiles.key("liveHiddenGroups"), v)
     var liveFavs: String
         get() = sp.getString(Profiles.key("liveFavs"), "") ?: ""
         set(v) = sp.edit().putString(Profiles.key("liveFavs"), v).apply()

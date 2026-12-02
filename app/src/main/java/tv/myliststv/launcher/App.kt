@@ -21,8 +21,10 @@ class App : Application() {
         Profiles.init(this)
         WatchStore.init(this)
         tv.myliststv.launcher.ui.SportsHostUi.install(this)
+        PrefsSync.install()
         Alerts.onNew = { tv.myliststv.launcher.services.EpisodeNotifier.post(this, it) }
         tv.myliststv.launcher.services.EpisodeNotifier.apply(this)
+        tv.myliststv.launcher.services.SportsReminderNotifier.arm(this)
         // On a phone the pages draw behind the status and navigation bars. Main, Details and the player place themselves; these just keep their content clear of the bars.
         registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {

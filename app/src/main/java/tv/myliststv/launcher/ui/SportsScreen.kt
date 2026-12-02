@@ -376,7 +376,7 @@ class SportsScreen(private val act: Activity) {
             val on = SportsFollow.toggleTeam(g.league, t.id, t.name); Pop.toast(act, if (on) "Following ${t.name}" else "Stopped following ${t.name}"); render(true)
         }
         if (g.state == GameState.UPCOMING) items += (if (SportsFollow.hasReminder(g.id)) "Cancel the reminder" else "Remind me") to {
-            val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(act, if (on) "You will see this in the bell when it is about to start" else "Reminder cancelled")
+            val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(act, tv.myliststv.launcher.services.SportsReminderNotifier.message(act, on))
         }
         Sheet.menu(act, SportsGameSheet.titleOf(g), g.leagueName, items)
     }

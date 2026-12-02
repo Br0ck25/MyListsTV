@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (49 lines)
+## App.kt (51 lines)
      7 class App
     10   fun onCreate()
-    45   fun onTrimMemory(level: Int)
+    47   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -505,7 +505,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (297 lines) - All user settings in one place.
+## data/Prefs.kt (299 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -578,23 +578,33 @@ Find a symbol with grep on this file, then read only that file around the line n
    227   var sportsSwitch
    228   var hideScores
    233   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   236   var liveFavs
-   239   var liveLast
-   242   var liveGroup
-   247   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   252   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   254   var lastBackup
-   259   fun forget(id: String)  - Forgets what a removed profile kept here.
-   262   fun export()  - Settings as JSON for a backup.
-   264   fun import(o: org.json.JSONObject)
-   271   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   274   var askedNotes
-   278   var setupDone
-   282   var advanced
-   286   fun isLowRamBox()
-   291   fun lite()
-   294   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   296   fun memoryCacheBytes()
+   237   var liveHiddenGroups  - Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons.
+   238   var liveFavs
+   241   var liveLast
+   244   var liveGroup
+   249   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   254   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   256   var lastBackup
+   261   fun forget(id: String)  - Forgets what a removed profile kept here.
+   264   fun export()  - Settings as JSON for a backup.
+   266   fun import(o: org.json.JSONObject)
+   273   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   276   var askedNotes
+   280   var setupDone
+   284   var advanced
+   288   fun isLowRamBox()
+   293   fun lite()
+   296   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   298   fun memoryCacheBytes()
+
+## data/PrefsSync.kt (64 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
+    16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
+    22   fun sp()
+    23   fun all()
+    29   fun toJson()  - The settings as they are now: only the ones that have been set on this profile.
+    37   fun hasAny()
+    40   fun apply(o: JSONObject)  - Writes the account's settings over this profile's.
+    51   fun install()  - Looks for changes made by the viewer and sends them (see the class note).
 
 ## data/Profiles.kt (88 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -647,17 +657,17 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun at(segs: List<Seg>, posMs: Long)  - The segment [posMs] is inside, if any.
     33   fun load(videoId: String, cb: (List<Seg>)  - Cached for a week: these times almost never change.
 
-## data/SetupSync.kt (85 lines) - Keeps a signed-in profile's stream addons and Live TV playlists and guides on its account, so a new TV only ne
-    12 object SetupSync  - Keeps a signed-in profile's stream addons and Live TV playlists and guides on its account, so a new TV only ne
+## data/SetupSync.kt (92 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
+    12 object SetupSync  - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     17   fun sp()
     18   fun on()
     19   fun post(o: JSONObject)
     20   fun isShared(url: String)
     23   fun changed()  - Called when the addon list changes by the viewer's own doing.
     29   fun payload()  - What is sent: the profile's own addons (not the account link or the default), and its Live TV playlists and gu
-    33   fun liveJson()
-    37   fun push()
-    51   fun pull(changed: ()  - Brings the account's lists in.
+    34   fun liveJson()
+    38   fun push()
+    52   fun pull(changed: ()  - Brings the account's lists in.
 
 ## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
     17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
@@ -791,7 +801,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    115   fun info(root: JSONObject, e: GameExtras)
    128   fun odds(root: JSONObject, e: GameExtras)  - ESPN's prediction before the game; its win probability during it.
 
-## data/SportsFollow.kt (112 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
+## data/SportsFollow.kt (113 lines) - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      7 object SportsFollow  - What a profile follows on the Sports page: the leagues that are on, and teams (a team is followed inside one l
      8   class Team
     10   fun leagues()
@@ -1446,6 +1456,17 @@ Find a symbol with grep on this file, then read only that file around the line n
     51   fun dismissAll()
     52   fun component(c: Context)
 
+## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
+    23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
+    27   fun channel(c: Context)
+    33   fun allowed(c: Context)
+    35   fun pending(c: Context)
+    38   fun arm(c: Context, skipDue: Boolean = false)  - Sets the alarm for the soonest reminder (or clears it when there is none).
+    48   fun message(a: android.app.Activity, on: Boolean)  - The words for the toast after "Remind me" is pressed or cancelled; on a phone, turning one on also asks Androi
+    56   fun post(c: Context, r: SportsFollow.Reminder, now: Long)  - Shows one reminder as a notification that pops up; a tap opens the launcher.
+    70 class SportsReminderReceiver  - The alarm going off (or the phone starting up): posts what is due when the app is closed, then sets the alarm 
+    71   fun onReceive(c: Context, i: Intent)
+
 ## ui/AppsScreen.kt (35 lines) - Every installed app in a grid.
     15 class AppsScreen  - Every installed app in a grid.
     24   fun start()
@@ -1487,7 +1508,7 @@ Find a symbol with grep on this file, then read only that file around the line n
 ## ui/CardGrid.kt (79 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     18   fun edge(c: android.content.Context)
-    24   fun phoneCols(c: Context, bw: Int)  - An upright phone shows every grid 3 posters across (2 wide cards), the cards sized to fill the width with the 
+    24   fun phoneCols(c: Context, bw: Int)  - An upright phone shows every grid 3 posters across (2 wide cards, 1 game card), the cards sized to fill the wi
     27   fun cardWidth(c: Context, bw: Int)  - The width in pixels of one card in such a grid, or 0 when the grid is not one.
     33   fun fit(a: CardAdapter, c: Context, bw: Int)  - Sizes the cards of [a] for a grid of [bw]-wide cards (see [cardWidth]).
     35   fun cell(c: Context, bw: Int)
@@ -1580,16 +1601,17 @@ Find a symbol with grep on this file, then read only that file around the line n
    284   fun applyScroll()
    289   fun xOf(t: Long)
 
-## ui/LiveSetup.kt (108 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
-    11 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
-    12   fun show(act: Activity, done: ()
-    26   fun playlists(act: Activity, done: ()
-    35   fun edit(act: Activity, src: LiveTv.Source, done: ()
-    43   fun form(act: Activity, old: LiveTv.Source?, done: ()  - A name (optional) and a link.
-    66   fun guides(act: Activity, done: ()
-    75   fun editGuide(act: Activity, url: String, done: ()
-    82   fun guideForm(act: Activity, old: String?, done: ()
-    92   fun xtream(act: Activity, done: ()
+## ui/LiveSetup.kt (122 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
+    13 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
+    14   fun show(act: Activity, done: ()
+    29   fun categories(act: Activity, done: ()
+    40   fun playlists(act: Activity, done: ()
+    49   fun edit(act: Activity, src: LiveTv.Source, done: ()
+    57   fun form(act: Activity, old: LiveTv.Source?, done: ()  - A name (optional) and a link.
+    80   fun guides(act: Activity, done: ()
+    89   fun editGuide(act: Activity, url: String, done: ()
+    96   fun guideForm(act: Activity, old: String?, done: ()
+   106   fun xtream(act: Activity, done: ()
 
 ## ui/MapperDialogs.kt (223 lines) - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
     24 object MapperDialogs  - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
@@ -1692,7 +1714,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    170   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
    192   fun stop()
 
-## ui/Sheet.kt (177 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
+## ui/Sheet.kt (180 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
     29   class Act  - One button of [message].
     36   fun setTitle(t: CharSequence)
@@ -1710,7 +1732,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     85   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
     88   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
     97   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
-   114   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
+   117   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
 
 ## ui/SidePanel.kt (94 lines) - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
     19 class SidePanel  - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
@@ -1768,28 +1790,29 @@ Find a symbol with grep on this file, then read only that file around the line n
     65   fun standingRows(c: Context, st: SportsEspn.Standings, league: String)  - ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; 
     94   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
-## ui/SportsHero.kt (131 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
+## ui/SportsHero.kt (137 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
     25 class SportsHero  - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
-    94   fun colorOf(g: SportsGame, t: SportsTeam)
-    96   fun go(d: Int)
-    98   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
-   106   fun draw()
-   121   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
-   130   fun focus()
+   101   fun colorOf(g: SportsGame, t: SportsTeam)
+   103   fun go(d: Int)
+   105   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
+   113   fun draw()
+   128   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
+   136   fun focus()
 
-## ui/SportsHostUi.kt (170 lines) - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
+## ui/SportsHostUi.kt (173 lines) - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
     24 object SportsHostUi  - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
-    40   fun install(app: Application)
-    54   fun look()
-    67   fun bell(d: SportsAlerts.Due, now: Long)
-    74   fun pump()
-    80   fun dropCard()
-    82   fun showCard(act: Activity, a: SportsAlerts.Alert)
-    96   fun scoreCard(c: Activity, a: SportsAlerts.Alert)  - Each team on its colour with its score; the one that scored is bold, the headline over them.
-   114   fun open(act: Activity, g: SportsGame)
-   120   fun openPanel(act: Activity, n: Notice)
-   145   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
-   151   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
+    41   fun inFront()  - True while one of the app's screens is in front (then the panel here shows the reminders, not a notification).
+    43   fun install(app: Application)
+    57   fun look()
+    70   fun bell(d: SportsAlerts.Due, now: Long)
+    77   fun pump()
+    83   fun dropCard()
+    85   fun showCard(act: Activity, a: SportsAlerts.Alert)
+    99   fun scoreCard(c: Activity, a: SportsAlerts.Alert)  - Each team on its colour with its score; the one that scored is bold, the headline over them.
+   117   fun open(act: Activity, g: SportsGame)
+   123   fun openPanel(act: Activity, n: Notice)
+   148   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
+   154   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
 ## ui/SportsScreen.kt (383 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 

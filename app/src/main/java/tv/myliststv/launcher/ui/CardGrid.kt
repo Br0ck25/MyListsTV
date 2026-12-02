@@ -18,10 +18,10 @@ object CardGrid {
     private fun edge(c: android.content.Context) = Phone.edge(c, EDGE)
 
     /**
-     * An upright phone shows every grid 3 posters across (2 wide cards), the cards sized to fill the width with the same space at each side and
+     * An upright phone shows every grid 3 posters across (2 wide cards, 1 game card), the cards sized to fill the width with the same space at each side and
      * between them, whatever the card size setting is. 0 elsewhere, where the size setting decides how many fit.
      */
-    fun phoneCols(c: Context, bw: Int) = if (Phone.portrait(c)) (if (bw >= 200) 2 else 3) else 0
+    fun phoneCols(c: Context, bw: Int) = if (Phone.portrait(c)) (if (bw >= 220) 1 else if (bw >= 200) 2 else 3) else 0
 
     /** The width in pixels of one card in such a grid, or 0 when the grid is not one. */
     fun cardWidth(c: Context, bw: Int): Int {

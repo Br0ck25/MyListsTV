@@ -91,7 +91,7 @@ object SportsEspn {
                 "logo" -> { val v = r.text(); if (logo == null && v.startsWith("http")) logo = v }
                 else -> r.skipValue() }
                 r.endObject() }
-            "stats" -> { r.beginArray(); while (r.hasNext()) { var k = ""; var v = ""; r.beginObject(); while (r.hasNext()) when (r.nextName()) { "name" -> k = r.text(); "displayValue" -> v = r.text(); else -> r.skipValue() }; r.endObject(); if (k in spec.keys || k == "rank" || k == "playoffSeed") by[k] = v }; r.endArray() }
+            "stats" -> { r.beginArray(); while (r.hasNext()) { var k = ""; var v = ""; r.beginObject(); while (r.hasNext()) when (r.nextName()) { "name" -> k = r.text(); "displayValue" -> v = r.text(); else -> r.skipValue() }; r.endObject(); if ((k in spec.keys || k == "rank" || k == "playoffSeed") && k !in by) by[k] = v }; r.endArray() }
             else -> r.skipValue()
         }
         r.endObject()

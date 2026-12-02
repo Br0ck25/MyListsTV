@@ -35,6 +35,12 @@ class SportsEspnTest {
         assertEquals(listOf("10", "1", "0", ".909", ""), s.groups[0].rows[0].cells)
     }
 
+    @Test fun aCollegeTeamKeepsItsOverallNumbersNotTheLastSplit() {
+        val json = """{"name":"NCAA","children":[{"name":"America East","standings":{"entries":[{"team":${team("1", "Lowell")},"stats":[${stat("wins", "6")},${stat("losses", "3")},${stat("wins", "0")},${stat("losses", "0")}]}]}}]}"""
+        val cells = SportsEspn.parseStandings("basketball/mens-college-basketball", json)!!.groups[0].rows[0].cells
+        assertEquals(listOf("6", "3"), cells.take(2))
+    }
+
     @Test fun aPageWithNoTableOrBadTextGivesNothing() { assertNull(SportsEspn.parseStandings("soccer/eng.1", """{"children":[]}""")); assertNull(SportsEspn.parseStandings("soccer/eng.1", "nope")) }
 
     @Test fun onlyTheBigTeamLeaguesHaveStandingsHere() {

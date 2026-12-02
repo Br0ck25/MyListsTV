@@ -107,6 +107,7 @@ object SportsFollow {
     fun toggleReminder(g: SportsGame, title: String): Boolean {
         val on = !hasReminder(g.id)
         Prefs.sportsRemind = Prefs.sportsRemind.filter { !it.startsWith(g.id + "\t") } + (if (on) listOf("${g.id}\t${g.start}\t$title") else emptyList())
+        try { tv.myliststv.launcher.services.SportsReminderNotifier.arm(tv.myliststv.launcher.App.instance) } catch (_: Exception) { }   // a phone: the alarm for the notification
         return on
     }
 }

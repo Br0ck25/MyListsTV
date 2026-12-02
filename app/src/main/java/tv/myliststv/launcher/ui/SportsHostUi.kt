@@ -37,6 +37,9 @@ object SportsHostUi {
     private var cardOn: Activity? = null
     private var panel: Sheet? = null
 
+    /** True while one of the app's screens is in front (then the panel here shows the reminders, not a notification). */
+    fun inFront() = started > 0
+
     fun install(app: Application) {
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(a: Activity, b: Bundle?) {}

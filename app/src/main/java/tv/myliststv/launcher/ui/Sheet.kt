@@ -101,10 +101,13 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
             if (password) inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             imeOptions = EditorInfo.IME_ACTION_DONE
             setPadding(Ui.dp(act, 16), Ui.dp(act, 12), Ui.dp(act, 16), Ui.dp(act, 12))
-            background = Ui.rounded(act, Ui.BG, Ui.R_CARD, Ui.FILL_STRONG); foreground = Ui.focusBg(act, Ui.R_CARD, Ui.CLEAR)
+            background = null   // the box and its focus ring are drawn by the frame round it: a ring drawn on the field itself slides with a long link as it scrolls
             setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { done(text.toString()); true } else false }
         }
-        list.addView(e, Ui.matchWrap().apply { topMargin = Ui.dp(act, 8) })
+        val ring = View(act).apply { background = Ui.rounded(act, Ui.CLEAR, Ui.R_CARD, Ui.BRAND); visibility = View.GONE }
+        e.setOnFocusChangeListener { _, has -> ring.visibility = if (has) View.VISIBLE else View.GONE }
+        val box = FrameLayout(act).apply { background = Ui.rounded(act, Ui.BG, Ui.R_CARD, Ui.FILL_STRONG); addView(e, FrameLayout.LayoutParams(-1, -2)); addView(ring, FrameLayout.LayoutParams(-1, -1)) }
+        list.addView(box, Ui.matchWrap().apply { topMargin = Ui.dp(act, 8) })
         val prior = onClose
         onClose = { (act.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(e.windowToken, 0); act.window.decorView.requestFocus(); prior?.invoke() }
         return e

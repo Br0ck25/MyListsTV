@@ -15,6 +15,7 @@
     <!-- Android 11+ hides other apps unless we declare what we look for. -->
     <!-- Phones: new-episode notifications (Android 13 and later ask first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <!-- The other Home apps (the TV's own launcher has no LAUNCHER entry), which the Home button fallback has to recognise. -->
@@ -90,6 +91,9 @@
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" />
         <activity android:name=".screens.StreamsActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" />
+        <receiver android:name=".services.SportsReminderReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <service android:name=".services.EpisodeJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".services.BackdropDream" android:exported="true" android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter><action android:name="android.service.dreams.DreamService" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>

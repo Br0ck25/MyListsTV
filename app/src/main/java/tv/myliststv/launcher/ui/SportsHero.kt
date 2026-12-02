@@ -19,7 +19,7 @@ import tv.myliststv.launcher.data.SportsTeam
 
 /**
  * The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the left and the home team's on the right,
- * each with its logo and name, and under them the league, the time, where and on what network. Left and right on the remote, or the arrows on a touch
+ * each with its logo and name, and under them the league, the time, where and on what network. Left and right on the remote, or a swipe on a touch
  * screen, go through the others (up to 8); OK opens the game, holding OK opens its menu.
  */
 class SportsHero(private val act: Activity, private val open: (SportsGame) -> Unit, private val menu: (SportsGame) -> Unit) {
@@ -35,7 +35,6 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
     private val middle = Ui.text(act, "AT", 13f, Ui.TEXT, true, 1)
     private val info = Ui.text(act, "", 14f, Ui.TEXT, false, 1)
     private val count = Ui.text(act, "", 12f, Ui.DIM, false, 1)
-    private val arrows = Ui.hbox(act, 12).apply { gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE }
     private var games: List<SportsGame> = emptyList()
     private var at = 0
 
@@ -63,15 +62,17 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
             card.addView(info, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, 0, Ui.dp(c, 12)) })
             card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 12)) })
         } else {
-            // An upright phone has no room for two names side by side: the away team on top, "AT", the home team under it, each name on one line.
-            Ui.size(awayName, 24f); Ui.size(homeName, 24f); homeName.gravity = Gravity.START
-            val awayBox = Ui.hbox(c, 10).apply { gravity = Gravity.CENTER_VERTICAL }
-            awayBox.addView(awayLogo, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44))); awayBox.addView(awayName, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(awayBox, FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 44), pad, 0) })
-            card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad + Ui.dp(c, 4), Ui.dp(c, 94), 0, 0) })
-            val homeBox = Ui.hbox(c, 10).apply { gravity = Gravity.CENTER_VERTICAL }
-            homeBox.addView(homeLogo, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44))); homeBox.addView(homeName, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(homeBox, FrameLayout.LayoutParams(-1, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 126), pad, 0) })
+            // An upright phone: the two teams side by side on one line (logo over name, the name shrinks to fit), "AT" between them.
+            fun col(logo: ImageView, name: TextView) = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dp(c, 6), 0, Ui.dp(c, 6), 0)
+                name.gravity = Gravity.CENTER
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(name, 12, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                addView(logo, LinearLayout.LayoutParams(Ui.dp(c, 56), Ui.dp(c, 56))); addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dp(c, 6) })
+            }
+            val cols = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+            cols.addView(col(awayLogo, awayName), LinearLayout.LayoutParams(0, -2, 1f)); cols.addView(col(homeLogo, homeName), LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(cols, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(pad / 2, Ui.dp(c, 52), pad / 2, 0) })
+            card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dp(c, 67) })
             info.maxLines = 2
             card.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, pad, Ui.dp(c, 30)) })
             card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 10)) })
@@ -83,11 +84,17 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
             if (ev.action != KeyEvent.ACTION_DOWN || games.size < 2) false
             else when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> { go(-1); true }; KeyEvent.KEYCODE_DPAD_RIGHT -> { go(1); true }; else -> false }
         }
-        // Touch only: with a remote, left and right on the card do this, so the arrows are not a stop on the way down.
-        fun arrow(label: String, d: Int) = Ui.button(c, label) { go(d) }.also { it.isFocusable = false }
-        arrows.addView(arrow("‹", -1)); arrows.addView(arrow("›", 1))
-        view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, if (Phone.portrait(c)) 250 else 150)))
-        view.addView(arrows, Ui.matchWrap().apply { topMargin = Ui.dp(c, 4) })
+        // Touch: swipe the card left or right to go through the others (no arrows).
+        val swipe = android.view.GestureDetector(c, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: android.view.MotionEvent) = true
+            override fun onFling(a: android.view.MotionEvent?, b: android.view.MotionEvent, vx: Float, vy: Float): Boolean {
+                val dx = b.x - (a?.x ?: b.x); val dy = b.y - (a?.y ?: b.y)
+                if (games.size < 2 || Math.abs(dx) < Ui.dp(c, 40) || Math.abs(dx) < Math.abs(dy)) return false
+                go(if (dx < 0) 1 else -1); return true
+            }
+        })
+        card.setOnTouchListener { v, ev -> if (ev.actionMasked == android.view.MotionEvent.ACTION_MOVE) v.parent?.requestDisallowInterceptTouchEvent(true); swipe.onTouchEvent(ev); false }
+        view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, if (Phone.portrait(c)) 220 else 150)))
         view.visibility = View.GONE
     }
 
@@ -114,7 +121,7 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
         val followed = listOfNotNull(g.home, g.away).firstOrNull { SportsFollow.isTeam(g.league, it.id) }
         tag.text = when { g.state == GameState.LIVE -> "LIVE NOW"; followed != null -> "NEXT FOR ${followed.name.uppercase()}"; else -> "UP NEXT" }
         info.text = listOfNotNull(SportsLeagues.find(g.league)?.name ?: g.leagueName, SportsFormat.stateText(g, now, tz, time).takeIf { g.state != GameState.LIVE }, g.venue, SportsFormat.networks(g).takeIf { it.isNotEmpty() }).joinToString("  ·  ")
-        count.text = if (games.size > 1) "${at + 1} of ${games.size}   ◀ ▶" else ""
+        count.text = if (games.size > 1) "${at + 1} of ${games.size}" + (if (act.packageManager.hasSystemFeature("android.software.leanback")) "   ◀ ▶" else "") else ""
     }
 
     /** Sets the games; the one on show stays when it is still there. */
@@ -122,7 +129,6 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
         val keep = games.getOrNull(at)?.id
         games = list; at = list.indexOfFirst { it.id == keep }.coerceAtLeast(0)
         view.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
-        arrows.visibility = if (list.size > 1 && !act.packageManager.hasSystemFeature("android.software.leanback")) View.VISIBLE else View.GONE
         draw()
     }
 

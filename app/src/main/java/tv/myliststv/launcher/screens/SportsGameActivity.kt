@@ -166,7 +166,7 @@ class SportsGameActivity : Activity() {
         if (g.state == GameState.UPCOMING) {
             val b = Ui.button(c, "") { }
             fun label() { b.text = if (SportsFollow.hasReminder(g.id)) "🔔  Cancel the reminder" else "🔔  Remind me" }
-            label(); b.setOnClickListener { val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(c, if (on) "You will see this in the bell when it is about to start" else "Reminder cancelled"); label() }
+            label(); b.setOnClickListener { val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(c, tv.myliststv.launcher.services.SportsReminderNotifier.message(c as android.app.Activity, on)); label() }
             chips.addView(b)
         }
         teams().forEach { t ->
