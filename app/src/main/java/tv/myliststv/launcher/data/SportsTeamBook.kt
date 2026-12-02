@@ -14,8 +14,21 @@ object SportsTeamBook {
     @Volatile private var colors: Map<String, Int> = emptyMap()
     fun colorOf(league: String, id: String): Int = colors["$league|$id"] ?: 0
 
+    /** A league's own logo (assets/sports_leagues.json, made once from ESPN's league pictures), by its key. Filled when the file is read. */
+    @Volatile private var logos: Map<String, String> = emptyMap()
+    fun leagueLogo(league: String): String? = logos[league]
+
+    private fun loadLogos(c: Context) {
+        try {
+            JsonReader(java.io.InputStreamReader(c.assets.open("sports_leagues.json"), Charsets.UTF_8)).use { r ->
+                val m = HashMap<String, String>(); r.beginObject(); while (r.hasNext()) { val k = r.nextName(); m[k] = r.nextString() }; r.endObject(); logos = m
+            }
+        } catch (_: Exception) { }
+    }
+
     fun load(c: Context): Map<String, List<SportsTeam>> = try {
         val out = LinkedHashMap<String, List<SportsTeam>>()
+        loadLogos(c)
         JsonReader(java.io.InputStreamReader(c.assets.open("sports_teams.json"), Charsets.UTF_8)).use { r ->
             r.beginObject()
             while (r.hasNext()) {

@@ -204,7 +204,7 @@ object Prefs {
     // Sports (per profile; nothing here is secret): the leagues that are on (the region's usual ones until the viewer chooses), followed teams
     // ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
     var sportsLeagues: List<String>
-        get() = if (sp.getBoolean(Profiles.key("sportsChosen"), false)) strings(Profiles.key("sportsLeagues")) else SportsLeagues.defaults(java.util.Locale.getDefault().country)
+        get() = if (sp.getBoolean(Profiles.key("sportsChosen"), false)) strings(Profiles.key("sportsLeagues")) else emptyList()
         set(v) { putStrings(Profiles.key("sportsLeagues"), v); sp.edit().putBoolean(Profiles.key("sportsChosen"), true).apply() }
     var sportsTeams: List<String> get() = strings(Profiles.key("sportsTeams")); set(v) = putStrings(Profiles.key("sportsTeams"), v)
     var sportsWords: List<String> get() = strings(Profiles.key("sportsWords")); set(v) = putStrings(Profiles.key("sportsWords"), v)

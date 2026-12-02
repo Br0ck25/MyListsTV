@@ -48,6 +48,8 @@ class SportsScreen(private val act: Activity) {
     private var dbIndex: List<DbLeague> = emptyList()
     private var wrestling: List<SportsGame> = emptyList()
     private val espnTables = HashMap<String, SportsEspn.Standings>()
+    private val places = HashMap<String, String>()   // "t:league:id" to "2nd in AFC East", for the team rows' headers
+    private var placesAt = 0L
     private val tableFailed = HashSet<String>()
     private var offline = false
     private var loaded = false
@@ -68,8 +70,8 @@ class SportsScreen(private val act: Activity) {
 
     // ---- Lifecycle
 
-    fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
-    fun resume() { if (!running) { running = true; drawPills(); Http.background { pass(network = true) }; tick(); render(true) } }
+    fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty() || SportsFollow.leagues().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
+    fun resume() { if (!running) { running = true; placesAt = 0L; drawPills(); Http.background { pass(network = true) }; tick(); render(true); loadPlaces() } }
     fun pause() { running = false; handler.removeCallbacksAndMessages(null) }
     fun stop() = pause()
 
@@ -83,7 +85,33 @@ class SportsScreen(private val act: Activity) {
     // ---- Loading (off the main thread)
 
     /** Reads the leagues the profile follows, from the saved copies ([network] false) or fresh ones. Each league that arrives redraws the page. */
+    /** Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thread. */
+    private fun loadPlaces() {
+        val now = System.currentTimeMillis(); if (now - placesAt < 10 * 60_000L) return
+        val teams = SportsFollow.teams().filter { SportsEspn.hasStandings(it.league) && !it.league.contains("college") }   // the college tables are 6 MB: only when opened
+        val leagues = teams.map { it.league }.distinct().take(8)
+        if (leagues.isEmpty()) return
+        placesAt = now
+        Http.background {
+            val found = HashMap<String, String>()
+            for (l in leagues) {
+                val st = try { SportsEspn.standings(l) } catch (_: Exception) { null } ?: continue
+                teams.filter { it.league == l }.forEach { t -> SportsEspn.placeOf(st, t.id)?.let { found["t:${t.league}:${t.id}"] = it } }
+            }
+            Http.post { if (found.isNotEmpty()) { places.putAll(found); if (running && mode == 0) render(false) } }
+        }
+    }
+
+    private val passing = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be started twice. */
     private fun pass(network: Boolean) {
+        if (!network) { passOnce(false); return }
+        if (!passing.compareAndSet(false, true)) return
+        try { passOnce(true) } finally { passing.set(false) }
+    }
+
+    private fun passOnce(network: Boolean) {
         val keys = SportsFollow.toLoad()
         for (k in keys) {
             try {
@@ -95,8 +123,9 @@ class SportsScreen(private val act: Activity) {
                         text("sportsdb/$id.json", network)?.let { db[k] = SportsParse.db(id, lg?.name ?: id, lg?.teams.orEmpty().associate { it.id to it.badge }, it) }
                     }
                     else -> {
-                        val (s, ok) = if (network) SportsData.refresh(k) else SportsData.cached(k) to true
+                        val (s0, ok) = if (network) SportsData.refresh(k) else SportsData.cached(k) to true
                         if (network && !ok) offline = true else if (network) offline = false
+                        val s = if (network && s0 != null) livePatch(k, s0) else s0
                         s?.let { synchronized(snaps) { snaps[k] = it } }
                     }
                 }
@@ -117,7 +146,25 @@ class SportsScreen(private val act: Activity) {
 
     private fun leagueName(key: String) = SportsLeagues.find(key)?.name ?: if (key == SportsLeagues.WRESTLING) "Wrestling and boxing" else dbIndex.firstOrNull { SportsLeagues.DB + it.id == key }?.name ?: snaps[key]?.name ?: key
 
-    private fun updatedAt(): Long = synchronized(snaps) { snaps.values.map { it.updatedAt } }.filter { it > 0 }.minOrNull() ?: 0L
+    private fun updatedAt(): Long = synchronized(snaps) { snaps.values.map { if (it.dataAt > 0) it.dataAt else it.updatedAt } }.filter { it > 0 }.minOrNull() ?: 0L
+
+    private val espnAt = HashMap<String, Long>()
+
+    /**
+     * The feed's files are written by a third party now and then, so a league that could have a game on (one live, or one that starts within 45 minutes
+     * or began within 6 hours) is asked of ESPN every 15 seconds for the real score and state, and a league whose feed copy is over 30 minutes old every
+     * 5 minutes. About 15 KB on the wire each time. The answer is put into the league's summary ([SportsData.merge]). Off the main thread.
+     */
+    private fun livePatch(k: String, s: SportsSnapshot): SportsSnapshot {
+        if (!SportsLeagues.isEspn(k)) return s
+        val now = System.currentTimeMillis(); val hour = 3_600_000L
+        val could = s.games.any { it.state == GameState.LIVE || (it.state == GameState.UPCOMING && it.start in (now - 6 * hour)..(now + 45 * 60_000L)) }
+        val every = if (could) 15_000L else if (now - s.dataAt > 30 * 60_000L) 5 * 60_000L else return s
+        if (now - (espnAt[k] ?: 0L) < every) return s
+        espnAt[k] = now
+        val live = try { SportsEspn.scoreboard(k) } catch (_: Exception) { null } ?: return s
+        return SportsData.merge(k, live) ?: s
+    }
 
     // ---- Drawing
 
@@ -137,11 +184,11 @@ class SportsScreen(private val act: Activity) {
 
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
     private fun render(force: Boolean) {
-        val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
+        val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|${places.size}|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
         status.text = listOfNotNull(SportsFormat.updated(updatedAt(), System.currentTimeMillis()).ifEmpty { null }, if (offline) "offline: showing the last copy" else null, if (mode != 2) "OK: details · hold OK: follow or remind" else null).joinToString(" · ")
         if (!force && s == sig) return
         sig = s
-        val live = SportsFollow.mine(games).count { it.state == GameState.LIVE && it.hasTime }
+        val live = SportsFollow.everything(games).count { it.state == GameState.LIVE && it.hasTime }
         allBtn?.text = if (live > 0) "\u25A6  All events \u00B7 $live live" else "\u25A6  All events"
         when (mode) { 0 -> home(games); 1 -> events(games); else -> tables() }
     }
@@ -155,7 +202,7 @@ class SportsScreen(private val act: Activity) {
     }
 
     private fun empty(games: List<SportsGame>): Boolean {
-        if (!SportsFollow.any()) { message("Nothing is followed yet. Pick leagues and teams to see their games here.", "Follow") { followNow() }; return true }
+        if (mode == 0 && !SportsFollow.any()) { message("Nothing is followed yet. Pick leagues and teams to see their games here.", "Follow") { followNow() }; return true }
         if (games.isEmpty()) {
             if (!loaded) message("Loading scores…")
             else message(if (offline) "The sports feed cannot be reached and nothing is saved yet. Check your network." else "No games in your leagues right now.", "Try again") { offline = false; Http.background { pass(network = true) } }
@@ -179,8 +226,12 @@ class SportsScreen(private val act: Activity) {
         hero.set(SportsRows.heroes(soon, now))
         val out = ArrayList<RowModel>()
         val keyed = LinkedHashMap<String, RowModel>()
-        fun add(key: String, title: String, sub: String?, tl: SportsRows.Timeline) { if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt } }
-        if (soon.isNotEmpty()) out += RowModel("On now and next", "the next 7 days", CardKind.GAME, soon.map(::card))
+        fun add(key: String, title: String, sub0: String?, tl: SportsRows.Timeline) {
+            val ahead = tl.games.count { it.state == GameState.UPCOMING || it.state == GameState.LIVE }
+            val sub = listOfNotNull(places[key], sub0, "$ahead ${if (ahead == 1) "game" else "games"} ahead").joinToString(" \u00B7 ")
+            if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt }
+        }
+        if (soon.isNotEmpty()) out += RowModel("Live & Upcoming", "everything you follow, soonest first", CardKind.GAME, soon.map(::card))
         for (t in SportsFollow.teams().filter { inSport(it.league) }) add("t:${t.league}:${t.id}", t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
         for (w in (if (sp == null) SportsFollow.words() else emptyList())) add("w:$w", "\u201C$w\u201D", "a name you follow", SportsRows.timeline(games.filter { SportsFollow.matchesWord(it, w) }, now))
         for (k in SportsFollow.leagues().filter { inSport(it) }) add("l:$k", leagueName(k), null, SportsRows.timeline(SportsRows.leagueGames(games.filter { SportsFollow.inLeague(it, k) }, now), now, SportsRows.LEAGUE_RESULTS))
@@ -221,7 +272,7 @@ class SportsScreen(private val act: Activity) {
         list = null; homeCol = null; content.removeAllViews()
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val now = System.currentTimeMillis(); val tz = TimeZone.getDefault()
-        val mineGames = if (onlyTeams) games.filter { SportsFollow.involves(it) || SportsFollow.involvesWord(it) } else SportsFollow.mine(games)
+        val mineGames = if (onlyTeams) games.filter { SportsFollow.involves(it) || SportsFollow.involvesWord(it) } else SportsFollow.everything(games)
         val pool = mineGames.filter { SportsRows.onDay(it, day, now, tz) }
         val sports = pool.map { SportsLeagues.sportOf(it.league) }.distinct().sorted()
         if (sport != null && sport !in sports) sport = null
@@ -235,7 +286,7 @@ class SportsScreen(private val act: Activity) {
         val sp = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, 4)) }
         if (sports.size > 1) { chip(sp, "s*", "\u25A6  All", sport == null) { sport = null; render(true) }; sports.forEach { s -> chip(sp, "s$s", SportsLeagues.glyph(s) + "  " + s, sport == s) { sport = s; render(true) } } }
         chip(sp, "mine", if (onlyTeams) "Only my teams" else "My leagues", onlyTeams) { onlyTeams = !onlyTeams; render(true) }
-        chip(sp, "leagues", "Showing ${SportsFollow.leagues().size} leagues  \u00B7  Choose leagues  \u203A", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
+        chip(sp, "leagues", "Showing ${SportsFollow.scope().size} leagues  \u00B7  Choose leagues  \u203A", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
         bars += sp
         var dayScroll: HorizontalScrollView? = null
         for (bar in bars) { val sc = HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }; col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }
@@ -260,12 +311,12 @@ class SportsScreen(private val act: Activity) {
 
     private fun tables() {
         list = null; homeCol = null; content.removeAllViews()
-        val leagues = SportsFollow.leagues().filter { (it.startsWith(SportsLeagues.DB) && db[it]?.table?.isNotEmpty() == true) || SportsEspn.hasStandings(it) }
+        val leagues = SportsFollow.scope().filter { (it.startsWith(SportsLeagues.DB) && db[it]?.table?.isNotEmpty() == true) || SportsEspn.hasStandings(it) }
         if (leagues.isEmpty()) { message("Tables come with the leagues that have standings (the big team leagues and the football extras). Follow some in Follow.", "Follow") { followNow() }; return }
-        if (tableLeague !in leagues) tableLeague = leagues.first()
+        if (tableLeague !in leagues) tableLeague = leagues.firstOrNull { !it.contains("college") } ?: leagues.first()   // a college table is 6 MB: not the one opened by itself
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val sw = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
-        leagues.forEach { k -> sw.addView(Ui.button(act, leagueName(k)) { tableLeague = k; render(true) }.also { it.isSelected = k == tableLeague }) }
+        leagues.forEach { k -> sw.addView(SportsChips.logoPill(act, leagueName(k), SportsTeamBook.leagueLogo(k), k == tableLeague) { tableLeague = k; render(true) }) }
         col.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(sw) }, Ui.matchWrap())
         val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false }
         val body = Ui.vbox(act).apply { setPadding(side, Ui.dp(act, 4), side, Ui.dp(act, 56)) }

@@ -75,11 +75,15 @@ object SportsGameSheet {
             grp.rows.forEachIndexed { i, r ->
                 out += Ui.hbox(c, 6).apply {
                     gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 6))
-                    Ui.rowStyle(c, this, fill = if (SportsFollow.isTeam(league, r.id)) Ui.BRAND_SOFT else Ui.CARD); isFocusable = true
+                    background = Ui.teamBand(c, SportsTeamBook.colorOf(league, r.id), Ui.R_PANEL, if (SportsFollow.isTeam(league, r.id)) Ui.BRAND else Ui.CLEAR); clipToOutline = true; foreground = Ui.menuRowBg(c, Ui.R_PANEL, selectedToo = false); isFocusable = true
                     addView(Ui.text(c, (i + 1).toString(), 13f, Ui.DIM, true, 1).also { it.layoutParams = LinearLayout.LayoutParams(Ui.dp(c, 24), -2) })
                     addView(ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER; if (!r.logo.isNullOrEmpty()) ImageLoader.load(this, r.logo, Ui.dp(c, 22), Ui.dp(c, 22), alpha = true) }, LinearLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22)))
                     addView(Ui.text(c, if (SportsFollow.isTeam(league, r.id)) "${r.name}  \u2605" else r.name, 14f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
-                    r.cells.forEachIndexed { k, v -> addView(cell(c, v, 40, k == r.cells.lastIndex && st.headers.last() == "Pts")) }
+                    r.cells.forEachIndexed { k, v ->
+                        val x = cell(c, v, 40, k == r.cells.lastIndex && st.headers.last() == "Pts")
+                        if (st.headers[k] == "Strk") x.setTextColor(if (v.startsWith("W")) Ui.GOOD else if (v.startsWith("L")) Ui.BAD else Ui.TEXT2)
+                        addView(x)
+                    }
                 }
             }
         }

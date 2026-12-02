@@ -23,11 +23,13 @@ class GameFace(private val c: Context) {
     private class Side(c: Context) {
         val logo = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         val name = Ui.text(c, "", 15f, Ui.TEXT, true, 1)
+        val record = Ui.text(c, "", 12f, Ui.DIM, false, 1)
         val score = Ui.text(c, "", 20f, Ui.TEXT, true, 1)
         val row = Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 12), Ui.dp(c, 3), Ui.dp(c, 12), Ui.dp(c, 3)) }
         init {
             row.addView(logo, LinearLayout.LayoutParams(Ui.dp(c, 26), Ui.dp(c, 26)))
             row.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(record)
             row.addView(score)
         }
     }
@@ -41,6 +43,9 @@ class GameFace(private val c: Context) {
     private val home = Side(c)
     private val title = Ui.text(c, "", 15f, Ui.TEXT, true, 2)
     private val footer = Ui.text(c, "", 12f, Ui.DIM, false, 1)
+    private val done = View(c).apply { setBackgroundColor(Ui.BAD) }
+    private val left = View(c).apply { setBackgroundColor(Ui.TRACK) }
+    private val bar = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
 
     init {
         val pad = Ui.dp(c, 12)
@@ -52,6 +57,8 @@ class GameFace(private val c: Context) {
         title.setPadding(pad, 0, pad, 0); footer.setPadding(pad, 0, pad, 0)
         root.addView(title, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
         root.addView(footer, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
+        bar.addView(done, LinearLayout.LayoutParams(0, -1, 0.5f)); bar.addView(left, LinearLayout.LayoutParams(0, -1, 0.5f))
+        root.addView(bar, Ui.matchWrap().apply { setMargins(pad, Ui.dp(c, 6), pad, 0); height = Ui.dp(c, 3) })
     }
 
     private fun colorOf(g: SportsGame, t: SportsTeam) = if (t.color != 0) t.color else tv.myliststv.launcher.data.SportsTeamBook.colorOf(g.league, t.id)
@@ -60,6 +67,7 @@ class GameFace(private val c: Context) {
         s.row.visibility = if (t == null) View.GONE else View.VISIBLE
         if (t == null) return
         s.name.text = if (SportsFollow.isTeam(g.league, t.id)) "${t.name}  ★" else t.name
+        s.record.text = t.record; s.record.visibility = if (t.record.isEmpty()) View.GONE else View.VISIBLE
         s.row.background = Ui.teamBand(c, colorOf(g, t), 0)
         val score = SportsFormat.score(t, g, hide)
         s.score.text = score; s.score.visibility = if (score.isEmpty()) View.GONE else View.VISIBLE
@@ -79,6 +87,9 @@ class GameFace(private val c: Context) {
         title.text = g.title
         footer.text = if (g.home == null && g.away == null && g.networks.isEmpty()) g.venue.orEmpty() else SportsFormat.footer(g, now, tz)
         footer.visibility = if (footer.text.isEmpty()) View.GONE else View.VISIBLE
+        val p = SportsFormat.progress(g)
+        bar.visibility = if (p == null) View.GONE else View.VISIBLE
+        if (p != null) { (done.layoutParams as LinearLayout.LayoutParams).weight = p.coerceAtLeast(0.02f); (left.layoutParams as LinearLayout.LayoutParams).weight = (1f - p).coerceAtLeast(0.0001f); bar.requestLayout() }
         val tint = SportsFormat.tint(g.home?.color ?: 0, Ui.BG)
         stripe.setBackgroundColor(if (tint != 0) tint else Ui.BRAND)
     }

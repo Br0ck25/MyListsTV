@@ -122,4 +122,12 @@ class SportsParseTest {
         val w = SportsParse.wrestling("""{"events":[{"id":"a","name":"Raw","league":"wwe","start":"2026-12-05T00:30:00Z","hasTime":true,"venue":"Arena","city":"Town","country":null},{"id":"b","name":"Big Fight","league":"boxing","start":"2026-12-06T00:00:00Z","hasTime":false,"venue":null,"city":null,"country":null},{"id":"c","start":"bad"}]}""")
         assertEquals(listOf("a", "b"), w.map { it.id }); assertEquals("WWE", w[0].leagueName); assertEquals("Arena, Town", w[0].venue); assertFalse(w[1].hasTime); assertNull(w[1].venue)
     }
+
+    @Test fun aTeamsRecordIsReadFromItsOverallRecord() {
+        val withRecord = """{"homeAway":"home","score":"0","team":{"id":"7","shortDisplayName":"Pacers","abbreviation":"IND"},"records":[{"name":"Home","type":"home","summary":"4-7"},{"name":"overall","type":"total","summary":"6-14"}]}"""
+        val raw = scoreboard(event("9", "2026-12-01T01:15Z", "pre", withRecord + "," + comp("away", "2", "Bulls", "CHI", "0")))
+        val g = SportsParse.espn("basketball/nba", feed(Triple("20261130", 1L, raw))).games.single()
+        assertEquals("6-14", g.home!!.record); assertEquals("a team with no record", "", g.away!!.record)
+        assertEquals("kept in the saved copy", "6-14", SportsGame.from(g.json())!!.home!!.record)
+    }
 }

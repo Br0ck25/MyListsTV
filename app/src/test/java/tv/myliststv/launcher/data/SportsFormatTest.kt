@@ -71,12 +71,25 @@ class SportsFormatTest {
         assertFalse(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.LIVE, -9.0), now), now))
         assertEquals(GameState.FINAL, SportsFormat.fresh(g(GameState.LIVE, -9.0), now).state)
         assertEquals(GameState.FINAL, SportsFormat.fresh(g(GameState.UPCOMING, -5.0), now).state)
-        // One that should have started an hour ago is counted as live
-        assertEquals(GameState.LIVE, SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now).state)
-        assertTrue(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now), now))
+        // One that should have started an hour ago stays "not started" (ESPN is asked for the truth), and is not offered as on now
+        assertEquals(GameState.UPCOMING, SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now).state)
+        assertFalse(SportsFormat.onNowOrNext(SportsFormat.fresh(g(GameState.UPCOMING, -1.0), now), now))
         assertTrue(SportsFormat.onNowOrNext(g(GameState.LIVE, -2.0), now)); assertTrue(SportsFormat.onNowOrNext(g(GameState.UPCOMING, 5.0), now))
         assertTrue(SportsFormat.onNowOrNext(g(GameState.UPCOMING, 40.0), now)); assertFalse(SportsFormat.onNowOrNext(g(GameState.UPCOMING, 9 * 24.0), now)); assertFalse(SportsFormat.onNowOrNext(g(GameState.FINAL, -1.0), now))
         // A game that is just about to start still shows
         assertTrue(SportsFormat.onNowOrNext(g(GameState.UPCOMING, -0.1), now))
+    }
+
+    private fun live(league: String, status: String) = game(GameState.LIVE, status = status).copy(league = league, status = status)
+
+    @Test fun howFarThroughALiveGameIsReadFromItsClock() {
+        assertEquals(0.0f + 0.25f * (1 - 3.7f / 12f) + 0.75f, SportsFormat.progress(live("basketball/nba", "4th - 3:42"))!!, 0.02f)
+        assertEquals(0.5f, SportsFormat.progress(live("basketball/nba", "Halftime"))!!, 0.001f)
+        assertEquals(1f, SportsFormat.progress(live("hockey/nhl", "OT 2:00"))!!, 0.001f)
+        assertEquals("a quarter of the way", 0.25f, SportsFormat.progress(live("football/nfl", "2nd - 15:00"))!!, 0.01f)
+        assertEquals("men's college basketball is two halves", 0.5f * (1 - 17.1f / 20f), SportsFormat.progress(live("basketball/mens-college-basketball", "1st Half 17:06"))!!, 0.02f)
+        assertEquals(67f / 90f, SportsFormat.progress(live("soccer/eng.1", "67'"))!!, 0.01f)
+        assertEquals(4f / 9f, SportsFormat.progress(live("baseball/mlb", "Top 5th"))!!, 0.01f)
+        assertNull("a game that is not live", SportsFormat.progress(game(GameState.UPCOMING))); assertNull("a sport it cannot tell", SportsFormat.progress(live("golf/pga", "Round 2")))
     }
 }

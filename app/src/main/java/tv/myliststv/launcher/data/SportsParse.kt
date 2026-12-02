@@ -11,11 +11,11 @@ import java.io.StringReader
 enum class GameState { UPCOMING, LIVE, FINAL, OTHER }
 
 /** One side of a game. [color] is the feed's team colour as an opaque ARGB int, or 0 when it has none. [score] is null until there is one. */
-data class SportsTeam(val id: String, val name: String, val abbr: String, val logo: String?, val color: Int, val score: String?, val place: String = "") {
-    fun json(): JSONObject = JSONObject().put("i", id).put("n", name).put("a", abbr).put("l", logo ?: "").put("c", color).put("s", score ?: "")
+data class SportsTeam(val id: String, val name: String, val abbr: String, val logo: String?, val color: Int, val score: String?, val place: String = "", val record: String = "") {
+    fun json(): JSONObject = JSONObject().put("i", id).put("n", name).put("a", abbr).put("l", logo ?: "").put("c", color).put("s", score ?: "").put("r", record)
 
     companion object {
-        fun from(o: JSONObject) = SportsTeam(o.optString("i"), o.optString("n"), o.optString("a"), o.optString("l").ifEmpty { null }, o.optInt("c"), o.optString("s").ifEmpty { null })
+        fun from(o: JSONObject) = SportsTeam(o.optString("i"), o.optString("n"), o.optString("a"), o.optString("l").ifEmpty { null }, o.optInt("c"), o.optString("s").ifEmpty { null }, "", o.optString("r"))
     }
 }
 
@@ -43,7 +43,7 @@ data class SportsGame(
 }
 
 /** What an ESPN league file gave: the league's own name (when it says one) and its games, merged over the days and sorted by start. */
-class EspnResult(val leagueName: String?, val games: List<SportsGame>)
+class EspnResult(val leagueName: String?, val games: List<SportsGame>, val feedAt: Long = 0L)
 
 /** A league table row of the football extras. */
 data class TableRow(val id: String, val name: String, val badge: String?, val pos: Int, val p: Int, val w: Int, val d: Int, val l: Int, val gd: Int, val pts: Int, val form: String, val note: String)
@@ -109,7 +109,7 @@ object SportsParse {
 
     // ---- ESPN league files
 
-    private class Comp { var home = false; var away = false; var id = ""; var name = ""; var abbr = ""; var logo: String? = null; var color = 0; var score: String? = null }
+    private class Comp { var home = false; var away = false; var id = ""; var name = ""; var abbr = ""; var logo: String? = null; var color = 0; var score: String? = null; var record = "" }
     private class Ev {
         var id = ""; var date = ""; var name = ""; var state = ""; var statusName = ""; var completed = false; var shortDetail = ""; var detail = ""; var clock = ""; var period = 0L
         var venue: String? = null; var round: String? = null; val comps = ArrayList<Comp>(); val nets = LinkedHashSet<String>()
@@ -119,6 +119,7 @@ object SportsParse {
     fun espn(league: String, reader: Reader): EspnResult {
         val byId = LinkedHashMap<String, Pair<Long, SportsGame>>()
         var leagueName: String? = null
+        var feedAt = 0L
         try {
             JsonReader(reader).use { r ->
                 r.obj { top ->
@@ -127,7 +128,7 @@ object SportsParse {
                         var fetched = 0L
                         r.obj { f ->
                             when (f) {
-                                "fetchedAt" -> fetched = r.num()
+                                "fetchedAt" -> { fetched = r.num(); if (fetched > feedAt) feedAt = fetched }
                                 "raw" -> { val raw = r.str(); if (raw.isNotEmpty()) { val name = scoreboard(league, raw, fetched, byId); if (name != null && leagueName == null) leagueName = name } }
                                 else -> r.skipValue()
                             }
@@ -136,10 +137,17 @@ object SportsParse {
                 }
             }
         } catch (_: Exception) { }
-        return EspnResult(leagueName, byId.values.map { it.second }.sortedBy { it.start })
+        return EspnResult(leagueName, byId.values.map { it.second }.sortedBy { it.start }, feedAt)
     }
 
     fun espn(league: String, json: String) = espn(league, StringReader(json))
+
+    /** The games of one scoreboard text straight from ESPN (the same shape as a day of the feed's files). */
+    fun espnGames(league: String, scoreboardText: String): List<SportsGame> {
+        val byId = LinkedHashMap<String, Pair<Long, SportsGame>>()
+        scoreboard(league, scoreboardText, 0L, byId)
+        return byId.values.map { it.second }
+    }
 
     /** One day's scoreboard text. Games already seen under another day (a late game sits under the "wrong" one) keep the copy fetched last. Returns the league's name. */
     private fun scoreboard(league: String, raw: String, fetched: Long, into: MutableMap<String, Pair<Long, SportsGame>>): String? {
@@ -218,6 +226,7 @@ object SportsParse {
                     else -> r.skipValue()
                 }
             }
+            "records" -> r.arr { var name = ""; var sum = ""; var type = ""; r.obj { k -> when (k) { "name" -> name = r.str(); "type" -> type = r.str(); "summary" -> sum = r.str(); else -> r.skipValue() } }; if (c.record.isEmpty() && sum.isNotEmpty() && (name.equals("overall", true) || type == "total")) c.record = sum }
             "athlete" -> r.obj { t ->
                 when (t) {
                     "displayName" -> if (c.name.isEmpty()) c.name = r.str() else r.skipValue()
@@ -248,7 +257,7 @@ object SportsParse {
         val sides = e.comps.takeIf { it.size == 2 }
         val home = sides?.let { s -> s.firstOrNull { it.home } ?: s[0] }
         val away = sides?.let { s -> s.firstOrNull { it.away } ?: s.first { it !== home } }
-        fun team(c: Comp?) = c?.let { SportsTeam(it.id, it.name.ifEmpty { it.abbr }, it.abbr.ifEmpty { it.name.take(3).uppercase() }, it.logo, it.color, if (state == GameState.UPCOMING) null else it.score) }
+        fun team(c: Comp?) = c?.let { SportsTeam(it.id, it.name.ifEmpty { it.abbr }, it.abbr.ifEmpty { it.name.take(3).uppercase() }, it.logo, it.color, if (state == GameState.UPCOMING) null else it.score, "", it.record) }
         return SportsGame(e.id, league, leagueName, start, true, state, team(home), team(away), e.name, text, e.nets.toList(), e.venue, e.round)
     }
 

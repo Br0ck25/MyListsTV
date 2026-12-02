@@ -1,6 +1,8 @@
 package tv.myliststv.launcher.data
 
 import org.json.JSONArray
+import android.util.JsonReader
+import android.util.JsonToken
 import org.json.JSONObject
 
 /**
@@ -19,6 +21,22 @@ object SportsEspn {
     @Volatile var get: (String) -> String = { url -> Http.fetchBlocking(url, 10_000, 20_000, mapOf("User-Agent" to "Mozilla/5.0")) }
     @Volatile var clock: () -> Long = System::currentTimeMillis
 
+    // ---- The scoreboard of a league now (live scores, more current than the feed's files)
+
+    private val scoreboardMemory = object : LinkedHashMap<String, Pair<Long, List<SportsGame>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<Long, List<SportsGame>>>) = size > 6
+    }
+    private const val SCOREBOARD_FRESH_MS = 10_000L
+
+    /** A league's games as ESPN has them now (about 15 to 20 KB on the wire), kept 10 seconds. Null when ESPN cannot be reached. Blocks. */
+    fun scoreboard(league: String): List<SportsGame>? {
+        val now = clock()
+        synchronized(scoreboardMemory) { scoreboardMemory[league]?.takeIf { now - it.first < SCOREBOARD_FRESH_MS }?.let { return it.second } }
+        val g = try { SportsParse.espnGames(league, get(STANDINGS.replace("apis/v2", "apis/site/v2") + league + "/scoreboard")) } catch (_: Exception) { null } ?: return null
+        synchronized(scoreboardMemory) { scoreboardMemory[league] = now to g }
+        return g
+    }
+
     // ---- Standings
 
     class StandRow(val id: String, val name: String, val logo: String?, val cells: List<String>)
@@ -33,32 +51,66 @@ object SportsEspn {
     private class Spec(val headers: List<String>, val keys: List<String>)
     private fun spec(league: String) = when (league.substringBefore('/')) {
         "soccer" -> Spec(listOf("P", "W", "D", "L", "GD", "Pts"), listOf("gamesPlayed", "wins", "ties", "losses", "pointDifferential", "points"))
-        "hockey" -> Spec(listOf("GP", "W", "L", "OTL", "Pts"), listOf("gamesPlayed", "wins", "losses", "otLosses", "points"))
-        "football" -> Spec(listOf("W", "L", "T", "Pct"), listOf("wins", "losses", "ties", "winPercent"))
-        else -> Spec(listOf("W", "L", "Pct", "GB"), listOf("wins", "losses", "winPercent", "gamesBehind"))
+        "hockey" -> Spec(listOf("GP", "W", "L", "OTL", "Pts", "Strk"), listOf("gamesPlayed", "wins", "losses", "otLosses", "points", "streak"))
+        "football" -> Spec(listOf("W", "L", "T", "Pct", "Strk"), listOf("wins", "losses", "ties", "winPercent", "streak"))
+        else -> Spec(listOf("W", "L", "Pct", "GB", "Strk"), listOf("wins", "losses", "winPercent", "gamesBehind", "streak"))
     }
 
     private fun logoOf(team: JSONObject): String? = team.optJSONArray("logos")?.optJSONObject(0)?.optString("href")?.takeIf { it.startsWith("http") } ?: team.optString("logo").takeIf { it.startsWith("http") }
 
-    /** The table: every node of ESPN's tree that has entries is a group (a division, a conference, the league). Null when it has none. */
+    private fun JsonReader.text(): String = when (peek()) {
+        JsonToken.STRING, JsonToken.NUMBER -> nextString()
+        JsonToken.NULL -> { nextNull(); "" }
+        else -> { skipValue(); "" }
+    }
+
+    /** One standings entry: the team and the few numbers the table shows, read as a stream (the college files are 6 MB). Null for an entry with no team. */
+    private fun entry(r: JsonReader, spec: Spec): Pair<Int, StandRow>? {
+        var id = ""; var name = ""; var long = ""; var logo: String? = null
+        val by = HashMap<String, String>()
+        r.beginObject()
+        while (r.hasNext()) when (r.nextName()) {
+            "team" -> { r.beginObject(); while (r.hasNext()) when (r.nextName()) {
+                "id" -> id = r.text(); "shortDisplayName" -> name = r.text(); "displayName" -> long = r.text()
+                "logos" -> { if (r.peek() == JsonToken.BEGIN_ARRAY) { r.beginArray(); var first = true; while (r.hasNext()) { if (first && r.peek() == JsonToken.BEGIN_OBJECT) { first = false; r.beginObject(); while (r.hasNext()) if (r.nextName() == "href") logo = r.text().takeIf { it.startsWith("http") } else r.skipValue(); r.endObject() } else r.skipValue() }; r.endArray() } else r.skipValue() }
+                "logo" -> { val v = r.text(); if (logo == null && v.startsWith("http")) logo = v }
+                else -> r.skipValue() }
+                r.endObject() }
+            "stats" -> { r.beginArray(); while (r.hasNext()) { var k = ""; var v = ""; r.beginObject(); while (r.hasNext()) when (r.nextName()) { "name" -> k = r.text(); "displayValue" -> v = r.text(); else -> r.skipValue() }; r.endObject(); if (k in spec.keys || k == "rank" || k == "playoffSeed") by[k] = v }; r.endArray() }
+            else -> r.skipValue()
+        }
+        r.endObject()
+        if (id.isEmpty()) return null
+        val order = by["rank"]?.toIntOrNull() ?: by["playoffSeed"]?.toIntOrNull() ?: 9999
+        return order to StandRow(id, name.ifEmpty { long }, logo, spec.keys.map { by[it].orEmpty() })
+    }
+
+    private fun node(r: JsonReader, spec: Spec, out: MutableList<StandGroup>) {
+        var name = ""; var rows: List<StandRow>? = null
+        r.beginObject()
+        while (r.hasNext()) when (r.nextName()) {
+            "name" -> name = r.text()
+            "standings" -> { r.beginObject(); while (r.hasNext()) if (r.nextName() == "entries" && r.peek() == JsonToken.BEGIN_ARRAY) { val l = ArrayList<Pair<Int, StandRow>>(); r.beginArray(); while (r.hasNext()) entry(r, spec)?.let { l += it }; r.endArray(); rows = l.sortedBy { it.first }.map { it.second } } else r.skipValue(); r.endObject() }
+            "children" -> if (r.peek() == JsonToken.BEGIN_ARRAY) { r.beginArray(); while (r.hasNext()) node(r, spec, out); r.endArray() } else r.skipValue()
+            else -> r.skipValue()
+        }
+        r.endObject()
+        rows?.takeIf { it.isNotEmpty() }?.let { out += StandGroup(name, it) }
+    }
+
+    /** The table: every node of ESPN's tree that has entries is a group (a division, a conference, the league). Read as a stream. Null when it has none. */
     fun parseStandings(league: String, text: String): Standings? {
         val spec = spec(league); val groups = ArrayList<StandGroup>()
-        fun walk(n: JSONObject) {
-            val entries = n.optJSONObject("standings")?.optJSONArray("entries")
-            if (entries != null && entries.length() > 0) {
-                val rows = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }.mapNotNull { e ->
-                    val team = e.optJSONObject("team") ?: return@mapNotNull null
-                    val stats = e.optJSONArray("stats") ?: JSONArray()
-                    val by = (0 until stats.length()).mapNotNull { stats.optJSONObject(it) }.associateBy { it.optString("name") }
-                    fun v(k: String) = by[k]?.optString("displayValue").orEmpty()
-                    val order = by["rank"]?.optString("displayValue")?.toIntOrNull() ?: by["playoffSeed"]?.optString("displayValue")?.toIntOrNull() ?: 9999
-                    order to StandRow(team.optString("id"), team.optString("shortDisplayName").ifEmpty { team.optString("displayName") }, logoOf(team), spec.keys.map { v(it) })
-                }.sortedBy { it.first }.map { it.second }
-                if (rows.isNotEmpty()) groups += StandGroup(n.optString("name"), rows)
-            }
-            n.optJSONArray("children")?.let { c -> for (i in 0 until c.length()) c.optJSONObject(i)?.let(::walk) }
-        }
-        return try { walk(JSONObject(text)); if (groups.isEmpty()) null else Standings(spec.headers, groups) } catch (_: Exception) { null }
+        return try { JsonReader(java.io.StringReader(text)).use { node(it, spec, groups) }; if (groups.isEmpty()) null else Standings(spec.headers, groups) } catch (_: Exception) { null }
+    }
+
+    /** "1st", "2nd", "3rd", "11th", "21st". */
+    fun ordinal(n: Int): String = n.toString() + (if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" })
+
+    /** "2nd in AFC East": where a team stands in the group of the table that has it (a season prefix such as "2026-27" is left off), or null. */
+    fun placeOf(st: Standings, teamId: String): String? {
+        val g = st.groups.firstOrNull { gr -> gr.rows.any { it.id == teamId } } ?: return null
+        return ordinal(g.rows.indexOfFirst { it.id == teamId } + 1) + " in " + g.name.replace(Regex("^\\d{4}(?:-\\d{2,4})?\\s+"), "").ifEmpty { "the league" }
     }
 
     private val standingsMemory = object : LinkedHashMap<String, Pair<Long, Standings>>(8, 0.75f, true) {

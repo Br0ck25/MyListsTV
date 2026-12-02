@@ -97,7 +97,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
 
     init {
         // App tiles are the same size as wide cards; the size setting scales all of them together.
-        val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; CardKind.GAME -> 230 to 130; else -> 208 to 117 }
+        val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; CardKind.GAME -> 230 to 146; else -> 208 to 117 }
         // [fitW] is a card width a grid worked out to fill its width evenly (an upright phone); it replaces the card size setting.
         val w = if (fitW > 0) fitW else (Ui.dp(c, bw) * Prefs.cardScale).toInt()
         val h = if (fitW > 0) fitW * bh / bw else (Ui.dp(c, bh) * Prefs.cardScale).toInt()

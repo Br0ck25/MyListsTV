@@ -57,5 +57,5 @@ object SportsRows {
 
     /** Does the game belong on [day] (days from today)? A result shows on the day it was played only, a week-long event with no time of day that is under way shows today. */
     fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone): Boolean =
-        if (!g.hasTime && g.state == GameState.LIVE) day == 0 else SportsFormat.dayOffset(g.start, now, tz) == day
+        if (g.state == GameState.LIVE) day == 0 else SportsFormat.dayOffset(g.start, now, tz) == day
 }

@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.io.File
 
 /** What a league's file gave, kept small: its games (this week's, plus up to a week of older ones seen before), the teams seen, and when it was fetched. */
-class SportsSnapshot(val league: String, val name: String, val games: List<SportsGame>, val teams: List<SportsTeam>, val updatedAt: Long, val etag: String?)
+class SportsSnapshot(val league: String, val name: String, val games: List<SportsGame>, val teams: List<SportsTeam>, val updatedAt: Long, val etag: String?, val dataAt: Long = 0L)
 
 /**
  * The sports feed: one third-party public set of JSON files on GitHub (the only place the Sports page ever calls; BASE is the one place to
@@ -18,7 +18,7 @@ object SportsData {
     const val BASE = "https://raw.githubusercontent.com/zoga2o3-ops/nuvioone-sports-data/data/"
     const val CACHE_BUDGET = 4L * 1024 * 1024
     /** At most this many leagues are held in memory at once. */
-    const val MAX_LEAGUES = 12
+    const val MAX_LEAGUES = 30
     /** A league with a live game is looked at again after a minute (while the page is open), any other after ten. */
     const val LIVE_REFRESH_MS = 15_000L
     const val IDLE_REFRESH_MS = 10 * 60_000L
@@ -47,8 +47,9 @@ object SportsData {
     private fun read(id: String): SportsSnapshot? = synchronized(memory) { memory[id] } ?: try {
         val f = cacheFile(id)?.takeIf { it.exists() } ?: return null
         val o = JSONObject(f.readText())
+        check(o.optInt("v") >= 2) { "a copy from before records were kept: read the feed again" }
         val g = o.getJSONArray("games"); val t = o.optJSONArray("teams") ?: JSONArray()
-        SportsSnapshot(id, o.optString("name"), (0 until g.length()).mapNotNull { SportsGame.from(g.getJSONObject(it)) }, (0 until t.length()).map { SportsTeam.from(t.getJSONObject(it)) }, o.optLong("at"), o.optString("etag").ifEmpty { null })
+        SportsSnapshot(id, o.optString("name"), (0 until g.length()).mapNotNull { SportsGame.from(g.getJSONObject(it)) }, (0 until t.length()).map { SportsTeam.from(t.getJSONObject(it)) }, o.optLong("at"), o.optString("etag").ifEmpty { null }, o.optLong("fa"))
             .also { s -> synchronized(memory) { memory[id] = s } }
     } catch (_: Exception) { null }
 
@@ -56,7 +57,7 @@ object SportsData {
         synchronized(memory) { memory[s.league] = s }
         val f = cacheFile(s.league) ?: return
         try {
-            f.writeText(JSONObject().put("v", 1).put("etag", s.etag ?: "").put("at", s.updatedAt).put("name", s.name)
+            f.writeText(JSONObject().put("v", 2).put("etag", s.etag ?: "").put("at", s.updatedAt).put("fa", s.dataAt).put("name", s.name)
                 .put("games", JSONArray().also { a -> s.games.forEach { a.put(it.json()) } }).put("teams", JSONArray().also { a -> s.teams.forEach { a.put(it.json()) } }).toString())
             prune(f)
         } catch (_: Exception) { }
@@ -93,17 +94,34 @@ object SportsData {
         val tmp = dir?.let { File(it, "feed_${fileName(id)}.tmp") } ?: return old to false
         return try {
             val (code, etag) = fetcher(espnUrl(id), old?.etag, tmp)
-            if (code == 304 && old != null) SportsSnapshot(id, old.name, old.games, old.teams, now, etag ?: old.etag).also { write(it) } to true
+            if (code == 304 && old != null) SportsSnapshot(id, old.name, old.games, old.teams, now, etag ?: old.etag, old.dataAt).also { write(it) } to true
             else {
                 val parsed = tmp.reader().use { SportsParse.espn(id, it) }
                 val fresh = parsed.games.associateBy { it.id }
-                val kept = old?.games.orEmpty().filter { it.id !in fresh && it.start >= now - KEEP_BACK_MS }
-                val games = (kept + parsed.games).filter { it.start >= now - KEEP_BACK_MS }.sortedBy { it.start }
+                // A file the feed wrote before our last look at ESPN must not undo what ESPN told us
+                val oldIsNewer = old != null && old.dataAt > parsed.feedAt
+                val kept = old?.games.orEmpty().filter { (oldIsNewer || it.id !in fresh) && it.start >= now - KEEP_BACK_MS }
+                val keptIds = kept.mapTo(HashSet()) { it.id }
+                val games = (kept + parsed.games.filter { !oldIsNewer || it.id !in keptIds }).filter { it.start >= now - KEEP_BACK_MS }.sortedBy { it.start }
                 val seen = LinkedHashMap<String, SportsTeam>()
                 (old?.teams.orEmpty() + games.flatMap { listOfNotNull(it.home, it.away) }.map { it.copy(score = null) }).forEach { if (it.id.isNotEmpty()) seen[it.id] = it }
-                SportsSnapshot(id, parsed.leagueName ?: old?.name ?: "", games, seen.values.take(150), now, etag).also { write(it) } to true
+                SportsSnapshot(id, parsed.leagueName ?: old?.name ?: "", games, seen.values.take(150), now, etag, maxOf(parsed.feedAt, old?.dataAt ?: 0L)).also { write(it) } to true
             }
         } catch (_: Exception) { old to false } finally { tmp.delete() }
+    }
+
+    /**
+     * Puts games read straight from ESPN (more current than the feed's files) into [id]'s summary, replacing the same games; the summary's data time becomes now.
+     * Returns the new summary, or null when there is none to put them in and no games to start one with.
+     */
+    fun merge(id: String, live: List<SportsGame>): SportsSnapshot? {
+        if (live.isEmpty()) return read(id)
+        val old = read(id); val now = clock()
+        val ids = live.mapTo(HashSet()) { it.id }
+        val games = ((old?.games.orEmpty().filter { it.id !in ids }) + live).filter { it.start >= now - KEEP_BACK_MS }.sortedBy { it.start }
+        val seen = LinkedHashMap<String, SportsTeam>()
+        (old?.teams.orEmpty() + live.flatMap { listOfNotNull(it.home, it.away) }.map { it.copy(score = null) }).forEach { if (it.id.isNotEmpty()) seen[it.id] = it }
+        return SportsSnapshot(id, old?.name ?: live.first().leagueName, games, seen.values.take(150), old?.updatedAt ?: 0L, old?.etag, now).also { write(it) }
     }
 
     // ---- The other small files (the football extras, wrestling and boxing)

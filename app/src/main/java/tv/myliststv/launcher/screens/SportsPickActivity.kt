@@ -170,7 +170,7 @@ class SportsPickActivity : Activity() {
         if (searching) {
             val q = query
             val lg = (SportsLeagues.espn.map { it.key to it.name } + dbIndex.map { (SportsLeagues.DB + it.id) to it.name }).filter { it.second.contains(q, true) || SportsLeagues.short(it.first).contains(q, true) }.take(30)
-            lg.forEach { (k, nm) -> chip(leagueRow, nm, false) { jump(k) } }
+            lg.forEach { (k, nm) -> leagueRow.addView(SportsChips.logoPill(c, nm, SportsTeamBook.leagueLogo(k), false) { jump(k) }) }
             teams = (SportsLeagues.espn.flatMap { l -> teamsOf(l.key).map { Entry(l.key, it, listOf(shortOf(l.key), it.place).filter { s -> s.isNotEmpty() }.joinToString(" · ")) } } +
                 dbIndex.flatMap { l -> teamsOf(SportsLeagues.DB + l.id).map { Entry(SportsLeagues.DB + l.id, it, l.name) } })
                 .filter { it.team.name.contains(q, true) || it.team.place.contains(q, true) || it.team.abbr.equals(q, true) }.distinctBy { it.league + it.team.id }
@@ -182,7 +182,7 @@ class SportsPickActivity : Activity() {
         } else {
             val lgs = leaguesOf(sport)
             if (league == null || lgs.none { it.first == league }) league = lgs.firstOrNull()?.first
-            lgs.forEach { (k, nm) -> chip(leagueRow, nm, k == league) { league = k; draw() } }
+            lgs.forEach { (k, nm) -> leagueRow.addView(SportsChips.logoPill(c, nm, SportsTeamBook.leagueLogo(k), k == league) { league = k; draw() }) }
             val k = league
             if (k != null) {
                 want(k)

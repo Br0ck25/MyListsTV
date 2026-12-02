@@ -60,4 +60,10 @@ class SportsRowsTest {
         assertEquals(listOf("b", "a", "c"), SportsRows.move(listOf("a", "b", "c"), 1, -1)); assertEquals(listOf("a", "c", "b"), SportsRows.move(listOf("a", "b", "c"), 1, 1))
         assertEquals("not past the ends", listOf("a", "b", "c"), SportsRows.move(listOf("a", "b", "c"), 0, -1))
     }
+
+    @Test fun aGameThatIsOnShowsTodayEvenIfItStartedBeforeMidnight() {
+        val started = g("late", GameState.LIVE, -5.0)   // 1:00 PM in New York on the 1st is "now"; this began at 8 AM... use a clear day-before start
+        val lastNight = started.copy(start = now - 20 * h)
+        assertTrue(SportsRows.onDay(lastNight, 0, now, ny)); assertFalse(SportsRows.onDay(lastNight, -1, now, ny))
+    }
 }

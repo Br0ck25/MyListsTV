@@ -40,7 +40,16 @@ object SportsFollow {
     fun involves(g: SportsGame): Boolean = teams().let { t -> t.any { f -> f.league == g.league && (f.id == g.home?.id || f.id == g.away?.id) } }
 
     /** The league files to look at: the leagues that are on and the leagues of followed teams, at most [SportsData.MAX_LEAGUES] (the football extras and wrestling count too). */
-    fun toLoad(): List<String> = (leagues() + teams().map { it.league }).distinct().take(SportsData.MAX_LEAGUES)
+    fun toLoad(): List<String> = scope().take(SportsData.MAX_LEAGUES)
+
+    /**
+     * What All events looks at: the leagues of followed teams, the followed leagues, then the usual leagues of the viewer's country, so the page is never
+     * empty because little is followed (and unfollowing a league never empties it). Followed things come first, so they load first.
+     */
+    fun scope(): List<String> = (teams().map { it.league } + leagues() + SportsLeagues.defaults(java.util.Locale.getDefault().country)).distinct()
+
+    /** Every game of the leagues in [scope] (All events). */
+    fun everything(all: Collection<SportsGame>): List<SportsGame> { val s = scope(); return all.filter { g -> s.any { inLeague(g, it) } } }
     fun any(): Boolean = leagues().isNotEmpty() || teams().isNotEmpty() || words().isNotEmpty()
 
     /** Games to show for the profile's leagues and teams. */

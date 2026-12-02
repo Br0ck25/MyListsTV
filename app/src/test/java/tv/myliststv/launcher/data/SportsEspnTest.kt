@@ -3,7 +3,12 @@ package tv.myliststv.launcher.data
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class SportsEspnTest {
     @After fun reset() { SportsEspn.get = { "" }; SportsEspn.clock = System::currentTimeMillis }
 
@@ -26,8 +31,8 @@ class SportsEspnTest {
             {"name":"AFC East","standings":{"entries":[${entry("2", "Bills", "playoffSeed" to "1", "wins" to "10", "losses" to "1", "ties" to "0", "winPercent" to ".909")}]}},
             {"name":"AFC West","standings":{"entries":[${entry("12", "Chiefs", "playoffSeed" to "2", "wins" to "9", "losses" to "2", "ties" to "0", "winPercent" to ".818")}]}}]}]}"""
         val s = SportsEspn.parseStandings("football/nfl", json)!!
-        assertEquals(listOf("AFC East", "AFC West"), s.groups.map { it.name }); assertEquals(listOf("W", "L", "T", "Pct"), s.headers)
-        assertEquals(listOf("10", "1", "0", ".909"), s.groups[0].rows[0].cells)
+        assertEquals(listOf("AFC East", "AFC West"), s.groups.map { it.name }); assertEquals(listOf("W", "L", "T", "Pct", "Strk"), s.headers)
+        assertEquals(listOf("10", "1", "0", ".909", ""), s.groups[0].rows[0].cells)
     }
 
     @Test fun aPageWithNoTableOrBadTextGivesNothing() { assertNull(SportsEspn.parseStandings("soccer/eng.1", """{"children":[]}""")); assertNull(SportsEspn.parseStandings("soccer/eng.1", "nope")) }
@@ -69,5 +74,19 @@ class SportsEspnTest {
         now += 31_000; fail = true
         assertNotNull("the old copy when offline", SportsEspn.summary("football/nfl", "1", live = true)); assertEquals(2, calls)
         assertNull("nothing known, offline", SportsEspn.summary("football/nfl", "999", live = true))
+    }
+
+    @Test fun whereATeamStandsIsNamedByItsGroup() {
+        val json = """{"children":[{"name":"2026-27 English Premier League","standings":{"entries":[
+            ${entry("359", "Arsenal", "rank" to "1")}, ${entry("360", "Chelsea", "rank" to "2")}, ${entry("361", "Spurs", "rank" to "3")}]}}]}"""
+        val s = SportsEspn.parseStandings("soccer/eng.1", json)!!
+        assertEquals("3rd in English Premier League", SportsEspn.placeOf(s, "361")); assertEquals("1st in English Premier League", SportsEspn.placeOf(s, "359")); assertNull(SportsEspn.placeOf(s, "999"))
+        assertEquals(listOf("1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st"), listOf(1, 2, 3, 4, 11, 12, 13, 21, 22, 101).map { SportsEspn.ordinal(it) })
+    }
+
+    @Test fun anAmericanTableAlsoHasTheStreak() {
+        val json = """{"children":[{"name":"East","standings":{"entries":[${entry("2", "Bills", "playoffSeed" to "1", "wins" to "10", "losses" to "1", "ties" to "0", "winPercent" to ".909", "streak" to "W7")}]}}]}"""
+        val s = SportsEspn.parseStandings("football/nfl", json)!!
+        assertEquals("Strk", s.headers.last()); assertEquals("W7", s.groups[0].rows[0].cells.last())
     }
 }

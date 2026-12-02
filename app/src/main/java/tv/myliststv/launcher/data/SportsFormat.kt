@@ -37,7 +37,7 @@ object SportsFormat {
 
     /**
      * The feed's copy can be old (a game it still calls live or not started hours after it began). A game "live" for over 8 hours is over, and one
-     * "not started" more than 20 minutes after its start is not shown as upcoming: up to 4 hours after the start it is counted as live, later as over.
+     * "not started" over 4 hours after its start is over (the page asks ESPN for the truth on games that could be live, see SportsScreen).
      * Games with only a date (wrestling, boxing) are left as they are.
      */
     fun fresh(g: SportsGame, now: Long): SportsGame {
@@ -46,7 +46,6 @@ object SportsFormat {
         return when {
             g.state == GameState.LIVE && age > LIVE_MAX_MS -> g.copy(state = GameState.FINAL, status = "Final")
             g.state == GameState.UPCOMING && age > 4 * 3600_000L -> g.copy(state = GameState.FINAL, status = "Final")
-            g.state == GameState.UPCOMING && age > STARTED_GRACE_MS -> g.copy(state = GameState.LIVE, status = "")
             else -> g
         }
     }
@@ -58,6 +57,36 @@ object SportsFormat {
         GameState.LIVE -> !g.hasTime || now - g.start <= LIVE_MAX_MS
         GameState.UPCOMING -> g.start <= now + 8 * 86_400_000L && (!g.hasTime || g.start >= now - STARTED_GRACE_MS) && (g.hasTime || dayOffset(g.start, now, java.util.TimeZone.getDefault()) >= 0)
         else -> false
+    }
+
+    /**
+     * How far through a live game is (0 to 1), from the clock text the feed gives ("4th 3:42", "1st Half 17:06", "Top 5th", "67'", "Halftime") and what the
+     * league's game is made of. Null when it cannot be told.
+     */
+    fun progress(g: SportsGame): Float? {
+        if (g.state != GameState.LIVE) return null
+        val t = g.status.lowercase()
+        if (t.contains("halftime") || t == "half") return 0.5f
+        if (Regex("""\bot\b|overtime|shootout""").containsMatchIn(t)) return 1f
+        val sport = SportsLeagues.sportOf(g.league)
+        val clock = Regex("""(\d{1,2}):(\d{2})""").find(t)?.let { it.groupValues[1].toInt() * 60 + it.groupValues[2].toInt() }
+        val period = Regex("""(\d)(?:st|nd|rd|th)""").find(t)?.groupValues?.get(1)?.toInt()
+        fun by(periods: Int, minutes: Int): Float? {
+            if (period == null) return null
+            val whole = periods * minutes * 60f; val len = minutes * 60
+            return (((period - 1) * len + (len - (clock ?: len))) / whole).coerceIn(0f, 1f)
+        }
+        return when (sport) {
+            "American Football" -> by(4, 15)
+            "Hockey" -> by(3, 20)
+            "Basketball" -> when (g.league) {
+                "basketball/nba" -> by(4, 12); "basketball/wnba", "basketball/nbl", "basketball/womens-college-basketball" -> by(4, 10)
+                else -> if (t.contains("half")) by(2, 20) else by(4, 10)
+            }
+            "Baseball" -> period?.let { ((it - 1) + (if (t.contains("bot") || t.contains("end")) 0.5f else 0f)) / 9f }?.coerceIn(0f, 1f)
+            "Football" -> Regex("""(\d{1,3})(?:\+\d+)?'""").find(t)?.groupValues?.get(1)?.toInt()?.let { (it / 90f).coerceIn(0f, 1f) }
+            else -> null
+        }
     }
 
     /** A team's score for display: nothing before the game, or when scores are hidden. */

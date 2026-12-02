@@ -101,4 +101,29 @@ class SportsDataTest {
         fail = true
         val (t3, ok3) = SportsData.text("sportsdb/index.json"); assertFalse(ok3); assertEquals("the old copy", body, t3)
     }
+
+    private fun espnGame(id: String, state: String, scoreA: Int, scoreB: Int, date: String = "2026-01-01T20:00Z") =
+        SportsParse.espnGames("football/nfl", """{"leagues":[{"name":"NFL"}],"events":[{"id":"$id","date":"$date","name":"A at B","status":{"type":{"state":"$state","shortDetail":"3rd - 4:00"}},"competitions":[{"competitors":[{"homeAway":"home","score":"$scoreA","team":{"id":"1","abbreviation":"AAA","displayName":"A"}},{"homeAway":"away","score":"$scoreB","team":{"id":"2","abbreviation":"BBB","displayName":"B"}}]}]}]}""").single()
+
+    @Test fun whatEspnSaysNowReplacesTheFeedsOlderCopyOfTheSameGame() {
+        body = feed(game("1", "2026-01-01T20:00Z", "pre"))
+        now = at("2026-01-01T21:00Z")
+        val first = SportsData.refresh("football/nfl").first!!
+        assertEquals(GameState.UPCOMING, first.games.single().state)
+        val merged = SportsData.merge("football/nfl", listOf(espnGame("1", "in", 10, 7)))!!
+        assertEquals(GameState.LIVE, merged.games.single().state); assertEquals("10", merged.games.single().home!!.score); assertEquals(now, merged.dataAt)
+        assertEquals("the saved copy has it too", GameState.LIVE, SportsData.cached("football/nfl")!!.games.single().state)
+    }
+
+    @Test fun aFeedFileOlderThanTheLastLookAtEspnDoesNotUndoIt() {
+        body = feed(game("1", "2026-01-01T20:00Z", "pre"))
+        now = at("2026-01-01T21:00Z")
+        SportsData.refresh("football/nfl")
+        SportsData.merge("football/nfl", listOf(espnGame("1", "in", 10, 7)))
+        // the feed writes a file (stamped long before) that still says "not started": it must not win
+        body = "changed" + feed(game("1", "2026-01-01T20:00Z", "pre"), game("2", "2026-01-02T20:00Z", "pre"))
+        now += SportsData.LIVE_REFRESH_MS + 1
+        val s = SportsData.refresh("football/nfl").first!!
+        assertEquals(GameState.LIVE, s.games.first { it.id == "1" }.state); assertTrue("a game ESPN did not mention still comes from the feed", s.games.any { it.id == "2" })
+    }
 }

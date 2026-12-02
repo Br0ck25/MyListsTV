@@ -81,7 +81,7 @@ class SportsScreenTest {
         assertTrue("All events has sections: $first", first.any { it.startsWith("FINAL") || it.startsWith("COMING UP") || it.startsWith("LIVE NOW") })
         views(s.view).filterIsInstance<TextView>().first { it.text.toString().endsWith("My Sports") }.performClick(); settle(1500)
         val rows = views(s.view).filterIsInstance<TextView>().map { it.text.toString() }
-        assertTrue("a row for the league and one for what is on: $rows", "NFL" in rows && "On now and next" in rows)
+        assertTrue("a row for the league and one for what is on: $rows", "NFL" in rows && "Live & Upcoming" in rows)
         s.pause()
     }
 

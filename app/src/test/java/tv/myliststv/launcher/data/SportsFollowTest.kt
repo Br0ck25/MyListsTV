@@ -28,10 +28,20 @@ class SportsFollowTest {
         assertEquals("soccer_uefa_europa_conf", SportsData.fileName("soccer/uefa.europa.conf"))
     }
 
-    @Test fun theLeaguesAreTheRegionsUntilTheViewerChoosesThenTheirOwn() {
-        assertTrue("a few on by default", Prefs.sportsLeagues.size in 1..8)
-        SportsFollow.setOn("racing/f1", true); assertTrue(SportsFollow.isOn("racing/f1")); assertEquals("choosing starts from what is on, not an empty list", Prefs.sportsLeagues.size, 1 + Prefs.sportsLeagues.size - 1)
+    @Test fun nothingIsFollowedAtFirstButAllEventsStillLooksAtTheRegionsLeagues() {
+        assertTrue("no league is followed until the viewer follows one", Prefs.sportsLeagues.isEmpty())
+        val usual = SportsLeagues.defaults(java.util.Locale.getDefault().country)
+        assertTrue("a few usual leagues are looked at", SportsFollow.scope().size in 1..12 && SportsFollow.scope().containsAll(usual))
+        SportsFollow.setOn("racing/f1", true); assertTrue(SportsFollow.isOn("racing/f1")); assertEquals("followed things come first", "racing/f1", SportsFollow.scope().first())
         Prefs.sportsLeagues = listOf("golf/pga"); SportsFollow.setOn("golf/pga", false); assertTrue(SportsFollow.leagues().isEmpty())
+        assertTrue("unfollowing never empties All events", SportsFollow.scope().containsAll(usual))
+    }
+
+    @Test fun allEventsHasEveryGameOfTheLeaguesItLooksAt() {
+        val usual = SportsLeagues.defaults(java.util.Locale.getDefault().country).first()
+        val inScope = game("a", league = usual); val out = game("b", league = "golf/lpga")
+        assertEquals(listOf("a"), SportsFollow.everything(listOf(inScope, out)).map { it.id })
+        Prefs.sportsLeagues = listOf("golf/lpga"); assertEquals(listOf("a", "b"), SportsFollow.everything(listOf(inScope, out)).map { it.id })
     }
 
     @Test fun followingATeamIsPerLeagueAndToggles() {
@@ -47,9 +57,10 @@ class SportsFollowTest {
         SportsFollow.setOn(SportsLeagues.WRESTLING, true); assertEquals(listOf("a", "b"), SportsFollow.mine(ev).map { it.id })
     }
 
-    @Test fun atMostTwelveLeaguesAreLoaded() {
-        Prefs.sportsLeagues = SportsLeagues.espn.take(20).map { it.key }
-        assertEquals(SportsData.MAX_LEAGUES, SportsFollow.toLoad().size)
+    @Test fun atMostThirtyLeaguesAreLoadedAndTeamLeaguesComeFirst() {
+        Prefs.sportsLeagues = SportsLeagues.espn.take(40).map { it.key }
+        SportsFollow.toggleTeam("tennis/atp", "1", "A")
+        assertEquals(SportsData.MAX_LEAGUES, SportsFollow.toLoad().size); assertEquals("tennis/atp", SportsFollow.toLoad().first())
     }
 
     @Test fun theFollowsAreKeptPerProfile() {
@@ -57,7 +68,7 @@ class SportsFollowTest {
         Prefs.sportsLeagues = listOf("hockey/nhl"); SportsFollow.toggleTeam("hockey/nhl", "5", "Sabres")
         Profiles.add("Kid", true); val kid = Profiles.all().last().id
         Profiles.switchTo(ctx, kid)
-        assertNotEquals("a new profile starts from the region's leagues, with no teams", listOf("hockey/nhl"), Prefs.sportsLeagues); assertTrue(SportsFollow.teams().isEmpty())
+        assertTrue("a new profile follows nothing", Prefs.sportsLeagues.isEmpty()); assertTrue(SportsFollow.teams().isEmpty())
         Prefs.sportsLeagues = listOf("golf/lpga")
         Profiles.switchTo(ctx, main)
         assertEquals(listOf("hockey/nhl"), Prefs.sportsLeagues); assertTrue(SportsFollow.isTeam("hockey/nhl", "5"))
