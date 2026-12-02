@@ -51,7 +51,9 @@ object Profiles {
 
     /** Adds a profile and returns its id. */
     fun add(name: String, kids: Boolean, avatar: String = ""): String {
-        val id = "p" + System.currentTimeMillis()
+        // Two profiles added in the same millisecond must not share an id (a test added two at once and they did)
+        var stamp = System.currentTimeMillis(); while (all().any { it.id == "p$stamp" }) stamp++
+        val id = "p$stamp"
         write(all() + P(id, name.trim().ifEmpty { "Profile" }, kids, avatar)); return id
     }
 

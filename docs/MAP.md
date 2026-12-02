@@ -588,7 +588,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    283   fun effectiveMaxResolution()  - The highest resolution to prefer.
    285   fun memoryCacheBytes()
 
-## data/Profiles.kt (86 lines) - Viewer profiles.
+## data/Profiles.kt (88 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
     11   class P  - [avatar] is an id from ui/Avatars (empty: the profile shows its first letter).
     17   fun init(c: Context)
@@ -601,12 +601,12 @@ Find a symbol with grep on this file, then read only that file around the line n
     48   fun active()
     50   fun rename(id: String, name: String)
     53   fun add(name: String, kids: Boolean, avatar: String = "")  - Adds a profile and returns its id.
-    59   fun update(id: String, name: String, kids: Boolean, avatar: String)  - Changes a profile's name, kids setting and picture in one go (the edit screen).
-    64   fun remove(id: String)  - The last profile cannot be removed.
-    71   fun forget(id: String)  - Deletes what a removed profile kept: history, Library, watched ticks, alerts, addons, account and backup code.
-    78   fun restore(l: List<P>, active: String)  - Replaces the whole list (used when restoring a backup).
-    83   fun allows(m: Meta)
-    85   fun safeForKids(m: Meta)
+    61   fun update(id: String, name: String, kids: Boolean, avatar: String)  - Changes a profile's name, kids setting and picture in one go (the edit screen).
+    66   fun remove(id: String)  - The last profile cannot be removed.
+    73   fun forget(id: String)  - Deletes what a removed profile kept: history, Library, watched ticks, alerts, addons, account and backup code.
+    80   fun restore(l: List<P>, active: String)  - Replaces the whole list (used when restoring a backup).
+    85   fun allows(m: Meta)
+    87   fun safeForKids(m: Meta)
 
 ## data/Progress.kt (136 lines) - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
     11 object Progress  - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w

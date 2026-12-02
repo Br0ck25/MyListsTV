@@ -349,8 +349,9 @@ class AddonSharingTest {
 
     @Test fun removingTheSharedFromProfileLeavesTheOtherWithItsOwnList() {
         val main = Profiles.activeId
-        Profiles.add("A", false); Profiles.add("B", false)
-        val a = Profiles.all()[1].id; val b = Profiles.all()[2].id
+        Profiles.all().filter { it.id != main }.forEach { Profiles.remove(it.id) }   // other tests may leave profiles behind
+        Profiles.add("A", false); val a = Profiles.all().last().id
+        Profiles.add("B", false); val b = Profiles.all().last().id
         Profiles.shareAddons(b, a)
         assertEquals(a, Profiles.addonSource(b))
         Profiles.remove(a)
