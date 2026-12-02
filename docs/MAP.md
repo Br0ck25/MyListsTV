@@ -180,8 +180,8 @@ Find a symbol with grep on this file, then read only that file around the line n
 ## data/Catalogs.kt (142 lines) - Catalog, meta and search lookups across installed addons.
      4 object Catalogs  - Catalog, meta and search lookups across installed addons.
      8   fun enabled()
-    11   fun browseRows(type: String?, limit: Int)  - Browse rows for Home, Movies and Series: catalogs that do not need a search term.
-    24   fun rowTitle(type: String?, cat: CatalogDef)  - Title of a browse row; also the key the owner's order and hidden lists use.
+    11   fun browseRows(type: String?, limit: Int)  - Browse rows for Home and Discover: catalogs that do not need a search term.
+    24   fun rowTitle(cat: CatalogDef)  - Title of a browse row; also the key the owner's order and hidden lists use.
     30   fun load(addon: Addon, cat: CatalogDef, cb: (List<Meta>?, Boolean)  - [cb] may run twice: once from the cache, once with fresh data.
     38   class GenreSource  - A catalog that can be filtered by genre: the addon's folder and the catalog.
     48   fun genreSources(type: String)  - The catalogs of [type] that can be filtered by genre (a list of years is not a genre list), else Cinemeta's.
@@ -543,7 +543,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    117   val appNames  - The names the owner gave apps, by package.
    119   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
    124   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
-   127   var navStyle  - Where the pages (Home, Movies...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until
+   127   var navStyle  - Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden unti
    132   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
    137   var buttonMap  - Remote button rules, see ButtonMap.
    141   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
@@ -1488,23 +1488,23 @@ Find a symbol with grep on this file, then read only that file around the line n
     61   fun a(id: String, name: String, group: String, hue: Float, art: Art.()
    175   class AvatarDrawable  - The round picture: the frame colour, then the art, all clipped to a circle.
 
-## ui/BrowseScreen.kt (293 lines) - Home, Movies and Series: a hero line for the focused title and rows of posters below it.
-    18 class BrowseScreen  - Home, Movies and Series: a hero line for the focused title and rows of posters below it.
-    74   fun start()
-   131   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
-   148   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
-   160   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
-   168   fun continueSignature(l: List<WatchStore.Entry>)
-   169   fun airingSignature()
-   171   fun continueRow()
-   197   fun airingRow()  - The next episode of each followed show, soonest first.
-   210   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
-   213   fun enter()  - Down from the tab bar lands on the first row's remembered card.
-   216   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
-   233   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
-   240   fun swapRow(title: String, row: RowModel?)
-   250   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
-   255   fun hero(m: CardModel)
+## ui/BrowseScreen.kt (290 lines) - Home: a hero line for the focused title and rows of posters below it.
+    18 class BrowseScreen  - Home: a hero line for the focused title and rows of posters below it.
+    73   fun start()
+   128   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
+   145   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
+   157   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
+   165   fun continueSignature(l: List<WatchStore.Entry>)
+   166   fun airingSignature()
+   168   fun continueRow()
+   194   fun airingRow()  - The next episode of each followed show, soonest first.
+   207   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
+   210   fun enter()  - Down from the tab bar lands on the first row's remembered card.
+   213   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
+   230   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
+   237   fun swapRow(title: String, row: RowModel?)
+   247   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
+   252   fun hero(m: CardModel)
 
 ## ui/CardGrid.kt (79 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
@@ -1516,7 +1516,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
     73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (385 lines)
+## ui/Cards.kt (398 lines)
     25 class CardKind
     27 class CardModel
     46 class RowModel
@@ -1535,17 +1535,17 @@ Find a symbol with grep on this file, then read only that file around the line n
    231   fun getItemCount()
    235 class RowView  - A titled row: heading, optional source label, horizontal strip.
    270 class RowsList  - A vertical list of [RowView]s over [rows].
-   281   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   291   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   294   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   310   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   319   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   348   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   350   fun removed(i: Int)
-   354   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   356   fun changed(i: Int)
-   357   fun changedAll()
-   358   fun inserted(i: Int)
+   283   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   293   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   296   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   312   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   321   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   350   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   352   fun removed(i: Int)
+   356   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   358   fun changed(i: Int)
+   359   fun changedAll()
+   360   fun inserted(i: Int)
 
 ## ui/FilesScreen.kt (302 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -1602,17 +1602,17 @@ Find a symbol with grep on this file, then read only that file around the line n
    284   fun applyScroll()
    289   fun xOf(t: Long)
 
-## ui/LiveSetup.kt (122 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
+## ui/LiveSetup.kt (128 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
     13 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
     14   fun show(act: Activity, done: ()
     29   fun categories(act: Activity, done: ()
-    40   fun playlists(act: Activity, done: ()
-    49   fun edit(act: Activity, src: LiveTv.Source, done: ()
-    57   fun form(act: Activity, old: LiveTv.Source?, done: ()  - A name (optional) and a link.
-    80   fun guides(act: Activity, done: ()
-    89   fun editGuide(act: Activity, url: String, done: ()
-    96   fun guideForm(act: Activity, old: String?, done: ()
-   106   fun xtream(act: Activity, done: ()
+    46   fun playlists(act: Activity, done: ()
+    55   fun edit(act: Activity, src: LiveTv.Source, done: ()
+    63   fun form(act: Activity, old: LiveTv.Source?, done: ()  - A name (optional) and a link.
+    86   fun guides(act: Activity, done: ()
+    95   fun editGuide(act: Activity, url: String, done: ()
+   102   fun guideForm(act: Activity, old: String?, done: ()
+   112   fun xtream(act: Activity, done: ()
 
 ## ui/MapperDialogs.kt (223 lines) - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
     24 object MapperDialogs  - The Button Mapper's modals, in the order Settings, Remote & Buttons opens them: Add Button Mapping (press a bu
@@ -1791,14 +1791,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     65   fun standingRows(c: Context, st: SportsEspn.Standings, league: String)  - ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; 
     94   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
-## ui/SportsHero.kt (137 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
+## ui/SportsHero.kt (144 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
     25 class SportsHero  - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
-   101   fun colorOf(g: SportsGame, t: SportsTeam)
-   103   fun go(d: Int)
-   105   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
-   113   fun draw()
-   128   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
-   136   fun focus()
+   108   fun colorOf(g: SportsGame, t: SportsTeam)
+   110   fun go(d: Int)
+   112   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
+   120   fun draw()
+   135   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
+   143   fun focus()
 
 ## ui/SportsHostUi.kt (173 lines) - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
     24 object SportsHostUi  - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o

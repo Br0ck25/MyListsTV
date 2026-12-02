@@ -98,7 +98,7 @@ class SportsFollowTest {
     @Test fun sportsIsAPageThatStartsOffAndIsSwitchedOnInArrange() {
         assertFalse("off by default", "Sports" in Prefs.pages()); assertTrue("Sports" in Pages.all)
         Prefs.savePages(Prefs.pageOrder, emptyList()); assertTrue("switched on", "Sports" in Prefs.pages())
-        Prefs.savePages(Prefs.pageOrder, listOf("Sports", "Files")); assertFalse("Sports" in Prefs.pages()); assertFalse("Files" in Prefs.pages()); assertTrue("Movies" in Prefs.pages())
+        Prefs.savePages(Prefs.pageOrder, listOf("Sports", "Files")); assertFalse("Sports" in Prefs.pages()); assertFalse("Files" in Prefs.pages()); assertTrue("Library" in Prefs.pages())
     }
 
     @Test fun aReminderIsStoredOnceAndToggles() {

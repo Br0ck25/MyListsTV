@@ -24,7 +24,7 @@ object ButtonMap {
 
     /** What a button can do, grouped the way the picker shows them. */
     val ACTION_GROUPS: List<Pair<String, List<Pair<String, String>>>> = listOf(
-        "My Lists TV" to listOf("home" to "Go to top of Home", "movies" to "Movies", "series" to "Series", "library" to "Library", "apps" to "Apps", "search" to "Search", "settings" to "Settings"),
+        "My Lists TV" to listOf("home" to "Go to top of Home", "library" to "Library", "apps" to "Apps", "search" to "Search", "settings" to "Settings"),
         "Profiles" to listOf("profiles" to "Switch profile"),
         "Media" to listOf("media:play" to "Play / Pause", "media:rewind" to "Rewind", "media:ffwd" to "Fast forward", "media:prev" to "Previous", "media:next" to "Next", "media:stop" to "Stop"),
         "Android" to listOf("androidsettings" to "Open Android settings", "displaysettings" to "Open Display settings"),

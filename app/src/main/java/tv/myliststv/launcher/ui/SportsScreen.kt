@@ -190,17 +190,17 @@ class SportsScreen(private val act: Activity) {
     private fun drawPills() {
         pills.removeAllViews()
         fun pill(label: String, selected: Boolean, run: () -> Unit) = Ui.button(act, label) { run() }.also { it.isSelected = selected; pills.addView(it) }
-        pill("\u2605  My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
-        allBtn = pill("\u25A6  All events", mode == 1) { mode = 1; sport = null; drawPills(); render(true) }
-        pill("\uD83C\uDFC6  Tables", mode == 2) { mode = 2; drawPills(); render(true) }
+        pill("My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
+        allBtn = pill("All events", mode == 1) { mode = 1; sport = null; drawPills(); render(true) }
+        pill("Tables", mode == 2) { mode = 2; drawPills(); render(true) }
         // A chip for each sport that has something followed: My Sports for that sport only
         val sports = (SportsFollow.teams().map { SportsLeagues.sportOf(it.league) } + SportsFollow.leagues().map { SportsLeagues.sportOf(it) }).distinct()
             .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
-        if (sports.size > 1) sports.forEach { s -> pill(SportsLeagues.glyph(s) + "  " + s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
-        pill("▦  Multiview", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java)) }
-        pill("📡  League Networks", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsNetworksActivity::class.java)) }
-        pill("\u270E  Follow", false) { followNow() }
-        pill("⚙  Settings", false) { SportsSettingsSheet.show(act) { drawPills(); render(true) } }
+        if (sports.size > 1) sports.forEach { s -> pill(s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
+        pill("Multiview", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java)) }
+        pill("League Networks", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsNetworksActivity::class.java)) }
+        pill("Follow", false) { followNow() }
+        pill("Settings", false) { SportsSettingsSheet.show(act) { drawPills(); render(true) } }
         if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
     }
 
@@ -212,7 +212,7 @@ class SportsScreen(private val act: Activity) {
         if (!force && s == sig) return
         sig = s
         val live = SportsFollow.everything(games).count { it.state == GameState.LIVE && it.hasTime }
-        allBtn?.text = if (live > 0) "\u25A6  All events \u00B7 $live live" else "\u25A6  All events"
+        allBtn?.text = if (live > 0) "All events · $live live" else "All events"
         when (mode) { 0 -> home(games); 1 -> events(games); else -> tables() }
     }
 
@@ -265,7 +265,7 @@ class SportsScreen(private val act: Activity) {
         val keep = list; val col = homeCol
         if (keep != null && col != null && content.childCount == 1 && content.getChildAt(0) === col) { rows.clear(); rows += out; keep.changedAll(); return }
         rows.clear(); rows += out
-        val l = RowsList(act, rows, lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) })
+        val l = RowsList(act, rows, lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }, clipLeft = true)
         list = l
         val c = col ?: LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }.also { homeCol = it }
         c.removeAllViews()

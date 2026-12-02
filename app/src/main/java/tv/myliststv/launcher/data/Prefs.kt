@@ -123,7 +123,7 @@ object Prefs {
     /** Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Next, then the catalogs. */
     fun homeRank(title: String): Int = homeOrder.indexOf(title).let { if (it >= 0) it else when (title) { "Your Apps" -> -3; "Continue Watching" -> -2; "Airing Next" -> -1; else -> 5000 } }
 
-    /** Where the pages (Home, Movies...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until Left is pressed. */
+    /** Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until Left is pressed. */
     var navStyle: Int
         get() = sp.getInt("navStyle", 0)
         set(v) { sp.edit().putInt("navStyle", v).apply(); epoch++ }

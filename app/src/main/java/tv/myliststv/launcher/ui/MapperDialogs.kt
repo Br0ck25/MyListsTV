@@ -45,7 +45,7 @@ object MapperDialogs {
     private fun categoryOf(key: Int): String = ButtonMap.CATALOG.firstOrNull { g -> g.second.any { it.first == key } }?.first ?: "Other"
 
     private val ACTION_NOTES = mapOf(
-        "home" to "Go to the Home page and scroll to the very top", "movies" to "Open the Movies page", "series" to "Open the Series page",
+        "home" to "Go to the Home page and scroll to the very top",
         "library" to "Open your Library", "apps" to "Open the Apps page", "search" to "Open Search", "settings" to "Open Settings",
         "profiles" to "Show who is watching, to switch profile",
         "media:play" to "Play or pause what is playing", "media:rewind" to "Rewind what is playing", "media:ffwd" to "Fast forward what is playing",

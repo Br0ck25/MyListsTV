@@ -7,7 +7,7 @@ object Catalogs {
 
     fun enabled(): List<Addon> = AddonStore.loaded.filter { it.enabled }
 
-    /** Browse rows for Home, Movies and Series: catalogs that do not need a search term. */
+    /** Browse rows for Home and Discover: catalogs that do not need a search term. */
     fun browseRows(type: String?, limit: Int): List<Pair<Addon, CatalogDef>> {
         val out = ArrayList<Pair<Addon, CatalogDef>>()
         for (a in enabled()) for (c in a.manifest.catalogs) {
@@ -21,9 +21,9 @@ object Catalogs {
     }
 
     /** Title of a browse row; also the key the owner's order and hidden lists use. */
-    fun rowTitle(type: String?, cat: CatalogDef): String {
+    fun rowTitle(cat: CatalogDef): String {
         val label = if (cat.type == "movie") "Movies" else "Series"
-        return if (type == null && !cat.name.contains(label, true)) "${cat.name} \u00b7 $label" else cat.name
+        return if (!cat.name.contains(label, true)) "${cat.name} \u00b7 $label" else cat.name
     }
 
     /** [cb] may run twice: once from the cache, once with fresh data. */

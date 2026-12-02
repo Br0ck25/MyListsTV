@@ -105,7 +105,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         val (bw, bh) = when (kind) { CardKind.POSTER -> 118 to 177; CardKind.EPISODE -> 300 to 170; CardKind.GAME -> 230 to 146; else -> 208 to 117 }
         // [fitW] is a card width a grid worked out to fill its width evenly (an upright phone); it replaces the card size setting.
         val w = if (fitW > 0) fitW else (Ui.dp(c, bw) * Prefs.cardScale).toInt()
-        val h = if (fitW > 0) fitW * bh / bw else (Ui.dp(c, bh) * Prefs.cardScale).toInt()
+        val h = if (fitW > 0 && kind == CardKind.GAME) Ui.dp(c, bh) else if (fitW > 0) fitW * bh / bw else (Ui.dp(c, bh) * Prefs.cardScale).toInt()
         wPx = w; hPx = h
         // The two corner badges share the top edge; bind() fits them side by side whatever the card size.
         badge.maxWidth = w; badgeEnd.maxWidth = w
@@ -266,7 +266,7 @@ class RowView(c: Context) : LinearLayout(c) {
     }
 }
 
-/** A vertical list of [RowView]s over [rows]. Used by Home, Movies and Series so the row code exists once. */
+/** A vertical list of [RowView]s over [rows]. Used by Home and Sports so the row code exists once. */
 class RowsList(
     c: Context,
     private val rows: List<RowModel>,
@@ -274,6 +274,8 @@ class RowsList(
     private val onFocus: (CardModel) -> Unit,
     private val onClick: (CardModel) -> Unit,
     private val onLong: ((CardModel) -> Unit)? = null,
+    /** Each row's cards stop at the row's left edge (the page's side margin): the cards scrolled past it are there but not drawn until the row is moved back. */
+    private val clipLeft: Boolean = false,
 ) : RecyclerView(c) {
     init { layoutManager = LinearLayoutManager(c); itemAnimator = null; clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, Ui.dp(c, 56)); setItemViewCacheSize(3); adapter = A() }
 
@@ -377,9 +379,20 @@ class RowsList(
             h.row.strip.adapter = CardAdapter(m.kind, m.items, lite, onFocus, onClick, onLong, { m.lastPos = it }).also { m.adapter = it }
             // A row that opens part-way (Sports: results to the left, what is on or next from the left edge) gets room at its end, so the card it opens on can sit at the left edge even when few follow it.
             val st = h.row.strip; val c = st.context
-            st.setPadding(st.paddingLeft, st.paddingTop, if (m.atEnd || m.startAt > 0) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
             val open = if (m.atEnd) m.items.size - 1 else m.startAt
-            if (open > 0) st.post { (st.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(open, 0) }
+            val roomy = m.atEnd || m.startAt > 0
+            st.setPadding(st.paddingLeft, st.paddingTop, if (roomy) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
+            if (clipLeft) st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 3), -Ui.dp(c, 60), 100_000, 100_000) else st.clipBounds = null
+            if (roomy) st.post {
+                // Room after the last card only so far that one card always stays in view (it can be moved to the left edge, never off the screen).
+                val first = st.getChildAt(0)
+                if (first != null && first.width > 0) {
+                    val lp = first.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+                    val w = first.width + (lp?.leftMargin ?: 0) + (lp?.rightMargin ?: 0)
+                    st.setPadding(st.paddingLeft, st.paddingTop, maxOf(c.resources.displayMetrics.widthPixels - st.paddingLeft - w, Ui.dp(c, Phone.edge(c, 42))), st.paddingBottom)
+                }
+                if (open > 0) (st.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(open, 0)
+            }
         }
     }
 }

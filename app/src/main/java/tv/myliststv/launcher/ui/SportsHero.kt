@@ -85,15 +85,22 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
             else when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> { go(-1); true }; KeyEvent.KEYCODE_DPAD_RIGHT -> { go(1); true }; else -> false }
         }
         // Touch: swipe the card left or right to go through the others (no arrows).
-        val swipe = android.view.GestureDetector(c, object : android.view.GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: android.view.MotionEvent) = true
-            override fun onFling(a: android.view.MotionEvent?, b: android.view.MotionEvent, vx: Float, vy: Float): Boolean {
-                val dx = b.x - (a?.x ?: b.x); val dy = b.y - (a?.y ?: b.y)
-                if (games.size < 2 || Math.abs(dx) < Ui.dp(c, 40) || Math.abs(dx) < Math.abs(dy)) return false
-                go(if (dx < 0) 1 else -1); return true
+        var downX = 0f; var downY = 0f
+        val slop = android.view.ViewConfiguration.get(c).scaledTouchSlop
+        card.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; false }
+                android.view.MotionEvent.ACTION_MOVE -> { if (Math.abs(ev.x - downX) > slop && Math.abs(ev.x - downX) > Math.abs(ev.y - downY)) v.parent?.requestDisallowInterceptTouchEvent(true); false }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val dx = ev.x - downX; val dy = ev.y - downY
+                    val dragged = Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)
+                    // A drag is a swipe, never a tap: the touch is used up here so the card does not open.
+                    if (dragged) { if (games.size > 1 && Math.abs(dx) >= Ui.dp(c, 40)) go(if (dx < 0) 1 else -1); v.isPressed = false }
+                    dragged
+                }
+                else -> false
             }
-        })
-        card.setOnTouchListener { v, ev -> if (ev.actionMasked == android.view.MotionEvent.ACTION_MOVE) v.parent?.requestDisallowInterceptTouchEvent(true); swipe.onTouchEvent(ev); false }
+        }
         view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, if (Phone.portrait(c)) 220 else 150)))
         view.visibility = View.GONE
     }

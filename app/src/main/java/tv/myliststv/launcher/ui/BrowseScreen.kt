@@ -12,12 +12,11 @@ import tv.myliststv.launcher.AppRepository
 import tv.myliststv.launcher.data.*
 
 /**
- * Home, Movies and Series: a hero line for the focused title and rows of posters below it.
+ * Home: a hero line for the focused title and rows of posters below it.
  * Rows fill in as their catalogs answer, cached copies first.
  */
 class BrowseScreen(
     private val act: Activity,
-    private val type: String?,
     private val withContinue: Boolean,
     private val withApps: Boolean,
     private val onMeta: (Meta) -> Unit,
@@ -75,9 +74,7 @@ class BrowseScreen(
         rows.clear()
         if (withContinue) { continueRow()?.let { rows += it }; airingRow()?.let { rows += it } }
         val hidden = Prefs.homeHidden
-        // Home shows the lists that are not hidden from it. Movies and Series show every list of their kind: hiding a list is for Home only.
-        val defs = if (type == null) Catalogs.browseRows(null, MAX_LISTS).filter { (_, cat) -> Catalogs.rowTitle(null, cat) !in hidden }
-            else Catalogs.browseRows(type, MAX_LISTS)
+        val defs = Catalogs.browseRows(null, MAX_LISTS).filter { (_, cat) -> Catalogs.rowTitle(cat) !in hidden }
         if (defs.isEmpty() && Catalogs.enabled().isEmpty()) {
             heroTitle.text = "No catalog addon is on"
             heroDesc.text = "Turn one on in Settings, then Addons."; heroBox.visibility = View.VISIBLE
@@ -88,7 +85,7 @@ class BrowseScreen(
             heroDesc.text = "Install a stream addon in Settings, then Addons. You can paste its link from your phone."; heroBox.visibility = View.VISIBLE
         }
         for ((addon, cat) in defs) {
-            val title = Catalogs.rowTitle(type, cat)
+            val title = Catalogs.rowTitle(cat)
             val wide = Prefs.horizontalPosters
             val row = RowModel(title, "via ${if (addon.name.startsWith("My Lists")) "My Lists" else addon.name}", if (wide) CardKind.WIDE else CardKind.POSTER, emptyList(), loaded = false, more = { tv.myliststv.launcher.screens.ListActivity.open(act, title, addon.baseUrl, cat.type, cat.id) })
             rows += row

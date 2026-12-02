@@ -181,7 +181,7 @@ class SettingsActivity : Activity() {
         add(card("Look"))
         add(toggle("Show cast, logos and episodes from Cinemeta", "Asks Cinemeta, the standard Stremio metadata addon, for details your catalog addon lacks.", { Prefs.extraDetails }, { Prefs.extraDetails = it }))
         add(toggle("Landscape posters", "Show catalog items as landscape pictures instead of tall posters.", { Prefs.horizontalPosters }, { Prefs.horizontalPosters = it }))
-        add(choice("Navigation", "Where Home, Movies, Series and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
+        add(choice("Navigation", "Where Home and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
         add(choice("Highlight colour", "The ring around what is selected, and toggles, tabs and main buttons.", Ui.ACCENTS.indices.toList(), { Prefs.accent }, { Prefs.accent = it }, { Ui.ACCENTS[it].name }))
         add(choice("Card size", "Posters, wide cards and app tiles grow or shrink together.", listOf(-1, 0, 1, 2, 3), { Prefs.cardSize }, { Prefs.cardSize = it }, { listOf("Extra small", "Small", "Medium", "Large", "Extra large")[it + 1] }))
         if (!Phone.portrait(this@SettingsActivity)) IconPacks.installed(this@SettingsActivity).let { packs ->
@@ -189,7 +189,7 @@ class SettingsActivity : Activity() {
         }
         add(action("Wallpaper", "Your own picture behind Home when no title is highlighted (apps, the Apps page). Pick one from the TV's files.") { wallpaperMenu() })
         add(card("Home rows"))
-        add(action("Arrange pages", "Hide Movies, Series, Files or any other page along the top, or put them in a different order.") { arrange("pages") })
+        add(action("Arrange pages", "Hide Files or any other page along the top, or put them in a different order.") { arrange("pages") })
         add(action("Arrange Home rows", "Move lists and the apps row up or down, or hide them from Home.") { arrange("rows") })
         if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
         if (Phone.isPhone(this@SettingsActivity)) add(toggle("New episode notifications", "A notification when a show in your Library, or one you follow with the bell button, has a new episode. Checked about every six hours.", { Prefs.episodeNotes }, { Prefs.episodeNotes = it; tv.myliststv.launcher.services.EpisodeNotifier.apply(this@SettingsActivity); if (it) tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this@SettingsActivity) }))

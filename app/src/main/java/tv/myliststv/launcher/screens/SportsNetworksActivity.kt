@@ -17,7 +17,7 @@ import tv.myliststv.launcher.ui.*
  * tile with what is on it now. OK plays it; holding OK chooses another copy of the channel (HD, 4K, another playlist) and remembers the choice.
  */
 class SportsNetworksActivity : Activity() {
-    private val tiles = Ui.vbox(this)
+    private val tiles by lazy { Ui.vbox(this) }
     private val cols by lazy { if (Phone.portrait(this)) 2 else 4 }
 
     override fun onCreate(savedInstanceState: Bundle?) {

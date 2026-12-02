@@ -6,7 +6,7 @@ Start here, then `grep -n <name> docs/MAP.md` for the exact file and line. Rules
 |---|---|
 | A colour, size, radius, text size, button, dialog look | `ui/Ui.kt` (tokens), `res/values/themes.xml` + `colors.xml` (system dialogs) |
 | Poster / wide / app / episode card | `ui/Cards.kt` (`Card`, `CardAdapter`, `RowsList`) |
-| Home, Movies, Series rows, hero text, backdrop | `ui/BrowseScreen.kt`, `MainActivity.kt` (`select`, `setBackdrop`) |
+| Home rows, hero text, backdrop | `ui/BrowseScreen.kt`, `MainActivity.kt` (`select`, `setBackdrop`) |
 | Top bar, side bar, tabs, profile chip, bell | `MainActivity.kt` (`onCreate`, `profileChip`, `dispatchKeyEvent`) |
 | Apps tab and the apps row | `ui/AppsScreen.kt`, `AppRepository.kt`, `ui/BrowseScreen.kt` |
 | Title details (buttons, cast, episodes, air dates) | `screens/DetailsActivity.kt`, `data/Json.kt` (parse), `data/Models.kt` |

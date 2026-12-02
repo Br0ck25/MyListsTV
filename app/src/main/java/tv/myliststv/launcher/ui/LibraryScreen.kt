@@ -16,7 +16,7 @@ class LibraryScreen(private val act: Activity, private val onMeta: (Meta) -> Uni
     private val wide = false   // the Library is always tall posters
 
     val view: View = Ui.vbox(act).also {
-        // No page title: the Library tab already says where you are, as it does on Movies and Series.
+        // No page title: the Library tab already says where you are.
         pills.setPadding(Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 14), Ui.dp(act, Phone.edge(act, 42)), Ui.dp(act, 6))
         it.addView(pills, Ui.matchWrap())
         empty.setPadding(Ui.dp(act, Phone.edge(act, 48)), Ui.dp(act, 12), Ui.dp(act, Phone.edge(act, 48)), 0)

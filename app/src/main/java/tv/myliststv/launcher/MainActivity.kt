@@ -38,7 +38,7 @@ class MainActivity : Activity() {
     private val pageSig by lazy { Pages.signature(tabs) }
     /** The pages to show: an upright phone has no Apps page (it has no apps to launch). */
     private fun shownPages() = Prefs.pages().filter { !(Phone.portrait(this) && it == "Apps") }
-    private val backdropPages = setOf("Home", "Movies", "Series", "Search", "Library")
+    private val backdropPages = setOf("Home", "Search", "Library")
     private val tabViews = ArrayList<TextView>()
     private lateinit var content: FrameLayout
     private lateinit var settingsBtn: View
@@ -339,7 +339,7 @@ class MainActivity : Activity() {
         setTextColor(Ui.DIM)
     }
 
-    /** Home, Movies, Series and Search stay built for a few minutes, so going back to one is not a reload and keeps its place and its focus. */
+    /** Home and Search stay built for a few minutes, so going back to one is not a reload and keeps its place and its focus. */
     private class Kept(val screen: Any, val view: View, val at: Long)
     private val pages = HashMap<Int, Kept>()
     private val PAGE_KEEP_MS = 5 * 60_000L
@@ -368,12 +368,12 @@ class MainActivity : Activity() {
         }
         fun keep(s: Any, v: View) {
             pages[i] = Kept(s, v, System.currentTimeMillis())
-            // Only the four newest pages stay built (Home, Movies, Series and Search) (a small box has little memory to spare).
+            // Only the four newest pages stay built (a small box has little memory to spare).
             while (pages.size > 4) pages.minByOrNull { it.value.at }?.let { pages.remove(it.key) }
         }
         when (tabs[i]) {
-            "Home", "Movies", "Series" -> {
-                val s = BrowseScreen(this, type = when (tabs[i]) { "Movies" -> "movie"; "Series" -> "series"; else -> null }, withContinue = tabs[i] == "Home", withApps = tabs[i] == "Home",
+            "Home" -> {
+                val s = BrowseScreen(this, withContinue = true, withApps = true,
                     onMeta = ::openMeta, onResume = ::resumeEntry, onApp = ::launch, onAppMenu = ::appMenu, onBackdrop = ::setBackdrop, onFolder = ::openFolder)
                 screen = s; content.addView(s.view); s.start(); keep(s, s.view)
             }
@@ -507,7 +507,7 @@ class MainActivity : Activity() {
     private fun runHome(action: String) {
         when (action) {
             "home" -> { val h = tabs.indexOf("Home"); if (current != h) select(h); tabViews[h].requestFocus() }
-            "movies", "series", "library", "apps", "search", "files", "settings", "profiles" -> go(action)
+            "library", "apps", "search", "files", "settings", "profiles" -> go(action)
             else -> ButtonMap.run(this, action)
         }
     }

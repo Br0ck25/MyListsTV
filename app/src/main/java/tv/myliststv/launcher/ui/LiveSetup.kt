@@ -27,12 +27,18 @@ object LiveSetup {
     // ---- Categories: hide the group buttons (Broadcast, News, ...) that are not wanted; their channels stay in All channels
 
     private fun categories(act: Activity, done: () -> Unit) {
-        val groups = LiveTv.groups(); val hidden = Prefs.liveHiddenGroups
+        val groups = LiveTv.groups()
         val s = Sheet(act, "Categories", if (groups.isEmpty()) "The playlist has no categories yet." else "Choose the categories to show above the channels. Hidden ones stay in All channels.")
-        val first = groups.map { g -> s.card(g, trailing = if (g in hidden) "Hidden" else "Shown", selected = g !in hidden) { s.dismiss(); Prefs.liveHiddenGroups = if (g in hidden) hidden - g else hidden + g; SetupSync.changed(); done(); categories(act, done) } }.firstOrNull()
-        if (hidden.isNotEmpty()) s.card("Show all categories") { s.dismiss(); Prefs.liveHiddenGroups = emptyList(); SetupSync.changed(); done(); categories(act, done) }
-        val back = s.card("Back") { s.dismiss(); show(act, done) }
-        s.show(); (first ?: back).requestFocus()
+        // The sheet stays open while categories are switched: it is redrawn in place, the focus kept where it was.
+        fun fill() {
+            val at = s.focusIndex(); s.clear()
+            val hidden = Prefs.liveHiddenGroups
+            groups.forEach { g -> s.card(g, trailing = if (g in hidden) "Hidden" else "Shown", selected = g !in hidden) { Prefs.liveHiddenGroups = if (g in hidden) hidden - g else hidden + g; SetupSync.changed(); done(); fill() } }
+            if (hidden.isNotEmpty()) s.card("Show all categories") { Prefs.liveHiddenGroups = emptyList(); SetupSync.changed(); done(); fill() }
+            s.card("Back") { s.dismiss(); show(act, done) }
+            s.focusAt(at)
+        }
+        fill(); s.show(); s.focusAt(0)
     }
 
     // ---- Playlists
