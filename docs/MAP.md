@@ -1815,36 +1815,37 @@ Find a symbol with grep on this file, then read only that file around the line n
    148   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
    154   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
-## ui/SportsScreen.kt (383 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+## ui/SportsScreen.kt (389 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    75   fun start()
-    76   fun resume()
-    77   fun pause()
-    78   fun stop()
-    81   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
-    85   fun enter()  - Down from the tabs: onto the first row's card (Home only).
-    91   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
-   110   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
-   116   fun passOnce(network: Boolean)
-   140   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
-   148   fun loadSchedules()  - Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time.
-   163   fun allGames()
-   166   fun leagueName(key: String)
-   168   fun updatedAt()
-   177   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
-   190   fun drawPills()
-   208   fun render(force: Boolean)  - Redraws what is on show.
-   219   fun message(text: String, action: String? = null, run: ()
-   227   fun empty(games: List<SportsGame>)
-   237   fun followNow()
-   239   fun card(g: SportsGame)
-   243   fun home(games: List<SportsGame>)
-   282   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
-   292   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
-   297   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
-   338   fun tables()
-   366   fun open(g: SportsGame)
-   372   fun menu(g: SportsGame)
+    74   fun strip(bar: LinearLayout)  - A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big c
+    81   fun start()
+    82   fun resume()
+    83   fun pause()
+    84   fun stop()
+    87   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    91   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+    97   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
+   116   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
+   122   fun passOnce(network: Boolean)
+   146   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   154   fun loadSchedules()  - Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time.
+   169   fun allGames()
+   172   fun leagueName(key: String)
+   174   fun updatedAt()
+   183   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
+   196   fun drawPills()
+   214   fun render(force: Boolean)  - Redraws what is on show.
+   225   fun message(text: String, action: String? = null, run: ()
+   233   fun empty(games: List<SportsGame>)
+   243   fun followNow()
+   245   fun card(g: SportsGame)
+   249   fun home(games: List<SportsGame>)
+   288   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
+   298   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
+   303   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
+   344   fun tables()
+   372   fun open(g: SportsGame)
+   378   fun menu(g: SportsGame)
 
 ## ui/SportsSettingsSheet.kt (60 lines) - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
      9 object SportsSettingsSheet  - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores

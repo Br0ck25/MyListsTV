@@ -382,7 +382,7 @@ class RowsList(
             val open = if (m.atEnd) m.items.size - 1 else m.startAt
             val roomy = m.atEnd || m.startAt > 0
             st.setPadding(st.paddingLeft, st.paddingTop, if (roomy) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
-            if (clipLeft) st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 3), -Ui.dp(c, 60), 100_000, 100_000) else st.clipBounds = null
+            if (clipLeft) st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 5), -Ui.dp(c, 60), 100_000, 100_000) else st.clipBounds = null
             if (roomy) st.post {
                 // Room after the last card only so far that one card always stays in view (it can be moved to the left edge, never off the screen).
                 val first = st.getChildAt(0)

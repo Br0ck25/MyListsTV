@@ -64,10 +64,16 @@ class SportsScreen(private val act: Activity) {
     init {
         val side = Ui.dp(act, Phone.edge(act, 48))
         pills.setPadding(side, 0, side, 0)
-        root.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(pills) }, Ui.matchWrap().apply { topMargin = Ui.dp(act, 10) })
+        root.addView(strip(pills), Ui.matchWrap().apply { topMargin = Ui.dp(act, 10) })
         status.setPadding(side, Ui.dp(act, 4), side, 0)
         root.addView(status, Ui.matchWrap())
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    /** A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big card starts) is not drawn. */
+    private fun strip(bar: LinearLayout) = HorizontalScrollView(act).apply {
+        isHorizontalScrollBarEnabled = false; addView(bar)
+        clipBounds = android.graphics.Rect(Ui.dp(act, Phone.edge(act, 48)) - Ui.dp(act, 4), -Ui.dp(act, 40), 100_000, 100_000)
     }
 
     // ---- Lifecycle
@@ -315,7 +321,7 @@ class SportsScreen(private val act: Activity) {
         chip(sp, "leagues", "Showing ${SportsFollow.scope().size} leagues  \u00B7  Choose leagues  \u203A", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
         bars += sp
         var dayScroll: HorizontalScrollView? = null
-        for (bar in bars) { val sc = HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }; col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }
+        for (bar in bars) { val sc = strip(bar); col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }
         val shown = pool.filter { sport == null || SportsLeagues.sportOf(it.league) == sport }
         if (shown.isEmpty()) col.addView(Ui.text(act, if (empty(games)) "" else "No games on this day.", 14f, Ui.DIM).apply { setPadding(side, Ui.dp(act, 24), side, 0) })
         else {
@@ -343,7 +349,7 @@ class SportsScreen(private val act: Activity) {
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val sw = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
         leagues.forEach { k -> sw.addView(SportsChips.logoPill(act, leagueName(k), SportsTeamBook.leagueLogo(k), k == tableLeague) { tableLeague = k; render(true) }) }
-        col.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(sw) }, Ui.matchWrap())
+        col.addView(strip(sw), Ui.matchWrap())
         val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false }
         val body = Ui.vbox(act).apply { setPadding(side, Ui.dp(act, 4), side, Ui.dp(act, 56)) }
         val k = tableLeague
