@@ -12,38 +12,62 @@ object SportsLeagues {
     const val DB = "db:"
 
     val espn: List<SportsLeague> = listOf(
-        SportsLeague("football/nfl", "NFL", "Football"), SportsLeague("football/college-football", "College football", "Football"),
-        SportsLeague("football/cfl", "CFL", "Football"), SportsLeague("football/ufl", "UFL", "Football"),
+        SportsLeague("football/nfl", "NFL", "American Football"), SportsLeague("football/college-football", "College football", "American Football"),
+        SportsLeague("football/cfl", "CFL", "American Football"), SportsLeague("football/ufl", "UFL", "American Football"),
         SportsLeague("basketball/nba", "NBA", "Basketball"), SportsLeague("basketball/wnba", "WNBA", "Basketball"),
         SportsLeague("basketball/mens-college-basketball", "Men's college basketball", "Basketball"), SportsLeague("basketball/womens-college-basketball", "Women's college basketball", "Basketball"),
         SportsLeague("basketball/nbl", "NBL (Australia)", "Basketball"),
         SportsLeague("baseball/mlb", "MLB", "Baseball"), SportsLeague("baseball/college-baseball", "College baseball", "Baseball"),
         SportsLeague("hockey/nhl", "NHL", "Hockey"), SportsLeague("hockey/mens-college-hockey", "Men's college hockey", "Hockey"),
-        SportsLeague("soccer/usa.1", "MLS", "Soccer"), SportsLeague("soccer/usa.nwsl", "NWSL", "Soccer"),
-        SportsLeague("soccer/eng.1", "Premier League", "Soccer"), SportsLeague("soccer/eng.2", "Championship", "Soccer"),
-        SportsLeague("soccer/eng.fa", "FA Cup", "Soccer"), SportsLeague("soccer/eng.league_cup", "EFL Cup", "Soccer"),
-        SportsLeague("soccer/esp.1", "La Liga", "Soccer"), SportsLeague("soccer/ita.1", "Serie A", "Soccer"),
-        SportsLeague("soccer/ger.1", "Bundesliga", "Soccer"), SportsLeague("soccer/fra.1", "Ligue 1", "Soccer"),
-        SportsLeague("soccer/por.1", "Primeira Liga", "Soccer"), SportsLeague("soccer/ned.1", "Eredivisie", "Soccer"),
-        SportsLeague("soccer/sco.1", "Scottish Premiership", "Soccer"), SportsLeague("soccer/mex.1", "Liga MX", "Soccer"),
-        SportsLeague("soccer/bra.1", "Brasileirão", "Soccer"), SportsLeague("soccer/arg.1", "Argentine Liga", "Soccer"),
-        SportsLeague("soccer/uefa.champions", "Champions League", "Soccer"), SportsLeague("soccer/uefa.europa", "Europa League", "Soccer"),
-        SportsLeague("soccer/uefa.europa.conf", "Conference League", "Soccer"), SportsLeague("soccer/uefa.nations", "UEFA Nations League", "Soccer"),
-        SportsLeague("soccer/concacaf.champions", "CONCACAF Champions Cup", "Soccer"), SportsLeague("soccer/conmebol.libertadores", "Copa Libertadores", "Soccer"),
-        SportsLeague("soccer/fifa.world", "World Cup", "Soccer"),
+        SportsLeague("soccer/usa.1", "MLS", "Football"), SportsLeague("soccer/usa.nwsl", "NWSL", "Football"),
+        SportsLeague("soccer/eng.1", "Premier League", "Football"), SportsLeague("soccer/eng.2", "Championship", "Football"),
+        SportsLeague("soccer/eng.fa", "FA Cup", "Football"), SportsLeague("soccer/eng.league_cup", "EFL Cup", "Football"),
+        SportsLeague("soccer/esp.1", "La Liga", "Football"), SportsLeague("soccer/ita.1", "Serie A", "Football"),
+        SportsLeague("soccer/ger.1", "Bundesliga", "Football"), SportsLeague("soccer/fra.1", "Ligue 1", "Football"),
+        SportsLeague("soccer/por.1", "Primeira Liga", "Football"), SportsLeague("soccer/ned.1", "Eredivisie", "Football"),
+        SportsLeague("soccer/sco.1", "Scottish Premiership", "Football"), SportsLeague("soccer/mex.1", "Liga MX", "Football"),
+        SportsLeague("soccer/bra.1", "Brasileirão", "Football"), SportsLeague("soccer/arg.1", "Argentine Liga", "Football"),
+        SportsLeague("soccer/uefa.champions", "Champions League", "Football"), SportsLeague("soccer/uefa.europa", "Europa League", "Football"),
+        SportsLeague("soccer/uefa.europa.conf", "Conference League", "Football"), SportsLeague("soccer/uefa.nations", "UEFA Nations League", "Football"),
+        SportsLeague("soccer/concacaf.champions", "CONCACAF Champions Cup", "Football"), SportsLeague("soccer/conmebol.libertadores", "Copa Libertadores", "Football"),
+        SportsLeague("soccer/fifa.world", "World Cup", "Football"),
         SportsLeague("racing/f1", "Formula 1", "Racing"), SportsLeague("racing/nascar-premier", "NASCAR Cup", "Racing"), SportsLeague("racing/irl", "IndyCar", "Racing"),
         SportsLeague("golf/pga", "PGA Tour", "Golf"), SportsLeague("golf/lpga", "LPGA", "Golf"), SportsLeague("golf/liv", "LIV Golf", "Golf"), SportsLeague("golf/eur", "DP World Tour", "Golf"),
         SportsLeague("tennis/atp", "ATP", "Tennis"), SportsLeague("tennis/wta", "WTA", "Tennis"),
         SportsLeague("mma/ufc", "UFC", "Fighting"), SportsLeague("mma/pfl", "PFL", "Fighting"),
+        SportsLeague("baseball/college-softball", "College softball", "Baseball"),
+        SportsLeague("hockey/womens-college-hockey", "Women's college hockey", "Hockey"),
+        SportsLeague("soccer/usa.ncaa.m.1", "Men's college soccer", "Football"), SportsLeague("soccer/usa.ncaa.w.1", "Women's college soccer", "Football"),
+        SportsLeague("soccer/eng.3", "League One", "Football"), SportsLeague("soccer/esp.2", "La Liga 2", "Football"), SportsLeague("soccer/ita.2", "Serie B", "Football"),
+        SportsLeague("soccer/ger.2", "2. Bundesliga", "Football"), SportsLeague("soccer/fra.2", "Ligue 2", "Football"),
+        SportsLeague("volleyball/mens-college-volleyball", "Men's college volleyball", "Other"), SportsLeague("volleyball/womens-college-volleyball", "Women's college volleyball", "Other"),
+        SportsLeague("lacrosse/mens-college-lacrosse", "Men's college lacrosse", "Other"), SportsLeague("lacrosse/womens-college-lacrosse", "Women's college lacrosse", "Other"),
+        SportsLeague("field-hockey/womens-college-field-hockey", "Women's college field hockey", "Other"),
         SportsLeague("australian-football/afl", "AFL", "Other"), SportsLeague("lacrosse/nll", "NLL", "Other"), SportsLeague("lacrosse/pll", "PLL", "Other"),
     )
 
-    val groups: List<String> = espn.map { it.group }.distinct()
+    /** The sports in the order the Follow page lists them. */
+    private val SPORT_ORDER = listOf("American Football", "Basketball", "Baseball", "Hockey", "Football", "Racing", "Golf", "Tennis", "Fighting", "Other")
+    val groups: List<String> = espn.map { it.group }.distinct().sortedBy { SPORT_ORDER.indexOf(it).let { i -> if (i < 0) 99 else i } }
+
+    /** A small picture for a sport, in the chips and lists. */
+    fun glyph(sport: String): String = when (sport) {
+        "American Football" -> "🏈"; "Basketball" -> "🏀"; "Baseball" -> "⚾"; "Hockey" -> "🏒"; "Football" -> "⚽"
+        "Racing" -> "🏁"; "Golf" -> "⛳"; "Tennis" -> "🎾"; "Fighting" -> "🥊"; else -> "🏅"
+    }
+
+    /** The short name a league goes by next to a team ("NCAAW" beside a women's college basketball team), or its name. */
+    private val SHORT = mapOf(
+        "football/college-football" to "NCAAF", "basketball/mens-college-basketball" to "NCAAM", "basketball/womens-college-basketball" to "NCAAW",
+        "baseball/college-baseball" to "NCAAB", "baseball/college-softball" to "NCAASB", "hockey/mens-college-hockey" to "NCAAH", "hockey/womens-college-hockey" to "NCAAWH",
+        "soccer/usa.ncaa.m.1" to "NCAAMS", "soccer/usa.ncaa.w.1" to "NCAAWS", "volleyball/mens-college-volleyball" to "NCAAV", "volleyball/womens-college-volleyball" to "NCAAWV",
+        "lacrosse/mens-college-lacrosse" to "NCAAML", "lacrosse/womens-college-lacrosse" to "NCAAWL", "field-hockey/womens-college-field-hockey" to "NCAAFH")
+    fun short(key: String): String = SHORT[key] ?: find(key)?.name ?: key
 
     fun find(key: String): SportsLeague? = espn.firstOrNull { it.key == key }
 
     /** The sport a league key belongs to (for the sport chips): its group, football extras are Soccer, wrestling and boxing are Fighting. */
-    fun sportOf(key: String): String = find(key)?.group ?: if (key.startsWith(DB)) "Soccer" else "Fighting"
+    fun sportOf(key: String): String = find(key)?.group ?: if (key.startsWith(DB)) "Football" else "Fighting"
 
     fun isEspn(key: String) = !key.startsWith(DB) && key != WRESTLING
 

@@ -765,13 +765,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     83   fun tint(color: Int, bg: Int)  - A team's feed colour to tint a card edge with, or 0 (use the theme's colour) when it is missing or too dark to
     90   fun updated(at: Long, now: Long)  - "Updated 3 min ago" for the page's status line.
 
-## data/SportsLeagues.kt (56 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
+## data/SportsLeagues.kt (80 lines) - The sports leagues the page offers from the feed's ESPN files, in groups.
      8 class SportsLeague  - The sports leagues the page offers from the feed's ESPN files, in groups.
     10 object SportsLeagues
-    43   fun find(key: String)
-    46   fun sportOf(key: String)  - The sport a league key belongs to (for the sport chips): its group, football extras are Soccer, wrestling and 
-    48   fun isEspn(key: String)
-    51   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
+    54   fun glyph(sport: String)  - A small picture for a sport, in the chips and lists.
+    65   fun short(key: String)
+    67   fun find(key: String)
+    70   fun sportOf(key: String)  - The sport a league key belongs to (for the sport chips): its group, football extras are Soccer, wrestling and 
+    72   fun isEspn(key: String)
+    75   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
 
 ## data/SportsParse.kt (318 lines) - Where a game is in its life.
     11 class GameState  - Where a game is in its life.
@@ -821,9 +823,10 @@ Find a symbol with grep on this file, then read only that file around the line n
     55   fun dayOrder(shown: List<SportsGame>)  - All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then
     59   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
 
-## data/SportsTeamBook.kt (21 lines) - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
-    11 object SportsTeamBook  - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
-    12   fun load(c: Context)
+## data/SportsTeamBook.kt (39 lines) - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
+    12 object SportsTeamBook  - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
+    15   fun colorOf(league: String, id: String)  - Every team's colour by "league|id", filled when the file is read (small: a number for each team), so a card ca
+    17   fun load(c: Context)
 
 ## data/SportsWatch.kt (70 lines) - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
      8 object SportsWatch  - Where to watch a game, from the viewer's own Live TV playlists and guide (nothing is looked up elsewhere): a c
@@ -1206,17 +1209,18 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun done(s: Step)
     67   fun render()  - Draws the page again, but only when something changed, so the focus is not taken away each second.
 
-## screens/SportsPickActivity.kt (238 lines) - Follow teams and leagues, on a page of its own (not a pop-up): the sports across the top, the leagues of the s
-    30 class SportsPickActivity  - Follow teams and leagues, on a page of its own (not a pop-up): the sports across the top, the leagues of the s
-    53   fun onCreate(savedInstanceState: Bundle?)
-   115   fun leaguesOf(sport: String)
-   121   fun nameOf(key: String)
-   123   fun teamsOf(key: String)
-   128   fun want(key: String)  - A league's grid fills from the feed when it is first looked at (its file lists the teams of its games).
-   138   fun chip(row: LinearLayout, label: String, selected: Boolean, run: ()
-   142   fun draw()
-   187   fun jump(key: String)  - A league found by search: its sport and league are opened, with the search cleared.
-   229   fun drawFollowOnly()  - Just the bar of what is followed (so the grid keeps its place and focus when a team is ticked).
+## screens/SportsPickActivity.kt (269 lines) - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
+    31 class SportsPickActivity  - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
+    57   fun onCreate(savedInstanceState: Bundle?)
+   131   fun leaguesOf(sport: String)
+   137   fun nameOf(key: String)
+   138   fun shortOf(key: String)
+   140   fun teamsOf(key: String)
+   145   fun want(key: String)  - A league's grid also fills from the feed when first looked at (its file lists the teams of its games), for a t
+   155   fun chip(row: LinearLayout, label: String, selected: Boolean, run: ()
+   157   fun draw()
+   207   fun jump(key: String)  - A league found by search: its sport and league are opened, with the search cleared.
+   214   fun drawFollowOnly()  - Just the bar of what is followed (so the grid keeps its place and focus when a team is ticked).
 
 ## screens/StreamsActivity.kt (97 lines) - The stream picker: every source from every stream addon, best first.
     15 class StreamsActivity  - The stream picker: every source from every stream addon, best first.
@@ -1559,10 +1563,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     16   fun label(k: String, nameOf: (String)
     23   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
 
-## ui/SportsCard.kt (78 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
-    20 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
-    53   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
-    62   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
+## ui/SportsCard.kt (85 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+    22 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+    57   fun colorOf(g: SportsGame, t: SportsTeam)
+    59   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
+    69   fun bind(g: SportsGame, hide: Boolean, now: Long = System.currentTimeMillis()
 
 ## ui/SportsFollowSheet.kt (34 lines) - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
@@ -1586,12 +1591,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     65   fun standingRows(c: Context, st: SportsEspn.Standings, league: String)  - ESPN's standings for [league]: each group (a division, a conference) with its header and a row for each team; 
     90   fun tableRows(c: Context, table: List<TableRow>, marked: Set<String>)  - The header and a row for each team; the teams in [marked] stand out.
 
-## ui/SportsHero.kt (62 lines) - The big card at the top of Sports Home: the game that is on now (or the next one).
-    16 class SportsHero  - The big card at the top of Sports Home: the game that is on now (or the next one).
-    44   fun go(d: Int)
-    46   fun draw()
-    53   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
-    61   fun focus()
+## ui/SportsHero.kt (116 lines) - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
+    25 class SportsHero  - The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the
+    79   fun colorOf(g: SportsGame, t: SportsTeam)
+    81   fun go(d: Int)
+    83   fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: B
+    91   fun draw()
+   106   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
+   115   fun focus()
 
 ## ui/SportsScreen.kt (302 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
@@ -1630,7 +1637,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/Ui.kt (209 lines) - Colors and small view builders.
+## ui/Ui.kt (224 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.
     30   class Accent  - A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries whi
     65   fun ambient(b: android.graphics.Bitmap)  - The colour a title's backdrop gives the room: its average, made vivid enough to show as a tint.
@@ -1641,28 +1648,30 @@ Find a symbol with grep on this file, then read only that file around the line n
     85   fun scrimTop()
     86   fun scrimShade()
     88   fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR)
-    92   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
-   100   fun scale(c: Context)  - Every size is designed for a 960-unit-wide screen and scaled by the real screen width, because TV boxes report
-   101   fun dp(c: Context, v: Int)
-   102   fun dpf(c: Context, v: Float)
-   103   fun size(t: TextView, sp: Float)
-   106   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
-   118   fun avatarColor(id: String)
-   121   fun oval(color: Int)  - A filled circle.
-   124   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
-   130   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
-   133   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
-   143   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
-   150   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
-   153   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
-   163   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
-   172   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
-   181   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
-   190   fun hbox(c: Context, gapDp: Int = 0)
-   195   fun vbox(c: Context)
-   197   fun matchWrap()
-   198   fun wrap()
-   201   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
+    92   fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR)  - A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a f
+   100   fun halfBand(color: Int, outerLeft: Boolean)  - One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when t
+   107   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
+   115   fun scale(c: Context)  - Every size is designed for a 960-unit-wide screen and scaled by the real screen width, because TV boxes report
+   116   fun dp(c: Context, v: Int)
+   117   fun dpf(c: Context, v: Float)
+   118   fun size(t: TextView, sp: Float)
+   121   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
+   133   fun avatarColor(id: String)
+   136   fun oval(color: Int)  - A filled circle.
+   139   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
+   145   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
+   148   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
+   158   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
+   165   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
+   168   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
+   178   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
+   187   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
+   196   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
+   205   fun hbox(c: Context, gapDp: Int = 0)
+   210   fun vbox(c: Context)
+   212   fun matchWrap()
+   213   fun wrap()
+   216   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml

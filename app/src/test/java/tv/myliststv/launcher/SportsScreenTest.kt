@@ -79,7 +79,7 @@ class SportsScreenTest {
         // Nothing followed by name yet: the page opens on All events, with the day's games under headings
         val first = views(s.view).filterIsInstance<TextView>().map { it.text.toString() }
         assertTrue("All events has sections: $first", first.any { it.startsWith("FINAL") || it.startsWith("COMING UP") || it.startsWith("LIVE NOW") })
-        views(s.view).filterIsInstance<TextView>().first { it.text == "My Sports" }.performClick(); settle(1500)
+        views(s.view).filterIsInstance<TextView>().first { it.text.toString().endsWith("My Sports") }.performClick(); settle(1500)
         val rows = views(s.view).filterIsInstance<TextView>().map { it.text.toString() }
         assertTrue("a row for the league and one for what is on: $rows", "NFL" in rows && "On now and next" in rows)
         s.pause()
@@ -93,7 +93,7 @@ class SportsScreenTest {
         Prefs.sportsLeagues = listOf(SportsLeagues.WRESTLING)
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
         val s = SportsScreen(a); a.setContentView(s.view); s.start(); settle(3000)
-        views(s.view).filterIsInstance<TextView>().first { it.text == "My Sports" }.performClick(); settle(1500)
+        views(s.view).filterIsInstance<TextView>().first { it.text.toString().endsWith("My Sports") }.performClick(); settle(1500)
         val t = views(s.view).filterIsInstance<TextView>().map { it.text.toString() }
         assertTrue("a row of wrestling and boxing: $t", "Wrestling and boxing" in t)
         assertTrue("the cards: $t", "Friday Night SmackDown" in t && "Big Fight" in t); s.pause()

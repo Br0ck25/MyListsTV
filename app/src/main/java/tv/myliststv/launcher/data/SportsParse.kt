@@ -11,7 +11,7 @@ import java.io.StringReader
 enum class GameState { UPCOMING, LIVE, FINAL, OTHER }
 
 /** One side of a game. [color] is the feed's team colour as an opaque ARGB int, or 0 when it has none. [score] is null until there is one. */
-data class SportsTeam(val id: String, val name: String, val abbr: String, val logo: String?, val color: Int, val score: String?) {
+data class SportsTeam(val id: String, val name: String, val abbr: String, val logo: String?, val color: Int, val score: String?, val place: String = "") {
     fun json(): JSONObject = JSONObject().put("i", id).put("n", name).put("a", abbr).put("l", logo ?: "").put("c", color).put("s", score ?: "")
 
     companion object {

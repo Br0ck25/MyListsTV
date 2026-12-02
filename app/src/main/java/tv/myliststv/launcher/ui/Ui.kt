@@ -88,6 +88,21 @@ object Ui {
     fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR): Drawable =
         GradientDrawable().apply { setColor(color); cornerRadius = dpf(c, radius.toFloat()); if (outline != CLEAR) setStroke(dp(c, 1), outline) }
 
+    /** A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a followed team). 0 (colour unknown) gives the plain fill. */
+    fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR): Drawable {
+        val solid = color or 0xFF000000.toInt()
+        val d = if (color == 0) GradientDrawable().apply { setColor(FILL) }
+        else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf((solid and 0x00FFFFFF) or 0x99000000.toInt(), (solid and 0x00FFFFFF) or 0x33000000))
+        return d.apply { cornerRadius = dpf(c, radius.toFloat()); if (stroke != CLEAR) setStroke(dp(c, 2), stroke) }
+    }
+
+    /** One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when the colour is unknown). */
+    fun halfBand(color: Int, outerLeft: Boolean): Drawable {
+        val solid = if (color == 0) 0xFF2C2C2E.toInt() else color or 0xFF000000.toInt()
+        return GradientDrawable(if (outerLeft) GradientDrawable.Orientation.LEFT_RIGHT else GradientDrawable.Orientation.RIGHT_LEFT,
+            intArrayOf((solid and 0x00FFFFFF) or 0xCC000000.toInt(), (solid and 0x00FFFFFF) or 0x40000000))
+    }
+
     /** The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the same radius while focused. */
     fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD) {
         v.background = rounded(c, fill, radius); v.clipToOutline = true; v.foreground = menuRowBg(c, radius, selectedToo = false)

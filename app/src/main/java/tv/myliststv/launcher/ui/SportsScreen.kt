@@ -68,7 +68,7 @@ class SportsScreen(private val act: Activity) {
 
     // ---- Lifecycle
 
-    fun start() { running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
+    fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty()) 0 else 1; drawPills(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
     fun resume() { if (!running) { running = true; drawPills(); Http.background { pass(network = true) }; tick(); render(true) } }
     fun pause() { running = false; handler.removeCallbacksAndMessages(null) }
     fun stop() = pause()
@@ -124,14 +124,14 @@ class SportsScreen(private val act: Activity) {
     private fun drawPills() {
         pills.removeAllViews()
         fun pill(label: String, selected: Boolean, run: () -> Unit) = Ui.button(act, label) { run() }.also { it.isSelected = selected; pills.addView(it) }
-        pill("My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
-        allBtn = pill("All events", mode == 1) { mode = 1; sport = null; drawPills(); render(true) }
-        pill("Tables", mode == 2) { mode = 2; drawPills(); render(true) }
+        pill("\u2605  My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
+        allBtn = pill("\u25A6  All events", mode == 1) { mode = 1; sport = null; drawPills(); render(true) }
+        pill("\uD83C\uDFC6  Tables", mode == 2) { mode = 2; drawPills(); render(true) }
         // A chip for each sport that has something followed: My Sports for that sport only
         val sports = (SportsFollow.teams().map { SportsLeagues.sportOf(it.league) } + SportsFollow.leagues().map { SportsLeagues.sportOf(it) }).distinct()
             .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
-        if (sports.size > 1) sports.forEach { s -> pill(s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
-        pill("Follow", false) { followNow() }
+        if (sports.size > 1) sports.forEach { s -> pill(SportsLeagues.glyph(s) + "  " + s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
+        pill("\u270E  Follow", false) { followNow() }
         if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
     }
 
@@ -142,7 +142,7 @@ class SportsScreen(private val act: Activity) {
         if (!force && s == sig) return
         sig = s
         val live = SportsFollow.mine(games).count { it.state == GameState.LIVE && it.hasTime }
-        allBtn?.text = if (live > 0) "All events · $live live" else "All events"
+        allBtn?.text = if (live > 0) "\u25A6  All events \u00B7 $live live" else "\u25A6  All events"
         when (mode) { 0 -> home(games); 1 -> events(games); else -> tables() }
     }
 
@@ -228,14 +228,14 @@ class SportsScreen(private val act: Activity) {
         val bars = ArrayList<LinearLayout>()
         val days = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) }
         for (d in -7..7) {
-            val label = if (d == 0) "Today" else SimpleDateFormat("EEE d", Locale.getDefault()).also { it.timeZone = tz }.format(now + d * 86_400_000L)
+            val label = when (d) { -1 -> "Yesterday"; 0 -> "Today"; 1 -> "Tomorrow"; else -> SimpleDateFormat("EEE d", Locale.getDefault()).also { it.timeZone = tz }.format(now + d * 86_400_000L) }
             chip(days, "d$d", label, d == day) { day = d; render(true) }
         }
         bars += days
         val sp = Ui.hbox(act, 8).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, 4)) }
-        if (sports.size > 1) { chip(sp, "s*", "All sports", sport == null) { sport = null; render(true) }; sports.forEach { s -> chip(sp, "s$s", s, sport == s) { sport = s; render(true) } } }
+        if (sports.size > 1) { chip(sp, "s*", "\u25A6  All", sport == null) { sport = null; render(true) }; sports.forEach { s -> chip(sp, "s$s", SportsLeagues.glyph(s) + "  " + s, sport == s) { sport = s; render(true) } } }
         chip(sp, "mine", if (onlyTeams) "Only my teams" else "My leagues", onlyTeams) { onlyTeams = !onlyTeams; render(true) }
-        chip(sp, "leagues", "Showing ${SportsFollow.leagues().size} leagues", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
+        chip(sp, "leagues", "Showing ${SportsFollow.leagues().size} leagues  \u00B7  Choose leagues  \u203A", false) { SportsFollowSheet.chooseLeagues(act) { Http.background { pass(network = true) }; render(true) } }
         bars += sp
         var dayScroll: HorizontalScrollView? = null
         for (bar in bars) { val sc = HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }; col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }

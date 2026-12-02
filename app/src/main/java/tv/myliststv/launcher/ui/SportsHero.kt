@@ -5,48 +5,101 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
+import tv.myliststv.launcher.data.GameState
+import tv.myliststv.launcher.data.ImageLoader
 import tv.myliststv.launcher.data.Prefs
+import tv.myliststv.launcher.data.SportsFollow
+import tv.myliststv.launcher.data.SportsFormat
 import tv.myliststv.launcher.data.SportsGame
+import tv.myliststv.launcher.data.SportsLeagues
+import tv.myliststv.launcher.data.SportsTeam
 
 /**
- * The big card at the top of Sports Home: the game that is on now (or the next one). Left and right on the remote, or the arrows on a touch screen,
- * go through the others (up to 8); OK opens the game, holding OK opens its menu.
+ * The big card at the top of My Sports: the game that is on now (or the next one), the away team's colour on the left and the home team's on the right,
+ * each with its logo and name, and under them the league, the time, where and on what network. Left and right on the remote, or the arrows on a touch
+ * screen, go through the others (up to 8); OK opens the game, holding OK opens its menu.
  */
 class SportsHero(private val act: Activity, private val open: (SportsGame) -> Unit, private val menu: (SportsGame) -> Unit) {
     val view = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
     private val card = FrameLayout(act)
-    private val face = GameFace(act)
+    private val left = View(act)
+    private val right = View(act)
+    private val tag = Ui.text(act, "", 12f, Ui.TEXT, true, 1)
+    private val awayLogo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+    private val homeLogo = ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+    private val awayName = Ui.text(act, "", 30f, Ui.TEXT, true, 1)
+    private val homeName = Ui.text(act, "", 30f, Ui.TEXT, true, 1).apply { gravity = Gravity.END }
+    private val middle = Ui.text(act, "AT", 13f, Ui.TEXT, true, 1)
+    private val info = Ui.text(act, "", 14f, Ui.TEXT, false, 1)
     private val count = Ui.text(act, "", 12f, Ui.DIM, false, 1)
+    private val arrows = Ui.hbox(act, 12).apply { gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE }
     private var games: List<SportsGame> = emptyList()
     private var at = 0
 
     init {
-        card.isFocusable = true; card.isClickable = true
-        card.background = Ui.rounded(act, Ui.BG, Ui.R_CARD, Ui.FILL_STRONG); card.foreground = Ui.focusBg(act, Ui.R_CARD, Ui.CLEAR)
-        face.root.setPadding(Ui.dp(act, 20), Ui.dp(act, 14), Ui.dp(act, 20), Ui.dp(act, 14))
-        card.addView(face.root, FrameLayout.LayoutParams(-1, -2).apply { gravity = Gravity.CENTER_VERTICAL })
+        val c = act
+        card.isFocusable = true; card.isClickable = true; card.clipToOutline = true
+        card.background = Ui.rounded(c, Ui.CARD, Ui.R_PANEL); card.foreground = Ui.focusBg(c, Ui.R_PANEL, Ui.CLEAR)
+        val halves = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        halves.addView(left, LinearLayout.LayoutParams(0, -1, 1f)); halves.addView(right, LinearLayout.LayoutParams(0, -1, 1f))
+        card.addView(halves, FrameLayout.LayoutParams(-1, -1))
+
+        val pad = Ui.dp(c, 20)
+        tag.setPadding(Ui.dp(c, 10), Ui.dp(c, 4), Ui.dp(c, 10), Ui.dp(c, 4)); tag.background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL)
+        card.addView(tag, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(pad, Ui.dp(c, 12), 0, 0) })
+
+        val awayBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
+        awayBox.addView(awayLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64))); awayBox.addView(awayName)
+        card.addView(awayBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = pad })
+        val homeBox = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
+        homeBox.addView(homeName); homeBox.addView(homeLogo, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 64)))
+        card.addView(homeBox, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { rightMargin = pad })
+        middle.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 12), Ui.dp(c, 6)); middle.background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL)
+        card.addView(middle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        card.addView(info, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(pad, 0, 0, Ui.dp(c, 12)) })
+        card.addView(count, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, pad, Ui.dp(c, 12)) })
+
         card.setOnClickListener { games.getOrNull(at)?.let(open) }
         card.setOnLongClickListener { games.getOrNull(at)?.let(menu); true }
         card.setOnKeyListener { _, code, ev ->
             if (ev.action != KeyEvent.ACTION_DOWN || games.size < 2) false
             else when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> { go(-1); true }; KeyEvent.KEYCODE_DPAD_RIGHT -> { go(1); true }; else -> false }
         }
-        val bar = Ui.hbox(act, 12).apply { gravity = Gravity.CENTER_VERTICAL }
         // Touch only: with a remote, left and right on the card do this, so the arrows are not a stop on the way down.
-        fun arrow(label: String, d: Int) = Ui.button(act, label) { go(d) }.also { it.isFocusable = false }
-        bar.addView(arrow("‹", -1)); bar.addView(count); bar.addView(arrow("›", 1))
-        view.addView(card, Ui.matchWrap())
-        view.addView(bar, Ui.matchWrap().apply { topMargin = Ui.dp(act, 4) })
+        fun arrow(label: String, d: Int) = Ui.button(c, label) { go(d) }.also { it.isFocusable = false }
+        arrows.addView(arrow("‹", -1)); arrows.addView(arrow("›", 1))
+        view.addView(card, LinearLayout.LayoutParams(-1, Ui.dp(c, 150)))
+        view.addView(arrows, Ui.matchWrap().apply { topMargin = Ui.dp(c, 4) })
         view.visibility = View.GONE
     }
 
+    private fun colorOf(g: SportsGame, t: SportsTeam) = if (t.color != 0) t.color else tv.myliststv.launcher.data.SportsTeamBook.colorOf(g.league, t.id)
+
     private fun go(d: Int) { if (games.isEmpty()) return; at = (at + d + games.size) % games.size; draw() }
+
+    private fun team(name: TextView, logo: ImageView, t: SportsTeam?, g: SportsGame, hide: Boolean) {
+        val star = if (t != null && SportsFollow.isTeam(g.league, t.id)) " ★" else ""
+        val score = if (t != null && g.state == GameState.LIVE && !hide && !t.score.isNullOrEmpty()) "  ${t.score}" else ""
+        name.text = (t?.name ?: "") + star + score
+        if (t?.logo.isNullOrEmpty()) logo.setImageDrawable(null) else ImageLoader.load(logo, t!!.logo, Ui.dp(act, 64), Ui.dp(act, 64), alpha = true)
+        logo.visibility = if (t == null) View.GONE else View.VISIBLE
+    }
 
     private fun draw() {
         val g = games.getOrNull(at) ?: return
-        face.bind(g, Prefs.hideScores)
-        count.text = "${at + 1} of ${games.size}"
+        val now = System.currentTimeMillis(); val tz = java.util.TimeZone.getDefault(); val hide = Prefs.hideScores
+        val time = { ms: Long -> android.text.format.DateFormat.getTimeFormat(act).format(java.util.Date(ms)) }
+        left.background = Ui.halfBand(g.away?.let { colorOf(g, it) } ?: 0, true); right.background = Ui.halfBand(g.home?.let { colorOf(g, it) } ?: 0, false)
+        team(awayName, awayLogo, g.away, g, hide); team(homeName, homeLogo, g.home, g, hide)
+        if (g.home == null || g.away == null) { awayName.text = g.title; middle.visibility = View.GONE } else middle.visibility = View.VISIBLE
+        middle.text = if (g.league.startsWith(SportsLeagues.DB)) "V" else "AT"
+        val followed = listOfNotNull(g.home, g.away).firstOrNull { SportsFollow.isTeam(g.league, it.id) }
+        tag.text = when { g.state == GameState.LIVE -> "LIVE NOW"; followed != null -> "NEXT FOR ${followed.name.uppercase()}"; else -> "UP NEXT" }
+        info.text = listOfNotNull(SportsLeagues.find(g.league)?.name ?: g.leagueName, SportsFormat.stateText(g, now, tz, time).takeIf { g.state != GameState.LIVE }, g.venue, SportsFormat.networks(g).takeIf { it.isNotEmpty() }).joinToString("  ·  ")
+        count.text = if (games.size > 1) "${at + 1} of ${games.size}   ◀ ▶" else ""
     }
 
     /** Sets the games; the one on show stays when it is still there. */
@@ -54,6 +107,7 @@ class SportsHero(private val act: Activity, private val open: (SportsGame) -> Un
         val keep = games.getOrNull(at)?.id
         games = list; at = list.indexOfFirst { it.id == keep }.coerceAtLeast(0)
         view.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        arrows.visibility = if (list.size > 1 && !act.packageManager.hasSystemFeature("android.software.leanback")) View.VISIBLE else View.GONE
         draw()
     }
 

@@ -78,7 +78,7 @@ object SportsGameSheet {
                     Ui.rowStyle(c, this, fill = if (SportsFollow.isTeam(league, r.id)) Ui.BRAND_SOFT else Ui.CARD); isFocusable = true
                     addView(Ui.text(c, (i + 1).toString(), 13f, Ui.DIM, true, 1).also { it.layoutParams = LinearLayout.LayoutParams(Ui.dp(c, 24), -2) })
                     addView(ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER; if (!r.logo.isNullOrEmpty()) ImageLoader.load(this, r.logo, Ui.dp(c, 22), Ui.dp(c, 22), alpha = true) }, LinearLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22)))
-                    addView(Ui.text(c, r.name, 14f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(Ui.text(c, if (SportsFollow.isTeam(league, r.id)) "${r.name}  \u2605" else r.name, 14f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
                     r.cells.forEachIndexed { k, v -> addView(cell(c, v, 40, k == r.cells.lastIndex && st.headers.last() == "Pts")) }
                 }
             }

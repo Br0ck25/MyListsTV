@@ -29,4 +29,13 @@ class SportsTeamBookTest {
         val listed = SportsLeagues.espn.map { it.key }.toSet()
         assertTrue(book.keys.all { it in listed })
     }
+
+    @Test fun collegeTeamsAreInEveryCollegeSportWithColourAndPlace() {
+        val b = book
+        for (k in listOf("football/college-football", "basketball/mens-college-basketball", "basketball/womens-college-basketball", "baseball/college-baseball", "baseball/college-softball", "volleyball/womens-college-volleyball"))
+            assertTrue("$k has Kentucky", b[k].orEmpty().any { it.name == "Kentucky" && it.place == "Kentucky" })
+        val uk = b["basketball/womens-college-basketball"]!!.first { it.name == "Kentucky" }
+        assertTrue("the colour is opaque", uk.color != 0 && (uk.color ushr 24) == 0xFF)
+        assertTrue(b.values.sumOf { it.size } > 4000)
+    }
 }
