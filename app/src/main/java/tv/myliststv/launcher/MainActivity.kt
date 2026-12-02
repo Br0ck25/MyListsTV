@@ -215,7 +215,7 @@ class MainActivity : Activity() {
         }
         side = Ui.vbox(this).apply {
             val p = Ui.dp(this@MainActivity, 10); setPadding(p, Ui.dp(this@MainActivity, 16), p, p)
-            background = Ui.rounded(this@MainActivity, Ui.GLASS, Ui.R_DIALOG)
+            background = Ui.rounded(this@MainActivity, Ui.CARD, Ui.R_DIALOG)
             visibility = if (navStyle == 1) View.VISIBLE else View.GONE
         }
         bottomBar = Phone.bar(this)
@@ -288,18 +288,21 @@ class MainActivity : Activity() {
     private var sideOpen = true
     private val slimWidth get() = Ui.dp(this, 72)
 
+    /** Up and down room round each name in the side bar: tighter when there are many pages, so all of them fit on the screen. */
+    private fun railPad() = if (tabs.size > 7) 6 else 12
+
     /** Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it. */
     private fun setSideOpen(open: Boolean) {
         if (navStyle != 1 || !::side.isInitialized) return
         sideOpen = open
         side.layoutParams = (side.layoutParams as FrameLayout.LayoutParams).apply { width = if (open) sideWidth else slimWidth }
-        side.background = if (open) Ui.rounded(this, Ui.GLASS, Ui.R_DIALOG) else android.graphics.drawable.ColorDrawable(Ui.CLEAR)
+        side.background = if (open) Ui.rounded(this, Ui.CARD, Ui.R_DIALOG) else android.graphics.drawable.ColorDrawable(Ui.CLEAR)
         sideItems().forEach { it.showLabel(open, Ui.dp(this, 14)) }
         if (::profileName.isInitialized) profileName.visibility = if (open) View.VISIBLE else View.GONE
         // Slim: no pills, just the icons; the one that is focused gets a ring. Open: the names, and the open page outlined.
         sideItems().forEach {
             it.background = Ui.menuRowBg(this, selectedToo = open)
-            it.setPadding(Ui.dp(this, if (open) 16 else 18), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
+            it.setPadding(Ui.dp(this, if (open) 16 else 18), Ui.dp(this, railPad()), Ui.dp(this, 16), Ui.dp(this, railPad()))
         }
         profileChipView?.apply {
             background = Ui.menuRowBg(this@MainActivity, normal = if (open) Ui.FILL else Ui.CLEAR)
@@ -322,7 +325,7 @@ class MainActivity : Activity() {
 
     private fun tabView(t: String) = TabText(this).apply {
         text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
-        val v = if (navStyle != 0) 12 else 8
+        val v = if (navStyle != 0) railPad() else 8
         val h = if (navStyle == 0 && tabs.size > 8) 9 else 16   // nine pages in the top bar need tighter tabs to leave room for the bell, settings and clock
         setPadding(Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v), Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v))
         background = if (navStyle != 0) Ui.menuRowBg(this@MainActivity) else Ui.pillBg(this@MainActivity, Ui.CLEAR); isFocusable = true; isClickable = true
