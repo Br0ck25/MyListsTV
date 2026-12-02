@@ -321,7 +321,9 @@ class MainActivity : Activity() {
 
     private fun sideItems(): List<TabText> = tabViews.map { it as TabText }
 
-    private val tabIcons = listOf(R.drawable.ic_home, R.drawable.ic_play, R.drawable.ic_tv, R.drawable.ic_live, R.drawable.ic_sports, R.drawable.ic_search, R.drawable.ic_bookmark, R.drawable.ic_apps, R.drawable.ic_folder)
+    /** The icon of each page, by its name (not by its place in the list, which changes when a page is added or removed). */
+    private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Files" to R.drawable.ic_folder, "Downloads" to R.drawable.ic_download)
+    private fun iconOf(page: String) = tabIcons[page] ?: R.drawable.ic_home
 
     private fun tabView(t: String) = TabText(this).apply {
         text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -331,11 +333,11 @@ class MainActivity : Activity() {
         background = if (navStyle != 0) Ui.menuRowBg(this@MainActivity) else Ui.pillBg(this@MainActivity, Ui.CLEAR); isFocusable = true; isClickable = true
         // The side bar shows an icon before each name, on a small rounded square, in the same colour as the name.
         if (navStyle != 0) {
-            val d = getDrawable(tabIcons[Pages.all.indexOf(t).coerceAtLeast(0)])!!.mutate(); val s = Ui.dp(this@MainActivity, 34); val inset = Ui.dp(this@MainActivity, 7)
+            val d = getDrawable(iconOf(t))!!.mutate(); val s = Ui.dp(this@MainActivity, 34); val inset = Ui.dp(this@MainActivity, 7)
             val tile = android.graphics.drawable.LayerDrawable(arrayOf(Ui.rounded(this@MainActivity, Ui.FILL, Ui.R_TILE), d)).apply { setLayerInset(1, inset, inset, inset, inset); setBounds(0, 0, s, s) }
             setCompoundDrawables(tile, null, null, null); compoundDrawablePadding = Ui.dp(this@MainActivity, 14); gravity = Gravity.CENTER_VERTICAL
         }
-        if (upright) Phone.styleTab(this@MainActivity, this, tabIcons[Pages.all.indexOf(t).coerceAtLeast(0)])
+        if (upright) Phone.styleTab(this@MainActivity, this, iconOf(t))
         setTextColor(Ui.DIM)
     }
 

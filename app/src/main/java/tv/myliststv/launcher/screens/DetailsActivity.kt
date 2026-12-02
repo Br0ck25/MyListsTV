@@ -56,9 +56,9 @@ class DetailsActivity : Activity() {
         frame.addView(View(c).apply { background = Ui.scrimLeft() }, FrameLayout.LayoutParams(-1, -1))
         frame.addView(View(c).apply { background = Ui.scrimBottom() }, FrameLayout.LayoutParams(-1, Ui.dp(c, 420), Gravity.BOTTOM))
         val body = Ui.vbox(c).apply { clipChildren = false; clipToPadding = false; setPadding(Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 36), Ui.dp(c, Phone.edge(c, 48)), Ui.dp(c, 32)) }
-        // The first screen is the title, buttons and story, sitting low with room above them; Season and Episodes start just below the
+        // The first screen is the title, buttons and story, sitting low with room above them (on a phone too); Season, Episodes, Cast & Crew and More like this start just below the
         // screen's edge, so they scroll into view whole instead of showing half cut off at the bottom.
-        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = if (Phone.portrait(c)) 0 else resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
+        val hero = Ui.vbox(c).apply { gravity = Gravity.BOTTOM; minimumHeight = resources.displayMetrics.heightPixels - Ui.dp(c, 36); setPadding(0, 0, 0, Ui.dp(c, 24)) }
         val textWidth = if (Phone.portrait(c)) Int.MAX_VALUE else Ui.dp(c, 560)
         logo = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_START; visibility = View.GONE }
         hero.addView(logo, LinearLayout.LayoutParams(Ui.dp(c, 320), Ui.dp(c, 96)))
