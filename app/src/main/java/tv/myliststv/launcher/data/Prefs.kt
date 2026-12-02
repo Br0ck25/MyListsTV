@@ -214,6 +214,17 @@ object Prefs {
     var sportsShown: List<String> get() = strings(Profiles.key("sportsShown")); set(v) = putStrings(Profiles.key("sportsShown"), v)
     var sportsHidden: List<String> get() = strings(Profiles.key("sportsHidden")); set(v) = putStrings(Profiles.key("sportsHidden"), v)
     var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
+    /** Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announced shortly before it starts. */
+    var sportsAlerts: Boolean get() = sp.getBoolean(Profiles.key("sportsAlerts"), true); set(v) { sp.edit().putBoolean(Profiles.key("sportsAlerts"), v).apply() }
+    var sportsRemindTeams: Boolean get() = sp.getBoolean(Profiles.key("sportsRemindTeams"), false); set(v) { sp.edit().putBoolean(Profiles.key("sportsRemindTeams"), v).apply() }
+    var sportsRemindMin: Int get() = sp.getInt(Profiles.key("sportsRemindMin"), 30); set(v) { sp.edit().putInt(Profiles.key("sportsRemindMin"), v).apply() }
+    /** The channel picked for a league network ("network id TAB channel key"). */
+    var sportsNetworks: List<String> get() = strings(Profiles.key("sportsNetworks")); set(v) = putStrings(Profiles.key("sportsNetworks"), v)
+    /** Score Delay in seconds (0 = off), the region or language of the channels a game lists ("" = all), the channel groups to put first, and switching to a game by itself. */
+    var sportsDelay: Int get() = sp.getInt(Profiles.key("sportsDelay"), 0); set(v) { sp.edit().putInt(Profiles.key("sportsDelay"), v).apply(); epoch++ }
+    var sportsRegion: String get() = sp.getString(Profiles.key("sportsRegion"), "") ?: ""; set(v) { sp.edit().putString(Profiles.key("sportsRegion"), v).apply() }
+    var sportsGroups: List<String> get() = strings(Profiles.key("sportsGroups")); set(v) = putStrings(Profiles.key("sportsGroups"), v)
+    var sportsSwitch: Boolean get() = sp.getBoolean(Profiles.key("sportsSwitch"), false); set(v) { sp.edit().putBoolean(Profiles.key("sportsSwitch"), v).apply() }
     var hideScores: Boolean
         get() = sp.getBoolean(Profiles.key("hideScores"), false)
         set(v) { sp.edit().putBoolean(Profiles.key("hideScores"), v).apply(); epoch++ }

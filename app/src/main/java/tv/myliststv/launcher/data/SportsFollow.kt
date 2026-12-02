@@ -83,15 +83,15 @@ object SportsFollow {
     class Reminder(val gameId: String, val start: Long, val title: String)
 
     fun reminders(): List<Reminder> = Prefs.sportsRemind.mapNotNull { l -> l.split('\t').takeIf { it.size == 3 }?.let { p -> p[1].toLongOrNull()?.let { Reminder(p[0], it, p[2]) } } }
-    /** A reminder is due 30 minutes before the start and goes stale 3 hours after it. */
-    const val REMIND_BEFORE_MS = 30 * 60_000L
+    /** A reminder is due [Prefs.sportsRemindMin] minutes (30 unless changed) before the start and goes stale 3 hours after it. */
+    fun leadMs() = Prefs.sportsRemindMin.coerceIn(1, 180) * 60_000L
     private const val STALE_AFTER_MS = 3 * 3600_000L
 
     /** The reminders that are due now. Each is taken off the list as it is returned (so it shows once), and ones long past are dropped quietly. */
     fun dueReminders(now: Long = System.currentTimeMillis()): List<Reminder> {
         val all = reminders()
-        val due = all.filter { it.start - now <= REMIND_BEFORE_MS && now - it.start <= STALE_AFTER_MS }
-        val gone = all.filter { it.start - now <= REMIND_BEFORE_MS }.map { it.gameId }.toSet()
+        val lead = leadMs(); val due = all.filter { it.start - now <= lead && now - it.start <= STALE_AFTER_MS }
+        val gone = all.filter { it.start - now <= lead }.map { it.gameId }.toSet()
         if (gone.isNotEmpty()) Prefs.sportsRemind = Prefs.sportsRemind.filter { l -> gone.none { l.startsWith("$it\t") } }
         return due
     }

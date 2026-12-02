@@ -51,6 +51,8 @@ data class RowModel(
     var loaded: Boolean = true,
     /** Where the strip opens: this card is scrolled to the left edge (Sports rows open on the live or next game). */
     var startAt: Int = 0,
+    /** The strip opens scrolled to its end (the newest result at the right edge, older ones off to the left). */
+    var atEnd: Boolean = false,
     /** Opens the whole list as a page of posters; a row with this shows an arrow after its heading. */
     val more: (() -> Unit)? = null,
     /** A small picture before the title (a team or league logo) and a line at the right end of the heading ("3 games ahead"). */
@@ -373,7 +375,8 @@ class RowsList(
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.
             h.row.strip.setTag(tv.myliststv.launcher.R.id.tag_row_pos, m.lastPos)
             h.row.strip.adapter = CardAdapter(m.kind, m.items, lite, onFocus, onClick, onLong, { m.lastPos = it }).also { m.adapter = it }
-            if (m.startAt > 0) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.startAt, 0) }
+            if (m.atEnd && m.items.size > 1) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.items.size - 1, 0); h.row.strip.scrollBy(Int.MAX_VALUE / 4, 0) }
+            else if (m.startAt > 0) h.row.strip.post { (h.row.strip.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(m.startAt, 0) }
         }
     }
 }

@@ -146,7 +146,7 @@ object SportsEspn {
     class Period(val abbr: String, val cells: List<String>, val total: String)
     class Play(val period: String, val clock: String, val text: String, val teamId: String, val away: String, val home: String)
     class Video(val title: String, val url: String, val thumb: String?, val seconds: Int)
-    class Summary(val labels: List<String>, val periods: List<Period>, val plays: List<Play>, val videos: List<Video>)
+    class Summary(val labels: List<String>, val periods: List<Period>, val plays: List<Play>, val videos: List<Video>, val homeWin: Double? = null, val extras: GameExtras = GameExtras())
 
     /** Column labels for [n] periods of a game in [sport]: 1 2 3 4 then OT, 2OT; hockey 1 2 3 OT SO; baseball innings; soccer halves. */
     fun periodLabels(sport: String, n: Int): List<String> {
@@ -187,7 +187,9 @@ object SportsEspn {
         val events = if (raw.isNotEmpty()) raw else key?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optJSONObject("type")?.optString("text").orEmpty().let { t -> t.contains("Goal", true) || t.contains("Card", true) } } }.orEmpty()
         val vs = o.optJSONArray("videos")
         val videos = vs?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { v -> clipUrl(v)?.let { u -> Video(v.optString("headline"), u, v.optString("thumbnail").takeIf { it.startsWith("http") }, v.optInt("duration")) } } }.orEmpty()
-        Summary(periodLabels(sport, n), periods, events.map(::play), videos)
+        val win = o.optJSONObject("predictor")?.optJSONObject("homeTeam")?.optString("gameProjection")?.toDoubleOrNull()
+            ?: o.optJSONArray("winprobability")?.let { a -> a.optJSONObject(a.length() - 1)?.optDouble("homeWinPercentage")?.takeIf { !it.isNaN() }?.times(100) }
+        Summary(periodLabels(sport, n), periods, events.map(::play), videos, win, SportsExtras.parse(o, sport))
     } catch (_: Exception) { null }
 
     private val summaryMemory = object : LinkedHashMap<String, Pair<Long, Summary>>(8, 0.75f, true) {
@@ -201,5 +203,36 @@ object SportsEspn {
         val s = try { parseSummary(league, get(SUMMARY + league + "/summary?event=" + java.net.URLEncoder.encode(id, "UTF-8"))) } catch (_: Exception) { null } ?: return synchronized(summaryMemory) { summaryMemory[key]?.second }
         synchronized(summaryMemory) { summaryMemory[key] = now to s }
         return s
+    }
+
+    // ---- A team's players
+
+    class Player(val name: String, val number: String, val position: String, val age: Int?, val height: String, val photo: String?, val group: String)
+
+    fun parseRoster(text: String): List<Player> = try {
+        val o = JSONObject(text); val a = o.optJSONArray("athletes") ?: JSONArray()
+        fun one(p: JSONObject, group: String) = Player(p.optString("displayName").ifEmpty { p.optString("fullName") }, p.optString("jersey"), p.optJSONObject("position")?.optString("abbreviation").orEmpty(),
+            p.optInt("age", 0).takeIf { it > 0 }, p.optString("displayHeight"), p.optJSONObject("headshot")?.optString("href")?.takeIf { it.startsWith("http") }, group)
+        val out = ArrayList<Player>()
+        for (k in 0 until a.length()) {
+            val item = a.optJSONObject(k) ?: continue
+            val items = item.optJSONArray("items")
+            if (items != null) { val g = item.optString("position").replaceFirstChar { it.uppercase() }; for (m in 0 until items.length()) items.optJSONObject(m)?.let { out += one(it, g) } }
+            else out += one(item, item.optJSONObject("position")?.optString("displayName").orEmpty())
+        }
+        out.filter { it.name.isNotEmpty() }
+    } catch (_: Exception) { emptyList() }
+
+    private val rosterMemory = object : LinkedHashMap<String, Pair<Long, List<Player>>>(8, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<Long, List<Player>>>) = size > 10
+    }
+
+    /** One team's players, kept six hours. Null when ESPN cannot be reached. Blocks. */
+    fun roster(league: String, teamId: String): List<Player>? {
+        val key = "$league|$teamId"; val now = clock()
+        synchronized(rosterMemory) { rosterMemory[key]?.takeIf { now - it.first < 6 * 3600_000L }?.let { return it.second } }
+        val r = try { parseRoster(get(STANDINGS.replace("apis/v2", "apis/site/v2") + league + "/teams/" + java.net.URLEncoder.encode(teamId, "UTF-8") + "/roster")) } catch (_: Exception) { null } ?: return synchronized(rosterMemory) { rosterMemory[key]?.second }
+        synchronized(rosterMemory) { rosterMemory[key] = now to r }
+        return r
     }
 }

@@ -14,7 +14,7 @@ object SportsRows {
     const val HEROES_MAX = 8
 
     /** A row of games and the place it opens at. */
-    class Timeline(val games: List<SportsGame>, val startAt: Int)
+    class Timeline(val games: List<SportsGame>, val startAt: Int, val atEnd: Boolean = false)
 
     /** Live games first, then the ones starting soonest. [mine] are the games already limited to what the profile follows. */
     fun soon(mine: List<SportsGame>, now: Long): List<SportsGame> =
@@ -24,14 +24,14 @@ object SportsRows {
     fun heroes(soon: List<SportsGame>, now: Long): List<SportsGame> =
         soon.filter { it.hasTime && (it.state == GameState.LIVE || it.start >= now - HOUR) }.take(HEROES_MAX)
 
-    /** The last [results] results, then every game that is not over; it opens on the first of those. */
+    /** The last [results] results, then every game that is not over; it opens on the first of those (older results wait off to the left), or, with nothing ahead, on the newest result at the right end. */
     fun timeline(games: List<SportsGame>, now: Long, results: Int = TEAM_RESULTS): Timeline {
         val sorted = games.distinctBy { it.id }.sortedBy { it.start }
         val done = sorted.filter { it.state == GameState.FINAL || (it.state == GameState.OTHER && it.start < now) }
         val ids = done.mapTo(HashSet()) { it.id }
         val ahead = sorted.filter { it.id !in ids }
         val past = done.takeLast(results)
-        return Timeline(past + ahead, if (ahead.isEmpty()) (past.size - 1).coerceAtLeast(0) else past.size)
+        return Timeline(past + ahead, if (ahead.isEmpty()) (past.size - 1).coerceAtLeast(0) else past.size, atEnd = ahead.isEmpty())
     }
 
     /** A league's games for its row: the last two days' results and what is on or ahead (at most 60, so a busy league stays a row you can get through). */

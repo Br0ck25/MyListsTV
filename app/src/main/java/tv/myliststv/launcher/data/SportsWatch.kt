@@ -39,7 +39,7 @@ object SportsWatch {
      * The channels to offer for [g], best first (at most [MAX]). [picks] are channel keys the viewer chose for this game or its league;
      * [guide] gives a channel's programmes.
      */
-    fun find(g: SportsGame, channels: List<LiveTv.Channel>, guide: (LiveTv.Channel) -> List<LiveTv.Programme>, picks: Set<String>, now: Long): List<Match> {
+    fun find(g: SportsGame, channels: List<LiveTv.Channel>, guide: (LiveTv.Channel) -> List<LiveTv.Programme>, picks: Set<String>, now: Long, allRegions: Boolean = false): List<Match> {
         val out = LinkedHashMap<String, Match>()
         channels.filter { it.key in picks }.forEach { c -> out[c.key] = Match(c, guide(c).firstOrNull { it.start <= now && now < it.stop }, Why.PICKED, true) }
         val from = g.start - BEFORE_MS; val to = g.start + WINDOW_MS
@@ -52,7 +52,11 @@ object SportsWatch {
             if (c.key in out) continue
             if (g.networks.any { isNetwork(c.name, it) }) out[c.key] = Match(c, guide(c).firstOrNull { it.start <= now && now < it.stop }, Why.NETWORK, false)
         }
-        return out.values.sortedWith(compareBy({ it.why.ordinal }, { !it.onNow }, { it.channel.number })).take(MAX)
+        val groups = Prefs.sportsGroups.map { it.lowercase().trim() }.toSet(); val region = Prefs.sportsRegion
+        var list = out.values.toList()
+        // The chosen region's channels only (the viewer's own picks stay), when that leaves something; the rest are one tap away
+        if (region.isNotBlank() && !allRegions) list.filter { it.why == Why.PICKED || SportsRegions.includes(it.channel, region) }.takeIf { it.isNotEmpty() }?.let { list = it }
+        return list.sortedWith(compareBy({ it.why.ordinal }, { -SportsRegions.rank(it.channel, groups, region) }, { !it.onNow }, { it.channel.number })).take(MAX)
     }
 
     // ---- Channels the viewer picked, kept as "<scope>\t<channelKey>": the scope is one game ("game:<id>"), one team ("team:<league>:<teamId>"), or, for an

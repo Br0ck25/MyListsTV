@@ -161,7 +161,7 @@ class SportsScreen(private val act: Activity) {
     }
 
     private fun allGames(): List<SportsGame> { val now = System.currentTimeMillis(); val live = synchronized(snaps) { snaps.values.flatMap { it.games } }; val liveIds = live.mapTo(HashSet()) { it.id }
-        return (teamGames.values.flatten().filter { it.id !in liveIds }.distinctBy { it.id } + live + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())).map { SportsFormat.fresh(it, now) } }
+        return SportsDelay.apply((teamGames.values.flatten().filter { it.id !in liveIds }.distinctBy { it.id } + live + db.values.flatMap { it.games } + (if (SportsLeagues.WRESTLING in SportsFollow.leagues()) wrestling else emptyList())).map { SportsFormat.fresh(it, now) }, SportsDelay.delayMs(), now) }
 
     private fun leagueName(key: String) = SportsLeagues.find(key)?.name ?: if (key == SportsLeagues.WRESTLING) "Wrestling and boxing" else dbIndex.firstOrNull { SportsLeagues.DB + it.id == key }?.name ?: snaps[key]?.name ?: key
 
@@ -197,7 +197,10 @@ class SportsScreen(private val act: Activity) {
         val sports = (SportsFollow.teams().map { SportsLeagues.sportOf(it.league) } + SportsFollow.leagues().map { SportsLeagues.sportOf(it) }).distinct()
             .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
         if (sports.size > 1) sports.forEach { s -> pill(SportsLeagues.glyph(s) + "  " + s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
+        pill("▦  Multiview", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java)) }
+        pill("📡  League Networks", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsNetworksActivity::class.java)) }
         pill("\u270E  Follow", false) { followNow() }
+        pill("⚙  Settings", false) { SportsSettingsSheet.show(act) { drawPills(); render(true) } }
         if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
     }
 
@@ -251,7 +254,7 @@ class SportsScreen(private val act: Activity) {
             val sub = listOfNotNull(places[key], sub0).joinToString(" \u00B7 ")
             val icon = if (key.startsWith("t:")) key.split(':', limit = 3).let { p -> tl.games.firstNotNullOfOrNull { g -> listOfNotNull(g.home, g.away).firstOrNull { it.id == p[2] }?.logo } }
                 else if (key.startsWith("l:")) SportsTeamBook.leagueLogo(key.removePrefix("l:")) else null
-            if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, icon = icon, end = "$ahead ${if (ahead == 1) "game" else "games"} ahead", items = tl.games.map(::card), startAt = tl.startAt).also { it.lastPos = tl.startAt }
+            if (tl.games.isNotEmpty()) keyed[key] = RowModel(title, sub, CardKind.GAME, icon = icon, end = "$ahead ${if (ahead == 1) "game" else "games"} ahead", items = tl.games.map(::card), startAt = tl.startAt, atEnd = tl.atEnd).also { it.lastPos = tl.startAt }
         }
         if (soon.isNotEmpty()) out += RowModel("Live & Upcoming", "everything you follow, soonest first", CardKind.GAME, soon.map(::card))
         for (t in SportsFollow.teams().filter { inSport(it.league) }) add("t:${t.league}:${t.id}", t.name, leagueName(t.league), SportsRows.timeline(games.filter { it.league == t.league && (it.home?.id == t.id || it.away?.id == t.id) }, now))
@@ -360,7 +363,11 @@ class SportsScreen(private val act: Activity) {
 
     // ---- A game: its details, and the menu on hold
 
-    private fun open(g: SportsGame) = SportsGameSheet.show(act, g, db[g.league]?.table.orEmpty())
+    private fun open(g: SportsGame) {
+        // A game of two teams has a page of its own; the football extras (key moments, the table from the feed) and games of one name stay in the pop-up.
+        if (g.home != null && g.away != null && !g.league.startsWith(SportsLeagues.DB)) act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsGameActivity::class.java).putExtra("game", g.json().toString()))
+        else SportsGameSheet.show(act, g, db[g.league]?.table.orEmpty())
+    }
 
     private fun menu(g: SportsGame) {
         val items = ArrayList<Pair<String, () -> Unit>>()
