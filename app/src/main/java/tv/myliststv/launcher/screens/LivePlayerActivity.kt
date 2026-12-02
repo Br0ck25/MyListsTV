@@ -118,7 +118,10 @@ class LivePlayerActivity : Activity() {
             b(R.drawable.ic_next, "Next channel") { step(1) }
             b(R.drawable.ic_episodes, "Channels") { openPanel() }
             banner.addView(row, Ui.matchWrap().apply { topMargin = Ui.dp(c, 12) })
-        } else playBtn = ImageView(c)
+        } else {
+            playBtn = ImageView(c)
+            banner.addView(Ui.text(c, "Hold OK for Record, the channel list and favorites", 13f, Ui.DIM, false, 1), Ui.wrap().apply { topMargin = Ui.dp(c, 8) })
+        }
         shiftLabel.setOnClickListener { goLive() }
         root.addView(banner, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
 
@@ -127,6 +130,7 @@ class LivePlayerActivity : Activity() {
         topBar.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44)))
         topBar.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
         star = Ui.button(c, "☆") { toggleFavourite() }
+        topBar.addView(Ui.button(c, "●  Record") { val ch = queue[index]; RecordSheet.channel(this, ch, LiveTv.now(ch)) })
         topBar.addView(star)
         if (phone) root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 

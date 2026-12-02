@@ -322,15 +322,17 @@ class SportsScreen(private val act: Activity) {
         bars += sp
         var dayScroll: HorizontalScrollView? = null
         for (bar in bars) { val sc = strip(bar); col.addView(sc, Ui.matchWrap()); if (bar === days) dayScroll = sc }
-        val shown = pool.filter { sport == null || SportsLeagues.sportOf(it.league) == sport }
+        val shown = pool.filter { (sport == null || SportsLeagues.sportOf(it.league) == sport) && SportsRows.stage(it, now) != SportsRows.Stage.STALE }
         if (shown.isEmpty()) col.addView(Ui.text(act, if (empty(games)) "" else "No games on this day.", 14f, Ui.DIM).apply { setPadding(side, Ui.dp(act, 24), side, 0) })
         else {
             val body = Ui.vbox(act)
-            val live = shown.filter { it.state == GameState.LIVE && it.hasTime }.sortedBy { it.start }
-            val week = shown.filter { it.state == GameState.LIVE && !it.hasTime }
-            val up = shown.filter { it.state == GameState.UPCOMING || it.state == GameState.OTHER }.sortedBy { it.start }
-            val fin = shown.filter { it.state == GameState.FINAL }.sortedByDescending { it.start }
-            val parts = listOf("LIVE NOW" to live, "THIS WEEK" to week, "COMING UP" to up, "FINAL" to fin).filter { it.second.isNotEmpty() }
+            fun at(st: SportsRows.Stage) = shown.filter { SportsRows.stage(it, now) == st }
+            val live = at(SportsRows.Stage.LIVE).sortedBy { it.start }
+            val week = at(SportsRows.Stage.WEEK)
+            val began = at(SportsRows.Stage.STARTED).sortedBy { it.start }
+            val up = at(SportsRows.Stage.UPCOMING).sortedBy { it.start }
+            val fin = at(SportsRows.Stage.FINAL).sortedByDescending { it.start }
+            val parts = listOf("LIVE NOW" to live, "THIS WEEK" to week, "STARTED" to began, "COMING UP" to up, "FINAL" to fin).filter { it.second.isNotEmpty() }
             parts.forEachIndexed { i, (title, l) -> section(body, title, l, i == parts.lastIndex) }
             col.addView(ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f))
         }

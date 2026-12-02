@@ -55,6 +55,24 @@ object SportsRows {
     fun dayOrder(shown: List<SportsGame>): List<SportsGame> =
         shown.sortedWith(compareBy({ when { it.state == GameState.LIVE && it.hasTime -> 0; it.state == GameState.LIVE -> 1; it.state == GameState.FINAL -> 3; else -> 2 } }, { if (it.state == GameState.FINAL) -it.start else it.start }))
 
+    enum class Stage { LIVE, WEEK, STARTED, UPCOMING, FINAL, STALE }
+
+    /**
+     * Where a game really is by the clock, whatever its saved state says: a feed copy can be minutes or hours behind. A game not marked live whose start has passed
+     * is STARTED (under way as far as is known) for [STARTED_FOR_MS], and after that STALE (no result came; it is not shown as coming up). One with no time of day goes stale a day after its start.
+     */
+    fun stage(g: SportsGame, now: Long): Stage = when {
+        g.state == GameState.LIVE -> if (g.hasTime) Stage.LIVE else Stage.WEEK
+        g.state == GameState.FINAL -> Stage.FINAL
+        !g.hasTime -> if (g.start < now - 24 * 3600_000L) Stage.STALE else Stage.UPCOMING
+        g.start > now -> Stage.UPCOMING
+        g.state == GameState.OTHER -> Stage.STALE   // postponed or cancelled and the time has gone
+        g.start > now - STARTED_FOR_MS -> Stage.STARTED
+        else -> Stage.STALE
+    }
+
+    const val STARTED_FOR_MS = 4 * 3600_000L
+
     /** Does the game belong on [day] (days from today)? A result shows on the day it was played only, a week-long event with no time of day that is under way shows today. */
     fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone): Boolean =
         if (g.state == GameState.LIVE) day == 0 else SportsFormat.dayOffset(g.start, now, tz) == day

@@ -69,7 +69,7 @@ class DownloadsScreen(private val act: Activity) {
     fun onPermission() { loadRoots(); redraw(true) }
 
     private fun openBrowser(title: String, path: String, share: SmbShare?) {
-        val b = FilesScreen(act).also { it.useVideos(videos); it.startAt(title, path, share) }
+        val b = FilesScreen(act).also { it.onExit = { closeBrowser() }; it.useVideos(videos); it.startAt(title, path, share) }
         browser = b; column.visibility = View.GONE; (view as android.widget.FrameLayout).addView(b.view, android.widget.FrameLayout.LayoutParams(-1, -1))
     }
 

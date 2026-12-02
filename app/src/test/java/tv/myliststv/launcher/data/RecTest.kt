@@ -55,4 +55,15 @@ class RecTest {
         assertEquals(RecRules.key("Law & Order: SVU"), RecRules.key("Law & Order SVU (S5E2)"))
         assertFalse(RecRules.key("The Office") == RecRules.key("The Office UK"))
     }
+
+    @Test fun aGameIsPlacedByTheClockWhateverItsSavedStateSays() {
+        val now = 10_000_000_000L; val h = 3_600_000L
+        fun g(state: GameState, start: Long, time: Boolean = true) = SportsGame("i", "l", "L", start, time, state, null, null, "t", "", emptyList(), null, null)
+        assertEquals(SportsRows.Stage.UPCOMING, SportsRows.stage(g(GameState.UPCOMING, now + h), now))
+        assertEquals(SportsRows.Stage.STARTED, SportsRows.stage(g(GameState.UPCOMING, now - h), now))
+        assertEquals(SportsRows.Stage.STALE, SportsRows.stage(g(GameState.UPCOMING, now - 5 * h), now))
+        assertEquals(SportsRows.Stage.STALE, SportsRows.stage(g(GameState.OTHER, now - h), now))
+        assertEquals(SportsRows.Stage.LIVE, SportsRows.stage(g(GameState.LIVE, now - h), now))
+        assertEquals(SportsRows.Stage.FINAL, SportsRows.stage(g(GameState.FINAL, now - 9 * h), now))
+    }
 }

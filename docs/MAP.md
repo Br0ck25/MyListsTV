@@ -1016,7 +1016,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     58   fun includes(ch: LiveTv.Channel, choice: String)
     61   fun rank(ch: LiveTv.Channel, groups: Set<String>, region: String, myLanguage: St  - How much a channel is preferred for any game: 2 in a group the viewer chose, 1 from the chosen region, -1 in a
 
-## data/SportsRows.kt (61 lines) - What the Sports home rows hold.
+## data/SportsRows.kt (79 lines) - What the Sports home rows hold.
      8 object SportsRows  - What the Sports home rows hold.
     17   class Timeline  - A row of games and the place it opens at.
     20   fun soon(mine: List<SportsGame>, now: Long)  - Live games first, then the ones starting soonest.
@@ -1026,7 +1026,9 @@ Find a symbol with grep on this file, then read only that file around the line n
     45   fun order(natural: List<String>, saved: List<String>)  - The rows in the viewer's own order ("Arrange"): the keys already placed come first, in that order; new ones fo
     48   fun move(list: List<T>, from: Int, by: Int)  - [list] with the item at [from] moved by [by] places (up is negative), kept inside the list.
     55   fun dayOrder(shown: List<SportsGame>)  - All events on a day: what is live first (a golf week or race weekend with no time of day goes with them), then
-    59   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
+    58   class Stage
+    64   fun stage(g: SportsGame, now: Long)  - Where a game really is by the clock, whatever its saved state says: a feed copy can be minutes or hours behind
+    77   fun onDay(g: SportsGame, day: Int, now: Long, tz: java.util.TimeZone)  - Does the game belong on [day] (days from today)?
 
 ## data/SportsTeamBook.kt (52 lines) - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
     12 object SportsTeamBook  - The teams of the big leagues, for the Follow page, so a team can be picked before any game of it has been seen
@@ -1209,35 +1211,35 @@ Find a symbol with grep on this file, then read only that file around the line n
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (401 lines) - A live channel full screen.
+## screens/LivePlayerActivity.kt (405 lines) - A live channel full screen.
     40 class LivePlayerActivity  - A live channel full screen.
     74   fun onCreate(savedInstanceState: Bundle?)
     87   fun buildUi()
-   161   fun buildPlayer()
-   182   fun setStatus(t: String?)
-   186   fun tune(i: Int)
-   197   fun step(by: Int)
-   199   fun toggleFavourite()
-   211   fun behind()  - How far behind live, in ms.
-   216   fun togglePause()
-   223   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
-   240   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
-   255   fun updateShift()
-   264   fun clock(ms: Long)
-   266   fun showBanner()
-   279   fun toggleBanner()
-   283   fun openPanel()
-   290   fun closePanel()
-   313   fun menu()  - Holding OK: what the remote has no buttons for.
-   325   fun dispatchKeyEvent(e: KeyEvent)
-   353   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   359   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   372   fun onUserLeaveHint()
-   378   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   384   fun onWindowFocusChanged(hasFocus: Boolean)
-   389   fun onStop()
-   394   fun onStart()
-   396   fun onDestroy()
+   165   fun buildPlayer()
+   186   fun setStatus(t: String?)
+   190   fun tune(i: Int)
+   201   fun step(by: Int)
+   203   fun toggleFavourite()
+   215   fun behind()  - How far behind live, in ms.
+   220   fun togglePause()
+   227   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   244   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   259   fun updateShift()
+   268   fun clock(ms: Long)
+   270   fun showBanner()
+   283   fun toggleBanner()
+   287   fun openPanel()
+   294   fun closePanel()
+   317   fun menu()  - Holding OK: what the remote has no buttons for.
+   329   fun dispatchKeyEvent(e: KeyEvent)
+   357   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   363   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   376   fun onUserLeaveHint()
+   382   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   388   fun onWindowFocusChanged(hasFocus: Boolean)
+   393   fun onStop()
+   398   fun onStart()
+   400   fun onDestroy()
 
 ## screens/MultiviewActivity.kt (162 lines) - Multiview: two or four live channels on screen at once, each in a pane.
     26 class MultiviewActivity  - Multiview: two or four live channels on screen at once, each in a pane.
@@ -1677,26 +1679,26 @@ Find a symbol with grep on this file, then read only that file around the line n
    224   fun next(list: List<Int>, v: Int)
    226   fun show(act: Activity, changed: ()
 
-## ui/FilesScreen.kt (221 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
+## ui/FilesScreen.kt (226 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
-    48   fun startAt(title: String, path: String, share: SmbShare?)  - Opens a drive on this box ([share] null, [path] its root) or a network share at its start folder.
-    51   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
-    54   fun back()  - Back goes up a folder.
-    64   fun render()
-    78   fun crumb()  - The drive or share, then each folder you opened, in the order you opened them.
-    81   fun background(gen: Int, onError: ((Throwable)  - Runs [work] off the main thread and lists what it returns, unless the page has moved on.
-    92   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
-   121   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
-   137   fun open(p: Page)
-   139   fun showError(page: Page, e: Throwable)
-   148   fun rowParams()
-   150   fun add(v: View, topDp: Int = 0)
-   152   fun info(text: String)
-   154   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
-   174   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
-   201 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
-   202   fun play(act: Activity, f: FileItem)
-   220   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+    53   fun startAt(title: String, path: String, share: SmbShare?)
+    56   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
+    59   fun back()  - Back goes up a folder.
+    69   fun render()
+    83   fun crumb()  - The drive or share, then each folder you opened, in the order you opened them.
+    86   fun background(gen: Int, onError: ((Throwable)  - Runs [work] off the main thread and lists what it returns, unless the page has moved on.
+    97   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
+   126   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
+   142   fun open(p: Page)
+   144   fun showError(page: Page, e: Throwable)
+   153   fun rowParams()
+   155   fun add(v: View, topDp: Int = 0)
+   157   fun info(text: String)
+   159   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
+   179   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
+   206 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
+   207   fun play(act: Activity, f: FileItem)
+   225   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
 ## ui/FolderArt.kt (48 lines) - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
     20 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
@@ -1959,7 +1961,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    148   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
    154   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
-## ui/SportsScreen.kt (390 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+## ui/SportsScreen.kt (392 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     74   fun strip(bar: LinearLayout)  - A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big c
     81   fun start()
@@ -1987,9 +1989,9 @@ Find a symbol with grep on this file, then read only that file around the line n
    288   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
    298   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
    303   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
-   344   fun tables()
-   372   fun open(g: SportsGame)
-   378   fun menu(g: SportsGame)
+   346   fun tables()
+   374   fun open(g: SportsGame)
+   380   fun menu(g: SportsGame)
 
 ## ui/SportsSettingsSheet.kt (60 lines) - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
      9 object SportsSettingsSheet  - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
