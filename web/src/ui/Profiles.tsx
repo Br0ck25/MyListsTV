@@ -16,15 +16,16 @@ export function WhoIsWatching({ done }: { done: (id: string) => void }) {
   return (
     <div class="who">
       <h1>{manage ? "Manage profiles" : "Who's watching?"}</h1>
+      <p class="note sub">{manage ? "Select a profile to edit or remove it" : "Select a profile to continue"}</p>
       <div class="people">
         {list.map((p) => (
           <button key={p.id} class={"person" + (p.id === activeProfile() ? " on" : "")} onClick={() => (manage ? setEdit(p) : done(p.id))}>
-            <Avatar p={p} /><b>{p.name}</b>{p.kids && <small>Kids</small>}
+            <Avatar p={p} size={124} /><b>{p.name}</b>{p.id === activeProfile() ? <small class="inuse">In use</small> : p.kids ? <small>Kids</small> : null}
           </button>
         ))}
-        {manage && list.length < 8 && <button class="person" onClick={() => setEdit("new")}><span class="avatar add">+</span><b>Add profile</b></button>}
+        {list.length < 8 && <button class="person" onClick={() => setEdit("new")}><span class="avatar add" style={{ width: 124, height: 124 }}>+</span><b>Add profile</b></button>}
       </div>
-      <button class="ghost" onClick={() => setManage(!manage)}>{manage ? "Done" : "Manage profiles"}</button>
+      <button class="linkb" onClick={() => setManage(!manage)}>{manage ? "Done" : "Manage profiles"}</button>
     </div>
   );
 }

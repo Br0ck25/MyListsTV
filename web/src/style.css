@@ -126,3 +126,8 @@ button.primary { height:52px; padding:0 32px; border-radius:999px; font-size:18p
 .seek::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(90deg,var(--brand) var(--p),rgba(255,255,255,.4) var(--p)); }
 .seek::-moz-range-track { height:4px; border-radius:2px; background:rgba(255,255,255,.4); } .seek::-moz-range-progress { height:4px; background:var(--brand); }
 .seek::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; margin-top:-6px; } .seek::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:#fff; }
+.who { background:linear-gradient(180deg,#0b3a73,#05182f 40%,#000); justify-content:flex-start; padding-top:18vh; gap:8px; } .who h1 { font-size:40px; margin:0; } .who .sub { font-size:20px; margin:0 0 56px; }
+.people { gap:36px; } .person b { color:var(--dim); font-size:20px; } .person:hover b, .person:focus-visible b, .person.on b { color:#fff; } .person .inuse { color:var(--brand); font-weight:800; }
+.person.on .avatar { outline:none; } .person:focus-visible .avatar { outline:3px solid var(--brand); outline-offset:3px; }
+.avatar.add { background:rgba(255,255,255,.1); color:var(--dim); font-size:48px; font-weight:400; }
+.linkb { background:transparent; color:var(--dim); margin-top:40px; }

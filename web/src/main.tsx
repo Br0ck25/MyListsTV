@@ -43,7 +43,7 @@ function App() {
   const me = profiles.active();
   return (
     <div key={who}>
-      {page !== "details" && <div class="topbar">{profiles.all().length > 1 && <button class="chip" onClick={() => setAsking(true)} aria-label="Switch profile"><Avatar p={me} size={30} />{me.name}</button>}<a class="gear" href={href("settings")} aria-label="Settings"><Icon name="settings" size={22} /></a></div>}
+      {page !== "details" && <div class="topbar">{<button class="chip" onClick={() => setAsking(true)} aria-label="Switch profile"><Avatar p={me} size={30} />{me.name}</button>}<a class="gear" href={href("settings")} aria-label="Settings"><Icon name="settings" size={22} /></a></div>}
       {!ready ? <main><p class="note">Loading…</p></main>
         : page === "details" ? <Details addons={addons} type={a} id={b} key={a + b} />
         : page === "search" ? <Search addons={addons} />
