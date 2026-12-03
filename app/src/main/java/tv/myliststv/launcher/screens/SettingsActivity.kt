@@ -393,6 +393,7 @@ class SettingsActivity : Activity() {
     private fun profileRows(): List<Row> = buildList {
         val me = this@SettingsActivity
         add(card(""))
+        if (Profiles.all().size > 1) add(choice("Ask who is watching after", "When the launcher has been left this long, it opens on the profile choice, so the next person is not in someone else's profile.", listOf(0, 5, 15, 30, 60, 120, 240), { Prefs.profileTimeoutMin }, { Prefs.profileTimeoutMin = it }, { if (it == 0) "Never" else if (it < 60) "$it min" else "${it / 60} h" }))
         Profiles.all().forEach { p ->
             val active = p.id == Profiles.activeId
             add(action(p.name + if (p.kids) " (kids)" else "", if (active) "In use now" else "Switch to this profile", icon = R.drawable.ic_person, value = { if (active) "Active" else "" }) { if (!active) { Profiles.switchTo(me, p.id); refresh() } })

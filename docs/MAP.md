@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (56 lines)
+## App.kt (64 lines)
      7 class App
     10   fun onCreate()
-    52   fun onTrimMemory(level: Int)
+    60   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (689 lines) - The home screen.
+## MainActivity.kt (690 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -57,24 +57,24 @@ Find a symbol with grep on this file, then read only that file around the line n
    474   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
    490   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
    505   fun onResume()
-   533   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   541   fun onNewIntent(intent: Intent)
-   561   fun onBackPressed()
-   585   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   592   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   603   fun dispatchKeyEvent(e: KeyEvent)
-   633   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   639   fun isIn(v: View, container: View)
-   640   fun isInContent(v: View)
-   643   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   649   fun openSide()
-   650   fun closeSide()
-   653   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   673   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   678   fun onDestroy()
-   680   fun onTrimMemory(level: Int)
-   687   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   688   fun setTextColor(color: Int)
+   534   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   542   fun onNewIntent(intent: Intent)
+   562   fun onBackPressed()
+   586   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   593   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   604   fun dispatchKeyEvent(e: KeyEvent)
+   634   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   640   fun isIn(v: View, container: View)
+   641   fun isInContent(v: View)
+   644   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   650   fun openSide()
+   651   fun closeSide()
+   654   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   674   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   679   fun onDestroy()
+   681   fun onTrimMemory(level: Int)
+   688   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   689   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -273,6 +273,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     68   fun menu(act: Activity, meta0: Meta, v: Video? = null)  - What can be downloaded: a movie (best source, or choose one), an episode ([v]: the same), or a series (each se
     90   fun transfer(act: Activity, r: Rec, placeId: String, move: Boolean)  - Copies a saved recording or download to [placeId] (this device, a drive or a share); with [move], the original
    100   fun play(act: Activity, r: Rec)  - Plays the saved file (also one still being recorded), from where it was left.
+
+## data/Emoji.kt (14 lines) - Addons decorate names with emoji (a trophy before a league, a TV before a channel).
+     4 object Emoji  - Addons decorate names with emoji (a trophy before a league, a TV before a channel).
+     5   fun picture(cp: Int)
+     8   fun strip(s: String)  - [s] without its emoji (and the spaces they leave); unchanged when nothing else would be left.
 
 ## data/EpisodesLeft.kt (39 lines) - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
      7 object EpisodesLeft  - What a Continue Watching card says about where you are: episodes still to watch, time left, or when the next o
@@ -611,7 +616,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (304 lines) - All user settings in one place.
+## data/Prefs.kt (307 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -693,18 +698,20 @@ Find a symbol with grep on this file, then read only that file around the line n
    249   var liveGroup
    254   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
    259   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   261   var lastBackup
-   266   fun forget(id: String)  - Forgets what a removed profile kept here.
-   269   fun export()  - Settings as JSON for a backup.
-   271   fun import(o: org.json.JSONObject)
-   278   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   281   var askedNotes
-   285   var setupDone
-   289   var advanced
-   293   fun isLowRamBox()
-   298   fun lite()
-   301   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   303   fun memoryCacheBytes()
+   262   var profileTimeoutMin  - Minutes away from the launcher after which it asks who is watching again (0: never).
+   263   var profileLeftAt
+   264   var lastBackup
+   269   fun forget(id: String)  - Forgets what a removed profile kept here.
+   272   fun export()  - Settings as JSON for a backup.
+   274   fun import(o: org.json.JSONObject)
+   281   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   284   var askedNotes
+   288   var setupDone
+   292   var advanced
+   296   fun isLowRamBox()
+   301   fun lite()
+   304   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   306   fun memoryCacheBytes()
 
 ## data/PrefsSync.kt (64 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
@@ -715,25 +722,25 @@ Find a symbol with grep on this file, then read only that file around the line n
     40   fun apply(o: JSONObject)  - Writes the account's settings over this profile's.
     51   fun install()  - Looks for changes made by the viewer and sends them (see the class note).
 
-## data/Profiles.kt (88 lines) - Viewer profiles.
+## data/Profiles.kt (90 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
-    11   class P  - [avatar] is an id from ui/Avatars (empty: the profile shows its first letter).
-    17   fun init(c: Context)
-    22   fun all()
-    27   fun write(l: List<P>)
-    37   fun key(base: String, id: String = activeId)  - The storage key for something each profile keeps for itself (its account, addons, backup code).
-    40   fun addonSource(id: String = activeId)  - The profile whose addons [id] uses, or null.
-    43   fun shareAddons(id: String, with: String?)
-    46   fun switchTo(c: Context, id: String)  - Makes [id] the profile in use.
-    48   fun active()
-    50   fun rename(id: String, name: String)
-    53   fun add(name: String, kids: Boolean, avatar: String = "")  - Adds a profile and returns its id.
-    61   fun update(id: String, name: String, kids: Boolean, avatar: String)  - Changes a profile's name, kids setting and picture in one go (the edit screen).
-    66   fun remove(id: String)  - The last profile cannot be removed.
-    73   fun forget(id: String)  - Deletes what a removed profile kept: history, Library, watched ticks, alerts, addons, account and backup code.
-    80   fun restore(l: List<P>, active: String)  - Replaces the whole list (used when restoring a backup).
-    85   fun allows(m: Meta)
-    87   fun safeForKids(m: Meta)
+    13   class P  - [avatar] is an id from ui/Avatars (empty: the profile shows its first letter).
+    19   fun init(c: Context)
+    24   fun all()
+    29   fun write(l: List<P>)
+    39   fun key(base: String, id: String = activeId)  - The storage key for something each profile keeps for itself (its account, addons, backup code).
+    42   fun addonSource(id: String = activeId)  - The profile whose addons [id] uses, or null.
+    45   fun shareAddons(id: String, with: String?)
+    48   fun switchTo(c: Context, id: String)  - Makes [id] the profile in use.
+    50   fun active()
+    52   fun rename(id: String, name: String)
+    55   fun add(name: String, kids: Boolean, avatar: String = "")  - Adds a profile and returns its id.
+    63   fun update(id: String, name: String, kids: Boolean, avatar: String)  - Changes a profile's name, kids setting and picture in one go (the edit screen).
+    68   fun remove(id: String)  - The last profile cannot be removed.
+    75   fun forget(id: String)  - Deletes what a removed profile kept: history, Library, watched ticks, alerts, addons, account and backup code.
+    82   fun restore(l: List<P>, active: String)  - Replaces the whole list (used when restoring a backup).
+    87   fun allows(m: Meta)
+    89   fun safeForKids(m: Meta)
 
 ## data/Progress.kt (139 lines) - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
     11 object Progress  - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
@@ -1534,7 +1541,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (660 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (661 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1568,27 +1575,27 @@ Find a symbol with grep on this file, then read only that file around the line n
    350   fun addonsRows()
    377   fun addonRows(url: String)
    393   fun profileRows()
-   418   fun checkUpdate()
-   429   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   431   fun onCreate(savedInstanceState: Bundle?)
-   441   fun regroup()
-   458   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   468   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   478   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   488   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   497   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   504   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   511   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   516   fun canFocus(v: View)
-   518   fun scrolling(v: View)
-   521   fun mainPage()  - The groups under their small headings.
-   539   fun groupRow(g: Group, i: Int)
-   551   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   584   fun closeSubs()
-   587   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   595   fun view(r: Row, changed: ()
-   657   fun onBackPressed()
-   659   fun onDestroy()
+   419   fun checkUpdate()
+   430   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   432   fun onCreate(savedInstanceState: Bundle?)
+   442   fun regroup()
+   459   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   469   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   479   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   489   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   498   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   505   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   512   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   517   fun canFocus(v: View)
+   519   fun scrolling(v: View)
+   522   fun mainPage()  - The groups under their small headings.
+   540   fun groupRow(g: Group, i: Int)
+   552   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   585   fun closeSubs()
+   588   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   596   fun view(r: Row, changed: ()
+   658   fun onBackPressed()
+   660   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).

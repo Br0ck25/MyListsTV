@@ -134,7 +134,7 @@ class BrowseScreen(
         rows.removeAll { it.title in collectionTitles }
         collectionTitles = shown.map { it.title }
         shown.forEach { col ->
-            val tiles = col.folders.map { f -> CardModel(if (f.hideTitle || f.nameIsOnCover) "" else f.title, f.cover, payload = f) }
+            val tiles = col.folders.map { f -> CardModel(if (f.cover.isNullOrEmpty()) f.title else "", f.cover, payload = f) }
             rows += RowModel(col.title, "Collection", CardKind.WIDE, tiles)
         }
         rows.sortBy { Prefs.homeRank(it.title) }

@@ -40,3 +40,13 @@ class MediaAndAddonsTest {
         assertEquals("content://v/2", LocalMedia.find("tt9")?.uri)
     }
 }
+
+class EmojiTest {
+    @org.junit.Test fun emojiAreTakenOutOfNames() {
+        org.junit.Assert.assertEquals("Nuvio Live Sports", Emoji.strip("\uD83C\uDFC6 Nuvio Live Sports"))
+        org.junit.Assert.assertEquals("Canal+ 9 Dk", Emoji.strip("\uD83D\uDCFA Canal+ 9 Dk"))
+        org.junit.Assert.assertEquals("Sky Sports 1", Emoji.strip("Sky Sports \u26BD 1"))
+        org.junit.Assert.assertEquals("Amélie", Emoji.strip("Amélie"))
+        org.junit.Assert.assertEquals("\uD83C\uDFC6", Emoji.strip("\uD83C\uDFC6"))
+    }
+}

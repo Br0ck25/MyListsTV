@@ -506,6 +506,7 @@ class MainActivity : Activity() {
         Recs.unlisten(recDot); Recs.listen(recDot); recDot()
         if (::clock.isInitialized) { handler.removeCallbacks(clockTick); clockTick.run() }
         super.onResume()
+        if (Profiles.askWho) { Profiles.askWho = false; pickProfile() }   // left for a while: the next person chooses who they are
         (screen as? LiveScreen)?.resume(); (screen as? SportsScreen)?.resume()
         if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent) { recreate(); return }
         // Just signed in or out (in Settings or the setup screens): pull the account now, not at the next five-minute sync.

@@ -48,7 +48,7 @@ object Json {
             catalogs += CatalogDef(
                 type = c.optString("type"),
                 id = c.optString("id"),
-                name = c.optString("name").ifEmpty { c.optString("id") },
+                name = Emoji.strip(c.optString("name").ifEmpty { c.optString("id") }),
                 searchRequired = searchRequired,
                 supportsSearch = supportsSearch,
                 genres = genres,
@@ -57,7 +57,7 @@ object Json {
         }
         return Manifest(
             id = o.optString("id"),
-            name = o.optString("name").ifEmpty { "Addon" },
+            name = Emoji.strip(o.optString("name").ifEmpty { "Addon" }),
             version = o.optString("version"),
             logo = o.optString("logo").ifEmpty { null },
             types = topTypes,
@@ -93,7 +93,7 @@ object Json {
 
     private fun metaFrom(o: JSONObject): Meta? {
         val id = o.optString("id")
-        val name = o.optString("name")
+        val name = Emoji.strip(o.optString("name"))
         if (id.isEmpty() || name.isEmpty()) return null
         val videos = ArrayList<Video>()
         val va = o.optJSONArray("videos")

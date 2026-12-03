@@ -40,10 +40,18 @@ class App : Application() {
                 val content = a.window.decorView.findViewById<android.view.View>(android.R.id.content)
                 tv.myliststv.launcher.ui.Phone.fitBars(content, listOf(content), listOf(content))
             }
-            override fun onActivityStarted(a: android.app.Activity) {}
+            private var started = 0
+            override fun onActivityStarted(a: android.app.Activity) {
+                if (started++ > 0) return
+                val left = Prefs.profileLeftAt; val m = Prefs.profileTimeoutMin
+                if (left > 0 && m > 0 && Profiles.all().size > 1 && System.currentTimeMillis() - left > m * 60_000L && a !is tv.myliststv.launcher.screens.ProfilesActivity && a !is tv.myliststv.launcher.screens.SetupActivity) {
+                    Profiles.askWho = true
+                    if (a !is MainActivity) a.startActivity(android.content.Intent(a, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }
+            }
             override fun onActivityResumed(a: android.app.Activity) {}
             override fun onActivityPaused(a: android.app.Activity) {}
-            override fun onActivityStopped(a: android.app.Activity) {}
+            override fun onActivityStopped(a: android.app.Activity) { if (--started <= 0) { started = 0; Prefs.profileLeftAt = System.currentTimeMillis() } }
             override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
             override fun onActivityDestroyed(a: android.app.Activity) {}
         })

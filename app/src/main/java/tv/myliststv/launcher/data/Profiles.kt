@@ -7,6 +7,8 @@ import org.json.JSONObject
 
 /** Viewer profiles. Each has its own watch history; a kids profile hides adult titles. (No PIN lock by the owner's choice.) */
 object Profiles {
+    /** Set when the launcher was left for longer than the profile timeout: Home asks who is watching. */
+    @Volatile var askWho = false
     /** [avatar] is an id from ui/Avatars (empty: the profile shows its first letter). */
     data class P(val id: String, val name: String, val kids: Boolean, val avatar: String = "")
 
