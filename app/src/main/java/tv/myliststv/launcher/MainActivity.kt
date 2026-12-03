@@ -244,14 +244,14 @@ class MainActivity : Activity() {
         if (!upright) topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
         updateProfile()
         root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-        if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 10)) }); content.setPadding(0, Ui.dp(this, 52), 0, Ui.dp(this, 84)) }
+        if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 10)) }); content.setPadding(0, Ui.dp(this, 52), 0, 0); content.viewTreeObserver.addOnGlobalLayoutListener { underBar(content) } }
         if (navStyle != 0) {
             root.addView(side, FrameLayout.LayoutParams(sideWidth, -1, Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12)) })
             if (navStyle == 1) { content.setPadding(slimWidth - Ui.dp(this, 12), Ui.dp(this, 64), 0, 0); setSideOpen(false) }
         }
         if (Phone.isPhone(this)) Phone.edgeToEdge(this)
         setContentView(root)
-        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content)) { _, b -> if (upright) (bottomBar.layoutParams as FrameLayout.LayoutParams).let { it.bottomMargin = Ui.dp(this, 10) + b; bottomBar.requestLayout() } }
+        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content)) { _, b -> if (upright) { barRoom = Ui.dp(this, 84) + b; (bottomBar.layoutParams as FrameLayout.LayoutParams).let { it.bottomMargin = Ui.dp(this, 10) + b; bottomBar.requestLayout() } } }
         // Moving along the tabs switches page; coming up from a page onto the tabs does not (OK does).
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
             val i = tabViews.indexOf(new)
@@ -478,6 +478,19 @@ class MainActivity : Activity() {
         SetupSync.pull { reloadAddons() }
         Progress.pull { (screen as? BrowseScreen)?.refreshContinue() }
         AccountWatched.pull { (screen as? BrowseScreen)?.refreshChecks(); if (tabs.getOrNull(current) in setOf("Library", "Apps")) select(current, force = true) }
+    }
+
+    /** How far the page's lists must stop short of the screen's bottom edge for their last row to clear the floating bar. */
+    private var barRoom = 0
+
+    /** The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom padding they do not clip to. */
+    private fun underBar(v: View) {
+        val room = if (barRoom > 0) barRoom else Ui.dp(this, 84)
+        val vertical = (v is androidx.recyclerview.widget.RecyclerView && (v.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.orientation == androidx.recyclerview.widget.RecyclerView.VERTICAL) || v is android.widget.ScrollView || v is androidx.core.widget.NestedScrollView
+        if (vertical) {
+            val had = v.getTag(R.id.tag_under_bar) as? Int ?: 0
+            if (had != room) { v.clipToPadding = false; v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, v.paddingBottom + room - had); v.setTag(R.id.tag_under_bar, room) }
+        } else if (v is android.view.ViewGroup && v !is androidx.recyclerview.widget.RecyclerView) for (i in 0 until v.childCount) underBar(v.getChildAt(i))
     }
 
     /** A red dot on the Media tab while something is recording. */
