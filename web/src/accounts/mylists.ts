@@ -2,6 +2,7 @@ import type { Meta } from "../addons/types";
 import { addSaved, removeAddon, installedUrls, setEnabled, DEFAULT_URL } from "../addons/client";
 import { normalizeAddonLink } from "../addons/urls";
 import * as live from "../live/store";
+import * as sports from "../sports/follow";
 import { pullProgress } from "./mylistsHome";
 import { get, put, drop } from "./state";
 import { library, setLibrary } from "../lib/library";
@@ -76,6 +77,7 @@ export async function pushSetup(): Promise<void> {
     const { status, o } = await setup("set", {
       addons: installedUrls().filter((s) => shared(s.url)).map((s) => ({ url: s.url, on: s.enabled })),
       // Live TV lists go once this device has some or has joined with the account, so a device that never set any cannot empty the account's.
+      ...(sports.hasAny() ? { prefs: sports.toPrefs() } : {}),   // the Sports follows, with the app's other settings kept as the account had them
       ...(live.touched() || live.playlists().length || live.epgs().length ? { live: { playlists: live.playlists(), epgs: live.epgs() } } : {}),
     });
     if (status >= 200 && status < 300) { put("mylistsSetupAt", Number(o?.updatedAt) || 0); put("mylistsSetupDirty", false); }
@@ -94,6 +96,9 @@ export async function pullSetup(): Promise<string> {
   let added = 0;
   const rl = o?.live, rp: live.Source[] | null = Array.isArray(rl?.playlists) ? rl.playlists.filter((x: any) => x?.url).map((x: any) => ({ name: String(x.name ?? ""), url: String(x.url) })) : null, re: string[] | null = Array.isArray(rl?.epgs) ? rl.epgs.map(String).filter(Boolean) : null;
   let liveSent = false, liveNote = "";
+  const rpf = o?.prefs && typeof o.prefs === "object" ? (o.prefs as Record<string, unknown>) : null;
+  if (rpf && Object.keys(rpf).length && (!first || !sports.hasAny())) sports.applyPrefs(rpf);
+  else if (first && sports.hasAny()) liveSent = true;   // this device follows things the account does not: send them
   if (rp && re) {
     const mp = live.playlists(), me = live.epgs();
     const np = first ? [...rp, ...mp.filter((m) => !rp.some((r) => r.url === m.url))] : rp, ne = first ? [...re, ...me.filter((m) => !re.includes(m))] : re;

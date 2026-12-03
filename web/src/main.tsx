@@ -18,6 +18,7 @@ import { Icon } from "./ui/Icon";
 import { Soon } from "./ui/Soon";
 import { LiveTv } from "./ui/LiveTv";
 import { Folder } from "./ui/Folder";
+import { Sports } from "./ui/Sports";
 
 const TABS: [string, string, string][] = [["home", "Home", "home"], ["live", "Live TV", "tv"], ["sports", "Sports", "sports"], ["search", "Search", "search"], ["library", "Library", "bookmark"]];
 
@@ -52,7 +53,7 @@ function App() {
         : page === "search" ? <Search addons={addons} />
         : page === "library" ? <Library />
         : page === "live" ? <LiveTv />
-        : page === "sports" ? <Soon icon="sports" title="Sports" text="The Sports hub is coming to the web version." />
+        : page === "sports" ? <Sports />
         : page === "settings" ? <Settings addons={addons} reload={reload} open={a} />
         : <Home addons={addons} />}
       {page === "details" && <a class="backbtn" href="#/" onClick={(e) => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = "#/"); }} aria-label="Back"><Icon name="back" /></a>}

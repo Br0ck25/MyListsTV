@@ -39,6 +39,8 @@ onLibraryChange(() => { if (stremio.signedIn()) void stremio.libraryChanged().ca
 onAddonsChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
 
 import { onLiveSetupChange } from "../live/store";
+import { onSportsChange } from "../sports/follow";
+onSportsChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
 onLiveSetupChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
 
 // A movie or episode marked here, and where the viewer stopped, go on to every signed-in account.
