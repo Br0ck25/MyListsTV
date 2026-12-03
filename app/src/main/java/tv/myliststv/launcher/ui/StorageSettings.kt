@@ -10,7 +10,13 @@ import java.io.File
  * box (shown or hidden the same way), and the folder that recordings go into and the one that downloads go into, for each place.
  */
 object StorageSettings {
-    private fun addressOf(s: SmbShare) = s.host + (if (s.port != 445) ":${s.port}" else "") + (if (s.startPath.isNotEmpty()) "  ›  " + s.startPath.replace("/", "  ›  ") else "")
+    private fun addressOf(s: SmbShare) = s.host + (if (s.port != 445) ":${s.port}" else "") + "/" + s.share + (if (s.startPath.isNotEmpty()) "/" + s.startPath.trim('/') else "")
+
+    /** Short kind of a place for a settings row (the full name and folder go in the row's description, so the title keeps its room). */
+    fun kind(act: Activity, id: String): String = RecStorage.resolve(act, id).let { if (it.isSmb) "Network share" else if (it.isDevice) "This device" else "USB drive" }
+
+    /** "place, folder" for the recordings or the downloads. */
+    fun where(act: Activity, forRec: Boolean): String { val p = RecStorage.resolve(act, if (forRec) Recs.recTarget else Recs.dlTarget); return p.label + ", folder " + (if (forRec) Recs.recFolder(p.id) else Recs.dlFolder(p.id)) }
 
     // ------------------------------------------------------------ shares
 
@@ -20,7 +26,7 @@ object StorageSettings {
             val at = s.focusIndex(); s.clear()
             val all = SmbShares.all()
             if (all.isEmpty()) s.text("No shares yet.")
-            all.forEach { sh -> s.card(sh.name, addressOf(sh), if (sh.shown) "Shown" else "Hidden") { shareMenu(act, sh) { fill(); changed() } } }
+            all.forEach { sh -> s.card(sh.label, addressOf(sh), if (sh.shown) "Shown" else "Hidden") { shareMenu(act, sh) { fill(); changed() } } }
             s.card("Add a network share", "A NAS or another computer. You need its address and the folder it shares.", highlighted = true) { editShare(act, null) { fill(); changed() } }
             s.card("Done") { s.dismiss(); changed() }
             s.focusAt(at)

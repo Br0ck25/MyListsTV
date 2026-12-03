@@ -84,6 +84,7 @@ class GameFace(private val c: Context) {
         val time = { ms: Long -> android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date(ms)) }
         val size = Ui.dp(c, 26)
         league.text = tv.myliststv.launcher.data.SportsLeagues.find(g.league)?.name ?: g.leagueName
+        if (RecordSheet.activeFor(g) != null) league.text = android.text.SpannableStringBuilder(league.text).append("   \u25CF REC").also { it.setSpan(android.text.style.ForegroundColorSpan(Ui.BAD), it.length - 5, it.length, 0) }
         val logo = tv.myliststv.launcher.data.SportsTeamBook.leagueLogo(g.league)
         if (logo.isNullOrEmpty()) leagueLogo.visibility = View.GONE else { leagueLogo.visibility = View.VISIBLE; ImageLoader.load(leagueLogo, logo, Ui.dp(c, 18), Ui.dp(c, 18), alpha = true) }
         state.text = SportsFormat.stateText(g, now, tz, time)

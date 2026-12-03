@@ -169,7 +169,23 @@ class SportsGameActivity : Activity() {
             label(); b.setOnClickListener { val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(c, tv.myliststv.launcher.services.SportsReminderNotifier.message(c as android.app.Activity, on)); label() }
             chips.addView(b)
         }
-        if (g.state != GameState.FINAL && g.home != null) chips.addView(Ui.button(c, "●  Record") { RecordSheet.game(c, g) })
+        if (g.state != GameState.FINAL && g.home != null) {
+            // Red while this game is recording or scheduled; a tap then stops it (or takes it off the schedule).
+            val b = Ui.button(c, "") { }
+            fun label() {
+                val r = RecordSheet.activeFor(g)
+                b.text = if (r == null) "\u25CF  Record" else if (r.state == Rec.RECORDING) "\u25CF  Recording \u00B7 tap to stop" else "\u25CF  Scheduled \u00B7 tap to cancel"
+                b.setTextColor(if (r == null) Ui.TEXT else Ui.BAD)
+            }
+            val follow: () -> Unit = { b.post { label() } }
+            label()
+            b.setOnClickListener { val r = RecordSheet.activeFor(g); if (r == null) RecordSheet.game(c, g) else RecordSheet.cancel(c, r) }
+            b.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) { Recs.listen(follow) }
+                override fun onViewDetachedFromWindow(v: View) { Recs.unlisten(follow) }
+            })
+            chips.addView(b)
+        }
         teams().forEach { t ->
             val b = Ui.button(c, "") { }
             fun label() { b.text = (if (SportsFollow.isTeam(g.league, t.id)) "★  " else "☆  ") + t.name }

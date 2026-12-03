@@ -131,7 +131,7 @@ class DownloadsScreen(private val act: Activity) {
         val out = ArrayList<Triple<String, CardModel, () -> Unit>>()
         if (!LocalFiles.allowed(act)) out += Triple("allow", CardModel("Allow access to videos", null, "So videos on this box and on USB drives can be listed"), { act.requestPermissions(arrayOf(LocalFiles.permission), FilesScreen.REQ) })
         roots.filter { it.path !in Recs.hiddenSources }.forEach { r -> out += Triple("l" + r.path + r.count, CardModel(r.name, null, "${r.count} video${if (r.count == 1) "" else "s"}", folder = true), { openBrowser(r.name, r.path, null) }) }
-        SmbShares.all().filter { it.shown }.forEach { sh -> out += Triple("s" + sh.id + sh.name, CardModel(sh.name, null, sh.host, folder = true), { openBrowser(sh.name, sh.startPath, sh) }) }
+        SmbShares.all().filter { it.shown }.forEach { sh -> out += Triple("s" + sh.id + sh.name, CardModel(sh.label, null, sh.host, folder = true), { openBrowser(sh.label, sh.startPath, sh) }) }
         return out
     }
 

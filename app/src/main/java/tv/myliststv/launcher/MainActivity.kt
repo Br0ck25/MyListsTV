@@ -480,7 +480,14 @@ class MainActivity : Activity() {
         AccountWatched.pull { (screen as? BrowseScreen)?.refreshChecks(); if (tabs.getOrNull(current) in setOf("Library", "Apps")) select(current, force = true) }
     }
 
+    /** A red dot on the Downloads tab while something is recording. */
+    private val recDot: () -> Unit = {
+        val on = Recs.all().any { it.state == Rec.RECORDING }
+        tabViews.forEach { t -> if ((t as? TabText)?.label == "Downloads" && t.text.isNotEmpty()) t.text = if (on) RecordSheet.dotted("Downloads") else "Downloads" }
+    }
+
     override fun onResume() {
+        Recs.unlisten(recDot); Recs.listen(recDot); recDot()
         if (::clock.isInitialized) { handler.removeCallbacks(clockTick); clockTick.run() }
         super.onResume()
         (screen as? LiveScreen)?.resume(); (screen as? SportsScreen)?.resume()

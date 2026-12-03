@@ -31,6 +31,9 @@ data class SmbShare(
     /** Listed on the Downloads page. */
     val shown: Boolean = true,
 ) {
+    /** What to call it: the folder it opens at (movies, tv shows), else the share itself. */
+    val label: String get() = startPath.trim('/').substringAfterLast('/').ifEmpty { share }
+
     /** What the player is given for a file in it. No password is ever put in it; the player looks the share up by host, port and name. */
     fun uriFor(path: String): String {
         fun enc(t: String) = java.net.URLEncoder.encode(t, "UTF-8").replace("+", "%20")

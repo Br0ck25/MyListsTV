@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (666 lines) - The home screen.
+## MainActivity.kt (673 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -55,25 +55,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    455   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
    470   fun onPause()
    473   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   483   fun onResume()
-   510   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   518   fun onNewIntent(intent: Intent)
-   538   fun onBackPressed()
-   562   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   569   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   580   fun dispatchKeyEvent(e: KeyEvent)
-   610   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   616   fun isIn(v: View, container: View)
-   617   fun isInContent(v: View)
-   620   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   626   fun openSide()
-   627   fun closeSide()
-   630   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   650   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   655   fun onDestroy()
-   657   fun onTrimMemory(level: Int)
-   664   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   665   fun setTextColor(color: Int)
+   489   fun onResume()
+   517   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   525   fun onNewIntent(intent: Intent)
+   545   fun onBackPressed()
+   569   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   576   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   587   fun dispatchKeyEvent(e: KeyEvent)
+   617   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   623   fun isIn(v: View, container: View)
+   624   fun isInContent(v: View)
+   627   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   633   fun openSide()
+   634   fun closeSide()
+   637   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   657   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   662   fun onDestroy()
+   664   fun onTrimMemory(level: Int)
+   671   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   672   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -772,25 +772,25 @@ Find a symbol with grep on this file, then read only that file around the line n
     90   fun getResponseHeaders()
     91   fun close()
 
-## data/SmbShares.kt (149 lines) - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
+## data/SmbShares.kt (152 lines) - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
     20 class SmbShare  - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
-    35   fun uriFor(path: String)  - What the player is given for a file in it.
-    42 object SmbShares  - The shares this box knows.
-    45   fun init(c: Context)
-    47   fun all()
-    54   fun write(l: List<SmbShare>)
-    61   fun save(s: SmbShare)  - Adds a share, or replaces the one with the same id.
-    63   fun remove(id: String)
-    65   fun find(host: String, port: Int, share: String)
-    67   fun newId()
-    73   fun splitShare(shareField: String, addressPath: String, startField: String)  - The share and the folder to start in.
-    81   fun parseAddress(text: String)  - "nas", "nas:4445", "smb://nas/Movies" or "\\\\nas\\Movies" read as a host, a port and (when given) a share nam
-    92 object SmbClients  - Connections to shares, kept open between pages and while a video plays, and made again when one drops.
-    96   fun key(s: SmbShare)
-   120   fun close(c: Conn)
-   122   fun dos(path: String)
-   125   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
-   145   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
+    38   fun uriFor(path: String)  - What the player is given for a file in it.
+    45 object SmbShares  - The shares this box knows.
+    48   fun init(c: Context)
+    50   fun all()
+    57   fun write(l: List<SmbShare>)
+    64   fun save(s: SmbShare)  - Adds a share, or replaces the one with the same id.
+    66   fun remove(id: String)
+    68   fun find(host: String, port: Int, share: String)
+    70   fun newId()
+    76   fun splitShare(shareField: String, addressPath: String, startField: String)  - The share and the folder to start in.
+    84   fun parseAddress(text: String)  - "nas", "nas:4445", "smb://nas/Movies" or "\\\\nas\\Movies" read as a host, a port and (when given) a share nam
+    95 object SmbClients  - Connections to shares, kept open between pages and while a video plays, and made again when one drops.
+    99   fun key(s: SmbShare)
+   123   fun close(c: Conn)
+   125   fun dos(path: String)
+   128   fun list(s: SmbShare, dir: String)  - What is in [dir] (a path inside the share, "" for its top): folders, and video files with the address the play
+   148   fun open(s: SmbShare, path: String)  - Opens a file for reading and says how long it is.
 
 ## data/SportsAddonSource.kt (46 lines) - Games from the sports addons the viewer already has installed.
      8 object SportsAddonSource  - Games from the sports addons the viewer already has installed.
@@ -1436,7 +1436,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun done(s: Step)
     67   fun render()  - Draws the page again, but only when something changed, so the focus is not taken away each second.
 
-## screens/SportsGameActivity.kt (356 lines) - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
+## screens/SportsGameActivity.kt (372 lines) - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
     28 class SportsGameActivity  - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
     47   fun onCreate(savedInstanceState: Bundle?)
     78   fun onResume()
@@ -1447,18 +1447,18 @@ Find a symbol with grep on this file, then read only that file around the line n
    112   fun scheduleLive()
    126   fun reloadWatch()
    162   fun buildChips()
-   183   fun colorOf(t: SportsTeam)
-   185   fun render()
-   204   fun teamRow(t: SportsTeam, side: String, g: SportsGame)
-   229   fun stat(row: LinearLayout, title: String, v: View)
-   238   fun winOf(t: SportsTeam, g: SportsGame)  - The chance (0 to 100) that [t] wins, while the game is still to be played.
-   244   fun squares(f: List<Char>, size: Int)
-   255   fun timePanel(g: SportsGame)
-   281   fun until(ms: Long)  - "in 1 day 11 h", "in 3 h 20 min", "in 12 min", "starting now".
-   287   fun panel(title: String)
-   292   fun formPanel(g: SportsGame)
-   307   fun infoPanel(g: SportsGame)
-   331   fun standingsPanel(g: SportsGame)
+   199   fun colorOf(t: SportsTeam)
+   201   fun render()
+   220   fun teamRow(t: SportsTeam, side: String, g: SportsGame)
+   245   fun stat(row: LinearLayout, title: String, v: View)
+   254   fun winOf(t: SportsTeam, g: SportsGame)  - The chance (0 to 100) that [t] wins, while the game is still to be played.
+   260   fun squares(f: List<Char>, size: Int)
+   271   fun timePanel(g: SportsGame)
+   297   fun until(ms: Long)  - "in 1 day 11 h", "in 3 h 20 min", "in 12 min", "starting now".
+   303   fun panel(title: String)
+   308   fun formPanel(g: SportsGame)
+   323   fun infoPanel(g: SportsGame)
+   347   fun standingsPanel(g: SportsGame)
 
 ## screens/SportsNetworksActivity.kt (94 lines) - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
     19 class SportsNetworksActivity  - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
@@ -1708,41 +1708,41 @@ Find a symbol with grep on this file, then read only that file around the line n
    207   fun play(act: Activity, f: FileItem)
    225   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
-## ui/FolderArt.kt (48 lines) - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
-    20 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same nam
-    26   fun draw(canvas: Canvas)
-    45   fun setAlpha(a: Int)
-    46   fun setColorFilter(f: ColorFilter?)
+## ui/FolderArt.kt (46 lines) - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
+    19 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
+    24   fun draw(canvas: Canvas)
+    43   fun setAlpha(a: Int)
+    44   fun setColorFilter(f: ColorFilter?)
 
 ## ui/LibraryScreen.kt (48 lines) - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
     11 class LibraryScreen  - "Library" as a page: every saved title in a grid, with All, Movies and Series filters.
     30   fun start()
     40   fun show()
 
-## ui/LiveScreen.kt (419 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+## ui/LiveScreen.kt (426 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
     32 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
     81   fun start()
-    92   fun pause()
-    94   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
-    98   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
-    99   fun stop()
-   101   fun tick()
-   109   fun showMessage(text: String, action: String?, run: (()
-   116   fun showSetup()
-   124   fun ready()
-   135   fun build()
-   177   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
-   188   fun pick(g: String, user: Boolean)
-   202   fun refreshGuide()
-   204   fun focusLast()
-   211   fun guideRow(i: Int)
-   215   fun play(ch: LiveTv.Channel)
-   222   fun menu(ch: LiveTv.Channel)
-   236   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
-   271   fun stopPreview()
-   279   fun scrollTo(px: Int)
-   285   fun applyScroll()
-   290   fun xOf(t: Long)
+    98   fun pause()
+   100   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
+   104   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
+   105   fun stop()
+   107   fun tick()
+   115   fun showMessage(text: String, action: String?, run: (()
+   122   fun showSetup()
+   130   fun ready()
+   141   fun build()
+   183   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
+   194   fun pick(g: String, user: Boolean)
+   208   fun refreshGuide()
+   210   fun focusLast()
+   217   fun guideRow(i: Int)
+   221   fun play(ch: LiveTv.Channel)
+   228   fun menu(ch: LiveTv.Channel)
+   242   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
+   277   fun stopPreview()
+   285   fun scrollTo(px: Int)
+   291   fun applyScroll()
+   296   fun xOf(t: Long)
 
 ## ui/LiveSetup.kt (128 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
     13 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
@@ -1847,17 +1847,23 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (117 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (137 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
     21   fun next(list: List<Int>, v: Int)
-    24   fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?)  - A show in the guide, or "now" for a channel with no guide: [prog] null records from now for a length the viewe
-    31   fun game(act: Activity, g: SportsGame)  - A game: the channels that show it (best first) are offered, and it records from a few minutes before the start
-    47   fun usualMinutes(g: SportsGame)  - About how long the game runs, by sport, so the recording does not stop before the end.
-    53   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
-    91   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
-   109   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
+    23   fun active(r: Rec)
+    26   fun activeFor(g: SportsGame)  - The recording running or scheduled for this game (by its title and start), or null.
+    29   fun activeOn(ch: LiveTv.Channel)  - A recording running (first) or scheduled on this channel, or null.
+    32   fun activeAt(ch: LiveTv.Channel, p: LiveTv.Programme)  - The recording of this show on this channel, or null.
+    35   fun cancel(act: Activity, r: Rec)  - Stops a recording that is running (what is saved is kept) or takes a scheduled one off the list.
+    41   fun dotted(text: CharSequence)  - [text] with a red dot before it.
+    44   fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?)  - A show in the guide, or "now" for a channel with no guide: [prog] null records from now for a length the viewe
+    51   fun game(act: Activity, g: SportsGame)  - A game: the channels that show it (best first) are offered, and it records from a few minutes before the start
+    67   fun usualMinutes(g: SportsGame)  - About how long the game runs, by sport, so the recording does not stop before the end.
+    73   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
+   111   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
+   129   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
 
 ## ui/SearchScreen.kt (193 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
     24 class SearchScreen  - "Search" as a page like the others: a field to type in with the system keyboard.
@@ -1904,7 +1910,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     16   fun label(k: String, nameOf: (String)
     23   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
 
-## ui/SportsCard.kt (109 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
+## ui/SportsCard.kt (110 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     22 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     69   fun colorOf(g: SportsGame, t: SportsTeam)
     71   fun side(s: Side, t: SportsTeam?, g: SportsGame, hide: Boolean, size: Int)
@@ -1970,7 +1976,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    167   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
    173   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
-## ui/SportsScreen.kt (392 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+## ui/SportsScreen.kt (395 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     74   fun strip(bar: LinearLayout)  - A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big c
     81   fun start()
@@ -2007,19 +2013,21 @@ Find a symbol with grep on this file, then read only that file around the line n
     13   fun show(act: Activity, changed: ()
     51   fun groups(act: Activity, back: ()  - The groups of the viewer's channels, to tick the ones to put first.
 
-## ui/StorageSettings.kt (168 lines) - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
+## ui/StorageSettings.kt (174 lines) - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
     12 object StorageSettings  - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
     13   fun addressOf(s: SmbShare)
-    17   fun shares(act: Activity, changed: ()
-    31   fun shareMenu(act: Activity, sh: SmbShare, done: ()
-    41   fun editShare(act: Activity, existing: SmbShare?, done: ()  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
-    64   fun tryShare(act: Activity, sh: SmbShare, done: ()
-    78   fun local(act: Activity, changed: ()
-   106   fun saveTo(act: Activity, forRec: Boolean, changed: ()  - The place and the folder inside it that [forRec] (recordings) or downloads are saved to.
-   127   fun dos(p: String)
-   129   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
-   134   fun make(act: Activity, p: RecStorage.Choice, path: String)
-   140   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
+    16   fun kind(act: Activity, id: String)  - Short kind of a place for a settings row (the full name and folder go in the row's description, so the title k
+    19   fun where(act: Activity, forRec: Boolean)  - "place, folder" for the recordings or the downloads.
+    23   fun shares(act: Activity, changed: ()
+    37   fun shareMenu(act: Activity, sh: SmbShare, done: ()
+    47   fun editShare(act: Activity, existing: SmbShare?, done: ()  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
+    70   fun tryShare(act: Activity, sh: SmbShare, done: ()
+    84   fun local(act: Activity, changed: ()
+   112   fun saveTo(act: Activity, forRec: Boolean, changed: ()  - The place and the folder inside it that [forRec] (recordings) or downloads are saved to.
+   133   fun dos(p: String)
+   135   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
+   140   fun make(act: Activity, p: RecStorage.Choice, path: String)
+   146   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
 
 ## ui/TitleMenu.kt (33 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.

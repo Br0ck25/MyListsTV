@@ -2,7 +2,6 @@ package tv.myliststv.launcher.ui
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -16,9 +15,8 @@ import android.text.TextPaint
 import android.text.TextUtils
 import tv.myliststv.launcher.R
 
-/** The poster of a folder, drive or share that has none: a folder icon over a colour the name picks (the same name always gets the same colour), with the name on it. */
+/** The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it. */
 class FolderArt(private val ctx: Context, private val name: String) : Drawable() {
-    private val hue = (Math.floorMod(name.lowercase().hashCode(), 360)).toFloat()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.TEXT; typeface = Typeface.DEFAULT_BOLD }
     private val icon = ctx.getDrawable(R.drawable.ic_folder)?.mutate()?.apply { setTint(Ui.TEXT) }
@@ -26,7 +24,7 @@ class FolderArt(private val ctx: Context, private val name: String) : Drawable()
     override fun draw(canvas: Canvas) {
         val b = bounds; val w = b.width(); val h = b.height()
         if (w <= 0 || h <= 0) return
-        fill.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), Color.HSVToColor(floatArrayOf(hue, 0.55f, 0.55f)), Color.HSVToColor(floatArrayOf((hue + 30f) % 360f, 0.65f, 0.28f)), Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), Ui.BRAND_FILL, Ui.CARD, Shader.TileMode.CLAMP)
         canvas.save(); canvas.translate(b.left.toFloat(), b.top.toFloat())
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), fill)
         val s = minOf(w, h).toFloat()

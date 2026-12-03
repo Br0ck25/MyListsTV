@@ -89,9 +89,15 @@ class LiveScreen(private val act: Activity) {
         LiveTv.load(act, guideReady = { if (built) refreshGuide() }) { ok, err -> if (ok) ready() else showMessage(err ?: "No channels.", "Retry") { LiveTv.load(act, true, { if (built) refreshGuide() }) { o, e -> if (o) ready() else showMessage(e ?: "No channels.", null) } } }
     }
 
-    fun pause() { handler.removeCallbacksAndMessages(null); stopPreview() }
+    private var recSig = ""
+    private val recListener: () -> Unit = {
+        val sig = Recs.all().filter { it.isRec && (it.state == Rec.RECORDING || it.state == Rec.SCHEDULED) }.joinToString(",") { it.id + it.state }
+        if (sig != recSig) { recSig = sig; if (built) refreshGuide() }   // a red dot appears or goes on the channel and the show
+    }
+
+    fun pause() { handler.removeCallbacksAndMessages(null); stopPreview(); Recs.unlisten(recListener) }
     /** Back from a full-screen channel: the focus returns to that channel in the guide. (Landing on the tab never takes the focus from it, as the other pages.) */
-    fun resume() { if (built) { tick(); if (cameBack && root.findFocus() == null) focusLast(); cameBack = false } }
+    fun resume() { Recs.unlisten(recListener); Recs.listen(recListener); if (built) { tick(); if (cameBack && root.findFocus() == null) focusLast(); cameBack = false } }
     private var cameBack = false
 
     /** Down from the tabs: onto what is on now in the channel last watched. False when there is no guide to enter (a phone, or nothing loaded yet). */
@@ -223,7 +229,7 @@ class LiveScreen(private val act: Activity) {
         val fav = LiveTv.isFavourite(ch)
         Sheet.menu(act, ch.name, ch.group.ifEmpty { null }, listOf(
             "Watch" to { play(ch) },
-            "Record" to { RecordSheet.channel(act, ch, LiveTv.now(ch)) },
+            RecordSheet.activeOn(ch).let { r -> if (r == null) "Record" to { RecordSheet.channel(act, ch, LiveTv.now(ch)) } else (if (r.state == Rec.RECORDING) "\u25CF Stop recording" else "\u25CF Cancel the recording") to { RecordSheet.cancel(act, r) } },
             (if (fav) "Remove from favorites" else "Add to favorites") to {
                 LiveTv.toggleFavourite(ch)
                 Pop.toast(act, if (fav) "Removed from favorites" else "Added to favorites")
@@ -341,7 +347,7 @@ class LiveScreen(private val act: Activity) {
 
         fun bind(ch: LiveTv.Channel) {
             channel = ch
-            num.text = ch.number.toString(); name.text = ch.name
+            num.text = ch.number.toString(); name.text = if (RecordSheet.activeOn(ch) != null) RecordSheet.dotted(ch.name) else ch.name
             if (ch.logo.isNullOrEmpty()) logo.setImageDrawable(null) else ImageLoader.load(logo, ch.logo, Ui.dp(act, 60), Ui.dp(act, 34), alpha = true)
             strip.removeAllViews()
             val now = System.currentTimeMillis()
@@ -357,7 +363,8 @@ class LiveScreen(private val act: Activity) {
         }
 
         private fun addCell(ch: LiveTv.Channel, p: LiveTv.Programme?, left: Int, width: Int, title: String, current: Boolean) {
-            val v = Ui.text(act, title, 15f, if (p == null) Ui.DIM else Ui.TEXT, false, 1).apply {
+            val rec = p != null && RecordSheet.activeAt(ch, p) != null
+            val v = Ui.text(act, if (rec) RecordSheet.dotted(title) else title, 15f, if (p == null) Ui.DIM else Ui.TEXT, false, 1).apply {
                 ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_VERTICAL
                 setPadding(Ui.dp(act, 12), 0, Ui.dp(act, 8), 0)
                 background = Ui.menuRowBg(act, Ui.R_TILE, if (current) Ui.ELEVATED else Ui.CARD, false)
@@ -405,7 +412,7 @@ class LiveScreen(private val act: Activity) {
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
             val ch = list[position]; val v = h.itemView
             val now = LiveTv.now(ch)
-            v.findViewById<TextView>(2).text = "${ch.number}  ${ch.name}"
+            v.findViewById<TextView>(2).text = "${ch.number}  ${ch.name}".let { t -> if (RecordSheet.activeOn(ch) != null) RecordSheet.dotted(t) else t }
             v.findViewById<TextView>(3).text = now?.title ?: ch.group
             val img = v.findViewById<ImageView>(1)
             if (ch.logo.isNullOrEmpty()) img.setImageDrawable(null) else ImageLoader.load(img, ch.logo, Ui.dp(act, 64), Ui.dp(act, 40), alpha = true)

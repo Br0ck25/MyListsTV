@@ -39,7 +39,7 @@ object RecStorage {
             else out += Choice("usb:" + (vol?.uuid ?: base.absolutePath), (try { vol?.getDescription(c) } catch (_: Exception) { null }?.takeIf { it.isNotBlank() } ?: "USB drive"), base, free = base.usableSpace)
         }
         if (out.none { it.isDevice }) out.add(0, Choice(Rec.DEVICE, "This device", c.filesDir, free = c.filesDir.usableSpace))
-        SmbShares.all().forEach { out += Choice("smb:" + it.id, "Network share · " + it.name, share = it) }
+        SmbShares.all().forEach { out += Choice("smb:" + it.id, "Share · " + it.label + " on " + it.host, share = it) }
         return out
     }
 

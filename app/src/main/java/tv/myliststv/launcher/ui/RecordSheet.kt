@@ -20,6 +20,26 @@ object RecordSheet {
     private fun label(min: Int) = if (min % 60 == 0) "${min / 60} h" else if (min > 60) "${min / 60} h ${min % 60} min" else "$min min"
     private fun next(list: List<Int>, v: Int) = list[(list.indexOf(v).let { if (it < 0) 0 else it } + 1) % list.size]
 
+    private fun active(r: Rec) = r.isRec && (r.state == Rec.RECORDING || r.state == Rec.SCHEDULED)
+
+    /** The recording running or scheduled for this game (by its title and start), or null. */
+    fun activeFor(g: SportsGame): Rec? = Recs.all().firstOrNull { active(it) && it.title == SportsGameSheet.titleOf(g) && Math.abs(it.progStartMs - g.start) <= 120_000L }
+
+    /** A recording running (first) or scheduled on this channel, or null. */
+    fun activeOn(ch: LiveTv.Channel): Rec? = Recs.all().filter { active(it) && it.source == ch.url }.let { l -> l.firstOrNull { it.state == Rec.RECORDING } ?: l.firstOrNull() }
+
+    /** The recording of this show on this channel, or null. */
+    fun activeAt(ch: LiveTv.Channel, p: LiveTv.Programme): Rec? = Recs.all().firstOrNull { active(it) && it.source == ch.url && Math.abs(it.progStartMs - p.start) <= 60_000L }
+
+    /** Stops a recording that is running (what is saved is kept) or takes a scheduled one off the list. */
+    fun cancel(act: Activity, r: Rec) {
+        if (r.state == Rec.RECORDING) RecService.stop(act, r) else RecService.delete(act, r)
+        Pop.toast(act, if (r.state == Rec.RECORDING) "Recording stopped" else "Recording cancelled")
+    }
+
+    /** [text] with a red dot before it. */
+    fun dotted(text: CharSequence): CharSequence = android.text.SpannableString("\u25CF  $text").also { it.setSpan(android.text.style.ForegroundColorSpan(Ui.BAD), 0, 1, 0) }
+
     /** A show in the guide, or "now" for a channel with no guide: [prog] null records from now for a length the viewer sets. */
     fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?) {
         val now = System.currentTimeMillis()

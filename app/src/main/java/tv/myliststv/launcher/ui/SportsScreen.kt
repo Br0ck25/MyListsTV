@@ -212,7 +212,7 @@ class SportsScreen(private val act: Activity) {
 
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
     private fun render(force: Boolean) {
-        val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|${places.size}|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
+        val games = allGames(); val s = "$mode|$day|$sport|$mySport|$onlyTeams|${Recs.all().filter { it.isRec && it.waiting || it.state == Rec.RECORDING }.joinToString(",") { it.id + it.state }}|${places.size}|$tableLeague|$offline|${games.size}|${games.sumOf { it.id.hashCode() * 31 + it.state.ordinal + (it.home?.score?.hashCode() ?: 0) + (it.away?.score?.hashCode() ?: 0) }}|${Prefs.hideScores}|${SportsFollow.leagues().size}|${SportsFollow.teams().size}|${SportsFollow.words().size}"
         status.text = if (offline) "offline: showing the last copy" else ""
         status.visibility = if (offline) View.VISIBLE else View.GONE
         if (!force && s == sig) return
@@ -386,7 +386,10 @@ class SportsScreen(private val act: Activity) {
         if (g.state == GameState.UPCOMING) items += (if (SportsFollow.hasReminder(g.id)) "Cancel the reminder" else "Remind me") to {
             val on = SportsFollow.toggleReminder(g, SportsGameSheet.titleOf(g)); Pop.toast(act, tv.myliststv.launcher.services.SportsReminderNotifier.message(act, on))
         }
-        if (g.state != GameState.FINAL && g.home != null) items += "Record" to { RecordSheet.game(act, g) }
+        if (g.state != GameState.FINAL && g.home != null) {
+            val rec = RecordSheet.activeFor(g)
+            items += (if (rec == null) "Record" else if (rec.state == Rec.RECORDING) "\u25CF Stop recording" else "\u25CF Cancel the recording") to { if (rec == null) RecordSheet.game(act, g) else { RecordSheet.cancel(act, rec); render(true) } }
+        }
         Sheet.menu(act, SportsGameSheet.titleOf(g), g.leagueName, items)
     }
 }
