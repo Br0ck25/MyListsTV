@@ -1,20 +1,20 @@
 import type { Meta } from "../addons/types";
 import { activeProfile, load, save, setProfile } from "./storage";
 
-export interface Profile { id: string; name: string; kids: boolean }
+export interface Profile { id: string; name: string; kids: boolean; avatar?: string }
 
 const list = (): Profile[] => load<Profile[]>("profiles", [{ id: "p1", name: "Main", kids: false }], true);
 export const all = list;
 export const active = (): Profile => list().find((p) => p.id === activeProfile()) ?? list()[0];
 export const switchTo = (id: string) => setProfile(id);
 
-export function add(name: string, kids: boolean): string {
+export function add(name: string, kids: boolean, avatar = ""): string {
   let stamp = Date.now(); while (list().some((p) => p.id === "p" + stamp)) stamp++;
   const id = "p" + stamp;
-  save("profiles", [...list(), { id, name: name.trim() || "Profile", kids }], true);
+  save("profiles", [...list(), { id, name: name.trim() || "Profile", kids, avatar }], true);
   return id;
 }
-export function update(id: string, name: string, kids: boolean) { save("profiles", list().map((p) => (p.id === id ? { ...p, name: name.trim() || p.name, kids } : p)), true); }
+export function update(id: string, name: string, kids: boolean, avatar = "") { save("profiles", list().map((p) => (p.id === id ? { ...p, name: name.trim() || p.name, kids, avatar } : p)), true); }
 
 /** Removes a profile and what it kept (its addons, Library, history and sign-ins). The first profile, "Main", cannot be removed. */
 export function remove(id: string) {

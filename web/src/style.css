@@ -131,3 +131,5 @@ button.primary { height:52px; padding:0 32px; border-radius:999px; font-size:18p
 .person.on .avatar { outline:none; } .person:focus-visible .avatar { outline:3px solid var(--brand); outline-offset:3px; }
 .avatar.add { background:rgba(255,255,255,.1); color:var(--dim); font-size:48px; font-weight:400; }
 .linkb { background:transparent; color:var(--dim); margin-top:40px; }
+.avatar svg { width:100%; height:100%; display:block; } .avatar { overflow:hidden; }
+.faces { width:min(420px,100%); } .facegrid { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; } .face { padding:3px; border-radius:50%; background:transparent; border:3px solid transparent; line-height:0; } .face.on { border-color:var(--brand); }
