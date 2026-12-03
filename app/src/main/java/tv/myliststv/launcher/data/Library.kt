@@ -26,6 +26,7 @@ object Library {
 
     /** Sends the list to the account. Fire and forget; if it fails the list is marked unsent and goes with the next change or check. */
     fun push() {
+        StremioSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
         if (!syncOn()) return
         val list = all()
         sp().edit().putBoolean("dirty", true).apply()
@@ -57,6 +58,9 @@ object Library {
             } catch (_: Exception) {}
         }
     }
+
+    /** The list as a signed-in Stremio account has it joined with this one: stored here (and sent on to My Lists when signed in there too). */
+    fun setFromAccount(list: List<Meta>) { write(Profiles.activeId, list); push() }
 
     fun all(): List<Meta> = read(Profiles.activeId)
     fun has(id: String) = all().any { it.id == id }

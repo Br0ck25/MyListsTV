@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (686 lines) - The home screen.
+## MainActivity.kt (687 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -55,26 +55,26 @@ Find a symbol with grep on this file, then read only that file around the line n
    455   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
    470   fun onPause()
    473   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   487   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
-   502   fun onResume()
-   530   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   538   fun onNewIntent(intent: Intent)
-   558   fun onBackPressed()
-   582   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   589   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   600   fun dispatchKeyEvent(e: KeyEvent)
-   630   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   636   fun isIn(v: View, container: View)
-   637   fun isInContent(v: View)
-   640   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   646   fun openSide()
-   647   fun closeSide()
-   650   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   670   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   675   fun onDestroy()
-   677   fun onTrimMemory(level: Int)
-   684   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   685   fun setTextColor(color: Int)
+   488   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
+   503   fun onResume()
+   531   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   539   fun onNewIntent(intent: Intent)
+   559   fun onBackPressed()
+   583   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   590   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   601   fun dispatchKeyEvent(e: KeyEvent)
+   631   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   637   fun isIn(v: View, container: View)
+   638   fun isInContent(v: View)
+   641   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   647   fun openSide()
+   648   fun closeSide()
+   651   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   671   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   676   fun onDestroy()
+   678   fun onTrimMemory(level: Int)
+   685   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   686   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -330,7 +330,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     49   fun post(block: ()
     51   fun postDelayed(ms: Long, block: ()
     54   fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String,  - Blocking download for use from a background thread.
-    81   fun send(method: String, url: String, body: String?)  - One request with any method.
+    81   fun send(method: String, url: String, body: String?, contentType: String = "text  - One request with any method.
     94   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
     97   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
    119   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
@@ -376,7 +376,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    196   fun youtubeIds(o: JSONObject)  - Trailers appear as trailerStreams [{ytId}] or trailers [{source, type}]; both carry a YouTube id.
    203   fun strings(a: JSONArray?)
 
-## data/Library.kt (83 lines) - "Library": titles the viewer saved with + on a details page.
+## data/Library.kt (87 lines) - "Library": titles the viewer saved with + on a details page.
      8 object Library  - "Library": titles the viewer saved with + on a details page.
      9   fun sp(profile: String = Profiles.activeId)
     11   fun read(profile: String)
@@ -385,13 +385,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     24   fun post(o: JSONObject)
     25   fun items(l: List<Meta>)
     28   fun push()  - Sends the list to the account.
-    41   fun pull(changed: ()  - Brings the account's Watchlist in.
-    61   fun all()
-    62   fun has(id: String)
-    65   fun toggle(m: Meta)  - Adds the title, or takes it out if it is already there.
-    73   fun remove(id: String)
-    76   fun export()  - This profile's list, for a backup.
-    79   fun import(o: Any?)  - Restores this profile's list from a backup (an array; the first version of backups held an object with every p
+    42   fun pull(changed: ()  - Brings the account's Watchlist in.
+    63   fun setFromAccount(list: List<Meta>)  - The list as a signed-in Stremio account has it joined with this one: stored here (and sent on to My Lists when
+    65   fun all()
+    66   fun has(id: String)
+    69   fun toggle(m: Meta)  - Adds the title, or takes it out if it is already there.
+    77   fun remove(id: String)
+    80   fun export()  - This profile's list, for a backup.
+    83   fun import(o: Any?)  - Restores this profile's list from a backup (an array; the first version of backups held an object with every p
 
 ## data/Links.kt (16 lines) - One place that decides what a pasted link is: a Stremio addon, or a recovery code from the phone page.
      6 object Links  - One place that decides what a pasted link is: a Stremio addon, or a recovery code from the phone page.
@@ -644,7 +645,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     85   fun allows(m: Meta)
     87   fun safeForKids(m: Meta)
 
-## data/Progress.kt (136 lines) - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
+## data/Progress.kt (139 lines) - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
     11 object Progress  - Tells My Lists where this box stopped, for a signed-in account only: part way through goes to /progress (the w
     16   fun request(link: String, e: WatchStore.Entry)  - The request for this play, or null when it should not be sent (no account, no IMDb id, a start, or live TV).
     29   class Airing  - The account's Continue Watching as a launcher entry.
@@ -655,9 +656,9 @@ Find a symbol with grep on this file, then read only that file around the line n
     86   fun watchedRequest(link: String, metaId: String, type: String, season: Int, epis  - The request that adds a title or episode to the account's watched history, or removes it, or null when it shou
     96   fun wholeShowRequest(link: String, metaId: String, watched: Boolean, now: Long)  - The request that marks a whole show watched (every aired episode) or takes it all off, or null when signed out
    103   fun markWholeShow(metaId: String, watched: Boolean)
-   109   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched  - A title or episode marked watched (or not watched) by hand also goes to the account's watched history, so the 
-   115   fun send(url: String, body: String, result: ((Boolean, String)  - Sends one request to the account and says how it went: [result] gets (accepted, a short reason) on the main th
-   129   fun report(e: WatchStore.Entry, force: Boolean)  - Sends at most once a minute unless [force] (leaving the player, or the end of the title).
+   110   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched  - A title or episode marked watched (or not watched) by hand also goes to the account's watched history, so the 
+   117   fun send(url: String, body: String, result: ((Boolean, String)  - Sends one request to the account and says how it went: [result] gets (accepted, a short reason) on the main th
+   131   fun report(e: WatchStore.Entry, force: Boolean)  - Sends at most once a minute unless [force] (leaving the player, or the end of the title).
 
 ## data/Rec.kt (136 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     17 class Rec  - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
@@ -1076,6 +1077,64 @@ Find a symbol with grep on this file, then read only that file around the line n
     25   fun providers(type: String, videoId: String)
     31   fun resolve(type: String, videoId: String, timeoutMs: Int, session: Session)
 
+## data/StremioApi.kt (77 lines) - Talks to a Stremio account the way the Stremio apps do (api.strem.io): sign in with email and password, read a
+    12 object StremioApi  - Talks to a Stremio account the way the Stremio apps do (api.strem.io): sign in with email and password, read a
+    15   class Failure
+    17   fun sp()
+    18   fun key(base: String)
+    20   fun auth()
+    22   fun signedIn()
+    23   fun email()
+    24   fun authKey()
+    26   fun signOut()
+    29   fun body(vararg pairs: Pair<String, Any?>)  - The request body for one call, in the shape the Stremio apps send.
+    32   fun call(method: String, body: JSONObject)  - The answer's "result", or a [Failure] with Stremio's own words.
+    40   fun signIn(email: String, password: String)  - Signs in.
+    48   fun addons()  - The add-on links of the account, in its order.
+    55   fun library()  - Every library record of the account (saved titles and the history of what was watched).
+    61   fun item(id: String)  - One record, or null when the account has none for [id].
+    67   fun put(changes: List<JSONObject>)  - Writes the records (whole records: they replace the account's).
+    73   fun getSet(name: String)  - ---- small per-profile memory the sync keeps ----
+    74   fun putSet(name: String, v: Set<String>)
+    75   fun getMap(name: String)
+    76   fun putMap(name: String, v: Map<String, String>)
+
+## data/StremioBits.kt (64 lines) - How Stremio keeps which episodes of a show are watched: one text, "<anchor video id>:<anchor length>:<bits>", 
+    13 object StremioBits  - How Stremio keeps which episodes of a show are watched: one text, "<anchor video id>:<anchor length>:<bits>", 
+    14   class Field
+    16   fun parse(text: String?)
+    25   fun bit(b: ByteArray, i: Int)
+    28   fun watchedIds(text: String?, videoIds: List<String>)  - The videos in [videoIds] that [text] says are watched.
+    43   fun write(watched: Set<String>, videoIds: List<String>)  - The text for "these videos of [videoIds] are watched".
+    51   fun deflate(b: ByteArray)
+    58   fun inflate(b: ByteArray)
+
+## data/StremioSync.kt (267 lines) - Keeps a signed-in Stremio account and this box in step, both ways, with no My Lists account involved: - add-on
+    20 object StremioSync  - Keeps a signed-in Stremio account and this box in step, both ways, with no My Lists account involved: - add-on
+    22   fun later(block: ()
+    24   fun on()
+    25   fun isTitle(id: String)
+    29   class Merge
+    36   fun merge(local: List<String>, remote: List<String>, last: Set<String>?)  - Joins the box's list ([local]), the account's ([remote]) and what both held after the last sync ([last], null 
+    45   fun isoOf(ms: Long)
+    47   fun msOf(s: String?)
+    53   fun newItem(id: String, type: String, name: String, poster: String?, saved: Bool  - A record for a title the account has none for.
+    59   fun setSaved(o: JSONObject, saved: Boolean, now: Long)
+    62   fun markMovie(o: JSONObject, watched: Boolean, now: Long)  - A movie marked watched (counted once more, no resume point) or not watched (count back to none).
+    69   fun markEpisodes(o: JSONObject, ids: Collection<String>, videoIds: List<String>,  - Episodes of a show marked or unmarked: the record's watched text is rewritten for the show's video list.
+    79   fun setProgress(o: JSONObject, videoId: String, positionMs: Long, durationMs: Lo  - Where the viewer stopped, written into the record the way the Stremio apps do.
+    88   fun entryOf(o: JSONObject)  - What the account holds as "stopped part way" for a title, as a Continue Watching entry; null when there is non
+   103   class Show
+   105   fun show(id: String, type: String)
+   126   fun signIn(email: String, password: String, done: (String?)  - Signs in, then brings everything in.
+   134   fun signOut()
+   137   fun importAddons()  - The add-ons of the account that this box does not have yet (and has not been offered before).
+   153   fun pull(addons: Boolean = false, done: (String)  - Reads the account and brings it in: add-ons, Library (joined with this box's, changes sent back), what is watc
+   211   fun libraryChanged()  - The Library here changed (a title added or taken off): the same is done in the account.
+   226   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched  - A movie or episode marked watched (or not) here.
+   242   fun markWholeShow(metaId: String, watched: Boolean)  - Every aired episode of a show marked watched (or taken all off).
+   255   fun reportProgress(e: WatchStore.Entry, force: Boolean)  - Where the viewer stopped, sent at most once a minute (always when [force]).
+
 ## data/Subs.kt (40 lines)
      6 class Sub
      9 object Subs  - Subtitles from subtitle addons (the Stremio "subtitles" resource).
@@ -1371,7 +1430,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (655 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (658 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1397,36 +1456,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    152   fun signIn()
    166   fun signOut()
    168   fun rows()
-   308   fun subPage()
-   318   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   325   fun addonName(url: String)
-   327   fun provides(a: Addon)
-   338   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   340   fun installAddon(link: String)
-   346   fun addonsRows()
-   373   fun addonRows(url: String)
-   388   fun profileRows()
-   413   fun checkUpdate()
-   424   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   426   fun onCreate(savedInstanceState: Bundle?)
-   436   fun regroup()
-   453   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   463   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   473   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   483   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   492   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   499   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   506   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   511   fun canFocus(v: View)
-   513   fun scrolling(v: View)
-   516   fun mainPage()  - The groups under their small headings.
-   534   fun groupRow(g: Group, i: Int)
-   546   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   579   fun closeSubs()
-   582   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   590   fun view(r: Row, changed: ()
-   652   fun onBackPressed()
-   654   fun onDestroy()
+   311   fun subPage()
+   321   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   328   fun addonName(url: String)
+   330   fun provides(a: Addon)
+   341   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   343   fun installAddon(link: String)
+   349   fun addonsRows()
+   376   fun addonRows(url: String)
+   391   fun profileRows()
+   416   fun checkUpdate()
+   427   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   429   fun onCreate(savedInstanceState: Bundle?)
+   439   fun regroup()
+   456   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   466   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   476   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   486   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   495   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   502   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   509   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   514   fun canFocus(v: View)
+   516   fun scrolling(v: View)
+   519   fun mainPage()  - The groups under their small headings.
+   537   fun groupRow(g: Group, i: Int)
+   549   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   582   fun closeSubs()
+   585   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   593   fun view(r: Row, changed: ()
+   655   fun onBackPressed()
+   657   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -2029,6 +2088,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    135   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
    140   fun make(act: Activity, p: RecStorage.Choice, path: String)
    146   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
+
+## ui/StremioSettings.kt (46 lines) - Settings for the Stremio account: sign in with the email and password of a Stremio account (the password is se
+     8 object StremioSettings  - Settings for the Stremio account: sign in with the email and password of a Stremio account (the password is se
+     9   fun show(act: Activity, changed: ()
+    11   fun signIn(act: Activity, changed: ()
+    31   fun reloadNote(act: Activity)
+    33   fun account(act: Activity, changed: ()
 
 ## ui/TitleMenu.kt (33 lines) - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
      8 object TitleMenu  - Hold OK on a poster or tile: Go to details, add to or remove from the Library, mark as watched or not.
