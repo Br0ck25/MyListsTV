@@ -5,6 +5,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ["web/**", ".github/workflows/web.yml"]   # the web app has its own checks (web.yml) and is not part of the APK
   workflow_dispatch:
 
 permissions:
