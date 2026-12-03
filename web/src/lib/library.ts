@@ -24,7 +24,7 @@ export const watchedOf = (videoId: string) => load<string[]>("watched", []).incl
 export function markWatched(videoId: string) { if (!watchedOf(videoId)) setWatched(videoId, true); }
 
 /** Titles started and not finished (between 2% and 93%), newest first: the Continue Watching row. */
-export const continueWatching = (): Progress[] => history().filter((p) => p.durationSec > 0 && p.positionSec / p.durationSec > 0.02 && p.positionSec / p.durationSec < 0.93);
+export const continueWatching = (): Progress[] => history().filter((p) => p.durationSec === 0 || (p.positionSec / p.durationSec > 0.02 && p.positionSec / p.durationSec < 0.93));   // a next-up episode from the account has no length yet
 
 // ---- watched marks, by title: a movie is its own id, an episode is "id:season:episode" ----
 const watchedAll = () => load<string[]>("watched", []);

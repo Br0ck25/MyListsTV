@@ -133,3 +133,11 @@ button.primary { height:52px; padding:0 32px; border-radius:999px; font-size:18p
 .linkb { background:transparent; color:var(--dim); margin-top:40px; }
 .avatar svg { width:100%; height:100%; display:block; } .avatar { overflow:hidden; }
 .faces { width:min(420px,100%); } .facegrid { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; } .face { padding:3px; border-radius:50%; background:transparent; border:3px solid transparent; line-height:0; } .face.on { border-color:var(--brand); }
+.chlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; } .chlist li { display:flex; gap:8px; align-items:stretch; }
+.ch { flex:1; display:flex; align-items:center; gap:14px; text-align:left; background:var(--card); border-radius:16px; padding:10px 14px; border:2px solid transparent; min-width:0; } .ch:focus-visible, .ch:hover { border-color:var(--brand); background:var(--soft); }
+.ch .logo { width:56px; height:42px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; color:var(--dim); } .ch .logo img { max-width:100%; max-height:100%; object-fit:contain; }
+.chname { flex:1; min-width:0; } .chname b, .chname small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .chname small { color:var(--dim); } .chno { color:var(--dim); font-variant-numeric:tabular-nums; }
+.fav { width:52px; border-radius:16px; background:var(--card); padding:0; display:flex; align-items:center; justify-content:center; color:var(--dim); } .note.bad { color:var(--bad); }
+.stack { display:flex; flex-direction:column; gap:10px; margin:8px 0 6px; } .stack input { width:100%; padding:14px 18px; border-radius:999px; border:0; background:var(--card); outline:none; }
+.live { color:var(--bad); font-weight:800; }
+.tile { background:var(--card); } .tile::after { display:none; }

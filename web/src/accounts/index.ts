@@ -1,6 +1,7 @@
 import * as stremio from "./stremio";
 import * as nuvio from "./nuvio";
 import * as mylists from "./mylists";
+import * as mylistsHome from "./mylistsHome";
 import { onLibraryChange, onWatchedChange, onProgress, removeFromLibrary, clearProgress, saveProgress, progressFor } from "../lib/library";
 import { installedUrls, removeAddon, onAddonsChange } from "../addons/client";
 import { getJson, CINEMETA } from "../addons/client";
@@ -37,9 +38,12 @@ onLibraryChange(() => { if (stremio.signedIn()) void stremio.libraryChanged().ca
 // Addons installed, removed or switched here go to the My Lists account.
 onAddonsChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
 
+import { onLiveSetupChange } from "../live/store";
+onLiveSetupChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
+
 // A movie or episode marked here, and where the viewer stopped, go on to every signed-in account.
-onWatchedChange((m) => { void stremio.markWatched(m).catch(() => {}); void nuvio.markWatched(m).catch(() => {}); });
-onProgress((p) => { void stremio.reportProgress(p).catch(() => {}); void nuvio.reportProgress(p).catch(() => {}); });
+onWatchedChange((m) => { void stremio.markWatched(m).catch(() => {}); void nuvio.markWatched(m).catch(() => {}); void mylistsHome.markWatched(m).catch(() => {}); });
+onProgress((p) => { void stremio.reportProgress(p).catch(() => {}); void nuvio.reportProgress(p).catch(() => {}); void mylistsHome.reportProgress(p).catch(() => {}); });
 
 /** Signs out of Stremio or Nuvio. With [clear], what came from that account goes too: the addons it offered, the Library it brought and the history. */
 export function signOut(which: "stremio" | "nuvio", clear: boolean) {

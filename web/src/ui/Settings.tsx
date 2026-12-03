@@ -5,17 +5,19 @@ import * as profiles from "../lib/profiles";
 import { WhoIsWatching } from "./Profiles";
 import { Icon } from "./Icon";
 import { anySignedIn } from "../accounts";
+import { LiveSettings } from "./LiveSettings";
+import { playlists } from "../live/store";
 import { installAddon, installedUrls, removeAddon, setEnabled } from "../addons/client";
 
 const GROUPS: [string, [string, string, string][]][] = [
   ["You", [["account", "Account", "person"], ["profiles", "Profiles", "people"]]],
-  ["Home", [["addons", "Addons", "compass"]]],
+  ["Home", [["addons", "Addons", "compass"], ["live", "Live TV", "tv"]]],
   ["This device", [["about", "About", "info"]]],
 ];
 
-export function Settings({ addons, reload }: { addons: Addon[]; reload: () => void }) {
-  const [group, setGroup] = useState("");
-  const value = (id: string) => id === "account" ? (anySignedIn() ? "Signed in" : "") : id === "profiles" ? profiles.active().name : id === "addons" ? `${installedUrls().length} addons` : id === "about" ? "Web" : "";
+export function Settings({ addons, reload, open = "" }: { addons: Addon[]; reload: () => void; open?: string }) {
+  const [group, setGroup] = useState(open);
+  const value = (id: string) => id === "account" ? (anySignedIn() ? "Signed in" : "") : id === "profiles" ? profiles.active().name : id === "addons" ? `${installedUrls().length} addons` : id === "live" ? (playlists().length ? `${playlists().length} playlist${playlists().length === 1 ? "" : "s"}` : "") : id === "about" ? "Web" : "";
   const title = GROUPS.flatMap((g) => g[1]).find((r) => r[0] === group)?.[1] ?? "Settings";
   return (
     <main class="settings">
@@ -26,6 +28,7 @@ export function Settings({ addons, reload }: { addons: Addon[]; reload: () => vo
         </section>))
         : group === "account" ? <Accounts changed={reload} />
         : group === "profiles" ? <ProfilesSection />
+        : group === "live" ? <LiveSettings />
         : group === "addons" ? <AddonsSection addons={addons} reload={reload} />
         : <p class="note">My Lists TV on the web. Your addons, Library and progress come from the accounts you sign in to, so they match the app.</p>}
     </main>

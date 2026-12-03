@@ -51,6 +51,7 @@ export function Player() {
     const v = video.current;
     if (!info || !v || !v.duration || !isFinite(v.duration)) return;
     const m = info.meta;
+    if (m.id.startsWith("live:")) return;   // a live channel has no place to resume
     const p = { id: m.id, type: m.type, name: m.name, poster: m.poster, background: m.background, videoId: info.videoId, season: info.season, episode: info.episode, episodeTitle: info.episodeTitle, positionSec: done ? v.duration : v.currentTime, durationSec: v.duration, at: Date.now() };
     saveProgress(p); reportProgress(p);
     if (done || v.currentTime / v.duration > 0.9) markWatched(info.videoId);
@@ -72,10 +73,10 @@ export function Player() {
           <button class="pc big" aria-label={playing ? "Pause" : "Play"} onClick={toggle}><Icon name={playing ? "pause" : "play"} size={48} /></button>
           <button class="pc" aria-label="Forward 10 seconds" onClick={() => skip(10)}><Icon name="forward" size={36} /></button>
         </div>
-        <div class="bottom">
+        {!info.meta.id.startsWith("live:") ? <div class="bottom">
           <input type="range" class="seek" min={0} max={pos.d || 0} step={1} value={pos.t} aria-label="Seek" onInput={(e) => { video.current!.currentTime = Number((e.target as HTMLInputElement).value); wake(); }} style={{ "--p": pos.d ? (pos.t / pos.d) * 100 + "%" : "0%" } as preact.JSX.CSSProperties} />
           <div class="times"><span>{clock(pos.t)}</span><span class="src">{s?.addonName}{s?.resolution ? ` · ${s.resolution}p` : ""}</span><span>{clock(pos.d)}</span></div>
-        </div>
+        </div> : <div class="bottom"><div class="times"><span class="live">● Live</span><span class="src">{s?.addonName}</span></div></div>}
       </div>
       {note && <p class="toast">{note}</p>}
     </div>

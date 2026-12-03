@@ -1,6 +1,8 @@
 import type { Meta } from "../addons/types";
 import { addSaved, removeAddon, installedUrls, setEnabled, DEFAULT_URL } from "../addons/client";
 import { normalizeAddonLink } from "../addons/urls";
+import * as live from "../live/store";
+import { pullProgress } from "./mylistsHome";
 import { get, put, drop } from "./state";
 import { library, setLibrary } from "../lib/library";
 
@@ -71,7 +73,11 @@ export async function pushSetup(): Promise<void> {
   if (!signedIn() || applying) return;
   put("mylistsSetupDirty", true);
   try {
-    const { status, o } = await setup("set", { addons: installedUrls().filter((s) => shared(s.url)).map((s) => ({ url: s.url, on: s.enabled })) });
+    const { status, o } = await setup("set", {
+      addons: installedUrls().filter((s) => shared(s.url)).map((s) => ({ url: s.url, on: s.enabled })),
+      // Live TV lists go once this device has some or has joined with the account, so a device that never set any cannot empty the account's.
+      ...(live.touched() || live.playlists().length || live.epgs().length ? { live: { playlists: live.playlists(), epgs: live.epgs() } } : {}),
+    });
     if (status >= 200 && status < 300) { put("mylistsSetupAt", Number(o?.updatedAt) || 0); put("mylistsSetupDirty", false); }
   } catch { /* sent with the next change or check */ }
 }
@@ -86,6 +92,14 @@ export async function pullSetup(): Promise<string> {
   if (!first && at <= last) return "";
   const theirs: { url: string; on: boolean }[] = (Array.isArray(o?.addons) ? o.addons : []).filter((a: any) => a?.url).map((a: any) => ({ url: normalizeAddonLink(String(a.url)).url, on: a.on !== false }));
   let added = 0;
+  const rl = o?.live, rp: live.Source[] | null = Array.isArray(rl?.playlists) ? rl.playlists.filter((x: any) => x?.url).map((x: any) => ({ name: String(x.name ?? ""), url: String(x.url) })) : null, re: string[] | null = Array.isArray(rl?.epgs) ? rl.epgs.map(String).filter(Boolean) : null;
+  let liveSent = false, liveNote = "";
+  if (rp && re) {
+    const mp = live.playlists(), me = live.epgs();
+    const np = first ? [...rp, ...mp.filter((m) => !rp.some((r) => r.url === m.url))] : rp, ne = first ? [...re, ...me.filter((m) => !re.includes(m))] : re;
+    if (JSON.stringify(np) !== JSON.stringify(mp) || JSON.stringify(ne) !== JSON.stringify(me)) { live.restore(np, ne); liveNote = np.length ? `${np.length} playlist${np.length === 1 ? "" : "s"}` : ""; }
+    liveSent = first && (np.length !== rp.length || ne.length !== re.length);
+  }
   applying = true;
   try {
     for (const t of theirs) { if (addSaved(t.url)) added++; setEnabled(t.url, t.on); }
@@ -93,7 +107,8 @@ export async function pullSetup(): Promise<string> {
   } finally { applying = false; }
   put("mylistsSetupAt", at);
   if (first && installedUrls().some((s) => shared(s.url) && !theirs.some((t) => t.url === s.url))) await pushSetup();   // this device had some the account did not: send the joined list
-  return added ? `${added} addon${added === 1 ? "" : "s"}` : "";
+  else if (liveSent) await pushSetup();
+  return [added ? `${added} addon${added === 1 ? "" : "s"}` : "", liveNote].filter(Boolean).join(", ");
 }
 
 export function signOut() {
@@ -117,7 +132,8 @@ export async function pull(): Promise<string> {
   if (!signedIn()) return "";
   const addons = await pullSetup().catch(() => "");
   const lib = await pullLibrary();
-  return [addons, lib].filter(Boolean).join(", ");
+  const resumed = await pullProgress().catch(() => 0);
+  return [addons, lib, resumed ? `${resumed} to continue` : ""].filter(Boolean).join(", ");
 }
 
 async function pullLibrary(): Promise<string> {
