@@ -2,7 +2,10 @@ import type { Meta } from "../addons/types";
 import { addSaved } from "../addons/client";
 import { get, put, drop, asSet } from "./state";
 import { merge } from "./merge";
-import { library, setLibrary, type Progress } from "../lib/library";
+import { library, setLibrary, watchedByTitle, setWatched, watchedMarks, type Progress } from "../lib/library";
+import { delta, after } from "./syncmath";
+import { show } from "./cinemeta";
+import * as bits from "./bits";
 
 const BASE = "https://api.strem.io/api/";
 const isTitle = (id: string) => /^tt\d+$/.test(id);
@@ -77,6 +80,7 @@ export async function pull(): Promise<string> {
   m.removeRemote.forEach((id) => { const o = byId.get(id); if (o) { setSaved(o, false, now); changes.push(o); } });
   await putItems(changes);
   put("stremioSynced", merged.map((x) => x.id).filter(isTitle));
+  out.push(...(await syncWatched(all)));
 
   return out.length ? out.join(", ") : "Up to date";
 }
@@ -103,3 +107,81 @@ export async function resumePoints(): Promise<Progress[]> { return (await items(
 /** What came from this account, for "sign out and clear": the addons it offered and the titles both sides held. */
 export const cameFrom = () => ({ addons: get<string[]>("stremioSeen", []), titles: get<string[]>("stremioSynced", []) });
 export function signOut() { drop("stremio", "stremioSeen", "stremioSynced"); }
+
+// ---------------------------------------------------------------- watched marks and where things stopped
+
+const key = (t: string) => t;
+const keys = (a: string[] | undefined): Set<string> | null => (a ? new Set(a) : null);
+const markMovie = (o: any, watched: boolean, now: number) => { const s = o.state; if (watched) { s.timesWatched = (s.timesWatched ?? 0) + 1; s.lastWatched = iso(now); s.timeOffset = 0; } else { s.timesWatched = 0; s.timeOffset = 0; } o._mtime = iso(now); };
+async function markEpisodes(o: any, ids: Iterable<string>, videoIds: string[], watched: boolean, now: number) {
+  const s = o.state, have = await bits.watchedIds(s.watched, videoIds);
+  for (const id of ids) watched ? have.add(id) : have.delete(id);
+  s.watched = await bits.write(have, videoIds);
+  if (watched) { s.lastWatched = iso(now); s.timeOffset = 0; }
+  o._mtime = iso(now);
+}
+function setProgress(o: any, videoId: string, posMs: number, durMs: number, now: number) {
+  const s = o.state, same = s.video_id === videoId;
+  s.video_id = videoId; s.timeOffset = posMs; s.duration = durMs; s.lastWatched = iso(now); s.timeWatched = same ? Math.max(s.timeWatched ?? 0, posMs) : posMs; o._mtime = iso(now);
+}
+const history = (m: Pick<Meta, "id" | "type" | "name" | "poster">, now: number) => { const o = newItem(m as Meta, now); o.removed = true; o.temp = true; return o; };   // only history, not in the library
+const one = async (id: string) => ((await call("datastoreGet", { authKey: auth()!.authKey, collection: "libraryItem", ids: [id], all: false })) as any[])[0] as any | undefined;
+
+/** What was marked or unmarked on one side since the last sync is done on the other, title by title. [all] is the account's records. */
+export async function syncWatched(all: any[]): Promise<string[]> {
+  const now = Date.now(), synced = get<Record<string, string[]>>("stremioW", {}), seen = get<Record<string, string>>("stremioMt", {});
+  const mine = watchedByTitle(), writes: any[] = [];
+  let marked = 0, unmarked = 0, shows = 0;
+  for (const o of all) {
+    const id = o._id, type = o.type, st = o.state;
+    if (!isTitle(id) || !st) continue;
+    if (type === "movie") {
+      const remote = new Set(st.timesWatched > 0 || st.flaggedWatched > 0 ? [id] : []), local = new Set(mine.get(id)?.has(id) ? [id] : []);
+      const d = delta(local, remote, keys(synced[key(id)]));
+      if (d.localAdd.size) { setWatched(id, true, false); marked++; }
+      if (d.localRemove.size) { setWatched(id, false, false); unmarked++; }
+      if (d.remoteAdd.size) { markMovie(o, true, now); writes.push(o); }
+      if (d.remoteRemove.size) { markMovie(o, false, now); writes.push(o); }
+      synced[id] = [...after(local, d)];
+    } else if (type === "series" && shows < 25 && (seen[id] !== o._mtime || !(id in synced))) {
+      shows++;
+      const sh = await show(id, "series"); if (!sh) continue;
+      const remote = new Set([...(await bits.watchedIds(st.watched, sh.videos))].filter((v) => v.split(":").length === 3));
+      const local = new Set([...watchedMarks(id)].filter((v) => v.split(":").length === 3));
+      const d = delta(local, remote, keys(synced[id]));
+      d.localAdd.forEach((v) => setWatched(v, true, false)); d.localRemove.forEach((v) => setWatched(v, false, false));
+      marked += d.localAdd.size; unmarked += d.localRemove.size;
+      if (d.remoteAdd.size) await markEpisodes(o, d.remoteAdd, sh.videos, true, now);
+      if (d.remoteRemove.size) await markEpisodes(o, d.remoteRemove, sh.videos, false, now);
+      if (d.remoteAdd.size || d.remoteRemove.size) writes.push(o);
+      synced[id] = [...after(local, d)]; seen[id] = o._mtime;
+    }
+  }
+  await putItems(writes);
+  put("stremioW", synced); put("stremioMt", seen);
+  return [marked ? `${marked} watched mark${marked === 1 ? "" : "s"}` : "", unmarked ? `${unmarked} unmarked` : ""].filter(Boolean);
+}
+
+/** A movie or episode marked or unmarked here is marked in the account. */
+export async function markWatched(m: { metaId: string; type: string; season: number; episode: number; watched: boolean }, meta?: { name: string; poster?: string }): Promise<void> {
+  if (!signedIn() || !isTitle(m.metaId)) return;
+  const now = Date.now(), series = m.type === "series" && m.season >= 0;
+  const sh = series ? await show(m.metaId, "series") : null;
+  if (series && !sh) return;
+  const o = (await one(m.metaId)) ?? history({ id: m.metaId, type: m.type, name: meta?.name ?? sh?.name ?? m.metaId, poster: meta?.poster ?? sh?.poster }, now);
+  if (series) await markEpisodes(o, [`${m.metaId}:${m.season}:${m.episode}`], sh!.videos, m.watched, now); else markMovie(o, m.watched, now);
+  await putItems([o]);
+  const w = get<Record<string, string[]>>("stremioW", {}), cur = new Set(w[m.metaId] ?? []), k = series ? `${m.metaId}:${m.season}:${m.episode}` : m.metaId;
+  m.watched ? cur.add(k) : cur.delete(k); w[m.metaId] = [...cur]; put("stremioW", w);
+}
+
+let lastProgress = 0;
+/** Where the viewer stopped goes to the account (at most once a minute), or counts as watched when nearly done. */
+export async function reportProgress(p: Progress, force = false): Promise<void> {
+  if (!signedIn() || !isTitle(p.id) || p.durationSec < 60 || p.positionSec / p.durationSec < 0.02) return;
+  const t = Date.now(); if (!force && t - lastProgress < 60_000) return; lastProgress = t;
+  if (p.positionSec / p.durationSec >= 0.9) return markWatched({ metaId: p.id, type: p.type, season: p.season, episode: p.episode, watched: true }, p);
+  const o = (await one(p.id)) ?? history(p, t);
+  setProgress(o, p.videoId, Math.round(p.positionSec * 1000), Math.round(p.durationSec * 1000), t);
+  await putItems([o]);
+}

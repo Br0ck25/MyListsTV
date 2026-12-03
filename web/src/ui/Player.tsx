@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { play, setPlay } from "../lib/session";
-import { markWatched, saveProgress } from "../lib/library";
+import { markWatched, reportProgress, saveProgress } from "../lib/library";
 import { playsInBrowser } from "../addons/rank";
 
 /** Plays the chosen source in the browser's own player. Direct files play natively; HLS uses hls.js where the browser has no HLS of its own. A source that fails is replaced by the next playable one. */
@@ -41,7 +41,8 @@ export function Player() {
     const v = video.current;
     if (!info || !v || !v.duration || !isFinite(v.duration)) return;
     const m = info.meta;
-    saveProgress({ id: m.id, type: m.type, name: m.name, poster: m.poster, background: m.background, videoId: info.videoId, season: info.season, episode: info.episode, episodeTitle: info.episodeTitle, positionSec: done ? v.duration : v.currentTime, durationSec: v.duration, at: Date.now() });
+    const p = { id: m.id, type: m.type, name: m.name, poster: m.poster, background: m.background, videoId: info.videoId, season: info.season, episode: info.episode, episodeTitle: info.episodeTitle, positionSec: done ? v.duration : v.currentTime, durationSec: v.duration, at: Date.now() };
+    saveProgress(p); reportProgress(p);
     if (done || v.currentTime / v.duration > 0.9) markWatched(info.videoId);
   };
 

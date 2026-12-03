@@ -2,7 +2,8 @@ import type { Meta } from "../addons/types";
 import { addSaved } from "../addons/client";
 import { get, put, drop, asSet } from "./state";
 import { merge } from "./merge";
-import { library, setLibrary, type Progress } from "../lib/library";
+import { library, setLibrary, watchedByTitle, setWatched, type Progress } from "../lib/library";
+import { delta, after } from "./syncmath";
 
 const BASE = "https://api.nuvio.tv";
 const KEY = "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN";   // the public client key Nuvio's own apps use
@@ -105,6 +106,7 @@ export async function pull(): Promise<string> {
   await pushLibrary(p, [...m.addRemote].map((id) => merged.find((x) => x.id === id)).filter((x): x is Meta => !!x).map((x) => libraryRow(x, now)));
   await deleteLibrary(p, [...m.removeRemote].map((id) => ({ content_id: id, content_type: byId.get(id)?.content_type || local.find((x) => x.id === id)?.type || "movie" })));
   put("nuvioSynced", merged.map((x) => x.id).filter(isTitle)); put("nuvioSyncedOnce", ["1"]);
+  out.push(...(await syncWatched(p)));
   return out.length ? out.join(", ") : "Up to date";
 }
 
@@ -131,3 +133,59 @@ export async function resumePoints(metaOf: (id: string, type: string) => Promise
 
 export const cameFrom = () => ({ addons: get<string[]>("nuvioSeen", []), titles: get<string[]>("nuvioSynced", []) });
 export function signOut() { drop("nuvio", "nuvioSeen", "nuvioSynced", "nuvioSyncedOnce"); }
+
+// ---------------------------------------------------------------- watched marks and where things stopped
+const progressKey = (id: string, season: number, episode: number) => (season >= 0 && episode >= 0 ? `${id}_s${season}e${episode}` : id);
+const watchedRow = (id: string, type: string, title: string, season: number | null, episode: number | null, at: number) => ({ content_id: id, content_type: type, title, watched_at: at, ...(season != null && episode != null ? { season, episode } : {}) });
+const watchedKeyRow = (k: string) => { const p = k.split(":"); return p.length === 3 ? { content_id: p[0], season: Number(p[1]), episode: Number(p[2]) } : { content_id: k }; };
+const pushWatched = async (p: number, items: object[]) => { for (const c of chunks(items, 100)) await rpc("sync_push_watched_items", { p_profile_id: p, p_items: c }); };
+const deleteWatched = async (p: number, keys: object[]) => { for (const c of chunks(keys, 100)) await rpc("sync_delete_watched_items", { p_profile_id: p, p_keys: c }); };
+const deleteProgress = async (p: number, keys: string[]) => { for (const c of chunks(keys, 100)) await rpc("sync_delete_watch_progress", { p_profile_id: p, p_keys: c }); };
+
+/** The account's watched marks by title: a movie is its own id, an episode "id:season:episode". */
+export function watchedByTitleOf(r: any[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const x of r) { const id = x.content_id; if (!isTitle(id)) continue; const k = x.season != null && x.episode != null ? `${id}:${x.season}:${x.episode}` : id; (out.get(id) ?? out.set(id, new Set()).get(id)!).add(k); }
+  return out;
+}
+
+export async function syncWatched(p: number): Promise<string[]> {
+  const now = Date.now(), synced = get<Record<string, string[]>>("nuvioW", {});
+  const rowsAll: any[] = [];
+  for (let page = 1; page <= 200; page++) { const r = rows(await rpc("sync_pull_watched_items", { p_profile_id: p, p_page: page, p_page_size: 500 })); rowsAll.push(...r); if (r.length < 500) break; }
+  const remote = watchedByTitleOf(rowsAll), mine = watchedByTitle();
+  const push: object[] = [], drop: object[] = [];
+  let marked = 0, unmarked = 0;
+  for (const id of new Set([...remote.keys(), ...[...mine.keys()].filter(isTitle)])) {
+    const local = new Set([...(mine.get(id) ?? [])].filter((v) => v === id || v.split(":").length === 3));
+    const d = delta(local, remote.get(id) ?? new Set(), synced[id] ? new Set(synced[id]) : null);
+    const type = [...local].some((v) => v !== id) || [...(remote.get(id) ?? [])].some((v) => v !== id) ? "series" : "movie";
+    d.localAdd.forEach((v) => setWatched(v, true, false)); d.localRemove.forEach((v) => setWatched(v, false, false));
+    marked += d.localAdd.size; unmarked += d.localRemove.size;
+    const title = library().find((x) => x.id === id)?.name ?? "";
+    d.remoteAdd.forEach((k) => { const q = k.split(":"); push.push(q.length === 3 ? watchedRow(id, "series", title, Number(q[1]), Number(q[2]), now) : watchedRow(id, type, title, null, null, now)); });
+    d.remoteRemove.forEach((k) => drop.push(watchedKeyRow(k)));
+    synced[id] = [...after(local, d)];
+  }
+  await pushWatched(p, push); await deleteWatched(p, drop);
+  put("nuvioW", synced);
+  return [marked ? `${marked} watched mark${marked === 1 ? "" : "s"}` : "", unmarked ? `${unmarked} unmarked` : ""].filter(Boolean);
+}
+
+export async function markWatched(m: { metaId: string; type: string; season: number; episode: number; watched: boolean }, title = ""): Promise<void> {
+  if (!signedIn() || !profile() || !isTitle(m.metaId)) return;
+  const p = profile(), now = Date.now(), ep = m.type === "series" && m.season >= 0 && m.episode >= 0;
+  const key = ep ? `${m.metaId}:${m.season}:${m.episode}` : m.metaId;
+  if (m.watched) { await pushWatched(p, [watchedRow(m.metaId, ep ? "series" : "movie", title || library().find((x) => x.id === m.metaId)?.name || "", ep ? m.season : null, ep ? m.episode : null, now)]); await deleteProgress(p, [progressKey(m.metaId, ep ? m.season : -1, ep ? m.episode : -1)]); }
+  else await deleteWatched(p, [watchedKeyRow(key)]);
+  const w = get<Record<string, string[]>>("nuvioW", {}), cur = new Set(w[m.metaId] ?? []); m.watched ? cur.add(key) : cur.delete(key); w[m.metaId] = [...cur]; put("nuvioW", w);
+}
+
+let lastProgress = 0;
+export async function reportProgress(pr: Progress, force = false): Promise<void> {
+  if (!signedIn() || !profile() || !isTitle(pr.id) || pr.durationSec < 60 || pr.positionSec / pr.durationSec < 0.02) return;
+  const t = Date.now(); if (!force && t - lastProgress < 60_000) return; lastProgress = t;
+  if (pr.positionSec / pr.durationSec >= 0.9) return markWatched({ metaId: pr.id, type: pr.type, season: pr.season, episode: pr.episode, watched: true }, pr.name);
+  const ep = pr.type === "series" && pr.season >= 0 && pr.episode >= 0;
+  await rpc("sync_push_watch_progress", { p_profile_id: profile(), p_entries: [{ content_id: pr.id, content_type: ep ? "series" : "movie", video_id: pr.videoId || pr.id, ...(ep ? { season: pr.season, episode: pr.episode } : {}), position: Math.round(pr.positionSec * 1000), duration: Math.round(pr.durationSec * 1000), last_watched: t, progress_key: progressKey(pr.id, ep ? pr.season : -1, ep ? pr.episode : -1) }] });
+}

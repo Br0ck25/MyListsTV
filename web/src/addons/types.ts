@@ -4,7 +4,7 @@ export interface Addon { url: string; base: string; manifest: Manifest; enabled:
 export interface Video { id: string; title: string; season: number; episode: number; thumbnail?: string; overview?: string; released?: string }
 export interface Meta {
   id: string; type: string; name: string; poster?: string; background?: string; logo?: string; description?: string; year?: string; rating?: string;
-  runtime?: string; genres: string[]; cast: string[]; directors: string[]; writers: string[]; trailers: string[]; videos: Video[];
+  runtime?: string; certification?: string; genres: string[]; cast: string[]; directors: string[]; writers: string[]; trailers: string[]; videos: Video[];
 }
 export interface StreamItem {
   addonName: string; addonUrl: string; url?: string; infoHash?: string; name: string; title: string; filename?: string;

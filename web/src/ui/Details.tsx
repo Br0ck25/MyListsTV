@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Addon, Meta, StreamItem, Video } from "../addons/types";
 import { meta as loadMeta, streams as loadStreams } from "../addons/client";
 import { playsInBrowser, sorted } from "../addons/rank";
-import { inLibrary, progressFor, toggleLibrary, watchedOf } from "../lib/library";
+import { inLibrary, progressFor, setWatched, toggleLibrary, watchedOf } from "../lib/library";
 import { cache, setPlay } from "../lib/session";
 import { load } from "../lib/storage";
 
@@ -70,11 +70,13 @@ export function Details({ addons, type, id }: { addons: Addon[]; type: string; i
         <section class="episodes">
           <div class="seasons">{seasons.map((s) => <button key={s} class={s === season ? "on" : ""} onClick={() => setSeason(s)}>{s === 0 ? "Specials" : `Season ${s}`}</button>)}</div>
           {shown.map((v) => (
-            <button class={"ep" + (watchedOf(v.id) ? " seen" : "")} key={v.id} onClick={() => start(v)} disabled={!released(v)}>
-              {v.thumbnail && <img src={v.thumbnail} alt="" loading="lazy" />}
-              <span><b>{v.episode}. {v.title}</b><small>{released(v) ? v.released?.slice(0, 10) : `Airs ${v.released?.slice(0, 10)}`}</small>{v.overview && <em>{v.overview}</em>}</span>
-              {watchedOf(v.id) && <i>✓</i>}
-            </button>
+            <div class={"ep" + (watchedOf(v.id) ? " seen" : "")} key={v.id}>
+              <button class="epmain" onClick={() => start(v)} disabled={!released(v)}>
+                {v.thumbnail && <img src={v.thumbnail} alt="" loading="lazy" />}
+                <span><b>{v.episode}. {v.title}</b><small>{released(v) ? v.released?.slice(0, 10) : `Airs ${v.released?.slice(0, 10)}`}</small>{v.overview && <em>{v.overview}</em>}</span>
+              </button>
+              <button class="mark" aria-label={watchedOf(v.id) ? "Mark as not watched" : "Mark as watched"} title={watchedOf(v.id) ? "Watched" : "Not watched"} onClick={() => { setWatched(v.id, !watchedOf(v.id)); bump((n) => n + 1); }}>{watchedOf(v.id) ? "✓" : "○"}</button>
+            </div>
           ))}
         </section>
       )}

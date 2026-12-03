@@ -33,7 +33,7 @@ export function parseMeta(o: any): Meta | null {
   const trailers = arr(o?.trailerStreams).map((t: any) => str(t?.ytId)).concat(arr(o?.trailers).map((t: any) => str(t?.source))).filter(Boolean);
   return {
     id, type: str(o?.type), name, poster: str(o?.poster) || undefined, background: str(o?.background) || undefined, logo: str(o?.logo) || undefined,
-    description: str(o?.description) || undefined, year: str(o?.releaseInfo) || str(o?.year) || undefined, rating: str(o?.imdbRating) || undefined, runtime: str(o?.runtime) || undefined,
+    description: str(o?.description) || undefined, year: str(o?.releaseInfo) || str(o?.year) || undefined, rating: str(o?.imdbRating) || undefined, runtime: str(o?.runtime) || undefined, certification: str(o?.certification) || str(o?.rated) || undefined,
     genres: arr(o?.genres).map(String).concat(arr(o?.genre).map(String)), cast: names(o?.cast), directors: names(o?.director), writers: names(o?.writer), trailers, videos,
   };
 }

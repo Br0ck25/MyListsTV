@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { Addon, Meta } from "../addons/types";
 import { catalog } from "../addons/client";
 import { Card } from "./Card";
+import { allows } from "../lib/profiles";
 
 export function Search({ addons }: { addons: Addon[] }) {
   const [q, setQ] = useState("");
@@ -16,7 +17,7 @@ export function Search({ addons }: { addons: Addon[] }) {
       const targets = addons.filter((a) => a.enabled).flatMap((a) => a.manifest.catalogs.filter((c) => c.supportsSearch && (c.type === "movie" || c.type === "series")).map((c) => ({ a, c })));
       const results: { title: string; items: Meta[] }[] = [];
       await Promise.all(targets.map(async ({ a, c }) => {
-        try { const items = await catalog(a, c.type, c.id, { search: text }); if (live && items.length) { results.push({ title: `${c.name} · ${a.manifest.name}`, items }); setFound([...results]); } } catch { /* no answer */ }
+        try { const items = (await catalog(a, c.type, c.id, { search: text })).filter(allows); if (live && items.length) { results.push({ title: `${c.name} · ${a.manifest.name}`, items }); setFound([...results]); } } catch { /* no answer */ }
       }));
       if (live) setBusy(false);
     }, 350);

@@ -1,5 +1,6 @@
 import type { Addon, CatalogDef, Meta } from "./types";
 import { catalog } from "./client";
+import { allows } from "../lib/profiles";
 
 export interface Row { key: string; title: string; type: string; addon: Addon; def: CatalogDef; items: Meta[] }
 
@@ -18,7 +19,7 @@ export async function loadRows(addons: Addon[], onRow: (rows: Row[]) => void): P
   const slots: (Row | null)[] = wanted.map(() => null);
   await Promise.all(wanted.map(async ({ addon, def }, i) => {
     try {
-      const items = (await catalog(addon, def.type, def.id)).slice(0, 30);
+      const items = (await catalog(addon, def.type, def.id)).filter(allows).slice(0, 30);
       if (items.length) { slots[i] = { key: addon.url + def.type + def.id, title: rowTitle(addon, def), type: def.type, addon, def, items }; onRow(slots.filter((r): r is Row => !!r)); }
     } catch { /* a catalog that does not answer leaves no row */ }
   }));
