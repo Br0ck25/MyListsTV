@@ -46,8 +46,8 @@ class SettingsActivity : Activity() {
     private lateinit var host: android.widget.FrameLayout
     /** The groups under their small headings on the first page. A group not listed here is not shown, so add a new one here. */
     private val sections = listOf(
-        "You" to listOf("Account", "Stremio", "Nuvio", "Profiles"),
-        "Home" to listOf("Layout", "Content & Discovery"),
+        "You" to listOf("Account", "Profiles"),
+        "Home" to listOf("Layout", "Sports", "Addons"),
         "Watching" to listOf("Downloads & Storage", "Playback", "Remote & Buttons"),
         "This TV" to listOf("Inputs", "Android settings", "Default Launcher", "Advanced", "About"),
     )
@@ -77,15 +77,6 @@ class SettingsActivity : Activity() {
         items += "Send from my phone" to { PhonePicture.receive(this, "Send a wallpaper", Pictures.wallpaperFile(this), 1280, 720, false) { Prefs.bump(); Pop.toast(this, "Wallpaper set") } }
         if (Pictures.wallpaperFile(this).exists()) items += "Remove wallpaper" to { Pictures.wallpaperFile(this).delete(); Prefs.bump(); Pop.toast(this, "Wallpaper removed") }
         Sheet.menu(this, "Wallpaper", "Shown when no movie or show is highlighted.", items)
-    }
-
-    private fun testSources() {
-        if (StreamResolver.providers("movie", "tt0816692").isEmpty()) { Sheet.message(this, "Test my sources", "No stream addon is installed. Add one under Content & Discovery, Addons.", Sheet.Act("OK", true)); return }
-        Pop.toast(this, "Testing\u2026")
-        StreamResolver.resolve("movie", "tt0816692", StreamResolver.DEFAULT_TIMEOUT_MS, StreamResolver.Session(onUpdate = { _, _ -> }, onDone = { _, st ->
-            val lines = st.joinToString("\n\n") { (if (it.ok && it.count > 0) "\u2713 " else "\u2717 ") + it.name + ": " + (if (it.ok && it.count > 0) "${it.count} sources in ${"%.1f".format(it.millis / 1000.0)} s" else (it.note ?: "gave nothing")) }
-            Sheet.message(this, "Test my sources", lines.ifEmpty { "No answers." }, Sheet.Act("OK", true))
-        }))
     }
 
     /** Turns the Home button fallback on, or opens the system accessibility page when this app may not do it itself. */
@@ -175,17 +166,14 @@ class SettingsActivity : Activity() {
         add(action("Back up my setup", "An offline copy of ${Profiles.active().name}'s addons and Library, encrypted with a recovery code (the first profile also saves the profile list and settings). Signed in, these also follow the account. Last backup: ${lastBackupText()}.") { backupNow() })
         add(action("Restore a backup", "Use your recovery code. You can also paste it on the phone page in Settings, then Addons.") { restoreDialog() })
         if (Prefs.backupCode.isNotEmpty()) add(action("Show recovery code", "The code that opens your backup.") { showCode(Prefs.backupCode) })
-        add(header("Stremio", "Your Stremio account: add-ons, library and what you watch, kept in step", R.drawable.ic_person) { if (StremioApi.signedIn()) StremioApi.email() else "Not signed in" })
-        add(card(""))
+        add(card("Stremio"))
         add(action(if (StremioApi.signedIn()) "Stremio account" else "Sign in to Stremio", if (StremioApi.signedIn()) "Signed in as ${StremioApi.email()}. Sync now or sign out." else "Brings in your Stremio add-ons, library and watched titles, and sends back what you save and watch. My Lists is not needed.") { StremioSettings.show(me) { refresh() } })
-        add(header("Nuvio", "Your Nuvio account: add-ons, library and what you watch, kept in step", R.drawable.ic_person) { if (NuvioApi.signedIn()) NuvioApi.email() else "Not signed in" })
-        add(card(""))
+        add(card("Nuvio"))
         add(action(if (NuvioApi.signedIn()) "Nuvio account" else "Sign in to Nuvio", if (NuvioApi.signedIn()) "Signed in as ${NuvioApi.email()}. Sync now or sign out." else "Brings in your Nuvio add-ons, library and watched titles, and sends back what you save and watch. My Lists is not needed.") { NuvioSettings.show(me) { refresh() } })
         add(header("Profiles", "Who is watching. Each profile keeps its own account, addons, Library and history.", R.drawable.ic_people) { Profiles.active().name })
         addAll(profileRows())
         add(header("Layout", "How Home looks and which rows it shows", R.drawable.ic_layout))
         add(card("Look"))
-        add(toggle("Show cast, logos and episodes from Cinemeta", "Asks Cinemeta, the standard Stremio metadata addon, for details your catalog addon lacks.", { Prefs.extraDetails }, { Prefs.extraDetails = it }))
         add(toggle("Landscape posters", "Show catalog items as landscape pictures instead of tall posters.", { Prefs.horizontalPosters }, { Prefs.horizontalPosters = it }))
         add(choice("Navigation", "Where Home and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
         add(choice("Highlight colour", "The ring around what is selected, and toggles, tabs and main buttons.", Ui.ACCENTS.indices.toList(), { Prefs.accent }, { Prefs.accent = it }, { Ui.ACCENTS[it].name }))
@@ -199,17 +187,20 @@ class SettingsActivity : Activity() {
         add(action("Arrange Home rows", "Move lists and the apps row up or down, or hide them from Home.") { arrange("rows") })
         if (!Phone.portrait(this@SettingsActivity)) add(action("Arrange apps row", "Reorder the apps on Home or hide some. The Apps tab still shows all of them.") { arrange("apps") })
         if (Phone.isPhone(this@SettingsActivity)) add(toggle("New episode notifications", "A notification when a show in your Library, or one you follow with the bell button, has a new episode. Checked about every six hours.", { Prefs.episodeNotes }, { Prefs.episodeNotes = it; tv.myliststv.launcher.services.EpisodeNotifier.apply(this@SettingsActivity); if (it) tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this@SettingsActivity) }))
-        add(toggle("Hide scores", "Sports: show times and teams only, never a score.", { Prefs.hideScores }, { Prefs.hideScores = it }))
-        add(action("Sports leagues and teams", "Choose what the Sports page follows. Switch the page on in Arrange pages.") { startActivity(android.content.Intent(this@SettingsActivity, SportsPickActivity::class.java)) })
         add(toggle("Show Airing Next", "The next episode of the shows you follow on My Lists, soonest first.", { Prefs.showAiring }, { Prefs.showAiring = it }))
         if (Prefs.showAiring) add(toggle("Hide upcoming from Continue Watching", "An episode that is in Airing Next is not also shown in Continue Watching.", { Prefs.hideUpcomingContinue }, { Prefs.hideUpcomingContinue = it }))
         add(toggle("Show Continue Watching", "", { Prefs.showContinue }, { Prefs.showContinue = it }))
         if (!Phone.portrait(this@SettingsActivity)) add(toggle("Show apps row", "", { Prefs.showAppsRow }, { Prefs.showAppsRow = it }))
         add(toggle("Show collections", "Rows of tiles from My Lists, such as Streaming Services, Genres and Studios. Choose them on mylistsaddon.com.", { Prefs.showCollections }, { Prefs.showCollections = it }))
-        add(header("Content & Discovery", "Addons, catalogs, and discovery sources", R.drawable.ic_compass) { AddonStore.saved().size.let { "$it addon" + if (it == 1) "" else "s" } })
+        add(header("Sports", "Score cards, reminders, channels, hidden scores and the teams you follow", R.drawable.ic_sports))
         add(card(""))
-        add(action("Addons", "Manage addons, catalog order, and what each one provides", icon = R.drawable.ic_puzzle) { openSub("addons") })
-        add(action("Test my sources", "Asks every stream addon for a well-known movie and says which answered, how fast, and why not if one did not.") { testSources() })
+        add(action("Sports settings", "Score cards, reminders, Score Delay, which channels a game lists, and hidden scores", icon = R.drawable.ic_sports) { SportsSettingsSheet.show(me) { refresh() } })
+        add(toggle("Hide scores", "Sports: show times and teams only, never a score.", { Prefs.hideScores }, { Prefs.hideScores = it }))
+        add(action("Sports leagues and teams", "Choose what the Sports page follows. Switch the page on in Arrange pages.") { startActivity(android.content.Intent(this@SettingsActivity, SportsPickActivity::class.java)) })
+        add(header("Addons", "Install, order and manage your addons", R.drawable.ic_compass) { AddonStore.saved().size.let { "$it addon" + if (it == 1) "" else "s" } })
+        add(card(""))
+        add(action("Manage addons", "Install, remove, reorder and see what each one provides", icon = R.drawable.ic_puzzle) { openSub("addons") })
+        add(toggle("Show cast, logos and episodes from Cinemeta", "Asks Cinemeta, the standard Stremio metadata addon, for details your catalog addon lacks.", { Prefs.extraDetails }, { Prefs.extraDetails = it }))
         add(header("Downloads & Storage", "Network shares, drives, and where recordings and downloads are saved", R.drawable.ic_folder) { SmbShares.all().size.let { "$it share" + if (it == 1) "" else "s" } })
         add(card("Files"))
         add(action("Network shares", "Every NAS or computer folder you keep media on. Each one can be shown or hidden on the Media page.") { StorageSettings.shares(this@SettingsActivity) { refresh() } })
@@ -305,7 +296,7 @@ class SettingsActivity : Activity() {
         add(card(""))
         add(choice("Update channel", "Production: releases that have been tested and promoted. Beta: every new build, sooner but it may have bugs.", listOf("production", "beta"), { Prefs.updateChannel }, { Prefs.updateChannel = it }, { if (it == "beta") "Beta" else "Production" }))
         add(action("Check for updates", "Version ${Version.name(Updater.installedBuild(this@SettingsActivity))} installed. Checking the ${if (Prefs.updateChannel == "beta") "beta" else "production"} channel.") { checkUpdate() })
-        add(info("Make this your home screen", "adb shell cmd package set-home-activity tv.myliststv.launcher/.MainActivity"))
+        if (!Phone.isPhone(me)) add(info("Make this your home screen", "adb shell cmd package set-home-activity tv.myliststv.launcher/.MainActivity"))
         add(info("Privacy", "No analytics, no tracking. Signed in, your watch progress goes to your My Lists account. Skip-intro times from IntroDB (introdb.app)."))
     }
 
@@ -436,7 +427,7 @@ class SettingsActivity : Activity() {
         host = android.widget.FrameLayout(c)
         setContentView(SidePanel.drawer(c, host))
         refresh()
-        if (intent.getStringExtra("open") == "addons") { cat = groups.indexOfFirst { it.name == "Content & Discovery" }.coerceAtLeast(0); open = true; openSub("addons") }
+        if (intent.getStringExtra("open") == "addons") { cat = groups.indexOfFirst { it.name == "Addons" }.coerceAtLeast(0); open = true; openSub("addons") }
     }
 
     private fun regroup() {
@@ -525,7 +516,7 @@ class SettingsActivity : Activity() {
         val list = Ui.vbox(me).apply { setPadding(Ui.dp(me, 14), Ui.dp(me, 8), Ui.dp(me, 14), Ui.dp(me, 16)) }
         sections.forEach { (name, members) ->
             // A phone has no remote, no HDMI inputs and no TV settings to open.
-            val shown = members.map { m -> groups.indexOfFirst { it.name == m } }.filter { it >= 0 && !(Phone.isPhone(me) && groups[it].name in setOf("Remote & Buttons", "Inputs", "Android settings")) }
+            val shown = members.map { m -> groups.indexOfFirst { it.name == m } }.filter { it >= 0 && !(Phone.isPhone(me) && groups[it].name in setOf("Remote & Buttons", "Inputs", "Android settings", "Default Launcher")) }
             if (shown.isEmpty()) return@forEach
             list.addView(Ui.sectionLabel(me, name), Ui.matchWrap().apply { topMargin = Ui.dp(me, 16); leftMargin = Ui.dp(me, 14); bottomMargin = Ui.dp(me, 4) })
             shown.forEach { i -> list.addView(groupRow(groups[i], i), Ui.matchWrap().apply { topMargin = Ui.dp(me, 2) }) }

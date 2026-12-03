@@ -43,7 +43,11 @@ object NuvioSettings {
         }
         s.card("Sign out", "This box forgets the account. Nothing in your Nuvio account changes.") {
             s.dismiss()
-            Sheet.confirm(act, "Sign out of Nuvio?", "Your library and history here stay. They just stop syncing.", "Sign out", "Keep") { NuvioSync.signOut(); changed() }
+            Sheet.menu(act, "Sign out of Nuvio?", "Stopping the sync does not change your Nuvio account.", listOf(
+                "Sign out and clear what came from it" to { ProviderCleanup.nuvio(); changed() },
+                "Sign out, keep everything here" to { NuvioSync.signOut(); changed() },
+                "Cancel" to { },
+            ))
         }
         s.card("Done", highlighted = true) { s.dismiss() }
         s.show(); s.focusAt(0)

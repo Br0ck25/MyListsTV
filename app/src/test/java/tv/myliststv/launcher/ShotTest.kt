@@ -48,7 +48,7 @@ class ShotTest {
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(500); shot(s, "settings")
         fun open(label: String) { var v: View? = all(s.window.decorView).filterIsInstance<android.widget.TextView>().first { it.text.toString() == label }; while (v != null && !v.isClickable) v = v.parent as? View; v!!.performClick(); settle(500) }
         open("Layout"); shot(s, "settings_layout")
-        @Suppress("DEPRECATION") s.onBackPressed(); settle(300); open("Content & Discovery"); open("Addons"); shot(s, "settings_addons")
+        @Suppress("DEPRECATION") s.onBackPressed(); settle(300); open("Addons"); open("Manage addons"); shot(s, "settings_addons")
         tv.myliststv.launcher.data.Profiles.add("Jenn", false); tv.myliststv.launcher.data.Profiles.add("Kid", true)
         val pr = Robolectric.buildActivity(ProfilesActivity::class.java).setup().get(); settle(400); shot(pr, "profiles")
         val host = Robolectric.buildActivity(Activity::class.java).setup().get()

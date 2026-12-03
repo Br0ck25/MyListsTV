@@ -270,10 +270,11 @@ class MainActivity : Activity() {
     /** Safe mode, first-run welcome, or the "who is watching" question, whichever applies. */
     private fun afterStart(safe: Boolean) {
         // A phone asks once, up front, whether the app may post new-episode notifications.
-        if (Phone.isPhone(this) && !Prefs.askedNotes) { Prefs.askedNotes = true; tv.myliststv.launcher.services.EpisodeNotifier.askPermission(this) }
+        if (Phone.isPhone(this) && !Prefs.askedNotes) { Prefs.askedNotes = true; tv.myliststv.launcher.services.PhonePermissions.ask(this) }
         if (safe) Sheet.message(this, "Safe mode", "My Lists TV stopped several times in a row, so addons are off for this start.",
             Sheet.Act("Start normally", true) { CrashGuard.clear(this); recreate() },
             Sheet.Act("Reset addons and caches") { AddonStore.reset(); Http.clear(); ImageLoader.clearDisk(); CrashGuard.clear(this); recreate() }, cancelable = false)
+        else if (!Prefs.setupDone && Phone.isPhone(this)) Prefs.setupDone = true   // a phone has no Home app or Home button to set up
         else if (!Prefs.setupDone) welcome()
         else if (Profiles.all().size > 1 && !Profiles.askedThisRun) {
             Profiles.askedThisRun = true

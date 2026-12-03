@@ -13,6 +13,7 @@ object Watched {
     } catch (_: Exception) { emptySet() }
 
     /** Every title with marks on this box: its id and the videos marked. */
+    fun clearAll() { sp().edit().clear().apply() }
     fun all(): Map<String, Set<String>> = sp().all.keys.associateWith { of(it) }
 
     fun has(metaId: String, videoId: String) = videoId in of(metaId) || AccountWatched.episodeDone(metaId, videoId)

@@ -38,7 +38,11 @@ object StremioSettings {
         }
         s.card("Sign out", "This box forgets the account. Nothing in your Stremio account changes.") {
             s.dismiss()
-            Sheet.confirm(act, "Sign out of Stremio?", "Your library and history here stay. They just stop syncing.", "Sign out", "Keep") { StremioSync.signOut(); changed() }
+            Sheet.menu(act, "Sign out of Stremio?", "Stopping the sync does not change your Stremio account.", listOf(
+                "Sign out and clear what came from it" to { ProviderCleanup.stremio(); changed() },
+                "Sign out, keep everything here" to { StremioSync.signOut(); changed() },
+                "Cancel" to { },
+            ))
         }
         s.card("Done", highlighted = true) { s.dismiss() }
         s.show(); s.focusAt(0)
