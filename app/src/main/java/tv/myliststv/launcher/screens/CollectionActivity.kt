@@ -59,7 +59,7 @@ class CollectionActivity : Activity() {
         fun next() {
             val s = queue.removeFirstOrNull() ?: return
             var counted = false   // an answer may come twice (the saved copy, then a fresh one), but the list is counted once
-            Http.get(Urls.catalog(Collections.baseFor(s), s.type, s.catalogId), 30L * 60_000) { body, fromCache, _ ->
+            Http.get(Urls.catalog(Collections.baseFor(s), s.type, s.catalogId), 2L * 60_000) { body, fromCache, _ ->
                 val metas = body?.let { try { Json.parseMetas(it).filter(Profiles::allows) } catch (_: Exception) { null } }.orEmpty()
                 val title = Collections.rowName(s, folder.sources)
                 val at = rows.indexOfFirst { it.title == title }

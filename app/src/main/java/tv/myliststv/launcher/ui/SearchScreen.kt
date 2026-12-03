@@ -112,7 +112,7 @@ class SearchScreen(private val act: Activity, private val onMeta: (Meta) -> Unit
         val (base, id, g) = browseSource() ?: run { status.text = "Type at least 2 letters."; return }
         browseBusy = true
         val at = browseSkip
-        Http.get(Urls.catalog(base, kind, id, skip = at, genre = g), 30L * 60_000) { body, fromCache, _ ->
+        Http.get(Urls.catalog(base, kind, id, skip = at, genre = g), 2L * 60_000) { body, fromCache, _ ->
             if (key != browseKey) return@get
             val metas = body?.let { try { Json.parseMetas(it).filter(Profiles::allows) } catch (_: Exception) { null } }
             if (metas == null) { if (!fromCache) browseBusy = false; return@get }

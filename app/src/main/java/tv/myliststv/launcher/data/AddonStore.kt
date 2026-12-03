@@ -100,7 +100,7 @@ object AddonStore {
         var pending = list.size
         list.forEachIndexed { idx, s ->
             var done = false
-            Http.get(s.url, 6L * 3600_000) { body, _, _ ->
+            Http.get(s.url, 5L * 60_000) { body, _, _ ->
                 if (done) return@get
                 done = true
                 if (body != null) {

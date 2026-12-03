@@ -2,7 +2,7 @@ package tv.myliststv.launcher.data
 
 /** Catalog, meta and search lookups across installed addons. */
 object Catalogs {
-    private const val CATALOG_TTL = 30L * 60_000
+    private const val CATALOG_TTL = 2L * 60_000
     private const val META_TTL = 24L * 3600_000
 
     fun enabled(): List<Addon> = AddonStore.loaded.filter { it.enabled }

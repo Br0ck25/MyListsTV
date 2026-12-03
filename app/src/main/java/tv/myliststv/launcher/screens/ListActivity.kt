@@ -70,7 +70,7 @@ class ListActivity : Activity() {
         if (loading || !more) return
         loading = true
         val at = skip
-        Http.get(Urls.catalog(base, type, catalog, skip = at, genre = genre), 30L * 60_000) { body, fromCache, _ ->
+        Http.get(Urls.catalog(base, type, catalog, skip = at, genre = genre), 2L * 60_000) { body, fromCache, _ ->
             val metas = body?.let { try { Json.parseMetas(it).filter(Profiles::allows) } catch (_: Exception) { null } }
             if (fromCache && metas != null) { /* the saved copy: shown now, a fresh one may follow */ }
             if (metas == null) { if (!fromCache) { loading = false; if (models.isEmpty()) note.text = "Could not load this list." } ; return@get }

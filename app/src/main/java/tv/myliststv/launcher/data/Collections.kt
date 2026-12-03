@@ -9,7 +9,7 @@ import org.json.JSONObject
  */
 object Collections {
     private const val ORIGIN = "https://mylistsaddon.com"
-    private const val TTL = 30L * 60_000
+    private const val TTL = 5L * 60_000
 
     /** One list inside a folder: which addon has it, its catalog id, its name and whether it holds movies or series. */
     data class Source(val addonId: String, val catalogId: String, val name: String, val type: String)
