@@ -96,3 +96,12 @@ h2 { font-size:22px; font-weight:800; }
 .settings h1 { font-size:34px; }
 .lead { align-self:center; margin-right:6px; font-size:18px; }
 .search { height:60px; border-radius:999px; background:var(--card); border:0; font-size:18px; margin-bottom:22px; }
+h2 { display:flex; align-items:baseline; gap:12px; margin:26px 4px 12px; } h2 small { font-size:16px; font-weight:400; color:var(--dim); }
+.strip { gap:14px; }
+.card { width:min(37vw,190px); } .card.wide { width:min(66vw,340px); aspect-ratio:16/9; }
+.grid .card { width:auto; }
+.cw::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.8)); pointer-events:none; }
+.cw .badge { position:absolute; top:10px; right:10px; z-index:1; padding:5px 12px; border-radius:999px; background:rgba(0,0,0,.6); font-size:14px; font-weight:700; }
+.cw .cap { position:absolute; left:16px; right:16px; bottom:14px; z-index:1; } .cw .cap b, .cw .cap small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cw .cap b { font-size:18px; } .cw .cap small { color:var(--text2); }
+.cw .bar { z-index:1; }
+h2 { font-size:20px; flex-wrap:wrap; row-gap:0; } h2 small { white-space:nowrap; font-size:15px; }

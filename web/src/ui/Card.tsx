@@ -11,10 +11,10 @@ export function Card({ m, wide }: { m: Pick<Meta, "id" | "type" | "name" | "post
   );
 }
 
-export function Strip({ title, children }: { title: string; children: preact.ComponentChildren }) {
+export function Strip({ title, sub, children }: { title: string; sub?: string; children: preact.ComponentChildren }) {
   return (
     <section class="row">
-      <h2>{title}</h2>
+      <h2>{title}{sub && <small>{sub}</small>}</h2>
       <div class="strip">{children}</div>
     </section>
   );
