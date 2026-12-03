@@ -216,6 +216,9 @@ object Prefs {
     var sportsRemind: List<String> get() = strings(Profiles.key("sportsRemind")); set(v) = putStrings(Profiles.key("sportsRemind"), v)
     /** Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announced shortly before it starts. */
     var sportsAlerts: Boolean get() = sp.getBoolean(Profiles.key("sportsAlerts"), true); set(v) { sp.edit().putBoolean(Profiles.key("sportsAlerts"), v).apply() }
+    /** Seconds a score card waits after the score before it slides in (on top of Score Delay), and whether the card of the game being watched on the live player is left out. */
+    var sportsCardDelay: Int get() = sp.getInt(Profiles.key("sportsCardDelay"), 0); set(v) { sp.edit().putInt(Profiles.key("sportsCardDelay"), v).apply() }
+    var sportsHideWatched: Boolean get() = sp.getBoolean(Profiles.key("sportsHideWatched"), true); set(v) { sp.edit().putBoolean(Profiles.key("sportsHideWatched"), v).apply() }
     var sportsRemindTeams: Boolean get() = sp.getBoolean(Profiles.key("sportsRemindTeams"), false); set(v) { sp.edit().putBoolean(Profiles.key("sportsRemindTeams"), v).apply() }
     var sportsRemindMin: Int get() = sp.getInt(Profiles.key("sportsRemindMin"), 30); set(v) { sp.edit().putInt(Profiles.key("sportsRemindMin"), v).apply() }
     /** The channel picked for a league network ("network id TAB channel key"). */

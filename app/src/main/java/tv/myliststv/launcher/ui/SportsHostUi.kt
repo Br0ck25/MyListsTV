@@ -63,8 +63,24 @@ object SportsHostUi {
                 val m = d.game?.takeIf { LiveTv.channels.isNotEmpty() }?.let { g -> try { SportsWatch.find(g, LiveTv.channels, { LiveTv.programmes(it) }, SportsWatch.picksFor(g), now).firstOrNull() } catch (_: Exception) { null } }
                 Notice(d, m?.channel, m != null && m.why != SportsWatch.Why.NETWORK)
             }
-            Http.post { cards += r.alerts; notices += withChannel; withChannel.forEach { bell(it.due, now) }; pump() }
+            Http.post {
+                notices += withChannel; withChannel.forEach { bell(it.due, now) }
+                // A score card waits the viewer's own delay, and is left out when it is the game they are watching in the live player (then only other games show).
+                if (r.alerts.isNotEmpty()) handler.postDelayed({
+                    Http.background {
+                        val keep = r.alerts.filter { !(Prefs.sportsHideWatched && watchingGame(it.game)) }
+                        Http.post { cards += keep; pump() }
+                    }
+                }, Prefs.sportsCardDelay * 1000L)
+                pump()
+            }
         }
+    }
+
+    /** Is the live player showing a channel that is sure to have this game (not just one that carries the network)? */
+    private fun watchingGame(g: SportsGame): Boolean {
+        val key = LiveTv.watching ?: return false
+        return try { SportsWatch.find(g, LiveTv.channels, { LiveTv.programmes(it) }, SportsWatch.picksFor(g), System.currentTimeMillis()).any { it.channel.key == key && it.why != SportsWatch.Why.NETWORK } } catch (_: Exception) { false }
     }
 
     private fun bell(d: SportsAlerts.Due, now: Long) {
@@ -85,7 +101,10 @@ object SportsHostUi {
     private fun showCard(act: Activity, a: SportsAlerts.Alert) {
         val v = scoreCard(act, a)
         val decor = act.window.decorView as? FrameLayout ?: return
-        decor.addView(v, FrameLayout.LayoutParams(Ui.dp(act, 270), -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dp(act, 24); rightMargin = Ui.dp(act, 24) })
+        // On a phone the top of the screen holds the status bar and the page's own buttons, so the card sits below them.
+        val phone = Phone.isPhone(act)
+        val bar = act.resources.getIdentifier("status_bar_height", "dimen", "android").let { if (it > 0) act.resources.getDimensionPixelSize(it) else 0 }
+        decor.addView(v, FrameLayout.LayoutParams(Ui.dp(act, if (phone) 250 else 270), -2, Gravity.TOP or Gravity.END).apply { topMargin = if (phone) bar + Ui.dp(act, 72) else Ui.dp(act, 24); rightMargin = Ui.dp(act, if (phone) 12 else 24) })
         card = v; cardOn = act
         v.visibility = View.INVISIBLE
         v.post { v.translationX = (v.width + Ui.dp(act, 30)).toFloat(); v.visibility = View.VISIBLE; v.animate().translationX(0f).setDuration(260).start() }

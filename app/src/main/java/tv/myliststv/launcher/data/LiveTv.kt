@@ -19,6 +19,8 @@ object LiveTv {
     @Volatile var channels: List<Channel> = emptyList(); private set
     @Volatile private var guide: Map<String, List<Programme>> = emptyMap()
     /** The channels the full-screen player moves through with Up and Down: what the page was showing when one was opened. */
+    /** The key of the channel the live player is showing right now, or null. */
+    @Volatile var watching: String? = null
     @Volatile var queue: List<Channel> = emptyList()
 
     private const val PLAYLIST_TTL = 6 * 3600_000L

@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,6 +19,8 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -37,7 +40,15 @@ import java.util.Locale
  * about a minute), and holding OK opens a menu (channel list, favorite, back to live). The channels are those the Live TV page was showing.
  * Changing channel keeps the last picture on screen until the new one starts, or says it will not play.
  */
+@UnstableApi
 class LivePlayerActivity : Activity() {
+    private val stats = PlayerStats()
+    private lateinit var controls: LinearLayout
+    private lateinit var fill: View
+    private lateinit var track: FrameLayout
+    private lateinit var clockText: TextView
+    private lateinit var endsText: TextView
+    private lateinit var topInfo: LinearLayout
     private lateinit var player: ExoPlayer
     private lateinit var playerView: PlayerView
     private lateinit var root: FrameLayout
@@ -96,10 +107,10 @@ class LivePlayerActivity : Activity() {
         typed = Ui.text(c, "", 34f, Ui.TEXT, true).apply { visibility = View.GONE; setPadding(Ui.dp(c, 16), Ui.dp(c, 6), Ui.dp(c, 16), Ui.dp(c, 6)); background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_CARD) }
         root.addView(typed, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dp(c, 30); rightMargin = Ui.dp(c, 30) })
 
-        // What is on, at the bottom.
+        // What is on, at the bottom: the movie player's bar (title, a progress line for the show, the round play button and one icon for each job), without what a live channel cannot do.
         banner = Ui.vbox(c).apply {
-            background = Ui.scrimShade(); visibility = View.GONE
-            setPadding(Ui.dp(c, if (phone) 16 else 40), Ui.dp(c, 36), Ui.dp(c, if (phone) 16 else 40), Ui.dp(c, 24))
+            background = Ui.scrimBottom(); visibility = View.GONE
+            setPadding(Ui.dp(c, if (phone) 16 else 48), Ui.dp(c, 60), Ui.dp(c, if (phone) 16 else 48), Ui.dp(c, 24))
         }
         val head = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
         chNum = Ui.text(c, "", 30f, Ui.ACCENT, true, 1); chName = Ui.text(c, "", 24f, Ui.TEXT, true, 1)
@@ -108,31 +119,44 @@ class LivePlayerActivity : Activity() {
         banner.addView(head)
         nowTitle = Ui.text(c, "", 20f, Ui.TEXT, false, 1); nowTime = Ui.text(c, "", 14f, Ui.DIM, false, 1); nextTitle = Ui.text(c, "", 14f, Ui.DIM, false, 1)
         banner.addView(nowTitle, Ui.wrap().apply { topMargin = Ui.dp(c, 4) }); banner.addView(nowTime); banner.addView(nextTitle, Ui.wrap().apply { topMargin = Ui.dp(c, 2) })
-        if (phone) {
-            val row = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER }
-            fun b(icon: Int, desc: String, rot: Float = 0f, run: () -> Unit) = Ui.iconButton(c, icon, desc, run).apply { rotation = rot }.also { row.addView(it, LinearLayout.LayoutParams(Ui.dp(c, 46), Ui.dp(c, 46))) }
-            b(R.drawable.ic_next, "Previous channel", 180f) { step(-1) }
-            b(R.drawable.ic_rewind, "Back 10 seconds") { seekBy(-10_000) }
-            playBtn = b(R.drawable.ic_pause, "Pause") { togglePause() }
-            b(R.drawable.ic_forward, "Forward 10 seconds") { seekBy(10_000) }
-            b(R.drawable.ic_next, "Next channel") { step(1) }
-            b(R.drawable.ic_episodes, "Channels") { openPanel() }
-            banner.addView(row, Ui.matchWrap().apply { topMargin = Ui.dp(c, 12) })
-        } else {
-            playBtn = ImageView(c)
-            banner.addView(Ui.text(c, "Hold OK for Record, the channel list and favorites", 13f, Ui.DIM, false, 1), Ui.wrap().apply { topMargin = Ui.dp(c, 8) })
+        track = FrameLayout(c).apply { background = Ui.rounded(c, Ui.TRACK_PLAYER, Ui.R_PILL); clipToOutline = true }
+        fill = View(c).apply { setBackgroundColor(Ui.ACCENT) }
+        track.addView(fill, FrameLayout.LayoutParams(0, -1))
+        banner.addView(FrameLayout(c).apply { addView(track, FrameLayout.LayoutParams(-1, Ui.dp(c, 8), Gravity.CENTER_VERTICAL)) }, LinearLayout.LayoutParams(-1, Ui.dp(c, 28)).apply { topMargin = Ui.dp(c, 4) })
+        controls = Ui.hbox(c, 12).apply { gravity = Gravity.CENTER_VERTICAL }
+        val big = Ui.dp(c, 54); val small = Ui.dp(c, 44)
+        playBtn = ImageView(c).apply {
+            setImageResource(R.drawable.ic_pause); setColorFilter(Ui.BG)
+            val p = Ui.dp(c, 12); setPadding(p, p, p, p)
+            background = Ui.rounded(c, Ui.TEXT, Ui.R_PILL); foreground = Ui.focusBg(c, Ui.R_PILL, Ui.CLEAR)
+            isFocusable = true; isClickable = true; setOnClickListener { togglePause() }
         }
+        controls.addView(playBtn, LinearLayout.LayoutParams(big, big))
+        fun icon(res: Int, desc: String, rot: Float = 0f, run: () -> Unit) = controls.addView(Ui.iconButton(c, res, desc, run).apply { rotation = rot }, LinearLayout.LayoutParams(small, small))
+        icon(R.drawable.ic_next, "Previous channel", 180f) { step(-1) }
+        icon(R.drawable.ic_next, "Next channel") { step(1) }
+        icon(R.drawable.ic_record, "Record") { val ch = queue[index]; RecordSheet.channel(this, ch, LiveTv.now(ch)) }
+        icon(R.drawable.ic_cc, "Subtitles") { trackMenu(C.TRACK_TYPE_TEXT) }
+        icon(R.drawable.ic_audio, "Audio") { trackMenu(C.TRACK_TYPE_AUDIO) }
+        icon(R.drawable.ic_zoom, "Picture size") { sizeMenu() }
+        icon(R.drawable.ic_episodes, "Channels") { openPanel() }
+        star = Ui.button(c, "\u2606") { toggleFavourite() }
+        controls.addView(star)
+        icon(R.drawable.ic_info, "Stream info") { infoSheet() }
+        banner.addView(HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; isFillViewport = true; addView(controls) }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 4) })
         shiftLabel.setOnClickListener { goLive() }
         root.addView(banner, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        // The time and when the show ends, at the top right, with the bar (as in the movie player).
+        clockText = Ui.text(c, "", 22f, Ui.TEXT, false).apply { gravity = Gravity.END }
+        endsText = Ui.text(c, "", 14f, Ui.TEXT2, false).apply { gravity = Gravity.END }
+        topInfo = Ui.vbox(c).apply { addView(clockText); addView(endsText, Ui.wrap().apply { topMargin = Ui.dp(c, 2); gravity = Gravity.END }); visibility = View.GONE }
+        root.addView(topInfo, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dp(c, 28); rightMargin = Ui.dp(c, if (phone) 16 else 48) })
+        root.viewTreeObserver.addOnGlobalLayoutListener { topInfo.visibility = banner.visibility }
 
-        // The back arrow and the star, at the top (phone).
+        // The back arrow, at the top (phone).
         topBar = Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dp(c, 12), Ui.dp(c, 12), Ui.dp(c, 12), 0); visibility = View.GONE }
         topBar.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44)))
-        topBar.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
-        star = Ui.button(c, "☆") { toggleFavourite() }
-        topBar.addView(Ui.button(c, "●  Record") { val ch = queue[index]; RecordSheet.channel(this, ch, LiveTv.now(ch)) })
-        topBar.addView(star)
-        if (phone) root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        if (phone) root.addView(topBar, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
 
         // The channel list, from the left.
         panel = FrameLayout(c).apply { background = android.graphics.drawable.ColorDrawable(Ui.GLASS); visibility = View.GONE }
@@ -166,6 +190,7 @@ class LivePlayerActivity : Activity() {
         player = ExoPlayer.Builder(this, PlayerEngine.renderers(this)).setLoadControl(PlayerEngine.liveLoadControl()).build()
         player.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         player.setHandleAudioBecomingNoisy(true)
+        player.addAnalyticsListener(stats)
         playerView.player = player
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
@@ -190,7 +215,7 @@ class LivePlayerActivity : Activity() {
     private fun tune(i: Int) {
         index = ((i % queue.size) + queue.size) % queue.size
         val ch = queue[index]
-        Prefs.liveLast = ch.key
+        Prefs.liveLast = ch.key; LiveTv.watching = ch.key; stats.reset()
         retries = 0; shiftMs = 0; pausedAt = 0; setStatus("Loading…")
         val headers = ch.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()
         player.setMediaSource(PlayerEngine.mediaSourceFactory(this, headers).createMediaSource(MediaItem.fromUri(ch.url)))
@@ -249,7 +274,7 @@ class LivePlayerActivity : Activity() {
     // ---- What is on
 
     private val hideBanner = object : Runnable {
-        override fun run() { if (player.playWhenReady && behind() < 1_500L) { banner.visibility = View.GONE; topBar.visibility = View.GONE } else handler.postDelayed(this, 1000) }
+        override fun run() { if (player.playWhenReady && behind() < 1_500L && !controls.hasFocus()) { banner.visibility = View.GONE; topBar.visibility = View.GONE } else handler.postDelayed(this, 1000) }
     }
 
     private val tick = object : Runnable {
@@ -263,6 +288,10 @@ class LivePlayerActivity : Activity() {
         shiftLabel.background = Ui.rounded(this, if (b < 1_500L && !paused) Ui.BAD else Ui.BRAND_FILL, Ui.R_PILL)
         playBtn.setImageResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
         playBtn.contentDescription = if (paused) "Play" else "Pause"
+        val now = LiveTv.now(queue[index])
+        clockText.text = hm.format(Date()); endsText.text = if (now != null) "Ends " + hm.format(Date(now.stop)) else ""
+        val f = if (now != null && now.stop > now.start) ((System.currentTimeMillis() - now.start).toFloat() / (now.stop - now.start)).coerceIn(0f, 1f) else 0f
+        fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).also { it.width = (track.width * f).toInt() }
     }
 
     private fun clock(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }
@@ -313,6 +342,40 @@ class LivePlayerActivity : Activity() {
         }
     }
 
+    /** Audio or subtitle tracks the channel offers; the one on has a tick. */
+    private fun trackMenu(type: Int) {
+        val text = type == C.TRACK_TYPE_TEXT
+        val groups = player.currentTracks.groups.filter { it.type == type && it.length > 0 }
+        if (groups.isEmpty()) { Pop.toast(this, if (text) "No subtitles on this channel" else "No other audio on this channel"); return }
+        val off = text && player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (text) items += ((if (off) "\u2713  " else "") + "Off") to { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() }
+        groups.forEachIndexed { gi, g ->
+            for (ti in 0 until g.length) {
+                val f = g.getTrackFormat(ti)
+                val lang = f.language?.let { java.util.Locale(it).displayLanguage } ?: "Track ${gi + 1}"
+                val extra = listOfNotNull(f.label, if (!text && f.channelCount > 0) "${f.channelCount}ch" else null).joinToString(" \u00B7 ")
+                val on = g.isTrackSelected(ti) && !off
+                items += ((if (on) "\u2713  " else "") + lang + (if (extra.isNotEmpty()) "  \u00B7  $extra" else "")) to {
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(type, false).setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, ti)).build()
+                }
+            }
+        }
+        Sheet.menu(this, if (text) "Subtitles" else "Audio", queue[index].name, items)
+    }
+
+    /** How the picture fills the screen. */
+    private fun sizeMenu() {
+        val modes = listOf("Fit (all of the picture)" to AspectRatioFrameLayout.RESIZE_MODE_FIT, "Fill (crops the edges)" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM, "Stretch" to AspectRatioFrameLayout.RESIZE_MODE_FILL)
+        Sheet.menu(this, "Picture size", null, modes.map { (label, mode) -> ((if (playerView.resizeMode == mode) "\u2713  " else "") + label) to { playerView.resizeMode = mode } })
+    }
+
+    /** What the player says about this channel: the picture, the sound, the decoders and the network. */
+    private fun infoSheet() {
+        val lines = stats.lines(player).joinToString("\n") { it.first + ": " + it.second }
+        Sheet.message(this, queue[index].name, lines, Sheet.Act("Done", true))
+    }
+
     /** Holding OK: what the remote has no buttons for. */
     private fun menu() {
         val ch = queue[index]
@@ -332,6 +395,13 @@ class LivePlayerActivity : Activity() {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) return true
             return super.dispatchKeyEvent(e)
         }
+        // In the control bar the arrows move between its buttons; Up goes back to the picture (Up and Down there change channel), as in the movie player.
+        if (controls.hasFocus()) {
+            if (e.action == KeyEvent.ACTION_DOWN) { handler.removeCallbacks(hideBanner); handler.postDelayed(hideBanner, 5000) }
+            if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN) root.requestFocus(); return true }
+            if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { root.requestFocus(); banner.visibility = View.GONE; topBar.visibility = View.GONE }; return true }
+            return super.dispatchKeyEvent(e)
+        }
         if (e.action == KeyEvent.ACTION_DOWN) {
             val k = e.keyCode
             when {
@@ -349,7 +419,7 @@ class LivePlayerActivity : Activity() {
                 k == KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (player.playWhenReady) togglePause(); return true }
             }
         } else if (e.action == KeyEvent.ACTION_UP && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER) && !e.isCanceled) {
-            togglePause(); return true
+            showBanner(); controls.getChildAt(0)?.requestFocus(); return true   // OK opens the bar, as in the movie player; the play button there (or the media key) pauses
         }
         return super.dispatchKeyEvent(e)
     }
@@ -393,11 +463,13 @@ class LivePlayerActivity : Activity() {
     override fun onStop() {
         super.onStop()
         if (!inPip) player.pause()
+        LiveTv.watching = null
     }
 
-    override fun onStart() { super.onStart(); if (::player.isInitialized && pausedAt == 0L) player.playWhenReady = true }
+    override fun onStart() { super.onStart(); if (::player.isInitialized && pausedAt == 0L) player.playWhenReady = true; if (::player.isInitialized) LiveTv.watching = queue[index].key }
 
     override fun onDestroy() {
+        LiveTv.watching = null
         handler.removeCallbacksAndMessages(null)
         if (::player.isInitialized) player.release()
         super.onDestroy()
