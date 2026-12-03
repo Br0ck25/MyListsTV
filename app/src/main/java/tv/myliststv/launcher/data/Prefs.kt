@@ -260,6 +260,7 @@ object Prefs {
 
     /** Minutes away from the launcher after which it asks who is watching again (0: never). Only matters with more than one profile. */
     var profileTimeoutMin: Int get() = sp.getInt("profileTimeoutMin", 30); set(v) { sp.edit().putInt("profileTimeoutMin", v).apply() }
+    var exactAlarmAsked: Boolean get() = sp.getBoolean("exactAlarmAsked", false); set(v) { sp.edit().putBoolean("exactAlarmAsked", v).apply() }
     var profileLeftAt: Long get() = sp.getLong("profileLeftAt", 0L); set(v) { sp.edit().putLong("profileLeftAt", v).apply() }
     var lastBackup: Long
         get() = sp.getLong(Profiles.key("lastBackup"), 0L)

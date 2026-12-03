@@ -616,7 +616,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (307 lines) - All user settings in one place.
+## data/Prefs.kt (308 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -699,19 +699,20 @@ Find a symbol with grep on this file, then read only that file around the line n
    254   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
    259   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
    262   var profileTimeoutMin  - Minutes away from the launcher after which it asks who is watching again (0: never).
-   263   var profileLeftAt
-   264   var lastBackup
-   269   fun forget(id: String)  - Forgets what a removed profile kept here.
-   272   fun export()  - Settings as JSON for a backup.
-   274   fun import(o: org.json.JSONObject)
-   281   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   284   var askedNotes
-   288   var setupDone
-   292   var advanced
-   296   fun isLowRamBox()
-   301   fun lite()
-   304   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   306   fun memoryCacheBytes()
+   263   var exactAlarmAsked
+   264   var profileLeftAt
+   265   var lastBackup
+   270   fun forget(id: String)  - Forgets what a removed profile kept here.
+   273   fun export()  - Settings as JSON for a backup.
+   275   fun import(o: org.json.JSONObject)
+   282   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   285   var askedNotes
+   289   var setupDone
+   293   var advanced
+   297   fun isLowRamBox()
+   302   fun lite()
+   305   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   307   fun memoryCacheBytes()
 
 ## data/PrefsSync.kt (64 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
@@ -1700,6 +1701,12 @@ Find a symbol with grep on this file, then read only that file around the line n
     75   fun onStartJob(p: JobParameters)
     85   fun onStopJob(p: JobParameters)
 
+## services/ExactAlarm.kt (22 lines) - Android 14 and newer keep exact alarms off until the viewer allows them; without it a scheduled recording can 
+    13 object ExactAlarm  - Android 14 and newer keep exact alarms off until the viewer allows them; without it a scheduled recording can 
+    14   fun allowed(c: Context)
+    17   fun askOnce(act: Activity)  - Opens the system screen to allow it, once (the first time something is scheduled); the warning on the recordin
+    19   fun open(act: Activity)
+
 ## services/HomeButtonService.kt (40 lines) - For boxes whose system keeps its own launcher as Home: when the original launcher's Home screen comes to the f
     18 class HomeButtonService  - For boxes whose system keeps its own launcher as Home: when the original launcher's Home screen comes to the f
     21   fun onServiceConnected()
@@ -1835,7 +1842,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    365   fun inserted(i: Int)
    410 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (255 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (256 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     48   fun start()
     58   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
@@ -1857,10 +1864,10 @@ Find a symbol with grep on this file, then read only that file around the line n
    184   fun ruleRow(rule: RecRule)
    200   fun play(r: Rec)
    207   fun menu(r: Rec)
-   228 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   231   fun mins(v: Int)
-   232   fun next(list: List<Int>, v: Int)
-   234   fun show(act: Activity, changed: ()
+   229 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   232   fun mins(v: Int)
+   233   fun next(list: List<Int>, v: Int)
+   235   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (265 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.

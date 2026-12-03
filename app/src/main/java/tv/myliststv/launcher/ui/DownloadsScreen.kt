@@ -93,7 +93,7 @@ class DownloadsScreen(private val act: Activity) {
     /** The line under a card's title in its menu. */
     private fun status(r: Rec): String = when (r.state) {
         Rec.RECORDING -> "Recording · " + VideoFiles.sizeText(r.bytes).ifEmpty { "starting" } + " · until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(r.stopMs)
-        Rec.SCHEDULED -> "Scheduled · " + clock(r.startMs)
+        Rec.SCHEDULED -> "Scheduled · " + clock(r.startMs) + if (tv.myliststv.launcher.services.ExactAlarm.allowed(act)) "" else " · may start late: allow exact alarms"
         Rec.QUEUED -> "Waiting to download"
         Rec.DOWNLOADING -> if (r.total > 0) "Downloading · ${(r.bytes * 100 / r.total).coerceIn(0, 100)}%  ·  " + VideoFiles.sizeText(r.bytes) else "Downloading · " + VideoFiles.sizeText(r.bytes)
         Rec.FAILED -> "Failed" + (if (r.error.isNotEmpty()) ": " + r.error else "")
@@ -105,7 +105,7 @@ class DownloadsScreen(private val act: Activity) {
     /** The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is. */
     private fun badgeOf(r: Rec): String? = when (r.state) {
         Rec.RECORDING -> "● REC"
-        Rec.SCHEDULED -> clock(r.startMs)
+        Rec.SCHEDULED -> clock(r.startMs) + if (tv.myliststv.launcher.services.ExactAlarm.allowed(act)) "" else " ⚠"
         Rec.QUEUED -> "Waiting"
         Rec.DOWNLOADING -> if (r.total > 0) "${(r.bytes * 100 / r.total).coerceIn(0, 100)}%" else VideoFiles.sizeText(r.bytes).ifEmpty { "…" }
         Rec.FAILED -> "Failed"
@@ -209,6 +209,7 @@ class DownloadsScreen(private val act: Activity) {
         if (r.done || r.state == Rec.RECORDING) items += "Play" to { play(r) }
         if (r.state == Rec.RECORDING) items += "Stop recording (keep what is saved)" to { RecService.stop(act, r); Pop.toast(act, "Stopped") }
         if (r.state == Rec.DOWNLOADING || r.state == Rec.QUEUED) items += "Cancel the download" to { RecService.delete(act, r); Pop.toast(act, "Cancelled") }
+        if (r.state == Rec.SCHEDULED && !tv.myliststv.launcher.services.ExactAlarm.allowed(act)) items += "Allow exact alarms (so it starts on time)" to { tv.myliststv.launcher.services.ExactAlarm.open(act) }
         if (r.state == Rec.SCHEDULED) items += "Cancel the recording" to { RecService.delete(act, r); Pop.toast(act, "Cancelled") }
         if (r.state == Rec.FAILED) {
             if (!r.isRec) items += "Try again" to { r.state = Rec.QUEUED; r.error = ""; Recs.changed(); RecService.kick(act) }

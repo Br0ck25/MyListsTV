@@ -219,7 +219,7 @@ class RecService : Service() {
         }
 
         /** Puts a recording on the schedule (it starts by itself, even with the app closed). */
-        fun schedule(c: Context, r: Rec) { Recs.add(r); Recs.flush(); arm(c); if (r.startMs <= System.currentTimeMillis() + 5_000L) kick(c) }
+        fun schedule(c: Context, r: Rec) { Recs.add(r); Recs.flush(); arm(c); (c as? android.app.Activity)?.let { ExactAlarm.askOnce(it) }; if (r.startMs <= System.currentTimeMillis() + 5_000L) kick(c) }
 
         /** Puts a download in the queue. */
         fun enqueue(c: Context, r: Rec) { Recs.add(r); Recs.flush(); kick(c) }
