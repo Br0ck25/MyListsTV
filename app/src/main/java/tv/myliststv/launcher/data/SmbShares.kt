@@ -28,7 +28,7 @@ data class SmbShare(
     val port: Int = 445,
     /** A folder inside the share to open at ("media" for server/media). Empty opens the top of the share. */
     val startPath: String = "",
-    /** Listed on the Downloads page. */
+    /** Listed on the Media page. */
     val shown: Boolean = true,
 ) {
     /** What to call it: the folder it opens at (movies, tv shows), else the share itself. */

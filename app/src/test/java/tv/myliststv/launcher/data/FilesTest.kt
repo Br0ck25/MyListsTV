@@ -89,16 +89,16 @@ class FilesTest {
     // ---- the pages along the top
     @Test fun pagesKeepTheStandardOrderUntilTheOwnerMovesThem() {
         assertEquals(Pages.all, Pages.visible(Pages.all, emptyList(), emptyList()))
-        assertEquals(listOf("Home", "Search", "Live TV", "Sports", "Library", "Apps", "Downloads"), Pages.visible(Pages.all, listOf("Home", "Search"), emptyList()))
+        assertEquals(listOf("Home", "Search", "Live TV", "Sports", "Library", "Apps", "Media"), Pages.visible(Pages.all, listOf("Home", "Search"), emptyList()))
     }
 
     @Test fun anyPageButHomeCanBeHidden() {
-        assertEquals(listOf("Home", "Live TV", "Sports", "Search", "Library", "Downloads"), Pages.visible(Pages.all, emptyList(), listOf("Apps")))
+        assertEquals(listOf("Home", "Live TV", "Sports", "Search", "Library", "Media"), Pages.visible(Pages.all, emptyList(), listOf("Apps")))
         assertTrue("Home stays", "Home" in Pages.visible(Pages.all, emptyList(), listOf("Home", "Live TV")))
     }
 
     @Test fun aNewPageAppearsAndAForgottenOneIsIgnored() {
-        assertEquals(listOf("Search", "Home", "Live TV", "Sports", "Library", "Apps", "Downloads"), Pages.visible(Pages.all, listOf("Search", "Gone", "Home"), emptyList()))
+        assertEquals(listOf("Search", "Home", "Live TV", "Sports", "Library", "Apps", "Media"), Pages.visible(Pages.all, listOf("Search", "Gone", "Home"), emptyList()))
     }
 
     // ---- reading a file name

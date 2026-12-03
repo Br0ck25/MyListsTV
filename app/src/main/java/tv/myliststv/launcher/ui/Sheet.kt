@@ -125,9 +125,11 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
         }
         val mid = Ui.vbox(c)
         mid.addView(Ui.text(c, title, 16f, if (selected || highlighted) Ui.BRAND else Ui.TEXT, true))
+        val long = !trailing.isNullOrBlank() && trailing.length > 14   // a long value would squeeze the title into a sliver, so it goes under it
         if (!sub.isNullOrBlank()) mid.addView(Ui.text(c, sub, 13f, Ui.DIM).apply { setLineSpacing(0f, 1.1f) }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
+        if (long) mid.addView(Ui.text(c, trailing!!, 13f, Ui.TEXT2, true).apply { setLineSpacing(0f, 1.1f) }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
         v.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
-        if (!trailing.isNullOrBlank()) v.addView(Ui.text(c, trailing, 13f, Ui.DIM, true), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dp(c, 12) })
+        if (!trailing.isNullOrBlank() && !long) v.addView(Ui.text(c, trailing, 13f, Ui.DIM, true), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dp(c, 12) })
         if (selected) v.addView(ImageView(c).apply { setImageResource(R.drawable.ic_check); setColorFilter(Ui.BRAND) }, LinearLayout.LayoutParams(Ui.dp(c, 18), Ui.dp(c, 18)).apply { leftMargin = Ui.dp(c, 10) })
         list.addView(v, Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
         return v

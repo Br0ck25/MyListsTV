@@ -1875,7 +1875,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    170   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
    192   fun stop()
 
-## ui/Sheet.kt (180 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
+## ui/Sheet.kt (182 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
     29   class Act  - One button of [message].
     36   fun setTitle(t: CharSequence)
@@ -2101,6 +2101,7 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/drawable/ic_layout.xml
   res/drawable/ic_list.xml
   res/drawable/ic_live.xml
+  res/drawable/ic_media.xml
   res/drawable/ic_menu.xml
   res/drawable/ic_mic.xml
   res/drawable/ic_next.xml

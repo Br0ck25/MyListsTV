@@ -11,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or a download (kind "dl": a movie, an episode, or a
  * copy of a recording that lives somewhere else). Both are a file in a place the viewer chose ([target]: this device, a USB drive or a network share), and both
- * are listed on the Downloads page. [startMs] and [stopMs] are when a recording really runs (the early start and late end are already in them); the show's own
+ * are listed on the Media page. [startMs] and [stopMs] are when a recording really runs (the early start and late end are already in them); the show's own
  * times are in [progStartMs] and [progStopMs].
  */
 class Rec(

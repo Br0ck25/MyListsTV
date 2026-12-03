@@ -98,8 +98,8 @@ object Prefs {
     var homeHidden: List<String> get() = renamed(strings("homeHidden")); set(v) = putStrings("homeHidden", v)
     var appOrder: List<String> get() = strings("appOrder"); set(v) = putStrings("appOrder", v)
     /** The top-bar pages in the owner's order, and the ones hidden (see Pages). */
-    var pageOrder: List<String> get() = strings("pageOrder"); set(v) = putStrings("pageOrder", v)
-    var pageHidden: List<String> get() = strings("pageHidden"); set(v) = putStrings("pageHidden", v)
+    var pageOrder: List<String> get() = strings("pageOrder").map { if (it == "Downloads") "Media" else it }; set(v) = putStrings("pageOrder", v)
+    var pageHidden: List<String> get() = strings("pageHidden").map { if (it == "Downloads") "Media" else it }; set(v) = putStrings("pageHidden", v)
     /** The pages that start off ([Pages.offByDefault]) and the owner switched on. */
     var pageShown: List<String> get() = strings("pageShown"); set(v) = putStrings("pageShown", v)
     /** Every page the owner has hidden, counting the ones that start off and were never switched on. */

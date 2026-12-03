@@ -6,7 +6,7 @@ import tv.myliststv.launcher.data.*
 import java.io.File
 
 /**
- * Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown on the Downloads page or hidden), the drives on this
+ * Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown on the Media page or hidden), the drives on this
  * box (shown or hidden the same way), and the folder that recordings go into and the one that downloads go into, for each place.
  */
 object StorageSettings {
@@ -21,7 +21,7 @@ object StorageSettings {
     // ------------------------------------------------------------ shares
 
     fun shares(act: Activity, changed: () -> Unit) {
-        val s = Sheet(act, "Network shares", "Add every folder on a NAS or computer that holds your media. Each one you leave shown is listed on the Downloads page.")
+        val s = Sheet(act, "Network shares", "Add every folder on a NAS or computer that holds your media. Each one you leave shown is listed on the Media page.")
         fun fill() {
             val at = s.focusIndex(); s.clear()
             val all = SmbShares.all()
@@ -90,7 +90,7 @@ object StorageSettings {
         Http.background {
             val roots = try { LocalFiles.roots(LocalFiles.scan(act), LocalFiles.labels(act)) } catch (_: Throwable) { emptyList() }
             Http.post {
-                val s = Sheet(act, "Drives on this box", "Videos on a drive you leave shown are listed on the Downloads page.")
+                val s = Sheet(act, "Drives on this box", "Videos on a drive you leave shown are listed on the Media page.")
                 fun fill() {
                     val at = s.focusIndex(); s.clear()
                     if (roots.isEmpty()) s.text("No videos found. Plug in a USB drive and give the box a minute to scan it.")

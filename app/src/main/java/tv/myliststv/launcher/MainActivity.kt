@@ -322,7 +322,7 @@ class MainActivity : Activity() {
     private fun sideItems(): List<TabText> = tabViews.map { it as TabText }
 
     /** The icon of each page, by its name (not by its place in the list, which changes when a page is added or removed). */
-    private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Downloads" to R.drawable.ic_download)
+    private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Media" to R.drawable.ic_media)
     private fun iconOf(page: String) = tabIcons[page] ?: R.drawable.ic_home
 
     private fun tabView(t: String) = TabText(this).apply {
@@ -385,7 +385,7 @@ class MainActivity : Activity() {
             "Search" -> { val s = SearchScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start(); keep(s, s.view) }
             "Library" -> { val s = LibraryScreen(this, ::openMeta, ::setBackdrop); screen = s; content.addView(s.view); s.start() }
             "Apps" -> { val s = AppsScreen(this, ::launch, ::appMenu); screen = s; content.addView(s.view); s.start() }
-            "Downloads" -> { val s = DownloadsScreen(this); screen = s; content.addView(s.view); s.start() }
+            "Media" -> { val s = DownloadsScreen(this); screen = s; content.addView(s.view); s.start() }
         }
     }
 
@@ -480,10 +480,10 @@ class MainActivity : Activity() {
         AccountWatched.pull { (screen as? BrowseScreen)?.refreshChecks(); if (tabs.getOrNull(current) in setOf("Library", "Apps")) select(current, force = true) }
     }
 
-    /** A red dot on the Downloads tab while something is recording. */
+    /** A red dot on the Media tab while something is recording. */
     private val recDot: () -> Unit = {
         val on = Recs.all().any { it.state == Rec.RECORDING }
-        tabViews.forEach { t -> if ((t as? TabText)?.label == "Downloads" && t.text.isNotEmpty()) t.text = if (on) RecordSheet.dotted("Downloads") else "Downloads" }
+        tabViews.forEach { t -> if ((t as? TabText)?.label == "Media" && t.text.isNotEmpty()) t.text = if (on) RecordSheet.dotted("Media") else "Media" }
     }
 
     override fun onResume() {
