@@ -196,7 +196,14 @@ object SportsGameExtras {
             s.label("HIGHLIGHTS")
             sum.videos.take(6).forEach { v ->
                 s.card(v.title.ifEmpty { "Clip" }, null, if (v.seconds > 0) "${v.seconds / 60}:%02d".format(v.seconds % 60) else null) {
-                    act.startActivity(Intent(act, ClipActivity::class.java).putExtra("url", v.url).putExtra("title", v.title)); s.dismiss()
+                    // The app's own player, like everything else; a clip is not a title, so it is never kept in Continue Watching.
+                    val title = v.title.ifEmpty { "Clip" }
+                    PlaySession.apply {
+                        meta = Meta("clip:" + v.url.hashCode(), "sport", title); videoId = meta!!.id; season = -1; episode = -1; episodeTitle = null
+                        val st = StreamItem("Clip", "", v.url, title, "", title, null, 0, 0L, false, false, null)
+                        ranked = listOf(st); current = st; autoSelected = false; resolving = false; resumeMs = 0L; noStreams = null
+                    }
+                    act.startActivity(Intent(act, tv.myliststv.launcher.screens.PlayerActivity::class.java)); s.dismiss()
                 }
             }
         }

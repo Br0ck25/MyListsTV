@@ -992,6 +992,7 @@ class PlayerActivity : Activity() {
         if (dur <= 0) return
         lastSave = now
         val m = PlaySession.meta!!
+        if (m.id.startsWith("clip:")) return   // a highlight clip, not a title
         val pos = if (ended) dur else player.currentPosition
         val entry = WatchStore.Entry(m.id, m.type, m.name, m.poster, m.background, PlaySession.videoId, PlaySession.season, PlaySession.episode,
             PlaySession.episodeTitle, pos, dur, now)

@@ -1422,7 +1422,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    160   fun onStop()
    161   fun onDestroy()
 
-## screens/PlayerActivity.kt (1104 lines) - Full-screen player.
+## screens/PlayerActivity.kt (1105 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
    101   fun onCreate(savedInstanceState: Bundle?)
    117   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
@@ -1499,15 +1499,15 @@ Find a symbol with grep on this file, then read only that file around the line n
    966   fun doSkip(s: Segments.Seg)
    970   fun updateProgress()
    987   fun saveProgress(force: Boolean, ended: Boolean = false)
-  1005   fun dispatchKeyEvent(e: KeyEvent)
-  1042   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-  1047   fun seekBy(deltaMs: Long)
-  1057   fun onBackPressed()
-  1069   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
-  1075   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
-  1083   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
-  1088   fun onStop()
-  1095   fun onDestroy()
+  1006   fun dispatchKeyEvent(e: KeyEvent)
+  1043   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+  1048   fun seekBy(deltaMs: Long)
+  1058   fun onBackPressed()
+  1070   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
+  1076   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
+  1084   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
+  1089   fun onStop()
+  1096   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (193 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     28 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -2106,7 +2106,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     13   fun chooseLeagues(act: Activity, changed: ()
 
-## ui/SportsGameExtras.kt (277 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+## ui/SportsGameExtras.kt (284 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     18 object SportsGameExtras  - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     20   fun addons(act: Activity, s: Out, g: SportsGame)  - The game as an installed addon lists it: a card for each, and OK finds its streams and plays the first.
     34   fun recordAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame)  - Records the addon's stream of a game that is on now, the way a channel is recorded: for the sport's usual leng
@@ -2118,9 +2118,9 @@ Find a symbol with grep on this file, then read only that file around the line n
    123   fun draw(act: Activity, s: Out, g: SportsGame, found: List<SportsWatch.Match>, h
    149   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
    172   fun summary(act: Activity, s: Out, g: SportsGame, sum: SportsEspn.Summary)
-   206   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
-   257   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
-   266   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
+   213   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
+   264   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
+   273   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
 
 ## ui/SportsGameSheet.kt (112 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
