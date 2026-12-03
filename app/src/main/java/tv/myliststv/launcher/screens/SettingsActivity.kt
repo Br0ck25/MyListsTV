@@ -46,7 +46,7 @@ class SettingsActivity : Activity() {
     private lateinit var host: android.widget.FrameLayout
     /** The groups under their small headings on the first page. A group not listed here is not shown, so add a new one here. */
     private val sections = listOf(
-        "You" to listOf("Account", "Stremio", "Profiles"),
+        "You" to listOf("Account", "Stremio", "Nuvio", "Profiles"),
         "Home" to listOf("Layout", "Content & Discovery"),
         "Watching" to listOf("Downloads & Storage", "Playback", "Remote & Buttons"),
         "This TV" to listOf("Inputs", "Android settings", "Default Launcher", "Advanced", "About"),
@@ -178,6 +178,9 @@ class SettingsActivity : Activity() {
         add(header("Stremio", "Your Stremio account: add-ons, library and what you watch, kept in step", R.drawable.ic_person) { if (StremioApi.signedIn()) StremioApi.email() else "Not signed in" })
         add(card(""))
         add(action(if (StremioApi.signedIn()) "Stremio account" else "Sign in to Stremio", if (StremioApi.signedIn()) "Signed in as ${StremioApi.email()}. Sync now or sign out." else "Brings in your Stremio add-ons, library and watched titles, and sends back what you save and watch. My Lists is not needed.") { StremioSettings.show(me) { refresh() } })
+        add(header("Nuvio", "Your Nuvio account: add-ons, library and what you watch, kept in step", R.drawable.ic_person) { if (NuvioApi.signedIn()) NuvioApi.email() else "Not signed in" })
+        add(card(""))
+        add(action(if (NuvioApi.signedIn()) "Nuvio account" else "Sign in to Nuvio", if (NuvioApi.signedIn()) "Signed in as ${NuvioApi.email()}. Sync now or sign out." else "Brings in your Nuvio add-ons, library and watched titles, and sends back what you save and watch. My Lists is not needed.") { NuvioSettings.show(me) { refresh() } })
         add(header("Profiles", "Who is watching. Each profile keeps its own account, addons, Library and history.", R.drawable.ic_people) { Profiles.active().name })
         addAll(profileRows())
         add(header("Layout", "How Home looks and which rows it shows", R.drawable.ic_layout))

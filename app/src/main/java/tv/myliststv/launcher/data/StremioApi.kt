@@ -23,7 +23,7 @@ object StremioApi {
     fun email(): String = auth()?.optString("email").orEmpty()
     private fun authKey(): String = auth()?.optString("authKey").orEmpty()
 
-    fun signOut() { sp().edit().remove(key("auth")).remove(key("synced")).remove(key("addonsSeen")).remove(key("seen")).apply() }
+    fun signOut() { sp().edit().remove(key("auth")).remove(key("synced")).remove(key("addonsSeen")).remove(key("seen")).remove(key("wsynced")).apply() }
 
     /** The request body for one call, in the shape the Stremio apps send. */
     internal fun body(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().also { o -> pairs.forEach { (k, v) -> o.put(k, v ?: JSONObject.NULL) } }

@@ -26,7 +26,7 @@ object Library {
 
     /** Sends the list to the account. Fire and forget; if it fails the list is marked unsent and goes with the next change or check. */
     fun push() {
-        StremioSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
+        StremioSync.libraryChanged(); NuvioSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
         if (!syncOn()) return
         val list = all()
         sp().edit().putBoolean("dirty", true).apply()

@@ -477,6 +477,7 @@ class MainActivity : Activity() {
         Library.pull { if (tabs.getOrNull(current) == "Library") select(current, force = true) }
         SetupSync.pull { reloadAddons() }
         Progress.pull { (screen as? BrowseScreen)?.refreshContinue() }
+        NuvioSync.pull { summary -> Http.post { (screen as? BrowseScreen)?.refreshContinue(); (screen as? BrowseScreen)?.refreshChecks(); if (summary.contains("add-on")) reloadAddons() else if (tabs.getOrNull(current) == "Library") select(current, force = true) } }
         StremioSync.pull { summary -> Http.post { (screen as? BrowseScreen)?.refreshContinue(); (screen as? BrowseScreen)?.refreshChecks(); if (summary.contains("add-on")) reloadAddons() else if (tabs.getOrNull(current) == "Library") select(current, force = true) } }
         AccountWatched.pull { (screen as? BrowseScreen)?.refreshChecks(); if (tabs.getOrNull(current) in setOf("Library", "Apps")) select(current, force = true) }
     }

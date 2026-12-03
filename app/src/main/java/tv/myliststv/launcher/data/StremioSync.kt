@@ -102,7 +102,7 @@ object StremioSync {
 
     class Show(val name: String, val poster: String?, val videos: List<String>, val aired: List<String>)
 
-    private fun show(id: String, type: String): Show? {
+    internal fun show(id: String, type: String): Show? {
         val latch = CountDownLatch(1); var out: Show? = null
         Http.get("https://v3-cinemeta.strem.io/meta/$type/$id.json", 24L * 3600_000) { body, _, _ ->
             if (out == null && body != null) try {
@@ -172,24 +172,44 @@ object StremioSync {
                 m.removeRemote.forEach { id -> byId[id]?.let { setSaved(it, false, now); changes += it } }
                 StremioApi.put(changes)
                 StremioApi.putSet("synced", merged.map { it.id }.filter(::isTitle).toSet())
-                // Watched
-                var marked = 0
+                // Watched: what was marked or unmarked on one side since the last sync is done on the other (see SyncMath)
+                var marked = 0; var unmarked = 0
+                val synced = StremioApi.getMap("wsynced").toMutableMap()   // title -> the marks both sides held after the last sync, space separated
                 val seen = StremioApi.getMap("seen").toMutableMap()
-                var shows = 0
+                val writes = ArrayList<JSONObject>(); var shows = 0
+                fun keys(text: String?): Set<String>? = text?.let { if (it.isEmpty()) emptySet() else it.split(' ').toSet() }
                 for (o in items) {
-                    val id = o.optString("_id"); val type = o.optString("type"); val s = o.optJSONObject("state") ?: continue
+                    val id = o.optString("_id"); val type = o.optString("type"); val st = o.optJSONObject("state") ?: continue
                     if (!isTitle(id)) continue
-                    if (type == "movie" && (s.optInt("timesWatched") > 0 || s.optInt("flaggedWatched") > 0)) { if (id !in Watched.of(id)) { Watched.set(id, id, true); marked++ } }
-                    val w = s.optString("watched").takeIf { it.isNotEmpty() && it != "null" }
-                    if (type == "series" && w != null && seen[id] != o.optString("_mtime") && shows < 25) {
+                    if (type == "movie") {
+                        val remote = if (st.optInt("timesWatched") > 0 || st.optInt("flaggedWatched") > 0) setOf(id) else emptySet()
+                        val mine = if (id in Watched.of(id)) setOf(id) else emptySet()
+                        val d = SyncMath.delta(mine, remote, keys(synced[id]))
+                        if (d.localAdd.isNotEmpty()) { Watched.set(id, id, true); marked++ }
+                        if (d.localRemove.isNotEmpty()) { Watched.set(id, id, false); unmarked++ }
+                        if (d.remoteAdd.isNotEmpty()) { markMovie(o, true, now); writes += o }
+                        if (d.remoteRemove.isNotEmpty()) { markMovie(o, false, now); writes += o }
+                        synced[id] = SyncMath.after(mine, d).joinToString(" ")
+                    } else if (type == "series" && shows < 25 && (seen[id] != o.optString("_mtime") || id !in synced)) {
                         shows++
                         val sh = show(id, "series") ?: continue
-                        StremioBits.watchedIds(w, sh.videos).filter { it.count { c -> c == ':' } == 2 }.forEach { v -> if (v !in Watched.of(id)) { Watched.set(id, v, true); marked++ } }
+                        val w = st.optString("watched").takeIf { it.isNotEmpty() && it != "null" }
+                        val remote = StremioBits.watchedIds(w, sh.videos).filter { it.count { c -> c == ':' } == 2 }.toSet()
+                        val mine = Watched.of(id).filter { it.count { c -> c == ':' } == 2 }.toSet()
+                        val d = SyncMath.delta(mine, remote, keys(synced[id]))
+                        d.localAdd.forEach { Watched.set(id, it, true) }; d.localRemove.forEach { Watched.set(id, it, false) }
+                        marked += d.localAdd.size; unmarked += d.localRemove.size
+                        if (d.remoteAdd.isNotEmpty()) markEpisodes(o, d.remoteAdd, sh.videos, true, now)
+                        if (d.remoteRemove.isNotEmpty()) markEpisodes(o, d.remoteRemove, sh.videos, false, now)
+                        if (d.remoteAdd.isNotEmpty() || d.remoteRemove.isNotEmpty()) writes += o
+                        synced[id] = SyncMath.after(mine, d).joinToString(" ")
                         seen[id] = o.optString("_mtime")
                     }
                 }
-                StremioApi.putMap("seen", seen)
+                writes.chunked(50).forEach { StremioApi.put(it) }
+                StremioApi.putMap("wsynced", synced); StremioApi.putMap("seen", seen)
                 if (marked > 0) summary += "$marked watched mark${if (marked == 1) "" else "s"}"
+                if (unmarked > 0) summary += "$unmarked unmarked"
                 // Continue Watching
                 var resumed = 0
                 for (o in items) {

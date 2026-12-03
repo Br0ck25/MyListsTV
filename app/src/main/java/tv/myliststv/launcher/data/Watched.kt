@@ -12,6 +12,9 @@ object Watched {
         val a = JSONArray(sp().getString(metaId, "[]")); (0 until a.length()).map { a.getString(it) }.toSet()
     } catch (_: Exception) { emptySet() }
 
+    /** Every title with marks on this box: its id and the videos marked. */
+    fun all(): Map<String, Set<String>> = sp().all.keys.associateWith { of(it) }
+
     fun has(metaId: String, videoId: String) = videoId in of(metaId) || AccountWatched.episodeDone(metaId, videoId)
 
 
