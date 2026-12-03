@@ -18,6 +18,8 @@ import android.os.Looper
 import android.os.PowerManager
 import tv.myliststv.launcher.R
 import tv.myliststv.launcher.data.Rec
+import tv.myliststv.launcher.data.AddonChannels
+import tv.myliststv.launcher.data.StreamItem
 import tv.myliststv.launcher.data.LiveTv
 import tv.myliststv.launcher.data.RecEngine
 import tv.myliststv.launcher.data.RecRules
@@ -117,6 +119,18 @@ class RecService : Service() {
 
     private fun work(c: Context, r: Rec) {
         try {
+            if (r.isRec && AddonChannels.isAddress(r.source)) {   // an addon's game: its stream is looked up now, and again for a while if it is not up yet
+                var pick: StreamItem? = null; var tries = 0
+                while (pick == null && System.currentTimeMillis() < r.stopMs && r.id !in stopped && Recs.find(r.id) != null && tries++ < 20) {
+                    val latch = java.util.concurrent.CountDownLatch(1)
+                    AddonChannels.resolve(r.source) { pick = it; latch.countDown() }
+                    latch.await(45, java.util.concurrent.TimeUnit.SECONDS)
+                    if (pick == null) Thread.sleep(30_000L)
+                }
+                val got = pick
+                if (got == null) { fail(r, "The addon had no stream for this game"); return }
+                r.source = got.url; r.headers = got.headers; Recs.changed()
+            }
             val resume = r.location.isNotEmpty()
             r.state = if (r.isRec) Rec.RECORDING else Rec.DOWNLOADING; r.error = ""; Recs.changed()
             val sink = try { RecStorage.open(c, r, extFor(r), resume) } catch (e: Exception) { fail(r, "Cannot save there: " + (e.message ?: e.javaClass.simpleName)); return }

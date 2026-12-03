@@ -25,6 +25,7 @@ object SportsGameExtras {
             found.forEach { f ->
                 s.card(f.meta.name, "From ${f.addon.name}", null, false) { playAddon(act, f) }
                 if (g.state == GameState.LIVE) s.card("Record this", "From ${f.addon.name}, starts now and is saved in Media", null, false) { recordAddon(act, f, g) }
+                else if (g.state == GameState.UPCOMING) s.card("Record this", "From ${f.addon.name}, finds the stream when the game starts", null, false) { scheduleAddon(act, f, g) }
             }
         }
     }
@@ -42,6 +43,16 @@ object SportsGameExtras {
             tv.myliststv.launcher.services.RecService.schedule(act, r)
             Pop.toast(act, "Recording " + SportsGameSheet.titleOf(g), true)
         }))
+    }
+
+    /** A game that has not started: the stream may not exist yet, so the recording keeps the addon's address and looks for the stream when it starts. */
+    private fun scheduleAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame) {
+        val now = System.currentTimeMillis(); val len = RecordSheet.usualMinutes(g)
+        val from = maxOf(g.start - maxOf(Recs.sportsPreMin, Recs.preMin) * 60_000L, now)
+        val r = Rec(Recs.newId("r"), "rec", SportsGameSheet.titleOf(g), f.addon.name, null, source = AddonChannels.addressOf(f.meta.type, f.meta.id), target = RecStorage.resolve(act, Recs.recTarget).id,
+            startMs = from, stopMs = g.start + (len + maxOf(Recs.sportsPostMin, Recs.postMin)) * 60_000L, progStartMs = g.start, progStopMs = g.start + len * 60_000L, state = Rec.SCHEDULED)
+        tv.myliststv.launcher.services.RecService.schedule(act, r)
+        Pop.toast(act, "Scheduled " + SportsGameSheet.titleOf(g), true)
     }
 
     private fun playAddon(act: Activity, f: SportsAddonSource.Found) {

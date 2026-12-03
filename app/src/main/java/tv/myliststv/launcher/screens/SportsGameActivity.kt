@@ -71,11 +71,14 @@ class SportsGameActivity : Activity() {
         if (Phone.isPhone(c)) Phone.fitBars(root, listOf(top), listOf(page))
 
         buildChips(); render(); reloadWatch(); SportsGameExtras.addons(this, PageOut(addonBox), game)
-        chips.getChildAt(0)?.requestFocus()
+        chips.getChildAt(0)?.requestFocus(); keepFocus()
         load()
     }
 
-    override fun onResume() { super.onResume(); if (started) reloadWatch(); started = true; scheduleLive() }
+    override fun onResume() { super.onResume(); if (started) { reloadWatch(); keepFocus() }; started = true; scheduleLive() }
+
+    /** When what was under the focus is redrawn the focus is lost, and Down then jumps far down the page: put it back on the first button. */
+    private fun keepFocus() { handler.postDelayed({ if (!isFinishing && currentFocus == null) chips.getChildAt(0)?.requestFocus() }, 400) }
     override fun onPause() { super.onPause(); handler.removeCallbacksAndMessages(null) }
 
     // ---- The data
@@ -150,6 +153,7 @@ class SportsGameActivity : Activity() {
             v.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
             if (!trailing.isNullOrBlank()) v.addView(Ui.text(c, trailing, 13f, Ui.DIM, true), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dp(c, 12) })
             box.addView(v, Ui.matchWrap().apply { topMargin = Ui.dp(c, 4) })
+            keepFocus()
         }
         override fun box(v: View) { v.background = Ui.rounded(this@SportsGameActivity, Ui.CARD, Ui.R_CARD); box.addView(v, Ui.matchWrap().apply { topMargin = Ui.dp(this@SportsGameActivity, 6) }) }
         override fun dismiss() { reloadWatch() }

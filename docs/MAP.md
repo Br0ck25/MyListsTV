@@ -1534,7 +1534,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (652 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (658 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1559,36 +1559,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    143   fun signIn()
    157   fun signOut()
    159   fun rows()
-   304   fun subPage()
-   314   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   321   fun addonName(url: String)
-   323   fun provides(a: Addon)
-   334   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   336   fun installAddon(link: String)
-   342   fun addonsRows()
-   369   fun addonRows(url: String)
-   385   fun profileRows()
-   410   fun checkUpdate()
-   421   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   423   fun onCreate(savedInstanceState: Bundle?)
-   433   fun regroup()
-   450   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   460   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   470   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   480   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   489   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   496   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   503   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   508   fun canFocus(v: View)
-   510   fun scrolling(v: View)
-   513   fun mainPage()  - The groups under their small headings.
-   531   fun groupRow(g: Group, i: Int)
-   543   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   576   fun closeSubs()
-   579   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   587   fun view(r: Row, changed: ()
-   649   fun onBackPressed()
-   651   fun onDestroy()
+   310   fun subPage()
+   320   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   327   fun addonName(url: String)
+   329   fun provides(a: Addon)
+   340   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   342   fun installAddon(link: String)
+   348   fun addonsRows()
+   375   fun addonRows(url: String)
+   391   fun profileRows()
+   416   fun checkUpdate()
+   427   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   429   fun onCreate(savedInstanceState: Bundle?)
+   439   fun regroup()
+   456   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   466   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   476   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   486   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   495   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   502   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   509   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   514   fun canFocus(v: View)
+   516   fun scrolling(v: View)
+   519   fun mainPage()  - The groups under their small headings.
+   537   fun groupRow(g: Group, i: Int)
+   549   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   582   fun closeSubs()
+   585   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   593   fun view(r: Row, changed: ()
+   655   fun onBackPressed()
+   657   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1599,29 +1599,30 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun done(s: Step)
     67   fun render()  - Draws the page again, but only when something changed, so the focus is not taken away each second.
 
-## screens/SportsGameActivity.kt (372 lines) - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
+## screens/SportsGameActivity.kt (376 lines) - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
     28 class SportsGameActivity  - One game on a page of its own (what opens from a game card or the big card): the two teams on bands of their c
     47   fun onCreate(savedInstanceState: Bundle?)
     78   fun onResume()
-    79   fun onPause()
-    83   fun teams()
-    85   fun load()
-   101   fun form(g: SportsGame, teamId: String)  - The last five results of a team (oldest first): W, L or D, from its season in ESPN's schedule.
-   112   fun scheduleLive()
-   126   fun reloadWatch()
-   162   fun buildChips()
-   199   fun colorOf(t: SportsTeam)
-   201   fun render()
-   220   fun teamRow(t: SportsTeam, side: String, g: SportsGame)
-   245   fun stat(row: LinearLayout, title: String, v: View)
-   254   fun winOf(t: SportsTeam, g: SportsGame)  - The chance (0 to 100) that [t] wins, while the game is still to be played.
-   260   fun squares(f: List<Char>, size: Int)
-   271   fun timePanel(g: SportsGame)
-   297   fun until(ms: Long)  - "in 1 day 11 h", "in 3 h 20 min", "in 12 min", "starting now".
-   303   fun panel(title: String)
-   308   fun formPanel(g: SportsGame)
-   323   fun infoPanel(g: SportsGame)
-   347   fun standingsPanel(g: SportsGame)
+    81   fun keepFocus()  - When what was under the focus is redrawn the focus is lost, and Down then jumps far down the page: put it back
+    82   fun onPause()
+    86   fun teams()
+    88   fun load()
+   104   fun form(g: SportsGame, teamId: String)  - The last five results of a team (oldest first): W, L or D, from its season in ESPN's schedule.
+   115   fun scheduleLive()
+   129   fun reloadWatch()
+   166   fun buildChips()
+   203   fun colorOf(t: SportsTeam)
+   205   fun render()
+   224   fun teamRow(t: SportsTeam, side: String, g: SportsGame)
+   249   fun stat(row: LinearLayout, title: String, v: View)
+   258   fun winOf(t: SportsTeam, g: SportsGame)  - The chance (0 to 100) that [t] wins, while the game is still to be played.
+   264   fun squares(f: List<Char>, size: Int)
+   275   fun timePanel(g: SportsGame)
+   301   fun until(ms: Long)  - "in 1 day 11 h", "in 3 h 20 min", "in 12 min", "starting now".
+   307   fun panel(title: String)
+   312   fun formPanel(g: SportsGame)
+   327   fun infoPanel(g: SportsGame)
+   351   fun standingsPanel(g: SportsGame)
 
 ## screens/SportsNetworksActivity.kt (94 lines) - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
     19 class SportsNetworksActivity  - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
@@ -1718,22 +1719,22 @@ Find a symbol with grep on this file, then read only that file around the line n
      8 object PhonePermissions  - A phone skips the launcher setup screens, so the two permissions the app wants are asked for once, up front: n
      9   fun ask(a: Activity)
 
-## services/RecService.kt (235 lines) - Runs the recordings and downloads.
-    34 class RecService  - Runs the recordings and downloads.
-    40   fun onBind(i: Intent?)
-    42   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
-    54   fun onDestroy()
-    83   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
-    91   fun downloadsRunning()
-    93   fun allowedNow()
-   100   fun hold()
-   103   fun release()
-   106   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
-   112   fun launch(r: Rec)
-   118   fun work(c: Context, r: Rec)
-   147   fun fail(r: Rec, why: String)
-   228 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
-   229   fun onReceive(c: Context, i: Intent)
+## services/RecService.kt (249 lines) - Runs the recordings and downloads.
+    36 class RecService  - Runs the recordings and downloads.
+    42   fun onBind(i: Intent?)
+    44   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
+    56   fun onDestroy()
+    85   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
+    93   fun downloadsRunning()
+    95   fun allowedNow()
+   102   fun hold()
+   105   fun release()
+   108   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
+   114   fun launch(r: Rec)
+   120   fun work(c: Context, r: Rec)
+   161   fun fail(r: Rec, why: String)
+   242 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
+   243   fun onReceive(c: Context, i: Intent)
 
 ## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
     23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
@@ -2105,20 +2106,21 @@ Find a symbol with grep on this file, then read only that file around the line n
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     13   fun chooseLeagues(act: Activity, changed: ()
 
-## ui/SportsGameExtras.kt (266 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+## ui/SportsGameExtras.kt (277 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     18 object SportsGameExtras  - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     20   fun addons(act: Activity, s: Out, g: SportsGame)  - The game as an installed addon lists it: a card for each, and OK finds its streams and plays the first.
-    33   fun recordAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame)  - Records the addon's stream of a game that is on now, the way a channel is recorded: for the sport's usual leng
-    47   fun playAddon(act: Activity, f: SportsAddonSource.Found)
-    61   interface Out  - Where the extras are written: a [Sheet] (the pop-up) or the game page.
-    82   fun attach(act: Activity, sheet: Sheet, g: SportsGame)
-    97   fun watch(act: Activity, s: Out, g: SportsGame)
-   112   fun draw(act: Activity, s: Out, g: SportsGame, found: List<SportsWatch.Match>, h
-   138   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
-   161   fun summary(act: Activity, s: Out, g: SportsGame, sum: SportsEspn.Summary)
-   195   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
-   246   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
-   255   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
+    34   fun recordAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame)  - Records the addon's stream of a game that is on now, the way a channel is recorded: for the sport's usual leng
+    49   fun scheduleAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame)  - A game that has not started: the stream may not exist yet, so the recording keeps the addon's address and look
+    58   fun playAddon(act: Activity, f: SportsAddonSource.Found)
+    72   interface Out  - Where the extras are written: a [Sheet] (the pop-up) or the game page.
+    93   fun attach(act: Activity, sheet: Sheet, g: SportsGame)
+   108   fun watch(act: Activity, s: Out, g: SportsGame)
+   123   fun draw(act: Activity, s: Out, g: SportsGame, found: List<SportsWatch.Match>, h
+   149   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
+   172   fun summary(act: Activity, s: Out, g: SportsGame, sum: SportsEspn.Summary)
+   206   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
+   257   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
+   266   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
 
 ## ui/SportsGameSheet.kt (112 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
