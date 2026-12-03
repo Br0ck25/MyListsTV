@@ -63,15 +63,22 @@ object Phone {
 
     /** The bar along the bottom edge that holds the pages. */
     fun bar(c: Context): LinearLayout = Ui.hbox(c).apply {
-        background = ColorDrawable(Ui.GLASS); setPadding(Ui.dp(c, 4), Ui.dp(c, 2), Ui.dp(c, 4), Ui.dp(c, 2))
+        // A rounded bar floating over the page, not a strip glued to the edge.
+        background = Ui.rounded(c, Ui.ELEVATED, Ui.R_PILL, Ui.FILL); setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6))
+        elevation = Ui.dpf(c, 10f)
     }
 
     /** A page button of that bar: its picture over its name, all of them the same width. */
     fun styleTab(c: Context, v: TextView, icon: Int) {
-        val d = c.getDrawable(icon)!!.mutate(); val s = Ui.dp(c, 34); d.setBounds(0, 0, s, s)
-        v.setCompoundDrawables(null, d, null, null); v.compoundDrawablePadding = Ui.dp(c, 2)
-        v.gravity = Gravity.CENTER; v.maxLines = 1; Ui.size(v, 12f)
+        val d = c.getDrawable(icon)!!.mutate(); val s = Ui.dp(c, 26); d.setBounds(0, 0, s, s)
+        v.setCompoundDrawables(null, d, null, null); v.compoundDrawablePadding = Ui.dp(c, 3)
+        v.gravity = Gravity.CENTER; v.maxLines = 1; Ui.size(v, 11f)
         v.setPadding(Ui.dp(c, 2), Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8))
+        // The open page sits on a soft pill; the others are just dim.
+        v.background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_selected), Ui.rounded(c, Ui.FILL_STRONG, Ui.R_PILL))
+            addState(intArrayOf(), Ui.pillBg(c, Ui.CLEAR))
+        }
         v.layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
     }
 }

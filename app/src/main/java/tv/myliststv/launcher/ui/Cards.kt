@@ -377,7 +377,7 @@ class RowsList(
             h.row.source.text = m.source ?: ""
             h.row.end.text = m.end ?: ""
             if (m.icon.isNullOrEmpty()) h.row.icon.visibility = View.GONE else { h.row.icon.visibility = View.VISIBLE; tv.myliststv.launcher.data.ImageLoader.load(h.row.icon, m.icon, Ui.dp(h.row.context, 28), Ui.dp(h.row.context, 28), alpha = true) }
-            h.row.arrow.visibility = if (m.more != null) VISIBLE else GONE
+            h.row.arrow.visibility = if (m.more != null && tv.myliststv.launcher.ui.Phone.isPhone(h.row.context)) VISIBLE else GONE   // the launcher has none: Right past the last card opens the list
             h.row.arrow.setOnClickListener { m.more?.invoke() }
             // The remembered card belongs to the row, not to the (recycled) strip view: a strip reused for another row must not carry its position over.
             h.row.strip.setTag(tv.myliststv.launcher.R.id.tag_row_pos, m.lastPos)
@@ -388,6 +388,7 @@ class RowsList(
             val roomy = m.atEnd || m.startAt > 0
             st.setPadding(st.paddingLeft, st.paddingTop, if (roomy) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
             if (clipLeft) { st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 28), -Ui.dp(c, 60), 100_000, 100_000); hideOffLeft(st) } else st.clipBounds = null
+            if (roomy && open > 0) (st.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(open, 0)   // placed before the first draw, so the cards do not show at the start and then slide
             if (roomy) st.post {
                 // Room after the last card only so far that one card always stays in view (it can be moved to the left edge, never off the screen).
                 val first = st.getChildAt(0)

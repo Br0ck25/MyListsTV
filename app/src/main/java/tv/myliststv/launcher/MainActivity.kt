@@ -244,14 +244,14 @@ class MainActivity : Activity() {
         if (!upright) topBar.addView(clock, LinearLayout.LayoutParams(-2, icon))
         updateProfile()
         root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-        if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)); content.setPadding(0, Ui.dp(this, 52), 0, Ui.dp(this, 52)) }
+        if (upright) { root.addView(bottomBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 10)) }); content.setPadding(0, Ui.dp(this, 52), 0, Ui.dp(this, 84)) }
         if (navStyle != 0) {
             root.addView(side, FrameLayout.LayoutParams(sideWidth, -1, Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12)) })
             if (navStyle == 1) { content.setPadding(slimWidth - Ui.dp(this, 12), Ui.dp(this, 64), 0, 0); setSideOpen(false) }
         }
         if (Phone.isPhone(this)) Phone.edgeToEdge(this)
         setContentView(root)
-        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content, bottomBar))
+        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content)) { _, b -> if (upright) (bottomBar.layoutParams as FrameLayout.LayoutParams).let { it.bottomMargin = Ui.dp(this, 10) + b; bottomBar.requestLayout() } }
         // Moving along the tabs switches page; coming up from a page onto the tabs does not (OK does).
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
             val i = tabViews.indexOf(new)
@@ -354,7 +354,7 @@ class MainActivity : Activity() {
         if (i == current && !force) return
         if (force) pages.remove(i)
         current = i
-        tabViews.forEachIndexed { idx, v -> v.isSelected = navStyle != 0 && idx == i; if (!v.isFocused) v.setTextColor(if (idx == i) Ui.TEXT else Ui.DIM) }
+        tabViews.forEachIndexed { idx, v -> v.isSelected = (navStyle != 0 || upright) && idx == i; if (!v.isFocused || upright) v.setTextColor(if (idx == i) (if (upright) Ui.BRAND else Ui.TEXT) else Ui.DIM) }
         refreshRailTint()
         (screen as? SearchScreen)?.stop()
         (screen as? LiveScreen)?.stop()
