@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import type { Addon } from "../addons/types";
+import { Accounts } from "./Account";
 import { installAddon, installedUrls, removeAddon, setEnabled } from "../addons/client";
 
 export function Settings({ addons, reload }: { addons: Addon[]; reload: () => void }) {
@@ -13,6 +14,7 @@ export function Settings({ addons, reload }: { addons: Addon[]; reload: () => vo
   };
   return (
     <main>
+      <Accounts changed={reload} />
       <h1>Addons</h1>
       <div class="install">
         <input type="url" placeholder="Paste an addon link (manifest.json)" value={link} onInput={(e) => setLink((e.target as HTMLInputElement).value)} onKeyDown={(e) => e.key === "Enter" && add()} />

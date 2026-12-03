@@ -31,6 +31,12 @@ export async function loadAddons(): Promise<Addon[]> {
   return out.filter((a): a is Addon => !!a);
 }
 
+/** Adds an addon link without asking it first (an account's own list); false when it is already there. */
+export function addSaved(link: string): boolean {
+  const { url } = normalizeAddonLink(link);
+  if (savedAddons().some((s) => s.url === url)) return false;
+  save("addons", [...savedAddons(), { url, enabled: true }]); return true;
+}
 export const installedUrls = () => savedAddons();
 export function setEnabled(url: string, enabled: boolean) { save("addons", savedAddons().map((s) => (s.url === url ? { ...s, enabled } : s))); }
 export function removeAddon(url: string) { save("addons", savedAddons().filter((s) => s.url !== url)); }

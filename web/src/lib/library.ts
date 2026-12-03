@@ -4,10 +4,16 @@ import { load, save } from "./storage";
 export interface Progress { id: string; type: string; name: string; poster?: string; background?: string; videoId: string; season: number; episode: number; episodeTitle?: string; positionSec: number; durationSec: number; at: number }
 
 export const library = (): Meta[] => load<Meta[]>("library", []);
+const listeners: (() => void)[] = [];
+/** Called after the Library changes here, so a signed-in account can be told. */
+export const onLibraryChange = (f: () => void) => { listeners.push(f); };
+export function setLibrary(list: Meta[], notify = true) { save("library", list); if (notify) listeners.forEach((f) => f()); }
+export function removeFromLibrary(id: string) { save("library", library().filter((m) => m.id !== id)); }
+export function clearProgress() { save("progress", []); save("watched", []); }
 export const inLibrary = (id: string) => library().some((m) => m.id === id);
 export function toggleLibrary(m: Meta): boolean {
   const has = inLibrary(m.id);
-  save("library", has ? library().filter((x) => x.id !== m.id) : [{ ...m, videos: [] }, ...library()]);
+  setLibrary(has ? library().filter((x) => x.id !== m.id) : [{ ...m, videos: [] }, ...library()]);
   return !has;
 }
 

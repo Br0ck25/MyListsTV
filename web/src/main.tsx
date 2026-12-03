@@ -10,6 +10,7 @@ import { Search } from "./ui/Search";
 import { Library } from "./ui/Library";
 import { Settings } from "./ui/Settings";
 import { Player } from "./ui/Player";
+import { anySignedIn, syncAll } from "./accounts";
 
 const TABS: [string, string, string][] = [["home", "Home", "⌂"], ["search", "Search", "⌕"], ["library", "Library", "▤"], ["settings", "Settings", "⚙"]];
 
@@ -18,7 +19,7 @@ function App() {
   const [addons, setAddons] = useState<Addon[]>([]);
   const [ready, setReady] = useState(false);
   const reload = () => loadAddons().then((a) => { setAddons(a); setReady(true); });
-  useEffect(() => { reload(); }, []);
+  useEffect(() => { reload().then(() => { if (anySignedIn()) syncAll().then(reload); }); }, []);   // signed in: the accounts are pulled at start
 
   const [page, a, b] = route;
   if (page === "watch") return <Player />;
