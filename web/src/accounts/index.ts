@@ -2,7 +2,7 @@ import * as stremio from "./stremio";
 import * as nuvio from "./nuvio";
 import * as mylists from "./mylists";
 import { onLibraryChange, onWatchedChange, onProgress, removeFromLibrary, clearProgress, saveProgress, progressFor } from "../lib/library";
-import { installedUrls, removeAddon } from "../addons/client";
+import { installedUrls, removeAddon, onAddonsChange } from "../addons/client";
 import { getJson, CINEMETA } from "../addons/client";
 import { normalizeAddonLink } from "../addons/urls";
 
@@ -33,6 +33,9 @@ async function metaFor(id: string, type: string) {
 
 // A Library change here goes on to every signed-in account.
 onLibraryChange(() => { if (stremio.signedIn()) void stremio.libraryChanged().catch(() => {}); if (nuvio.signedIn()) void nuvio.libraryChanged().catch(() => {}); if (mylists.signedIn()) void mylists.push(); });
+
+// Addons installed, removed or switched here go to the My Lists account.
+onAddonsChange(() => { if (mylists.signedIn()) void mylists.pushSetup(); });
 
 // A movie or episode marked here, and where the viewer stopped, go on to every signed-in account.
 onWatchedChange((m) => { void stremio.markWatched(m).catch(() => {}); void nuvio.markWatched(m).catch(() => {}); });

@@ -105,3 +105,13 @@ h2 { display:flex; align-items:baseline; gap:12px; margin:26px 4px 12px; } h2 sm
 .cw .cap { position:absolute; left:16px; right:16px; bottom:14px; z-index:1; } .cw .cap b, .cw .cap small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cw .cap b { font-size:18px; } .cw .cap small { color:var(--text2); }
 .cw .bar { z-index:1; }
 h2 { font-size:20px; flex-wrap:wrap; row-gap:0; } h2 small { white-space:nowrap; font-size:15px; }
+.details { background-color:#000; background-size:100% auto; background-position:top center; }
+.hero { padding-top:calc(env(safe-area-inset-top) + 34vh); } .hero .logo { margin-bottom:22px; }
+button.round { width:52px; height:52px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; } button.round.lit { background:var(--fill); }
+button.primary { height:52px; padding:0 32px; border-radius:999px; font-size:18px; }
+.pill.imdb { margin:0; display:inline-block; padding:6px 14px; background:rgba(255,255,255,.14); font-weight:700; font-size:16px; }
+.crew { display:flex; gap:20px; flex-wrap:wrap; margin:10px 0 0; } .desc { font-size:18px; line-height:1.45; }
+.castrow { max-width:1200px; margin:0 auto; padding:0 16px; } .person2 { flex:0 0 auto; width:100px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; } .person2 small { color:var(--dim); }
+.backbtn { background:rgba(255,255,255,.14); }
+.details { background-size:100% 100vh, 100% 100vh, auto 100vh; background-position:top, top, top right; background-repeat:no-repeat; padding-bottom:110px; }
+.episodes { padding-bottom:16px; }

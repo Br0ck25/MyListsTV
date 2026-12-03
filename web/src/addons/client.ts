@@ -31,21 +31,26 @@ export async function loadAddons(): Promise<Addon[]> {
   return out.filter((a): a is Addon => !!a);
 }
 
+const addonListeners: (() => void)[] = [];
+/** [f] runs whenever the installed addons change (to send them to the My Lists account). */
+export const onAddonsChange = (f: () => void) => { addonListeners.push(f); };
+const saveAddons = (list: { url: string; enabled: boolean }[]) => { save("addons", list); addonListeners.forEach((f) => f()); };
+
 /** Adds an addon link without asking it first (an account's own list); false when it is already there. */
 export function addSaved(link: string): boolean {
   const { url } = normalizeAddonLink(link);
   if (savedAddons().some((s) => s.url === url)) return false;
-  save("addons", [...savedAddons(), { url, enabled: true }]); return true;
+  saveAddons([...savedAddons(), { url, enabled: true }]); return true;
 }
 export const installedUrls = () => savedAddons();
-export function setEnabled(url: string, enabled: boolean) { save("addons", savedAddons().map((s) => (s.url === url ? { ...s, enabled } : s))); }
-export function removeAddon(url: string) { save("addons", savedAddons().filter((s) => s.url !== url)); }
+export function setEnabled(url: string, enabled: boolean) { saveAddons(savedAddons().map((s) => (s.url === url ? { ...s, enabled } : s))); }
+export function removeAddon(url: string) { saveAddons(savedAddons().filter((s) => s.url !== url)); }
 export async function installAddon(link: string): Promise<Manifest> {
   const { url } = normalizeAddonLink(link);
   const m = parseManifest(await getJson(url));
   if (!m.id) throw new Error("That does not look like an addon.");
   const list = savedAddons().filter((s) => s.url !== url);
-  save("addons", [...list, { url, enabled: true }]);
+  saveAddons([...list, { url, enabled: true }]);
   return m;
 }
 

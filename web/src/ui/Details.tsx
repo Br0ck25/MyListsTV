@@ -5,6 +5,7 @@ import { playsInBrowser, sorted } from "../addons/rank";
 import { inLibrary, progressFor, setWatched, toggleLibrary, watchedOf } from "../lib/library";
 import { cache, setPlay } from "../lib/session";
 import { load } from "../lib/storage";
+import { Icon } from "./Icon";
 
 const released = (v: Video) => !v.released || Date.parse(v.released) <= Date.now();
 
@@ -54,21 +55,28 @@ export function Details({ addons, type, id }: { addons: Addon[]; type: string; i
   if (!m) return <main><p class="note">Loading…</p></main>;
   const shown = episodes.filter((v) => v.season === season);
   return (
-    <div class="details" style={m.background ? { backgroundImage: `linear-gradient(180deg,rgba(11,27,51,.2),#0b1b33 62%),url(${m.background})` } : undefined}>
+    <div class="details" style={m.background ? { backgroundImage: `linear-gradient(90deg,rgba(0,0,0,.55),transparent 65%),linear-gradient(180deg,transparent 20%,#000 78%),url(${m.background})` } : undefined}>
       <div class="hero">
         {m.logo ? <img class="logo" src={m.logo} alt={m.name} /> : <h1>{m.name}</h1>}
         <div class="actions">
           <button class="primary" onClick={() => start(next)}>{next && seen ? `Resume${next.season > 0 ? ` S${next.season} E${next.episode}` : ""}` : next && next.season > 0 ? `Play S${next.season} E${next.episode}` : "Play"}</button>
-          <button class="round" title="Library" aria-label="Library" onClick={() => setSaved(toggleLibrary(m))}>{saved ? "✓" : "+"}</button>
-          {m.trailers[0] && <button class="round" title="Trailer" aria-label="Trailer" onClick={() => setTrailer(true)}>▶︎</button>}
+          <button class="round" title="Library" aria-label="Library" onClick={() => setSaved(toggleLibrary(m))}><Icon name={saved ? "check" : "add"} size={28} /></button>
+          {m.trailers[0] && <button class="round" title="Trailer" aria-label="Trailer" onClick={() => setTrailer(true)}><Icon name="trailer" size={28} /></button>}
+          {m.type === "movie" && <button class={"round" + (watchedOf(m.id) ? " lit" : "")} title="Watched" aria-label="Watched" onClick={() => { setWatched(m.id, !watchedOf(m.id)); bump((n) => n + 1); }}><Icon name="check" size={28} /></button>}
         </div>
-        <p class="meta">{[m.type === "series" ? "Series" : "Movie", m.genres.slice(0, 3).join(", "), m.runtime, m.year].filter(Boolean).join("  ·  ")}{m.rating && <span class="pill">★ {m.rating}</span>}</p>
+        <p class="meta">{[m.type === "series" ? "Series" : "Movie", m.genres.slice(0, 3).join(", "), m.runtime, m.year].filter(Boolean).join("  ·  ")}</p>
+        {m.rating && <p><span class="pill imdb">★ {m.rating}  IMDb</span></p>}
+        {(m.directors.length > 0 || m.writers.length > 0) && <p class="dim crew">{m.directors.length > 0 && <span>Director: {m.directors.slice(0, 2).join(", ")}</span>}{m.writers.length > 0 && <span>Writers: {m.writers.slice(0, 2).join(", ")}</span>}</p>}
         {m.description && <p class="desc">{m.description}</p>}
-        {m.cast.length > 0 && <p class="dim">Cast: {m.cast.slice(0, 6).join(", ")}</p>}
       </div>
+      {(m.cast.length > 0 || m.directors.length > 0) && (
+        <section class="castrow"><h2>Cast & Crew</h2>
+          <div class="strip">{[...m.directors.slice(0, 2).map((n) => [n, "Director"]), ...m.cast.slice(0, 12).map((n) => [n, "Cast"])].map(([n, r]) => <div class="person2" key={n + r}><span class="avatar" style={{ width: "76px", height: "76px", background: "var(--elev)", fontSize: "26px" }}>{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span><b>{n}</b><small>{r}</small></div>)}</div>
+        </section>
+      )}
       {seasons.length > 0 && (
         <section class="episodes">
-          <div class="seasons">{seasons.map((s) => <button key={s} class={s === season ? "on" : ""} onClick={() => setSeason(s)}>{s === 0 ? "Specials" : `Season ${s}`}</button>)}</div>
+          <div class="seasons">{seasons.map((s) => <button key={s} class={"pillb" + (s === season ? " on" : "")} onClick={() => setSeason(s)}>{s === 0 ? "Specials" : `Season ${s}`}</button>)}</div>
           {shown.map((v) => (
             <div class={"ep" + (watchedOf(v.id) ? " seen" : "")} key={v.id}>
               <button class="epmain" onClick={() => start(v)} disabled={!released(v)}>

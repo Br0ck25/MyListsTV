@@ -1,5 +1,6 @@
 import type { Meta } from "../addons/types";
-import { addSaved, removeAddon, DEFAULT_URL } from "../addons/client";
+import { addSaved, removeAddon, installedUrls, setEnabled, DEFAULT_URL } from "../addons/client";
+import { normalizeAddonLink } from "../addons/urls";
 import { get, put, drop } from "./state";
 import { library, setLibrary } from "../lib/library";
 
@@ -60,10 +61,45 @@ export async function signIn(link: string, user: string) {
   await pull();
 }
 
+// ---- the addons on the account (what the app keeps in "setup"): the account's own link and the default addon are not shared, each device has its own ----
+let applying = false;
+const shared = (url: string) => url !== normalizeAddonLink(DEFAULT_URL).url && url !== normalizeAddonLink(accountLink()).url;
+const setup = (action: "get" | "set", extra: object = {}) => post("/api/nuvio-tv/setup", { action, targetId: targetOf(accountLink()), ...extra });
+
+/** Sends this device's addons to the account. Left unsent (and tried again later) if it fails. */
+export async function pushSetup(): Promise<void> {
+  if (!signedIn() || applying) return;
+  put("mylistsSetupDirty", true);
+  try {
+    const { status, o } = await setup("set", { addons: installedUrls().filter((s) => shared(s.url)).map((s) => ({ url: s.url, on: s.enabled })) });
+    if (status >= 200 && status < 300) { put("mylistsSetupAt", Number(o?.updatedAt) || 0); put("mylistsSetupDirty", false); }
+  } catch { /* sent with the next change or check */ }
+}
+
+/** Brings the account's addons in: the first time joined with this device's, after that the account's list wins when it is newer. Returns a short summary, or "". */
+export async function pullSetup(): Promise<string> {
+  if (!signedIn()) return "";
+  if (get<boolean>("mylistsSetupDirty", false)) { await pushSetup(); return ""; }
+  const { status, o } = await setup("get");
+  if (status < 200 || status >= 300) return "";
+  const at = Number(o?.updatedAt) || 0, last = get<number>("mylistsSetupAt", 0), first = last === 0;
+  if (!first && at <= last) return "";
+  const theirs: { url: string; on: boolean }[] = (Array.isArray(o?.addons) ? o.addons : []).filter((a: any) => a?.url).map((a: any) => ({ url: normalizeAddonLink(String(a.url)).url, on: a.on !== false }));
+  let added = 0;
+  applying = true;
+  try {
+    for (const t of theirs) { if (addSaved(t.url)) added++; setEnabled(t.url, t.on); }
+    if (!first) for (const s of installedUrls()) if (shared(s.url) && !theirs.some((t) => t.url === s.url)) removeAddon(s.url);
+  } finally { applying = false; }
+  put("mylistsSetupAt", at);
+  if (first && installedUrls().some((s) => shared(s.url) && !theirs.some((t) => t.url === s.url))) await pushSetup();   // this device had some the account did not: send the joined list
+  return added ? `${added} addon${added === 1 ? "" : "s"}` : "";
+}
+
 export function signOut() {
   const l = accountLink(); if (l) removeAddon(l);
   addSaved(DEFAULT_URL);
-  drop("mylistsLink", "mylistsName", "mylistsSyncedAt", "mylistsDirty");
+  drop("mylistsLink", "mylistsName", "mylistsSyncedAt", "mylistsDirty", "mylistsSetupAt", "mylistsSetupDirty");
 }
 
 const items = (l: Meta[]) => l.map((m) => ({ id: m.id, type: m.type, name: m.name, poster: m.poster ?? "" }));
@@ -78,6 +114,13 @@ export async function push(): Promise<void> {
 
 /** Brings the account's Watchlist in. The first time the two lists are joined; after that the newer side wins. Returns a short summary. */
 export async function pull(): Promise<string> {
+  if (!signedIn()) return "";
+  const addons = await pullSetup().catch(() => "");
+  const lib = await pullLibrary();
+  return [addons, lib].filter(Boolean).join(", ");
+}
+
+async function pullLibrary(): Promise<string> {
   if (!signedIn()) return "";
   if (get<boolean>("mylistsDirty", false)) { await push(); return "Library sent"; }
   const { status, o } = await lib("get");
