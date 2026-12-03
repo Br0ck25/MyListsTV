@@ -291,7 +291,7 @@ class SportsScreen(private val act: Activity) {
         body.addView(Ui.text(act, "$title \u00B7 ${games.size}", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
         val grid = RecyclerView(act); CardGrid.apply(grid, act, 230, 6, if (last) 56 else 4)
         grid.isNestedScrollingEnabled = false
-        grid.adapter = CardGrid.fit(CardAdapter(CardKind.GAME, games.take(80).map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
+        CardGrid.stretch(grid, CardAdapter(CardKind.GAME, games.take(80).map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
         body.addView(grid, Ui.matchWrap())
     }
 

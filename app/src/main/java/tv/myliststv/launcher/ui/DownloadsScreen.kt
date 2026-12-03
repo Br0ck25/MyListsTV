@@ -54,6 +54,9 @@ class DownloadsScreen(private val act: Activity) {
         loadRoots()
     }
 
+    /** Down from the tab bar lands on the Settings button (or, inside the files, on the first folder). */
+    fun enter(): Boolean = browser == null && buttons.getChildAt(0)?.requestFocus() == true
+
     fun stop() { running = false; Recs.unlisten(listener); closeBrowser() }
 
     private fun loadRoots() {

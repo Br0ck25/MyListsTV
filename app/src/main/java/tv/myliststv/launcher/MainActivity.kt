@@ -588,7 +588,7 @@ class MainActivity : Activity() {
                 if (up != null && isIn(up, topBar)) { tabViews[current.coerceIn(0, tabViews.size - 1)].requestFocus(); return true }
             }
             // Down from the top bar's pages goes to the first row's remembered card, as Up and Down do between rows.
-            if (navStyle == 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && f != null && f in tabViews && ready && ((screen as? BrowseScreen)?.enter() == true || (screen as? LiveScreen)?.enter() == true || (screen as? SportsScreen)?.enter() == true)) return true
+            if (navStyle == 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && f != null && f in tabViews && ready && ((screen as? BrowseScreen)?.enter() == true || (screen as? LiveScreen)?.enter() == true || (screen as? SportsScreen)?.enter() == true || (screen as? DownloadsScreen)?.enter() == true)) return true
             // With a side bar, Up from the top row goes to the bell, search and settings at the top right (the one nearest across), not into the side bar.
             if (navStyle != 0 && e.keyCode == KeyEvent.KEYCODE_DPAD_UP && f != null && isInContent(f) && ready) {
                 val up = f.focusSearch(View.FOCUS_UP)

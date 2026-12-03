@@ -1612,17 +1612,18 @@ Find a symbol with grep on this file, then read only that file around the line n
    247   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
    252   fun hero(m: CardModel)
 
-## ui/CardGrid.kt (79 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
+## ui/CardGrid.kt (98 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     18   fun edge(c: android.content.Context)
     24   fun phoneCols(c: Context, bw: Int)  - An upright phone shows every grid 3 posters across (2 wide cards, 1 game card), the cards sized to fill the wi
     27   fun cardWidth(c: Context, bw: Int)  - The width in pixels of one card in such a grid, or 0 when the grid is not one.
     33   fun fit(a: CardAdapter, c: Context, bw: Int)  - Sizes the cards of [a] for a grid of [bw]-wide cards (see [cardWidth]).
-    35   fun cell(c: Context, bw: Int)
-    38   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
-    73   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
+    39   fun stretch(grid: RecyclerView, a: CardAdapter, c: Context, bw: Int)  - Puts [a] in [grid] with the cards made wider so they fill the row: with the columns that fit at the normal siz
+    51   fun cell(c: Context, bw: Int)
+    54   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
+    92   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)  - Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread ov
 
-## ui/Cards.kt (403 lines)
+## ui/Cards.kt (419 lines)
     25 class CardKind
     27 class CardModel
     48 class RowModel
@@ -1652,32 +1653,34 @@ Find a symbol with grep on this file, then read only that file around the line n
    363   fun changed(i: Int)
    364   fun changedAll()
    365   fun inserted(i: Int)
+   409 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (247 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (250 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     48   fun start()
-    57   fun stop()
-    59   fun loadRoots()
-    69   fun onPermission()  - The answer to the question about reading the videos on this box.
-    71   fun openBrowser(title: String, path: String, share: SmbShare?)
-    76   fun closeBrowser()
-    82   fun back()  - Back goes up a folder, then out of the files to the page.
-    88   fun clock(ms: Long)
-    91   fun status(r: Rec)  - The line under a card's title in its menu.
-   100   fun where(r: Rec)
-   103   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
-   112   fun progressOf(r: Rec)
-   118   fun fill(m: CardModel, r: Rec)
-   121   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
-   127   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
-   135   fun redraw(force: Boolean)
-   181   fun ruleRow(rule: RecRule)
-   197   fun play(r: Rec)
-   199   fun menu(r: Rec)
-   220 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   223   fun mins(v: Int)
-   224   fun next(list: List<Int>, v: Int)
-   226   fun show(act: Activity, changed: ()
+    58   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
+    60   fun stop()
+    62   fun loadRoots()
+    72   fun onPermission()  - The answer to the question about reading the videos on this box.
+    74   fun openBrowser(title: String, path: String, share: SmbShare?)
+    79   fun closeBrowser()
+    85   fun back()  - Back goes up a folder, then out of the files to the page.
+    91   fun clock(ms: Long)
+    94   fun status(r: Rec)  - The line under a card's title in its menu.
+   103   fun where(r: Rec)
+   106   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+   115   fun progressOf(r: Rec)
+   121   fun fill(m: CardModel, r: Rec)
+   124   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+   130   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
+   138   fun redraw(force: Boolean)
+   184   fun ruleRow(rule: RecRule)
+   200   fun play(r: Rec)
+   202   fun menu(r: Rec)
+   223 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   226   fun mins(v: Int)
+   227   fun next(list: List<Int>, v: Int)
+   229   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (226 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.

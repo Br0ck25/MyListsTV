@@ -387,7 +387,7 @@ class RowsList(
             val open = if (m.atEnd) m.items.size - 1 else m.startAt
             val roomy = m.atEnd || m.startAt > 0
             st.setPadding(st.paddingLeft, st.paddingTop, if (roomy) c.resources.displayMetrics.widthPixels else Ui.dp(c, Phone.edge(c, 42)), st.paddingBottom)
-            if (clipLeft) st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 5), -Ui.dp(c, 60), 100_000, 100_000) else st.clipBounds = null
+            if (clipLeft) { st.clipBounds = android.graphics.Rect(st.paddingLeft - Ui.dp(c, 28), -Ui.dp(c, 60), 100_000, 100_000); hideOffLeft(st) } else st.clipBounds = null
             if (roomy) st.post {
                 // Room after the last card only so far that one card always stays in view (it can be moved to the left edge, never off the screen).
                 val first = st.getChildAt(0)
@@ -400,4 +400,20 @@ class RowsList(
             }
         }
     }
+}
+
+/**
+ * A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled off to the left must not show in that room,
+ * so every card whose right edge is at or before the edge is made clear (and one coming back into view is made solid again).
+ */
+fun hideOffLeft(st: RecyclerView) {
+    if (st.getTag(tv.myliststv.launcher.R.id.tag_hide_left) != null) return
+    st.setTag(tv.myliststv.launcher.R.id.tag_hide_left, true)
+    val apply = { for (i in 0 until st.childCount) { val v = st.getChildAt(i); v.alpha = if (v.right <= st.paddingLeft && !v.hasFocus()) 0f else 1f } }
+    st.addOnScrollListener(object : RecyclerView.OnScrollListener() { override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) { apply() } })
+    st.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> apply() }
+    st.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+        override fun onChildViewAttachedToWindow(v: View) { v.post { apply() } }
+        override fun onChildViewDetachedFromWindow(v: View) { v.alpha = 1f }
+    })
 }

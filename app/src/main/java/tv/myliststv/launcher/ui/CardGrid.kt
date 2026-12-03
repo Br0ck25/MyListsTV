@@ -32,6 +32,22 @@ object CardGrid {
     /** Sizes the cards of [a] for a grid of [bw]-wide cards (see [cardWidth]). */
     fun fit(a: CardAdapter, c: Context, bw: Int): CardAdapter { a.fitW = cardWidth(c, bw); return a }
 
+    /**
+     * Puts [a] in [grid] with the cards made wider so they fill the row: with the columns that fit at the normal size, the leftover width goes into the cards
+     * and not into big gaps between them. Done once the grid has its width. (A phone grid is already sized to fill.)
+     */
+    fun stretch(grid: RecyclerView, a: CardAdapter, c: Context, bw: Int) {
+        if (phoneCols(c, bw) > 0) { a.fitW = cardWidth(c, bw); grid.adapter = a; return }
+        grid.post {
+            val usable = grid.width - grid.paddingLeft - grid.paddingRight
+            if (usable > 0) {
+                val cols = (usable / cell(c, bw) + 0.02f).toInt().coerceAtLeast(1)
+                a.fitW = (usable / cols - Ui.dp(c, MARGIN)).coerceAtLeast(Ui.dp(c, 60))
+            }
+            grid.adapter = a
+        }
+    }
+
     private fun cell(c: Context, bw: Int) = Ui.dp(c, bw) * Prefs.cardScale + Ui.dp(c, MARGIN)
 
     /** How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size. */
@@ -44,12 +60,15 @@ object CardGrid {
      */
     private class FitLayout(c: Context, private val bw: Int) : GridLayoutManager(c, 1) {
         var gap = 0f
+        private var rv: RecyclerView? = null
+        override fun onAttachedToWindow(view: RecyclerView) { super.onAttachedToWindow(view); rv = view }
         override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
-            val fitted = cardWidth(ctx, bw)
+            val phoneFit = cardWidth(ctx, bw)
+            val fitted = if (phoneFit > 0) phoneFit else (rv?.adapter as? CardAdapter)?.fitW ?: 0   // a stretched grid (see [stretch]) has a width of its own
             val outer = if (fitted > 0) fitted + Ui.dp(ctx, MARGIN).toFloat() else cell(ctx, bw)
             val usable = width - paddingLeft - paddingRight
             if (usable > 0) {
-                val cols = if (fitted > 0) phoneCols(ctx, bw) else (usable / outer + 0.02f).toInt().coerceAtLeast(1)
+                val cols = if (phoneFit > 0) phoneCols(ctx, bw) else (usable / outer + 0.02f).toInt().coerceAtLeast(1)
                 gap = if (cols > 1) (usable - cols * outer) / (cols - 1) else 0f
                 if (spanCount != cols) spanCount = cols
             }
