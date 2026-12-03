@@ -28,7 +28,7 @@ object LiveTv {
     @Volatile private var loading = false
     @Volatile private var loadedAt = 0L
 
-    val configured get() = playlists().isNotEmpty()
+    val configured get() = playlists().isNotEmpty() || AddonChannels.available()
 
     fun programmes(ch: Channel): List<Programme> = guide[ch.key].orEmpty()
     fun now(ch: Channel, at: Long = System.currentTimeMillis()): Programme? = programmes(ch).firstOrNull { it.start <= at && at < it.stop }
@@ -117,7 +117,7 @@ object LiveTv {
     fun load(c: Context, force: Boolean = false, guideReady: () -> Unit = {}, done: (Boolean, String?) -> Unit) {
         if (!configured) { done(false, null); return }
         val force = force || dirty; dirty = false
-        if (channels.isNotEmpty() && !force && System.currentTimeMillis() - loadedAt < PLAYLIST_TTL) { done(true, null); return }
+        if (channels.isNotEmpty() && !force && System.currentTimeMillis() - loadedAt < PLAYLIST_TTL && (!AddonChannels.available() || channels.any { AddonChannels.isAddress(it.url) })) { done(true, null); return }
         if (loading) return
         loading = true
         val lists = playlists(); val extraGuides = epgs()
@@ -141,7 +141,8 @@ object LiveTv {
                     all += ch.copy(key = key, number = num, group = ch.group.ifEmpty { if (lists.size > 1) src.name else "" })
                 }
             }
-            val list = all.sortedBy { it.number }
+            val addonChannels = if (AddonChannels.available()) try { AddonChannels.channels(top + 1) } catch (_: Exception) { emptyList() } else emptyList()
+            val list = (all + addonChannels).sortedBy { it.number }
             if (list.isNotEmpty()) { channels = list; loadedAt = System.currentTimeMillis() }
             loading = false
             Http.post { done(list.isNotEmpty(), if (list.isEmpty()) error ?: "The playlists have no channels." else null) }

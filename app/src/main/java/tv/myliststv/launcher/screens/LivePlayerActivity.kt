@@ -218,8 +218,11 @@ class LivePlayerActivity : Activity() {
         Prefs.liveLast = ch.key; LiveTv.watching = ch.key; stats.reset()
         retries = 0; shiftMs = 0; pausedAt = 0; setStatus("Loading…")
         val headers = ch.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()
-        player.setMediaSource(PlayerEngine.mediaSourceFactory(this, headers).createMediaSource(MediaItem.fromUri(ch.url)))
-        player.prepare(); player.playWhenReady = true
+        val begin = { url: String, h: Map<String, String> -> player.setMediaSource(PlayerEngine.mediaSourceFactory(this, h).createMediaSource(MediaItem.fromUri(url))); player.prepare(); player.playWhenReady = true }
+        if (AddonChannels.isAddress(ch.url)) {
+            player.stop(); setStatus("Finding a stream…")
+            AddonChannels.resolve(ch.url) { s -> if (!isFinishing && queue.getOrNull(index)?.key == ch.key) { if (s == null) setStatus("This channel has no stream right now. Try another.") else begin(s.url, headers + s.headers) } }
+        } else begin(ch.url, headers)
         showBanner()
     }
 

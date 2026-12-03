@@ -232,7 +232,7 @@ class SettingsActivity : Activity() {
         add(toggle("Ask to resume", "When a title was left part way, ask to resume or start over (resumes by itself after 8 seconds).", { PlayerPrefs.askResume }, { PlayerPrefs.askResume = it }))
         add(toggle("Rank sources for this TV", "Files this TV probably cannot play, such as Dolby Vision with no decoder or AV1, move down the list. They stay there to pick by hand.", { PlayerPrefs.rankByDevice }, { PlayerPrefs.rankByDevice = it }))
         add(toggle("Show playback stats", "Codec, decoder, bitrate and dropped frames over the picture. Also on the Info key during playback.", { PlayerPrefs.stats }, { PlayerPrefs.stats = it }))
-        if (Prefs.advanced) {
+        run {
             add(toggle("Try the next source if one fails", "Switches by itself when a source does not start.", { Prefs.fallbackOn }, { Prefs.fallbackOn = it }))
             add(choice("Source start timeout", "How long to wait for the first picture.", listOf(6, 10, 15), { Prefs.startupTimeoutSec }, { Prefs.startupTimeoutSec = it }, { "$it s" }))
         }
@@ -280,7 +280,6 @@ class SettingsActivity : Activity() {
             MapperDialogs.confirm(this@SettingsActivity, "Reset Button Mapper?", "Home goes back to its factory jobs and every custom button mapping is removed.", "Reset to Defaults") { ButtonMap.clearAll(); Prefs.homeCustom = false; refresh() } })
         add(header("Advanced", "Performance, cache, and the TV's own settings", R.drawable.ic_wrench))
         add(card(""))
-        add(toggle("Advanced settings", "Shows more options in each group.", { Prefs.advanced }, { Prefs.advanced = it }))
         add(card("Performance"))
         add(choice("Lite mode", "Less motion and memory. Auto turns on for weak boxes.", listOf("Auto", "On", "Off"), { Prefs.liteMode }, { Prefs.liteMode = it }))
         add(action("Clear caches", "Frees stored images and catalog data (${Http.cacheBytes() / 1_048_576} MB now).") { Http.clear(); ImageLoader.clearDisk(); Pop.toast(this@SettingsActivity, "Caches cleared") })
@@ -374,6 +373,7 @@ class SettingsActivity : Activity() {
         add(card(""))
         add(info("Address", url))
         if (shared) { add(info("Shared", "Change this on the profile the addons come from.")); return@buildList }
+        add(toggle("Show on Home", "Off keeps this addon's rows off Home. Its streams, search and Live TV channels still work.", { url !in Prefs.homeHiddenAddons }, { Prefs.homeHiddenAddons = if (it) Prefs.homeHiddenAddons - url else Prefs.homeHiddenAddons + url; addonsChanged() }))
         add(toggle("Enabled", "Off keeps the addon installed but stops using it.", { AddonStore.saved().firstOrNull { it.url == url }?.enabled ?: false }, { AddonStore.setEnabled(url, it); addonsChanged() }))
         add(action("Move up", "Earlier stream addons win ties.", icon = R.drawable.ic_back) { AddonStore.move(url, -1); addonsChanged() })
         add(action("Move down", "Later addons are tried after earlier ones.", icon = R.drawable.ic_back) { AddonStore.move(url, 1); addonsChanged() })

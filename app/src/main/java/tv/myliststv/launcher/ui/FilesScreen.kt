@@ -109,6 +109,9 @@ class FilesScreen(private val act: Activity) {
         }
         CardGrid.apply(grid, act, if (wide) 208 else 118, 14, 56)
         val a = CardAdapter(if (wide) CardKind.WIDE else CardKind.POSTER, models, Prefs.lite(), { }, { m ->
+            (m.payload as? FileItem)?.let { f -> if (f.isDir) openFolder(f, page) else openFile(f) }
+        }, { m ->
+            // Hold: the folder or the file itself, without the title's page.
             (m.payload as? FileItem)?.let { f -> if (f.isDir) open(Page(f.name, page.kind, f.path, page.share)) else FilesPlay.play(act, f) }
         })
         adapter = a; grid.adapter = a
@@ -124,9 +127,15 @@ class FilesScreen(private val act: Activity) {
 
     /** A film's or episode's poster, name and story, put onto its card when the lookup answers. A folder is looked up only when its name has a year (a film's folder). */
     private fun details(f: FileItem, i: Int, card: CardModel, gen: Int) {
+        if (f.isDir && FileMeta.showTitle(f.name) != null && FileMeta.guess(f.name)?.year == null) {   // a folder named for a show
+            val gen2 = gen
+            FileMeta.lookupShow(f.name) { m -> if (gen2 == generation && m != null) { card.title = m.name; card.image = if (Prefs.horizontalPosters) (m.background ?: m.poster) else m.poster; adapter?.refresh(i) { } } }
+            return
+        }
         val g = FileMeta.guess(f.name)?.takeIf { !f.isDir || it.year != null } ?: return
         val wide = Prefs.horizontalPosters
         val show = { m: FileMeta.Match? ->
+            if (m != null && !f.isDir && m.meta.id.startsWith("tt")) LocalMedia.record(m.meta.id, f, !g.isEpisode)   // the title's page can then play this file
             if (gen == generation && m != null) {
                 val ep = if (g.isEpisode) "S${"%02d".format(g.season)}E${"%02d".format(g.episode)}" + (m.episodeTitle?.let { "  \u00b7  $it" } ?: "") else null
                 card.title = m.meta.name + (m.meta.year?.takeIf { !g.isEpisode && it.isNotBlank() }?.let { " ($it)" } ?: "")
@@ -137,6 +146,24 @@ class FilesScreen(private val act: Activity) {
         }
         FileMeta.peek(f.name)?.let { show(it); return }
         FileMeta.lookup(g, show)
+    }
+
+    private fun openFolder(f: FileItem, page: Page) {
+        val show = FileMeta.peekShow(f.name)?.takeIf { it.id.startsWith("tt") }
+        if (show == null) { open(Page(f.name, page.kind, f.path, page.share)); return }
+        Pop.toast(act, "Opening " + show.name + "…")
+        Http.background {
+            if (page.kind == Kind.LOCAL) LocalMedia.indexLocal(show.id, videos.ifEmpty { LocalFiles.scan(act).also { v -> videos = v } }, f.path)
+            else LocalMedia.indexShare(show.id, page.share!!, f.path)
+            Http.post { act.startActivity(Intent(act, tv.myliststv.launcher.screens.DetailsActivity::class.java).putExtra("meta", Json.metaToJson(show))) }
+        }
+    }
+
+    private fun openFile(f: FileItem) {
+        val m = FileMeta.peek(f.name); val g = FileMeta.guess(f.name)
+        if (m != null && g != null && m.meta.id.startsWith("tt") && LocalMedia.record(m.meta.id, f, !g.isEpisode))
+            act.startActivity(Intent(act, tv.myliststv.launcher.screens.DetailsActivity::class.java).putExtra("meta", Json.metaToJson(m.meta)))
+        else FilesPlay.play(act, f)
     }
 
     private fun open(p: Page) { stack.last().focus = p.title; stack += p; render() }
@@ -217,6 +244,18 @@ object FilesPlay {
             videoId = f.uri; season = -1; episode = -1; episodeTitle = null
             ranked = listOf(stream); current = stream; autoSelected = false; resolving = false; noStreams = null
             resumeMs = if (resume != null && resume.fraction in 0.02f..0.93f) resume.positionMs else 0L
+        }
+        act.startActivity(Intent(act, PlayerActivity::class.java))
+    }
+
+    /** A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong to the title. */
+    fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?) {
+        val resume = WatchStore.forMeta(meta.id)
+        val stream = StreamItem("Files", "", f.uri, f.name, "", f.name, null, 0, f.size, false, false, null)
+        PlaySession.apply {
+            this.meta = meta; this.videoId = videoId; season = v?.season ?: -1; episode = v?.episode ?: -1; episodeTitle = v?.title
+            ranked = listOf(stream); current = stream; autoSelected = false; resolving = false; noStreams = null
+            resumeMs = if (resume != null && resume.videoId == videoId && resume.fraction in 0.02f..0.93f) resume.positionMs else 0L
         }
         act.startActivity(Intent(act, PlayerActivity::class.java))
     }

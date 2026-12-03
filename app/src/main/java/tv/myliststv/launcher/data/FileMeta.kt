@@ -100,4 +100,30 @@ object FileMeta {
             Http.postDelayed(6000) { deliver() }
         }
     }
+
+    // ---------------------------------------------------------------- a folder named for a show
+    private val seasonFolder = Regex("""(?i)^((season|series|staffel|s)[ ._-]?\d{1,2}\b.*|specials?|extras?)$""")
+    private val shows = HashMap<String, Meta?>()
+
+    /** The title a folder is named for (not a season folder), or null. */
+    fun showTitle(name: String): String? = if (seasonFolder.matches(name.trim())) null else guess(name)?.takeIf { !it.isEpisode }?.title
+
+    /** The show a folder is named for if it was looked up already, or null. Never asks the network. */
+    @Synchronized fun peekShow(name: String): Meta? = showTitle(name)?.let { shows[normalize(it)] }
+
+    /** Finds the show a folder is named for in Cinemeta; null when none fits. [cb] runs on the main thread. */
+    fun lookupShow(name: String, cb: (Meta?) -> Unit) {
+        val title = showTitle(name) ?: run { Http.post { cb(null) }; return }
+        val key = normalize(title)
+        synchronized(this) { if (shows.containsKey(key)) { val m = shows[key]; Http.post { cb(m) }; return } }
+        var started = false
+        Http.get(Urls.catalog(CINEMETA, "series", "top", search = title), TTL) { body, _, _ ->
+            if (started) return@get
+            started = true
+            val found = body?.let { try { Json.parseMetas(it) } catch (_: Exception) { null } }.orEmpty()
+            val hit = pick(Guess(title, null, null, null), found)
+            synchronized(this) { shows[key] = hit }
+            Http.post { cb(hit) }
+        }
+    }
 }

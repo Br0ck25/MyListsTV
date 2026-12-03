@@ -22,8 +22,26 @@ object SportsGameExtras {
         SportsAddonSource.find(g) { found ->
             if (act.isFinishing || found.isEmpty()) return@find
             s.label("FROM YOUR ADDONS")
-            found.forEach { f -> s.card(f.meta.name, "From ${f.addon.name}", null, false) { playAddon(act, f) } }
+            found.forEach { f ->
+                s.card(f.meta.name, "From ${f.addon.name}", null, false) { playAddon(act, f) }
+                if (g.state == GameState.LIVE) s.card("Record this", "From ${f.addon.name}, starts now and is saved in Media", null, false) { recordAddon(act, f, g) }
+            }
         }
+    }
+
+    /** Records the addon's stream of a game that is on now, the way a channel is recorded: for the sport's usual length, saved with the other recordings. */
+    private fun recordAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame) {
+        Pop.toast(act, "Looking for a stream to record…")
+        StreamResolver.resolve(f.meta.type, f.meta.id, StreamResolver.DEFAULT_TIMEOUT_MS, StreamResolver.Session({ _, _ -> }, { items, _ ->
+            if (act.isFinishing) return@Session
+            val pick = items.firstOrNull { Downloads.saveable(it) }
+            if (pick == null) { Pop.toast(act, "${f.addon.name} has no stream that can be recorded yet", true); return@Session }
+            val now = System.currentTimeMillis(); val len = RecordSheet.usualMinutes(g)
+            val r = Rec(Recs.newId("r"), "rec", SportsGameSheet.titleOf(g), f.addon.name, null, source = pick.url, headers = pick.headers, target = RecStorage.resolve(act, Recs.recTarget).id,
+                startMs = now, stopMs = now + (len + maxOf(Recs.sportsPostMin, Recs.postMin)) * 60_000L, progStartMs = g.start, progStopMs = g.start + len * 60_000L, state = Rec.SCHEDULED)
+            tv.myliststv.launcher.services.RecService.schedule(act, r)
+            Pop.toast(act, "Recording " + SportsGameSheet.titleOf(g), true)
+        }))
     }
 
     private fun playAddon(act: Activity, f: SportsAddonSource.Found) {

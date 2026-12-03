@@ -13,7 +13,8 @@ object Catalogs {
         for (a in enabled()) for (c in a.manifest.catalogs) {
             if (c.searchRequired || c.genreRequired) continue
             if (type != null && c.type != type) continue
-            if (c.type != "movie" && c.type != "series") continue
+            if (AddonChannels.hiddenFromHome(a)) continue
+            if (c.type != "movie" && c.type != "series" && !AddonChannels.homeRow(a, c)) continue
             out += a to c
             if (out.size >= limit) return out
         }
@@ -22,7 +23,7 @@ object Catalogs {
 
     /** Title of a browse row; also the key the owner's order and hidden lists use. */
     fun rowTitle(cat: CatalogDef): String {
-        val label = if (cat.type == "movie") "Movies" else "Series"
+        val label = when (cat.type) { "movie" -> "Movies"; "series" -> "Series"; else -> cat.type.replaceFirstChar { it.uppercase() } }
         return if (!cat.name.contains(label, true)) "${cat.name} \u00b7 $label" else cat.name
     }
 

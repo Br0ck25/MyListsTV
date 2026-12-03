@@ -197,7 +197,12 @@ class DownloadsScreen(private val act: Activity) {
         return v
     }
 
-    private fun play(r: Rec) { if (r.location.isEmpty()) menu(r) else Downloads.play(act, r) }
+    private fun play(r: Rec) {
+        if (r.location.isEmpty()) { menu(r); return }
+        // A saved film or episode opens its page (from there it plays, and the other episodes are one tap away); a recording just plays.
+        if (!r.isRec && r.done && r.metaId.startsWith("tt")) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.DetailsActivity::class.java).putExtra("meta", Json.metaToJson(Meta(r.metaId, r.metaType.ifEmpty { "movie" }, r.title, r.poster)))); return }
+        Downloads.play(act, r)
+    }
 
     private fun menu(r: Rec) {
         val items = ArrayList<Pair<String, () -> Unit>>()

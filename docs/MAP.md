@@ -92,6 +92,21 @@ Find a symbol with grep on this file, then read only that file around the line n
    107   fun mark(metaId: String, movie: Boolean, watched: Boolean)  - After a title is marked by hand, the box's copy of the account's list follows at once (the account is told too
    116   fun pull(changed: ()  - Fetches the account's list.
 
+## data/AddonChannels.kt (65 lines) - Live content from addons whose catalogs are not movies or shows (a type such as "sport", "tv" or "channel").
+    11 object AddonChannels  - Live content from addons whose catalogs are not movies or shows (a type such as "sport", "tv" or "channel").
+    16   fun isLiveType(type: String)
+    19   fun isChannels(c: CatalogDef)  - A catalog of channels (24/7), as opposed to one of events.
+    21   fun hiddenFromHome(a: Addon)
+    22   fun hasLive(a: Addon)
+    25   fun homeRow(a: Addon, c: CatalogDef)  - Whether Home shows [c] of [a]: a live event list, a few per addon, when the addon is not hidden from Home.
+    31   fun catalogs()
+    35   fun available()  - True when an installed addon lists 24/7 channels (so Live TV has something even with no playlist).
+    37   fun addressOf(type: String, id: String)
+    38   fun isAddress(url: String)
+    39   fun parts(url: String)
+    42   fun channels(firstNumber: Int)  - Every channel the addons list, each under its addon's name.
+    61   fun resolve(url: String, cb: (StreamItem?)  - The first stream with a direct link for a channel address, or null.
+
 ## data/AddonStore.kt (129 lines) - The user's installed addons, kept as a list of manifest URLs.
      9 object AddonStore  - The user's installed addons, kept as a list of manifest URLs.
     15   class Saved
@@ -179,23 +194,23 @@ Find a symbol with grep on this file, then read only that file around the line n
    125   fun run(c: Context, action: String)  - Does the action: open an app or a system page, press a media key, or tell the launcher where to go.
    136   fun media(c: Context, action: String)
 
-## data/Catalogs.kt (142 lines) - Catalog, meta and search lookups across installed addons.
+## data/Catalogs.kt (143 lines) - Catalog, meta and search lookups across installed addons.
      4 object Catalogs  - Catalog, meta and search lookups across installed addons.
      8   fun enabled()
     11   fun browseRows(type: String?, limit: Int)  - Browse rows for Home and Discover: catalogs that do not need a search term.
-    24   fun rowTitle(cat: CatalogDef)  - Title of a browse row; also the key the owner's order and hidden lists use.
-    30   fun load(addon: Addon, cat: CatalogDef, cb: (List<Meta>?, Boolean)  - [cb] may run twice: once from the cache, once with fresh data.
-    38   class GenreSource  - A catalog that can be filtered by genre: the addon's folder and the catalog.
-    48   fun genreSources(type: String)  - The catalogs of [type] that can be filtered by genre (a list of years is not a genre list), else Cinemeta's.
-    54   fun genres(type: String)  - The genres Discover offers for [type]: those of the first catalog that has any, else every catalog's, each onc
-    57   fun sourceFor(type: String, genre: String)  - The catalog to ask for [genre] of [type]: the first that lists it (ignoring case).
-    61   fun byGenre(type: String, genre: String, skip: Int = 0, cb: (List<Meta>?)  - A page of [type] titles in [genre] (skipping [skip]).
-    72   fun search(query: String, cb: (List<Meta>)  - Searches every addon that supports it.
-    89   fun meta(type: String, id: String, fallback: Meta?, cb: (Meta?)  - [cb] may run more than once: first with what the catalog addon knows, then again with extra details merged in.
-    99   fun primaryMeta(type: String, id: String, fallback: Meta?, cb: (Meta?)
-   118   fun channelByName(base: String, type: String, id: String, fallback: Meta?, cb: (  - A My Lists channel's tile in a catalog can carry a different id from the one the addon answers details for, so
-   131   fun fillGaps(base: Meta, extra: Meta)  - Keeps everything [base] has and takes from [extra] only what [base] lacks.
-   141   fun mergeMeta(detail: Meta, base: Meta?)  - Detail data wins, but anything missing there (a poster, say) is kept from the catalog item.
+    25   fun rowTitle(cat: CatalogDef)  - Title of a browse row; also the key the owner's order and hidden lists use.
+    31   fun load(addon: Addon, cat: CatalogDef, cb: (List<Meta>?, Boolean)  - [cb] may run twice: once from the cache, once with fresh data.
+    39   class GenreSource  - A catalog that can be filtered by genre: the addon's folder and the catalog.
+    49   fun genreSources(type: String)  - The catalogs of [type] that can be filtered by genre (a list of years is not a genre list), else Cinemeta's.
+    55   fun genres(type: String)  - The genres Discover offers for [type]: those of the first catalog that has any, else every catalog's, each onc
+    58   fun sourceFor(type: String, genre: String)  - The catalog to ask for [genre] of [type]: the first that lists it (ignoring case).
+    62   fun byGenre(type: String, genre: String, skip: Int = 0, cb: (List<Meta>?)  - A page of [type] titles in [genre] (skipping [skip]).
+    73   fun search(query: String, cb: (List<Meta>)  - Searches every addon that supports it.
+    90   fun meta(type: String, id: String, fallback: Meta?, cb: (Meta?)  - [cb] may run more than once: first with what the catalog addon knows, then again with extra details merged in.
+   100   fun primaryMeta(type: String, id: String, fallback: Meta?, cb: (Meta?)
+   119   fun channelByName(base: String, type: String, id: String, fallback: Meta?, cb: (  - A My Lists channel's tile in a catalog can carry a different id from the one the addon answers details for, so
+   132   fun fillGaps(base: Meta, extra: Meta)  - Keeps everything [base] has and takes from [extra] only what [base] lacks.
+   142   fun mergeMeta(detail: Meta, base: Meta?)  - Detail data wins, but anything missing there (a poster, say) is kept from the catalog item.
 
 ## data/ChannelIds.kt (18 lines) - The id a My Lists channel answers to for its details, which can differ from the id on its tile in a catalog.
      6 object ChannelIds  - The id a My Lists channel answers to for its details, which can differ from the id on its tile in a catalog.
@@ -281,7 +296,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     80   fun rank(items: List<FileItem>, query: String)  - Names starting with what was typed first, then the rest in reading order.
     86   fun search(c: Context, query: String, limit: Int = 40)  - Videos whose names match [query], from this box and every saved share, [limit] at most.
 
-## data/FileMeta.kt (103 lines) - Posters and details for files: the title, year and (for shows) season and episode are read from the file name,
+## data/FileMeta.kt (129 lines) - Posters and details for files: the title, year and (for shows) season and episode are read from the file name,
      9 object FileMeta  - Posters and details for files: the title, year and (for shows) season and episode are read from the file name,
     14   class Guess  - What a file name says.
     20   class Match  - A file matched to a title.
@@ -291,6 +306,8 @@ Find a symbol with grep on this file, then read only that file around the line n
     67   fun lookup(g: Guess, cb: (Match?)  - Finds the match for [g].
     76   fun finish(g: Guess, m: Match?, cb: (Match?)
     81   fun run(g: Guess, cb: (Match?)
+   109   fun showTitle(name: String)  - The title a folder is named for (not a season folder), or null.
+   115   fun lookupShow(name: String, cb: (Meta?)  - Finds the show a folder is named for in Cinemeta; null when none fits.
 
 ## data/FileSources.kt (131 lines) - One line of a Files page: a folder to open or a video to play.
     13 class FileItem  - One line of a Files page: a folder to open or a video to play.
@@ -399,7 +416,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
-## data/LiveTv.kt (286 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+## data/LiveTv.kt (287 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     16   class Channel
     17   class Programme
@@ -424,14 +441,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    106   fun clear()
    110   fun fileFor(dir: File, prefix: String, url: String, ext: String)
    117   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
-   164   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
-   178 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
-   182   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
-   187   fun parse(text: String)
-   214 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
-   215   fun norm(s: String)
-   217   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
-   271   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+   165   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   179 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   183   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
+   188   fun parse(text: String)
+   215 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   216   fun norm(s: String)
+   218   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   272   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+
+## data/LocalMedia.kt (49 lines) - Which of a title's films and episodes are files the viewer already has (on this device, a drive or a network s
+    11 object LocalMedia  - Which of a title's films and episodes are files the viewer already has (on this device, a drive or a network s
+    12   fun sp()
+    14   fun episodeId(metaId: String, season: Int, episode: Int)
+    16   fun put(videoId: String, f: FileItem)
+    18   fun find(videoId: String)
+    23   fun has(metaId: String)  - Whether any film or episode of [metaId] is a file here.
+    26   fun record(metaId: String, f: FileItem, film: Boolean)  - Records [f] against the title [metaId] as the film, or the episode its name says.
+    33   fun indexLocal(metaId: String, videos: List<LocalFiles.Video>, dir: String)  - Every episode file under the folder [dir] of this device's videos, recorded against [metaId].
+    40   fun indexShare(metaId: String, share: SmbShare, dir: String, depth: Int = 3)  - Every episode file under [dir] on a network share, three folders deep at most.
 
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
@@ -583,7 +611,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (302 lines) - All user settings in one place.
+## data/Prefs.kt (304 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -607,75 +635,76 @@ Find a symbol with grep on this file, then read only that file around the line n
     93   fun putStrings(k: String, v: List<String>)
     96   fun renamed(l: List<String>)  - The rows were renamed (Your apps, Continue watching, Airing next); what an older version saved still counts un
     97   var homeOrder
-    98   var homeHidden
-    99   var appOrder
-   101   var pageOrder  - The top-bar pages in the owner's order, and the ones hidden (see Pages).
-   102   var pageHidden
-   104   var pageShown  - The pages that start off ([Pages.offByDefault]) and the owner switched on.
-   106   fun pagesOff()  - Every page the owner has hidden, counting the ones that start off and were never switched on.
-   108   fun savePages(order: List<String>, hidden: List<String>)  - Saves the Arrange pages screen: [hidden] is what it shows as off.
-   109   fun pages()
-   111   var appHidden
-   114   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
-   117   val appNames  - The names the owner gave apps, by package.
-   119   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
-   124   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
-   127   var navStyle  - Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden unti
-   132   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
-   137   var buttonMap  - Remote button rules, see ButtonMap.
-   141   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
-   145   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
-   148   var buttonMapOff
-   153   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
-   156   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
-   164   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
-   167   var showAiring
-   172   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
-   176   var showContinue
-   181   var backupCode  - Recovery code for this box's online backup.
-   186   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
-   191   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
-   194   var liveEpg
-   198   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
-   201   var liveEpgs
-   206   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
-   209   var sportsTeams
-   210   var sportsWords
-   211   var sportsPicks
-   212   var sportsOrder
-   214   var sportsShown  - Leagues the viewer added to All events without following them, and usual leagues of the country the viewer too
-   215   var sportsHidden
-   216   var sportsRemind
-   218   var sportsAlerts  - Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announce
-   220   var sportsCardDelay  - Seconds a score card waits after the score before it slides in (on top of Score Delay), and whether the card o
-   221   var sportsHideWatched
-   222   var sportsRemindTeams
-   223   var sportsRemindMin
-   225   var sportsNetworks  - The channel picked for a league network ("network id TAB channel key").
-   227   var sportsDelay  - Score Delay in seconds (0 = off), the region or language of the channels a game lists ("" = all), the channel 
-   228   var sportsRegion
-   229   var sportsGroups
-   230   var sportsSwitch
-   231   var hideScores
-   236   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   240   var liveHiddenGroups  - Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons.
-   241   var liveFavs
-   244   var liveLast
-   247   var liveGroup
-   252   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   257   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   259   var lastBackup
-   264   fun forget(id: String)  - Forgets what a removed profile kept here.
-   267   fun export()  - Settings as JSON for a backup.
-   269   fun import(o: org.json.JSONObject)
-   276   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   279   var askedNotes
-   283   var setupDone
-   287   var advanced
-   291   fun isLowRamBox()
-   296   fun lite()
-   299   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   301   fun memoryCacheBytes()
+    99   var homeHiddenAddons  - Addons whose rows stay off Home (their manifest links).
+   100   var homeHidden
+   101   var appOrder
+   103   var pageOrder  - The top-bar pages in the owner's order, and the ones hidden (see Pages).
+   104   var pageHidden
+   106   var pageShown  - The pages that start off ([Pages.offByDefault]) and the owner switched on.
+   108   fun pagesOff()  - Every page the owner has hidden, counting the ones that start off and were never switched on.
+   110   fun savePages(order: List<String>, hidden: List<String>)  - Saves the Arrange pages screen: [hidden] is what it shows as off.
+   111   fun pages()
+   113   var appHidden
+   116   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
+   119   val appNames  - The names the owner gave apps, by package.
+   121   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
+   126   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
+   129   var navStyle  - Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden unti
+   134   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
+   139   var buttonMap  - Remote button rules, see ButtonMap.
+   143   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
+   147   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
+   150   var buttonMapOff
+   155   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
+   158   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
+   166   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
+   169   var showAiring
+   174   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
+   178   var showContinue
+   183   var backupCode  - Recovery code for this box's online backup.
+   188   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
+   193   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
+   196   var liveEpg
+   200   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
+   203   var liveEpgs
+   208   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
+   211   var sportsTeams
+   212   var sportsWords
+   213   var sportsPicks
+   214   var sportsOrder
+   216   var sportsShown  - Leagues the viewer added to All events without following them, and usual leagues of the country the viewer too
+   217   var sportsHidden
+   218   var sportsRemind
+   220   var sportsAlerts  - Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announce
+   222   var sportsCardDelay  - Seconds a score card waits after the score before it slides in (on top of Score Delay), and whether the card o
+   223   var sportsHideWatched
+   224   var sportsRemindTeams
+   225   var sportsRemindMin
+   227   var sportsNetworks  - The channel picked for a league network ("network id TAB channel key").
+   229   var sportsDelay  - Score Delay in seconds (0 = off), the region or language of the channels a game lists ("" = all), the channel 
+   230   var sportsRegion
+   231   var sportsGroups
+   232   var sportsSwitch
+   233   var hideScores
+   238   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   242   var liveHiddenGroups  - Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons.
+   243   var liveFavs
+   246   var liveLast
+   249   var liveGroup
+   254   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   259   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   261   var lastBackup
+   266   fun forget(id: String)  - Forgets what a removed profile kept here.
+   269   fun export()  - Settings as JSON for a backup.
+   271   fun import(o: org.json.JSONObject)
+   278   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   281   var askedNotes
+   285   var setupDone
+   289   var advanced
+   293   fun isLowRamBox()
+   298   fun lite()
+   301   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   303   fun memoryCacheBytes()
 
 ## data/PrefsSync.kt (64 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
@@ -1306,7 +1335,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     54   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     78   fun done()
 
-## screens/DetailsActivity.kt (435 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (436 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
@@ -1336,50 +1365,50 @@ Find a symbol with grep on this file, then read only that file around the line n
    348   fun sourcesMain()
    350   fun videoFor(id: String)
    353   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   368   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
-   370   fun openSources(videoId: String)
-   374   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   386   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   396   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   404   fun onDestroy()
+   369   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
+   371   fun openSources(videoId: String)
+   375   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   387   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   397   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   405   fun onDestroy()
 
 ## screens/ListActivity.kt (93 lines) - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     21 class ListActivity  - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (477 lines) - A live channel full screen.
+## screens/LivePlayerActivity.kt (480 lines) - A live channel full screen.
     44 class LivePlayerActivity  - A live channel full screen.
     85   fun onCreate(savedInstanceState: Bundle?)
     98   fun buildUi()
    189   fun buildPlayer()
    211   fun setStatus(t: String?)
    215   fun tune(i: Int)
-   226   fun step(by: Int)
-   228   fun toggleFavourite()
-   240   fun behind()  - How far behind live, in ms.
-   245   fun togglePause()
-   252   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
-   269   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
-   284   fun updateShift()
-   297   fun clock(ms: Long)
-   299   fun showBanner()
-   312   fun toggleBanner()
-   316   fun openPanel()
-   323   fun closePanel()
-   346   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
-   368   fun sizeMenu()  - How the picture fills the screen.
-   374   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
-   380   fun menu()  - Holding OK: what the remote has no buttons for.
-   392   fun dispatchKeyEvent(e: KeyEvent)
-   427   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   433   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   446   fun onUserLeaveHint()
-   452   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   458   fun onWindowFocusChanged(hasFocus: Boolean)
-   463   fun onStop()
-   469   fun onStart()
-   471   fun onDestroy()
+   229   fun step(by: Int)
+   231   fun toggleFavourite()
+   243   fun behind()  - How far behind live, in ms.
+   248   fun togglePause()
+   255   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   272   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   287   fun updateShift()
+   300   fun clock(ms: Long)
+   302   fun showBanner()
+   315   fun toggleBanner()
+   319   fun openPanel()
+   326   fun closePanel()
+   349   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
+   371   fun sizeMenu()  - How the picture fills the screen.
+   377   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
+   383   fun menu()  - Holding OK: what the remote has no buttons for.
+   395   fun dispatchKeyEvent(e: KeyEvent)
+   430   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   436   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   449   fun onUserLeaveHint()
+   455   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   461   fun onWindowFocusChanged(hasFocus: Boolean)
+   466   fun onStop()
+   472   fun onStart()
+   474   fun onDestroy()
 
 ## screens/MultiviewActivity.kt (162 lines) - Multiview: two or four live channels on screen at once, each in a pane.
     26 class MultiviewActivity  - Multiview: two or four live channels on screen at once, each in a pane.
@@ -1530,14 +1559,14 @@ Find a symbol with grep on this file, then read only that file around the line n
    143   fun signIn()
    157   fun signOut()
    159   fun rows()
-   305   fun subPage()
-   315   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   322   fun addonName(url: String)
-   324   fun provides(a: Addon)
-   335   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   337   fun installAddon(link: String)
-   343   fun addonsRows()
-   370   fun addonRows(url: String)
+   304   fun subPage()
+   314   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   321   fun addonName(url: String)
+   323   fun provides(a: Addon)
+   334   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   336   fun installAddon(link: String)
+   342   fun addonsRows()
+   369   fun addonRows(url: String)
    385   fun profileRows()
    410   fun checkUpdate()
    421   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
@@ -1798,7 +1827,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    365   fun inserted(i: Int)
    410 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (250 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (255 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     48   fun start()
     58   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
@@ -1819,13 +1848,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    138   fun redraw(force: Boolean)
    184   fun ruleRow(rule: RecRule)
    200   fun play(r: Rec)
-   202   fun menu(r: Rec)
-   223 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   226   fun mins(v: Int)
-   227   fun next(list: List<Int>, v: Int)
-   229   fun show(act: Activity, changed: ()
+   207   fun menu(r: Rec)
+   228 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   231   fun mins(v: Int)
+   232   fun next(list: List<Int>, v: Int)
+   234   fun show(act: Activity, changed: ()
 
-## ui/FilesScreen.kt (226 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
+## ui/FilesScreen.kt (265 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     53   fun startAt(title: String, path: String, share: SmbShare?)
     56   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
@@ -1834,17 +1863,20 @@ Find a symbol with grep on this file, then read only that file around the line n
     83   fun crumb()  - The drive or share, then each folder you opened, in the order you opened them.
     86   fun background(gen: Int, onError: ((Throwable)  - Runs [work] off the main thread and lists what it returns, unless the page has moved on.
     97   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
-   126   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
-   142   fun open(p: Page)
-   144   fun showError(page: Page, e: Throwable)
-   153   fun rowParams()
-   155   fun add(v: View, topDp: Int = 0)
-   157   fun info(text: String)
-   159   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
-   179   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
-   206 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
-   207   fun play(act: Activity, f: FileItem)
-   225   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+   129   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
+   151   fun openFolder(f: FileItem, page: Page)
+   162   fun openFile(f: FileItem)
+   169   fun open(p: Page)
+   171   fun showError(page: Page, e: Throwable)
+   180   fun rowParams()
+   182   fun add(v: View, topDp: Int = 0)
+   184   fun info(text: String)
+   186   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
+   206   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
+   233 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
+   234   fun play(act: Activity, f: FileItem)
+   252   fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?)  - A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong 
+   264   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
 ## ui/FolderArt.kt (46 lines) - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
     19 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
@@ -1992,7 +2024,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (137 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (142 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
@@ -2073,19 +2105,20 @@ Find a symbol with grep on this file, then read only that file around the line n
     10 object SportsFollowSheet  - "Showing N leagues" on All events: every league in one list, a heading for each sport, wrestling and boxing la
     13   fun chooseLeagues(act: Activity, changed: ()
 
-## ui/SportsGameExtras.kt (248 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
+## ui/SportsGameExtras.kt (266 lines) - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     18 object SportsGameExtras  - What is added under a game's details once they are open: where to watch it on the viewer's own channels (and a
     20   fun addons(act: Activity, s: Out, g: SportsGame)  - The game as an installed addon lists it: a card for each, and OK finds its streams and plays the first.
-    29   fun playAddon(act: Activity, f: SportsAddonSource.Found)
-    43   interface Out  - Where the extras are written: a [Sheet] (the pop-up) or the game page.
-    64   fun attach(act: Activity, sheet: Sheet, g: SportsGame)
-    79   fun watch(act: Activity, s: Out, g: SportsGame)
-    94   fun draw(act: Activity, s: Out, g: SportsGame, found: List<SportsWatch.Match>, h
-   120   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
-   143   fun summary(act: Activity, s: Out, g: SportsGame, sum: SportsEspn.Summary)
-   177   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
-   228   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
-   237   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
+    33   fun recordAddon(act: Activity, f: SportsAddonSource.Found, g: SportsGame)  - Records the addon's stream of a game that is on now, the way a channel is recorded: for the sport's usual leng
+    47   fun playAddon(act: Activity, f: SportsAddonSource.Found)
+    61   interface Out  - Where the extras are written: a [Sheet] (the pop-up) or the game page.
+    82   fun attach(act: Activity, sheet: Sheet, g: SportsGame)
+    97   fun watch(act: Activity, s: Out, g: SportsGame)
+   112   fun draw(act: Activity, s: Out, g: SportsGame, found: List<SportsWatch.Match>, h
+   138   fun pick(act: Activity, g: SportsGame)  - Every channel, with a search box; the one chosen is remembered for this game or for every game of its league.
+   161   fun summary(act: Activity, s: Out, g: SportsGame, sum: SportsEspn.Summary)
+   195   fun extras(act: Activity, s: Out, g: SportsGame, ex: GameExtras)  - Team statistics (as bars), leaders, earlier meetings and line-ups.
+   246   fun upTo(plays: List<SportsEspn.Play>, g: SportsGame)  - With Score Delay on, the scoring plays the shown score has not reached yet wait.
+   255   fun standing(s: Out, g: SportsGame, st: SportsEspn.Standings)
 
 ## ui/SportsGameSheet.kt (112 lines) - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h
     18 object SportsGameSheet  - A game opened: the score line, its status, where and when, the key moments and team statistics when the feed h

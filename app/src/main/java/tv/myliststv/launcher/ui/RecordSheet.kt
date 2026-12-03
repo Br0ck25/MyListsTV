@@ -126,8 +126,13 @@ object RecordSheet {
         results(""); p.show()
     }
 
-    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, rule: RecRule?) {
-        val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
+    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, rule: RecRule?, headers: Map<String, String> = emptyMap()) {
+        if (AddonChannels.isAddress(ch.url)) {   // a channel from an addon has its real link only once asked for
+            Pop.toast(act, "Finding a stream…")
+            AddonChannels.resolve(ch.url) { s -> if (s == null) Pop.toast(act, "This channel has no stream to record right now", true) else save(act, ch.copy(url = s.url), title, progStart, progStop, from, to, target, rule, s.headers) }
+            return
+        }
+        val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, headers = headers, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
             startMs = from, stopMs = to, progStartMs = progStart, progStopMs = progStop, state = Rec.SCHEDULED)
         if (rule != null) { RecRules.add(rule); RecService.armRules(act) }
         RecService.schedule(act, r)

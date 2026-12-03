@@ -95,6 +95,8 @@ object Prefs {
     /** The rows were renamed (Your apps, Continue watching, Airing next); what an older version saved still counts under the new names. */
     private fun renamed(l: List<String>) = l.map { when (it) { "Your apps" -> "Your Apps"; "Continue watching" -> "Continue Watching"; "Airing next" -> "Airing Next"; else -> it } }
     var homeOrder: List<String> get() = renamed(strings("homeOrder")); set(v) = putStrings("homeOrder", v)
+    /** Addons whose rows stay off Home (their manifest links). */
+    var homeHiddenAddons: List<String> get() = strings("homeHiddenAddons"); set(v) = putStrings("homeHiddenAddons", v)
     var homeHidden: List<String> get() = renamed(strings("homeHidden")); set(v) = putStrings("homeHidden", v)
     var appOrder: List<String> get() = strings("appOrder"); set(v) = putStrings("appOrder", v)
     /** The top-bar pages in the owner's order, and the ones hidden (see Pages). */

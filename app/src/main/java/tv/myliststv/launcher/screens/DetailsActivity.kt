@@ -352,6 +352,7 @@ class DetailsActivity : Activity() {
     /** Starts the player at once; it shows the title's artwork while it finds the best source. With auto-pick off it opens the stream list instead. */
     private fun playVideo(videoId: String) {
         Recs.downloadOf(meta.id, videoId)?.takeIf { it.done }?.let { Downloads.play(this, it); return }   // saved on this box or a drive: no need to look for a source
+        LocalMedia.find(videoId)?.let { tv.myliststv.launcher.ui.FilesPlay.playFor(this, it, meta, videoId, videoFor(videoId)); return }   // a file the Media page matched to this title
         if (!Prefs.autoPick) { reveal(); openSources(videoId); return }
         val v = videoFor(videoId)
         val resume = WatchStore.forMeta(meta.id)
