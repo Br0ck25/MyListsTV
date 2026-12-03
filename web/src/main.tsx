@@ -14,8 +14,10 @@ import { anySignedIn, syncAll } from "./accounts";
 import * as profiles from "./lib/profiles";
 import { activeProfile } from "./lib/storage";
 import { Avatar, WhoIsWatching } from "./ui/Profiles";
+import { Icon } from "./ui/Icon";
+import { Soon } from "./ui/Soon";
 
-const TABS: [string, string, string][] = [["home", "Home", "⌂"], ["search", "Search", "⌕"], ["library", "Library", "▤"], ["settings", "Settings", "⚙"]];
+const TABS: [string, string, string][] = [["home", "Home", "home"], ["live", "Live TV", "tv"], ["sports", "Sports", "sports"], ["search", "Search", "search"], ["library", "Library", "bookmark"]];
 
 function App() {
   const route = useRoute();
@@ -37,19 +39,21 @@ function App() {
   const [page, a, b] = route;
   if (asking) return <WhoIsWatching done={choose} />;
   if (page === "watch") return <Player />;
-  const tab = page === "details" ? "" : page || "home";
+  const tab = page === "details" || page === "settings" ? "" : page || "home";
   const me = profiles.active();
   return (
     <div key={who}>
-      {profiles.all().length > 1 && page !== "details" && <button class="chip" onClick={() => setAsking(true)} aria-label="Switch profile"><Avatar p={me} size={28} />{me.name}</button>}
+      {page !== "details" && <div class="topbar">{profiles.all().length > 1 && <button class="chip" onClick={() => setAsking(true)} aria-label="Switch profile"><Avatar p={me} size={30} />{me.name}</button>}<a class="gear" href={href("settings")} aria-label="Settings"><Icon name="settings" size={22} /></a></div>}
       {!ready ? <main><p class="note">Loading…</p></main>
         : page === "details" ? <Details addons={addons} type={a} id={b} key={a + b} />
         : page === "search" ? <Search addons={addons} />
         : page === "library" ? <Library />
+        : page === "live" ? <Soon icon="tv" title="Live TV" text="Live TV is coming to the web version." />
+        : page === "sports" ? <Soon icon="sports" title="Sports" text="The Sports hub is coming to the web version." />
         : page === "settings" ? <Settings addons={addons} reload={reload} />
         : <Home addons={addons} />}
-      {page === "details" && <a class="backbtn" href="#/" onClick={(e) => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = "#/"); }} aria-label="Back">←</a>}
-      <nav class="tabs">{TABS.map(([id, label, icon]) => <a key={id} href={href(id)} class={tab === id ? "on" : ""}><span>{icon}</span>{label}</a>)}</nav>
+      {page === "details" && <a class="backbtn" href="#/" onClick={(e) => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = "#/"); }} aria-label="Back"><Icon name="back" /></a>}
+      <nav class="tabs">{TABS.map(([id, label, icon]) => <a key={id} href={href(id)} class={tab === id ? "on" : ""}><Icon name={icon} size={26} /><span>{label}</span></a>)}</nav>
     </div>
   );
 }

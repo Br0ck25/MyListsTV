@@ -11,7 +11,6 @@ export function Accounts({ changed }: { changed: () => void }) {
   const any = stremio.signedIn() || nuvio.signedIn() || mylists.signedIn();
   return (
     <section>
-      <h1>Accounts</h1>
       <p class="note">Sign in to bring your addons, Library and Continue Watching here, and keep them in step with your other devices.</p>
       <MyLists refresh={refresh} />
       <Stremio refresh={refresh} />

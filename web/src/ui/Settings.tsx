@@ -3,9 +3,36 @@ import type { Addon } from "../addons/types";
 import { Accounts } from "./Account";
 import * as profiles from "../lib/profiles";
 import { WhoIsWatching } from "./Profiles";
+import { Icon } from "./Icon";
+import { anySignedIn } from "../accounts";
 import { installAddon, installedUrls, removeAddon, setEnabled } from "../addons/client";
 
+const GROUPS: [string, [string, string, string][]][] = [
+  ["You", [["account", "Account", "person"], ["profiles", "Profiles", "people"]]],
+  ["Home", [["addons", "Addons", "compass"]]],
+  ["This device", [["about", "About", "info"]]],
+];
+
 export function Settings({ addons, reload }: { addons: Addon[]; reload: () => void }) {
+  const [group, setGroup] = useState("");
+  const value = (id: string) => id === "account" ? (anySignedIn() ? "Signed in" : "") : id === "profiles" ? profiles.active().name : id === "addons" ? `${installedUrls().length} addons` : id === "about" ? "Web" : "";
+  const title = GROUPS.flatMap((g) => g[1]).find((r) => r[0] === group)?.[1] ?? "Settings";
+  return (
+    <main class="settings">
+      <header class="shead">{group && <button class="sback" onClick={() => setGroup("")} aria-label="Back"><Icon name="back" /></button>}<h1>{title}</h1></header>
+      {!group ? GROUPS.map(([label, rows]) => (
+        <section key={label}><div class="slabel">{label}</div>
+          {rows.map(([id, name, icon]) => <button key={id} class="mrow" onClick={() => setGroup(id)}><span class="tile"><Icon name={icon} size={22} /></span><b>{name}</b><span class="val">{value(id)}</span><Icon name="chevron" size={18} /></button>)}
+        </section>))
+        : group === "account" ? <Accounts changed={reload} />
+        : group === "profiles" ? <ProfilesSection />
+        : group === "addons" ? <AddonsSection addons={addons} reload={reload} />
+        : <p class="note">My Lists TV on the web. Your addons, Library and progress come from the accounts you sign in to, so they match the app.</p>}
+    </main>
+  );
+}
+
+function AddonsSection({ addons, reload }: { addons: Addon[]; reload: () => void }) {
   const [link, setLink] = useState("");
   const [msg, setMsg] = useState("");
   const saved = installedUrls();
@@ -15,10 +42,7 @@ export function Settings({ addons, reload }: { addons: Addon[]; reload: () => vo
     try { const m = await installAddon(link); setMsg(`Installed ${m.name}`); setLink(""); reload(); } catch (e) { setMsg("Could not install: " + (e as Error).message); }
   };
   return (
-    <main>
-      <Accounts changed={reload} />
-      <ProfilesSection />
-      <h1>Addons</h1>
+    <>
       <div class="install">
         <input type="url" placeholder="Paste an addon link (manifest.json)" value={link} onInput={(e) => setLink((e.target as HTMLInputElement).value)} onKeyDown={(e) => e.key === "Enter" && add()} />
         <button onClick={add}>Install</button>
@@ -36,7 +60,7 @@ export function Settings({ addons, reload }: { addons: Addon[]; reload: () => vo
           );
         })}
       </ul>
-    </main>
+    </>
   );
 }
 
@@ -46,7 +70,6 @@ function ProfilesSection() {
   const many = profiles.all().length > 1;
   return (
     <section>
-      <h1>Profiles</h1>
       <p class="note">Each profile keeps its own addons, Library, history and sign-ins.</p>
       <div class="install"><button onClick={() => setOpen(true)}>Manage profiles</button></div>
       {many && (
