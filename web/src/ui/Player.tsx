@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { play, setPlay } from "../lib/session";
 import { markWatched, reportProgress, saveProgress } from "../lib/library";
 import { playsInBrowser } from "../addons/rank";
+import { Icon } from "./Icon";
+
+const clock = (t: number) => { if (!isFinite(t) || t < 0) t = 0; const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = Math.floor(t % 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
 
 /** Plays the chosen source in the browser's own player. Direct files play natively; HLS uses hls.js where the browser has no HLS of its own. A source that fails is replaced by the next playable one. */
 export function Player() {
@@ -10,6 +13,13 @@ export function Player() {
   const [index, setIndex] = useState(info?.index ?? 0);
   const [note, setNote] = useState("");
   const [lastSave, setLastSave] = useState(0);
+  const [shown, setShown] = useState(true);       // the controls fade out while playing, and any tap brings them back
+  const [playing, setPlaying] = useState(false);
+  const [pos, setPos] = useState({ t: 0, d: 0 });
+  const hide = useRef(0);
+  const wake = () => { setShown(true); clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (video.current && !video.current.paused) setShown(false); }, 3500); };
+  const toggle = () => { const v = video.current!; v.paused ? v.play().catch(() => {}) : v.pause(); wake(); };
+  const skip = (by: number) => { const v = video.current!; v.currentTime = Math.max(0, Math.min(v.duration || 1e9, v.currentTime + by)); wake(); };
 
   useEffect(() => {
     if (!info) { history.back(); return; }
@@ -50,11 +60,23 @@ export function Player() {
   const s = info.streams[index];
   return (
     <div class="player">
-      <video ref={video} controls autoplay playsInline
-        onTimeUpdate={() => { const t = Date.now(); if (t - lastSave > 5000) { setLastSave(t); save(); } }}
-        onPause={() => save()} onEnded={() => save(true)} />
-      <button class="back" aria-label="Back" onClick={() => { save(); setPlay(null); history.back(); }}>←</button>
-      <div class="top"><b>{info.meta.name}</b>{info.season > 0 && <small> S{info.season} E{info.episode}{info.episodeTitle ? ` · ${info.episodeTitle}` : ""}</small>}<small class="src">{s?.addonName}{s?.resolution ? ` · ${s.resolution}p` : ""}</small></div>
+      <video ref={video} autoplay playsInline onClick={() => (shown ? setShown(false) : wake())}
+        onPlay={() => { setPlaying(true); wake(); }} onPlaying={() => setPlaying(true)} onPause={() => { setPlaying(false); setShown(true); save(); }}
+        onTimeUpdate={() => { const v = video.current!; setPos({ t: v.currentTime, d: v.duration }); const t = Date.now(); if (t - lastSave > 5000) { setLastSave(t); save(); } }}
+        onEnded={() => save(true)} />
+      <div class={"ui" + (shown ? "" : " off")}>
+        <button class="back" aria-label="Back" onClick={() => { save(); setPlay(null); history.back(); }}><Icon name="back" /></button>
+        <div class="top"><b>{info.meta.name}</b><small>{info.season > 0 ? `S${info.season} · E${info.episode}${info.episodeTitle ? ` · ${info.episodeTitle}` : ""}` : ""}</small></div>
+        <div class="mid">
+          <button class="pc" aria-label="Back 10 seconds" onClick={() => skip(-10)}><Icon name="rewind" size={36} /></button>
+          <button class="pc big" aria-label={playing ? "Pause" : "Play"} onClick={toggle}><Icon name={playing ? "pause" : "play"} size={48} /></button>
+          <button class="pc" aria-label="Forward 10 seconds" onClick={() => skip(10)}><Icon name="forward" size={36} /></button>
+        </div>
+        <div class="bottom">
+          <input type="range" class="seek" min={0} max={pos.d || 0} step={1} value={pos.t} aria-label="Seek" onInput={(e) => { video.current!.currentTime = Number((e.target as HTMLInputElement).value); wake(); }} style={{ "--p": pos.d ? (pos.t / pos.d) * 100 + "%" : "0%" } as preact.JSX.CSSProperties} />
+          <div class="times"><span>{clock(pos.t)}</span><span class="src">{s?.addonName}{s?.resolution ? ` · ${s.resolution}p` : ""}</span><span>{clock(pos.d)}</span></div>
+        </div>
+      </div>
       {note && <p class="toast">{note}</p>}
     </div>
   );
