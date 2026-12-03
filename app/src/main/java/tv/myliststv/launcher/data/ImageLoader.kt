@@ -78,11 +78,17 @@ object ImageLoader {
     private fun decodeSvg(bytes: ByteArray, w: Int, h: Int, alpha: Boolean): Bitmap? {
         if (w <= 0 || h <= 0) return null
         val svg = com.caverock.androidsvg.SVG.getFromInputStream(bytes.inputStream())
-        // A drawing with no viewBox is fitted by its own size; then it is fitted, whole and centred, into the tile.
-        if (svg.documentViewBox == null && svg.documentWidth > 0 && svg.documentHeight > 0) svg.setDocumentViewBox(0f, 0f, svg.documentWidth, svg.documentHeight)
-        // Transparent where the drawing is, so a logo sits on the tile's own colour.
+        // The drawing's own size (its viewBox, else its width and height) is scaled by hand to fill the tile, centred: asking the library to fit it left a
+        // picture with its own width and height small in the tile's corner.
+        val vb = svg.documentViewBox
+        var iw = vb?.width() ?: svg.documentWidth; var ih = vb?.height() ?: svg.documentHeight
+        if (iw <= 0f || ih <= 0f) { iw = w.toFloat(); ih = h.toFloat() }
+        svg.setDocumentViewBox(vb?.left ?: 0f, vb?.top ?: 0f, iw, ih); svg.setDocumentWidth(iw); svg.setDocumentHeight(ih)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        svg.renderToCanvas(android.graphics.Canvas(bmp), com.caverock.androidsvg.RenderOptions.create().viewPort(0f, 0f, w.toFloat(), h.toFloat()))
+        val k = maxOf(w / iw, h / ih)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.translate((w - iw * k) / 2f, (h - ih * k) / 2f); canvas.scale(k, k)
+        svg.renderToCanvas(canvas, com.caverock.androidsvg.RenderOptions.create().viewPort(0f, 0f, iw, ih))
         return bmp
     }
 
