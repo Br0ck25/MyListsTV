@@ -48,7 +48,7 @@ object SportsSettingsSheet {
     }
 
     /** The groups of the viewer's channels, to tick the ones to put first. */
-    private fun groups(act: Activity, back: () -> Unit) {
+    fun groups(act: Activity, back: () -> Unit) {
         val all = LiveTv.channels.map { it.group.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
         val s = Sheet(act, "Preferred channel groups", "Channels in a ticked group come first in every game's list")
         s.onDismiss { back() }

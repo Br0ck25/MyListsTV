@@ -1534,7 +1534,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (658 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (660 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     33   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     36   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1559,36 +1559,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    143   fun signIn()
    157   fun signOut()
    159   fun rows()
-   310   fun subPage()
-   320   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   327   fun addonName(url: String)
-   329   fun provides(a: Addon)
-   340   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   342   fun installAddon(link: String)
-   348   fun addonsRows()
-   375   fun addonRows(url: String)
-   391   fun profileRows()
-   416   fun checkUpdate()
-   427   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   429   fun onCreate(savedInstanceState: Bundle?)
-   439   fun regroup()
-   456   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   466   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   476   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   486   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   495   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   502   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   509   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   514   fun canFocus(v: View)
-   516   fun scrolling(v: View)
-   519   fun mainPage()  - The groups under their small headings.
-   537   fun groupRow(g: Group, i: Int)
-   549   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   582   fun closeSubs()
-   585   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   593   fun view(r: Row, changed: ()
-   655   fun onBackPressed()
-   657   fun onDestroy()
+   312   fun subPage()
+   322   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   329   fun addonName(url: String)
+   331   fun provides(a: Addon)
+   342   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   344   fun installAddon(link: String)
+   350   fun addonsRows()
+   377   fun addonRows(url: String)
+   393   fun profileRows()
+   418   fun checkUpdate()
+   429   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   431   fun onCreate(savedInstanceState: Bundle?)
+   441   fun regroup()
+   458   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   468   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   478   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   488   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   497   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   504   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   511   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   516   fun canFocus(v: View)
+   518   fun scrolling(v: View)
+   521   fun mainPage()  - The groups under their small headings.
+   539   fun groupRow(g: Group, i: Int)
+   551   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   584   fun closeSubs()
+   587   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   595   fun view(r: Row, changed: ()
+   657   fun onBackPressed()
+   659   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
