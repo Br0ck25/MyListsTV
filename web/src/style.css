@@ -141,3 +141,4 @@ button.primary { height:52px; padding:0 32px; border-radius:999px; font-size:18p
 .stack { display:flex; flex-direction:column; gap:10px; margin:8px 0 6px; } .stack input { width:100%; padding:14px 18px; border-radius:999px; border:0; background:var(--card); outline:none; }
 .live { color:var(--bad); font-weight:800; }
 .tile { background:var(--card); } .tile::after { display:none; }
+.chname .now { color:var(--text2); } .prog { display:block; height:3px; border-radius:2px; background:rgba(255,255,255,.2); margin:4px 0; max-width:220px; } .prog b { display:block; height:100%; background:var(--brand); border-radius:2px; }

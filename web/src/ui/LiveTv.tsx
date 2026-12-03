@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Meta, StreamItem } from "../addons/types";
-import { loadChannels, playlists, favourites, toggleFavourite, proxied, webAddress, type Loaded } from "../live/store";
+import { loadChannels, loadGuide, playlists, favourites, toggleFavourite, proxied, webAddress, type Loaded } from "../live/store";
 import type { Channel } from "../live/m3u";
 import { setPlay } from "../lib/session";
 import { Icon } from "./Icon";
+import { nowOf, nextOf, type Programme } from "../live/xmltv";
 
 const stream = (c: Channel, url: string, label: string): StreamItem => ({ addonName: label, addonUrl: "", url, name: c.name, title: c.name, filename: url.split("?")[0], resolution: 0, sizeBytes: 0, cached: false, hdr: false, headers: {}, notWebReady: false });
 
@@ -22,7 +23,9 @@ export function LiveTv() {
   const [group, setGroup] = useState("");
   const [q, setQ] = useState("");
   const [favs, setFavs] = useState(favourites());
-  useEffect(() => { loadChannels().then(setData); }, []);
+  const [guide, setGuide] = useState<Map<string, Programme[]>>(new Map());
+  useEffect(() => { loadChannels().then((d) => { setData(d); void loadGuide(d, setGuide); }); }, []);
+  const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const groups = useMemo(() => [...new Set((data?.channels ?? []).map((c) => c.group).filter(Boolean))], [data]);
   const shown = useMemo(() => (data?.channels ?? []).filter((c) => (group === "★" ? favs.has(c.key) : !group || c.group === group) && (!q.trim() || c.name.toLowerCase().includes(q.trim().toLowerCase()))), [data, group, q, favs]);
 
@@ -41,7 +44,7 @@ export function LiveTv() {
           <li key={c.key}>
             <button class="ch" onClick={() => playChannel(c, shown)}>
               <span class="logo">{c.logo ? <img src={c.logo} alt="" loading="lazy" referrerpolicy="no-referrer" /> : <Icon name="tv" size={24} />}</span>
-              <span class="chname"><b>{c.name}</b><small>{c.group || c.playlist}</small></span>
+              <span class="chname"><b>{c.name}</b>{(() => { const l = guide.get(c.key), n = nowOf(l), x = nextOf(l); return n ? <><small class="now">{n.title}</small><i class="prog"><b style={{ width: Math.min(100, Math.round(((Date.now() - n.start) / (n.stop - n.start)) * 100)) + "%" }} /></i>{x && <small>{clock(x.start)} · {x.title}</small>}</> : <small>{c.group || c.playlist}</small>; })()}</span>
               <span class="chno">{c.number}</span>
             </button>
             <button class="fav" aria-label={favs.has(c.key) ? "Remove from favourites" : "Add to favourites"} onClick={() => { toggleFavourite(c.key); setFavs(favourites()); }}><Icon name={favs.has(c.key) ? "bookmark" : "add"} size={22} /></button>

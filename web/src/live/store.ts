@@ -1,5 +1,6 @@
 import { load, save } from "../lib/storage";
 import { parse, headerGuides, type Channel } from "./m3u";
+import { readGuide, type Programme } from "./xmltv";
 
 export interface Source { name: string; url: string }
 const hostOf = (u: string) => { try { return new URL(u.trim()).host; } catch { return u; } };
@@ -8,7 +9,7 @@ export const epgs = (): string[] => load<string[]>("liveEpgs", []);
 const listeners: (() => void)[] = [];
 export const onLiveSetupChange = (f: () => void) => { listeners.push(f); };
 let applying = false;
-const changed = () => { cache = null; if (!applying) listeners.forEach((f) => f()); };
+const changed = () => { cache = null; guideCache = null; if (!applying) listeners.forEach((f) => f()); };
 export const savePlaylists = (l: Source[]) => { save("livePlaylists", l); save("liveTouched", true); changed(); };
 export const saveEpgs = (l: string[]) => { save("liveEpgs", l); save("liveTouched", true); changed(); };
 /** Applying what the account holds must not send it straight back. */
@@ -60,3 +61,22 @@ export function toggleFavourite(key: string): boolean {
 
 /** Xtream serves a live channel as .ts (a browser cannot play it) and as .m3u8 (it can): the same path with the other ending. */
 export const webAddress = (url: string) => url.replace(/^(https?:\/\/[^/]+\/(?:live\/)?[^/]+\/[^/]+\/\d+)\.ts(\?.*)?$/i, "$1.m3u8$2");
+
+/** The guide for the channels: every guide link (the settings' and the playlists' own), the next day or so of programmes. Calls [onUpdate] as each guide is read. */
+let guideCache: { for: string; map: Map<string, Programme[]> } | null = null;
+export async function loadGuide(data: Loaded, onUpdate: (m: Map<string, Programme[]>) => void): Promise<void> {
+  const urls = [...new Set([...epgs(), ...data.guides])];
+  const id = urls.join("|") + data.channels.length;
+  if (guideCache?.for === id) { onUpdate(guideCache.map); return; }
+  const map = new Map<string, Programme[]>(); guideCache = { for: id, map };
+  const from = Date.now() - 2 * 3600_000, to = Date.now() + 30 * 3600_000;
+  for (const u of urls) {
+    try {
+      let r = await fetch(proxied(u)).catch(() => null);
+      if (!r || r.status === 404 || (r.headers.get("Content-Type") ?? "").toLowerCase().includes("html")) r = await fetch(u);
+      if (!r.ok || !r.body) continue;
+      await readGuide(r.body, data.channels, from, to, map); onUpdate(new Map(map));
+    } catch { /* a guide that does not answer leaves the channels without it */ }
+  }
+}
+export type { Programme };
