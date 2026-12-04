@@ -66,7 +66,7 @@ class ProfileEditActivity : Activity() {
             root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         } else {
             val page = Ui.hbox(c, 40).apply { setPadding(Ui.dp(c, 56), Ui.dp(c, 24), Ui.dp(c, 56), Ui.dp(c, 16)); gravity = Gravity.TOP }
-            page.addView(left(), LinearLayout.LayoutParams(Ui.dp(c, 300), -1))
+            page.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(left()) }, LinearLayout.LayoutParams(Ui.dp(c, 300), -1))   // the buttons can be taller than the screen: this column scrolls
             page.addView(right(), LinearLayout.LayoutParams(0, -1, 1f))
             root.addView(page, FrameLayout.LayoutParams(-1, -1))
         }

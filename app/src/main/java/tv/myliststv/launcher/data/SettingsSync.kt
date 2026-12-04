@@ -46,16 +46,20 @@ object SettingsSync {
 
     fun hasAny() = toJson().length() > 0
 
+    private fun same(i: Item, v: Any?): Boolean { val p = sp(i.store); return try { when (i.kind) { 's' -> p.getString(i.key, "") == v; 'b' -> p.getBoolean(i.key, false) == v; else -> v is Number && p.getInt(i.key, 0) == v.toInt() } } catch (_: ClassCastException) { false } }
+
     /**
      * Takes the account's values for the settings it has and a box can use ([o] may be the whole prefs object; names not in [items] and values of the wrong kind are
-     * ignored). Returns true when this box has a setting the account does not, which then has to be sent.
+     * ignored). Returns true when this box has a setting the account does not, which then has to be sent. With [keepMine] (this box is joining the account, as after
+     * signing in again) a setting this box already has is kept and sent up instead: the layout a viewer set up here is theirs, and a box with nothing set takes the account's.
      */
-    fun apply(o: JSONObject): Boolean {
+    fun apply(o: JSONObject, keepMine: Boolean = false): Boolean {
         val edits = HashMap<String, SharedPreferences.Editor>()
         fun ed(store: String) = edits.getOrPut(store) { sp(store).edit() }
         var onlyHere = false
         for (i in items) {
             if (!o.has(i.wire)) { if (sp(i.store).contains(i.key)) onlyHere = true; continue }
+            if (keepMine && sp(i.store).contains(i.key)) { if (!same(i, o.opt(i.wire))) onlyHere = true; continue }
             val v = o.opt(i.wire)
             when {
                 i.kind == 's' && v is String -> ed(i.store).putString(i.key, v)

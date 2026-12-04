@@ -58,4 +58,12 @@ class SettingsSyncTest {
         val server = java.io.File("../../addon-repo/src/api/84_tv-setup-routes.js").takeIf { it.exists() }?.readText() ?: return   // checked where both repos sit side by side
         SettingsSync.items.forEach { assertTrue("${it.wire} is not on the server's list", server.contains("\"${it.wire}\"")) }
     }
+
+    @Test fun joiningKeepsWhatThisBoxHasAndTakesTheRestFromTheAccount() {
+        Prefs.homeOrder = listOf("Continue Watching", "Collections"); Prefs.homeHiddenAddons = listOf("https://a/x")
+        val onlyHere = SettingsSync.apply(JSONObject().put("homeOrder", "A\nB").put("homeHiddenAddons", "").put("accent", 4).put("homeHidden", "Row"), keepMine = true)
+        assertEquals(listOf("Continue Watching", "Collections"), Prefs.homeOrder); assertEquals(listOf("https://a/x"), Prefs.homeHiddenAddons)
+        assertEquals("a setting this box lacks comes from the account", 4, Prefs.accent); assertEquals(listOf("Row"), Prefs.homeHidden)
+        assertTrue("what differed has to be sent up", onlyHere)
+    }
 }

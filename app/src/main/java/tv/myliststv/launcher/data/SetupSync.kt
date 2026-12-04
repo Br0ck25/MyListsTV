@@ -82,7 +82,7 @@ object SetupSync {
                 if (remotePrefs != null && PrefsSync.has(remotePrefs) && (!first || !PrefsSync.hasAny())) PrefsSync.apply(remotePrefs)
                 else if (first && PrefsSync.hasAny()) prefsSent = true
                 if (remotePrefs != null) sp().edit().putBoolean(Profiles.key("prefsJoined"), true).apply()
-                val settingsOnlyHere = remotePrefs != null && SettingsSync.apply(remotePrefs)   // the look and choices: the account's where it has them; this box's own are sent
+                val settingsOnlyHere = remotePrefs != null && SettingsSync.apply(remotePrefs, keepMine = first)   // the look and choices: the account's where it has them; this box's own are sent
                 var liveSent = false
                 if (remoteP != null && remoteE != null) {
                     val mineP = LiveTv.playlists(); val mineE = LiveTv.epgs()

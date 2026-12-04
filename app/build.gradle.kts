@@ -21,15 +21,21 @@ android {
 
     // One fixed key for sideloaded builds, so every build installs over the last one.
     // It is the standard public "android" debug key, not a secret. Use a private key if this ever goes to a store.
+    // The private release key, when the build is given it (the release workflow does, from GitHub secrets). Without it the builds keep using the public key above.
+    val releaseStore = System.getenv("RELEASE_KEYSTORE")
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android"
         }
+        if (!releaseStore.isNullOrEmpty()) create("release") {
+            storeFile = file(releaseStore); storePassword = System.getenv("RELEASE_STORE_PASSWORD"); keyAlias = System.getenv("RELEASE_KEY_ALIAS"); keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        }
     }
 
     buildTypes {
+        getByName("debug") { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }   // the published APK is the debug build for now
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

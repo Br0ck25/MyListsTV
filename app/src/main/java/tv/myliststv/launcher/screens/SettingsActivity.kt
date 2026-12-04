@@ -164,7 +164,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
         add(header("Account", "Account and sync status", R.drawable.ic_person) { if (Prefs.accountLink.isEmpty()) "Signed out" else Prefs.accountName.ifEmpty { "Signed in" } })
         add(card(""))
         if (Prefs.accountLink.isEmpty()) add(action("Sign in with My Lists", "For ${Profiles.active().name}: replaces the default catalogs with your own lists, and syncs the Library. ${if (Phone.isPhone(me)) "Type your username and key or password." else "Takes 30 seconds with your phone."}") { signIn() })
-        else { add(info("Signed in as", Prefs.accountName.ifEmpty { "your account" })); add(action("Sign out", "Goes back to the default catalogs. Your other addons stay.") { signOut() }) }
+        else { add(info("Signed in as", Prefs.accountName.ifEmpty { "your account" })); add(action("Sync now", "Checks the account for addons, shares and your Library, brings this box in step, and tells you what each side has.") { SyncNow.run { r -> Sheet.menu(me, "Sync", r, listOf("OK" to { })) } }); add(action("Sign out", "Goes back to the default catalogs. Your other addons stay.") { signOut() }) }
         add(card("Backup"))
         add(action("Back up my setup", "An offline copy of ${Profiles.active().name}'s addons and Library, encrypted with a recovery code (the first profile also saves the profile list and settings). Signed in, these also follow the account. Last backup: ${lastBackupText()}.") { backupNow() })
         add(action("Restore a backup", "Use your recovery code. You can also paste it on the phone page in Settings, then Addons.") { restoreDialog() })

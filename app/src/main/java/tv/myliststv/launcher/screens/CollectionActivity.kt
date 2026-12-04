@@ -20,6 +20,20 @@ class CollectionActivity : Activity() {
     private var shown = 0
     private var pending = 0
     private var finished = false
+    private var backdrop: android.widget.ImageView? = null
+    private var backdropUrl: String? = null
+    private val backdropHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var backdropJob: Runnable? = null
+
+    /** Shows [url] behind the rows once the focus has rested a moment, so moving fast does not load every picture. */
+    private fun showBackdrop(url: String?) {
+        val v = backdrop ?: return
+        if (url.isNullOrEmpty() || url == backdropUrl) return
+        backdropJob?.let { backdropHandler.removeCallbacks(it) }
+        backdropJob = Runnable { backdropUrl = url; ImageLoader.load(v, url, Ui.dp(this, if (Prefs.lite()) 640 else 960), Ui.dp(this, if (Prefs.lite()) 360 else 540), fade = !Prefs.lite()) }.also { backdropHandler.postDelayed(it, 180) }
+    }
+
+    override fun onDestroy() { backdropJob?.let { backdropHandler.removeCallbacks(it) }; super.onDestroy() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +41,13 @@ class CollectionActivity : Activity() {
         val folder = Collections.opened ?: run { finish(); return }
         val root = FrameLayout(c).apply { setBackgroundColor(Ui.BG) }
         root.addView(View(c).apply { background = Ui.wash() }, FrameLayout.LayoutParams(-1, -1))
+        // On a TV the highlighted title's picture runs behind the rows, as on Home.
+        if (!Phone.isPhone(c)) {
+            backdrop = android.widget.ImageView(c).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+            root.addView(backdrop, FrameLayout.LayoutParams(-1, -1))
+            root.addView(View(c).apply { background = Ui.scrimLeft() }, FrameLayout.LayoutParams(-1, -1))
+            root.addView(View(c).apply { background = Ui.scrimBottom() }, FrameLayout.LayoutParams(-1, Ui.dp(c, 420), android.view.Gravity.BOTTOM))
+        }
         val page = Ui.vbox(c)
         // The collection's picture runs across the top and fades into the page; the name sits low on it, with the rows below.
         val cover = FrameLayout(c)
@@ -41,7 +62,7 @@ class CollectionActivity : Activity() {
         head.addView(note, Ui.wrap().apply { topMargin = Ui.dp(c, 6) })
         cover.addView(head, FrameLayout.LayoutParams(-1, -1))
         page.addView(cover, LinearLayout.LayoutParams(-1, tall))
-        list = RowsList(c, rows, Prefs.lite(), { }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(c, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } })
+        list = RowsList(c, rows, Prefs.lite(), { m -> (m.payload as? Meta)?.let { showBackdrop(it.background ?: it.poster) } }, { m -> (m.payload as? Meta)?.let { startActivity(Intent(c, DetailsActivity::class.java).putExtra("meta", Json.metaToJson(it))) } })
         page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(page, FrameLayout.LayoutParams(-1, -1))
         if (Phone.isPhone(c)) Phone.edgeToEdge(this)   // the wash reaches up under the status bar

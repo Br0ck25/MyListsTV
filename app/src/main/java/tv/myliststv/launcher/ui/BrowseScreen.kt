@@ -283,7 +283,7 @@ class BrowseScreen(
                     }
                 }
             }
-            is AppEntry -> { onBackdrop(""); heroTitle.text = p.label; heroMeta.text = "Installed app"; heroDesc.text = "Press OK to open." }
+            is AppEntry -> { onBackdrop("app:" + p.component.packageName); heroTitle.text = p.label; heroMeta.text = "Installed app"; heroDesc.text = "Press OK to open." }
             is Collections.Folder -> { onBackdrop(""); heroTitle.text = p.title; heroMeta.text = "Collection"; heroDesc.text = "${p.sources.size} list${if (p.sources.size == 1) "" else "s"}. Press OK to open." }
         }
     }

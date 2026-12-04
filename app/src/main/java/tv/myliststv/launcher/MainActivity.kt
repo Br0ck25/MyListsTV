@@ -152,10 +152,31 @@ class MainActivity : Activity() {
     /** Shows [url] behind the screen after the focus has rested for a moment, so scrolling fast does not load every picture. A null leaves the current one. */
     private fun setBackdrop(url: String?) {
         if (upright) return   // nothing is highlighted on a touch screen: the pages stay black
-        if (url == "") { if (Pictures.wallpaperFile(this).exists()) idleBackdrop(); return }    // "" means no title: show the wallpaper
+        if (url == "") { clearBackdrop(); return }    // "" means no title: show the wallpaper, or nothing (never the last title's picture)
+        if (url != null && url.startsWith("app:")) { appBackdrop(url.removePrefix("app:")); return }
         if (url == null || url == backdropUrl) return
         backdropJob?.let { handler.removeCallbacks(it) }
         backdropJob = Runnable { backdropUrl = url; ImageLoader.load(bg, url, Ui.dp(this, if (Prefs.lite()) 640 else 960), Ui.dp(this, if (Prefs.lite()) 360 else 540), fade = !Prefs.lite()) { ok -> if (ok) glowFromBackdrop() } }.also { handler.postDelayed(it, 250) }
+    }
+
+    /** Nothing is highlighted that has a picture: the wallpaper if there is one, else a plain page. */
+    private fun clearBackdrop() {
+        backdropJob?.let { handler.removeCallbacks(it) }
+        if (Pictures.wallpaperFile(this).exists()) { idleBackdrop(); return }
+        backdropUrl = null; bg.setImageDrawable(null); tint.background = null
+    }
+
+    /** An app is highlighted: the picture or colour the owner gave it (Change background), else the same as no title. */
+    private fun appBackdrop(pkg: String) {
+        backdropJob?.let { handler.removeCallbacks(it) }
+        val pic = AppBackgrounds.picture(this, pkg)
+        val color = AppBackgrounds.of(pkg)
+        backdropUrl = null
+        when {
+            pic != null -> { bg.setImageBitmap(pic); glowFromBackdrop() }
+            color != null -> { bg.setImageDrawable(android.graphics.drawable.ColorDrawable(color)); tint.background = null }
+            else -> clearBackdrop()
+        }
     }
 
     /** Tints the room with the colour of the backdrop that just arrived. */
