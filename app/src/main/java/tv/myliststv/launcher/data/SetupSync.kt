@@ -35,8 +35,12 @@ object SetupSync {
         .put("playlists", JSONArray().also { a -> LiveTv.playlists().forEach { a.put(JSONObject().put("name", it.name).put("url", it.url)) } })
         .put("epgs", JSONArray(LiveTv.epgs()))
 
+    /** A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]). */
+    private fun rejoin() { if (SyncJoin.repaired("setup")) sp().edit().remove(Profiles.key("dirty")).remove(Profiles.key("syncedAt")).remove(Profiles.key("prefsJoined")).apply() }
+
     fun push() {
         if (!on()) return
+        rejoin()
         val dirty = Profiles.key("dirty"); val at = Profiles.key("syncedAt")
         val body = payload()
         sp().edit().putBoolean(dirty, true).apply()
@@ -51,6 +55,7 @@ object SetupSync {
     /** Brings the account's lists in. The first time the two are joined; after that the newer side wins. [changed] runs on the main thread if the local lists changed. */
     fun pull(changed: () -> Unit) {
         if (!on()) return
+        rejoin()
         ShareSync.pull()   // the network shares and the recordings left for this TV
         if (sp().getBoolean(Profiles.key("dirty"), false)) { push(); return }
         Http.background {

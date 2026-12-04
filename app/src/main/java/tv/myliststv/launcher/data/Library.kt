@@ -25,9 +25,13 @@ object Library {
     private fun items(l: List<Meta>) = JSONArray().also { a -> l.forEach { a.put(JSONObject().put("id", it.id).put("type", it.type).put("name", it.name).put("poster", it.poster ?: "")) } }
 
     /** Sends the list to the account. Fire and forget; if it fails the list is marked unsent and goes with the next change or check. */
+    /** A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]). */
+    private fun rejoin() { if (SyncJoin.repaired("library")) sp().edit().remove("dirty").remove("syncedAt").apply() }
+
     fun push() {
         StremioSync.libraryChanged(); NuvioSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
         if (!syncOn()) return
+        rejoin()
         val list = all()
         sp().edit().putBoolean("dirty", true).apply()
         Http.background {
@@ -41,6 +45,7 @@ object Library {
     /** Brings the account's Watchlist in. The first time, the two lists are joined; after that the newer side wins. [changed] runs on the main thread if the list changed. */
     fun pull(changed: () -> Unit) {
         if (!syncOn()) return
+        rejoin()
         if (sp().getBoolean("dirty", false)) { push(); return }
         Http.background {
             try {

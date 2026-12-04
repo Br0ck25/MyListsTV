@@ -56,8 +56,12 @@ object ShareSync {
     /** Called when the shares change by the viewer's own doing. */
     fun changed() { if (!applying) push() }
 
+    /** A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]). */
+    private fun rejoin() { if (SyncJoin.repaired("shares")) sp().edit().remove(Profiles.key("sharesDirty")).remove(Profiles.key("sharesAt")).apply() }
+
     fun push() {
         if (!on()) return
+        rejoin()
         val dirty = Profiles.key("sharesDirty"); val at = Profiles.key("sharesAt")
         val body = JSONObject().put("action", "set").put("shares", toJson(SmbShares.all()))
         sp().edit().putBoolean(dirty, true).apply()
@@ -72,6 +76,7 @@ object ShareSync {
     /** Brings the account's shares in, then (on a TV) takes the recordings left for it. Runs on a background thread. [changed] runs on the main thread if the shares changed. */
     fun pull(changed: () -> Unit = {}) {
         if (!on()) return
+        rejoin()
         if (sp().getBoolean(Profiles.key("sharesDirty"), false)) { push(); return }
         Http.background {
             try {

@@ -399,7 +399,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    196   fun youtubeIds(o: JSONObject)  - Trailers appear as trailerStreams [{ytId}] or trailers [{source, type}]; both carry a YouTube id.
    203   fun strings(a: JSONArray?)
 
-## data/Library.kt (87 lines) - "Library": titles the viewer saved with + on a details page.
+## data/Library.kt (92 lines) - "Library": titles the viewer saved with + on a details page.
      8 object Library  - "Library": titles the viewer saved with + on a details page.
      9   fun sp(profile: String = Profiles.activeId)
     11   fun read(profile: String)
@@ -407,15 +407,16 @@ Find a symbol with grep on this file, then read only that file around the line n
     23   fun syncOn()
     24   fun post(o: JSONObject)
     25   fun items(l: List<Meta>)
-    28   fun push()  - Sends the list to the account.
-    42   fun pull(changed: ()  - Brings the account's Watchlist in.
-    63   fun setFromAccount(list: List<Meta>)  - The list as a signed-in Stremio account has it joined with this one: stored here (and sent on to My Lists when
-    65   fun all()
-    66   fun has(id: String)
-    69   fun toggle(m: Meta)  - Adds the title, or takes it out if it is already there.
-    77   fun remove(id: String)
-    80   fun export()  - This profile's list, for a backup.
-    83   fun import(o: Any?)  - Restores this profile's list from a backup (an array; the first version of backups held an object with every p
+    29   fun rejoin()  - A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]).
+    31   fun push()
+    46   fun pull(changed: ()  - Brings the account's Watchlist in.
+    68   fun setFromAccount(list: List<Meta>)  - The list as a signed-in Stremio account has it joined with this one: stored here (and sent on to My Lists when
+    70   fun all()
+    71   fun has(id: String)
+    74   fun toggle(m: Meta)  - Adds the title, or takes it out if it is already there.
+    82   fun remove(id: String)
+    85   fun export()  - This profile's list, for a backup.
+    88   fun import(o: Any?)  - Restores this profile's list from a backup (an array; the first version of backups held an object with every p
 
 ## data/Links.kt (16 lines) - One place that decides what a pasted link is: a Stremio addon, or a recovery code from the phone page.
      6 object Links  - One place that decides what a pasted link is: a Stremio addon, or a recovery code from the phone page.
@@ -887,7 +888,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun at(segs: List<Seg>, posMs: Long)  - The segment [posMs] is inside, if any.
     33   fun load(videoId: String, cb: (List<Seg>)  - Cached for a week: these times almost never change.
 
-## data/SetupSync.kt (93 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
+## data/SetupSync.kt (98 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     12 object SetupSync  - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     17   fun sp()
     18   fun on()
@@ -896,10 +897,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     23   fun changed()  - Called when the addon list changes by the viewer's own doing.
     29   fun payload()  - What is sent: the profile's own addons (not the account link or the default), and its Live TV playlists and gu
     34   fun liveJson()
-    38   fun push()
-    52   fun pull(changed: ()  - Brings the account's lists in.
+    39   fun rejoin()  - A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]).
+    41   fun push()
+    56   fun pull(changed: ()  - Brings the account's lists in.
 
-## data/ShareSync.kt (104 lines) - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
+## data/ShareSync.kt (109 lines) - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
     17 object ShareSync  - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
     22   fun sp()
     23   fun on()
@@ -910,9 +912,10 @@ Find a symbol with grep on this file, then read only that file around the line n
     43   fun fromJson(a: JSONArray?, mine: List<SmbShare>, stamp: Long)  - The account's shares as this box's: a share it already has keeps its id and its "shown" switch.
     53   fun merged(first: Boolean, remote: List<SmbShare>, mine: List<SmbShare>)  - What this box should hold: the first time, the account's shares plus the ones only this box has (they are then
     57   fun changed()  - Called when the shares change by the viewer's own doing.
-    59   fun push()
-    73   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
-    85   fun apply(o: JSONObject, changed: ()
+    60   fun rejoin()  - A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]).
+    62   fun push()
+    77   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
+    90   fun apply(o: JSONObject, changed: ()
 
 ## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
     17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
@@ -1308,6 +1311,13 @@ Find a symbol with grep on this file, then read only that file around the line n
     53 object PlayerReport  - The text a viewer can send when something would not play: what failed and what this box is, with nothing that 
     55   fun redact(url: String)  - A link with its query, credentials and long token-like path parts removed.
     65   fun build(lines: List<Pair<String, String>>)
+
+## data/SyncJoin.kt (33 lines) - What a sync remembers (the time it last agreed with the account, and that a change is still unsent) belongs to
+    12 object SyncJoin  - What a sync remembers (the time it last agreed with the account, and that a change is still unsent) belongs to
+    13   fun sp()
+    16   fun pairing()  - The pairing of the signed-in account: the secret in its link ("" when signed out).
+    19   fun differs(then: String, now: String)  - Decides from the pairing [then] this [part] last synced under and the pairing [now]: true when they are differ
+    25   fun repaired(part: String)  - True once when [part] (a kind of sync, for this profile) was last synced under another pairing than the one in
 
 ## data/SyncMath.kt (27 lines) - The rule both Stremio and Nuvio use to keep a set (the watched marks of a title) the same on this box and in t
      4 object SyncMath  - The rule both Stremio and Nuvio use to keep a set (the watched marks of a title) the same on this box and in t
