@@ -51,6 +51,7 @@ object SetupSync {
     /** Brings the account's lists in. The first time the two are joined; after that the newer side wins. [changed] runs on the main thread if the local lists changed. */
     fun pull(changed: () -> Unit) {
         if (!on()) return
+        ShareSync.pull()   // the network shares and the recordings left for this TV
         if (sp().getBoolean(Profiles.key("dirty"), false)) { push(); return }
         Http.background {
             try {

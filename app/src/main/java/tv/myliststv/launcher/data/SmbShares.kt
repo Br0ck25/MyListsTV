@@ -61,9 +61,9 @@ object SmbShares {
     }
 
     /** Adds a share, or replaces the one with the same id. */
-    fun save(s: SmbShare) { write(all().filter { it.id != s.id } + s); SmbClients.forget(s) }
+    fun save(s: SmbShare) { write(all().filter { it.id != s.id } + s); SmbClients.forget(s); ShareSync.changed() }
 
-    fun remove(id: String) { all().firstOrNull { it.id == id }?.let { SmbClients.forget(it) }; write(all().filter { it.id != id }) }
+    fun remove(id: String) { all().firstOrNull { it.id == id }?.let { SmbClients.forget(it) }; write(all().filter { it.id != id }); ShareSync.changed() }
 
     fun find(host: String, port: Int, share: String): SmbShare? = all().firstOrNull { it.host.equals(host, true) && it.port == port && it.share.equals(share, true) }
 

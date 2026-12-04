@@ -3,10 +3,10 @@
 Find a symbol with grep on this file, then read only that file around the line number. Task-to-file hints are in docs/INDEX.md.
 
 
-## App.kt (64 lines)
+## App.kt (65 lines)
      7 class App
     10   fun onCreate()
-    60   fun onTrimMemory(level: Int)
+    61   fun onTrimMemory(level: Int)
 
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
@@ -804,6 +804,30 @@ Find a symbol with grep on this file, then read only that file around the line n
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
 
+## data/RecJobs.kt (201 lines) - Recording on a share from a box that cannot reach it.
+    24 object RecJobs  - Recording on a share from a box that cannot reach it.
+    31   fun sp()
+    37   class Sent  - A recording left on the account by this box, and how it is going.
+    41   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
+    46   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
+    53   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
+    56   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
+    59   fun errorOf(code: Int, text: String)
+    61   fun rec(body: JSONObject)
+    69   fun canSend()  - Can a recording be left on the account?
+    72   fun send(c: Context, r: Rec, share: SmbShare, done: (String?)  - Leaves [r] on the account for a box that can reach [share].
+    88   fun sent()  - The recordings this box left on the account, as last seen.
+    93   fun refreshNow()
+   105   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
+   108   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
+   121   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
+   138   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
+   143   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
+   170   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
+   178   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
+   192   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
+   195   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
+
 ## data/RecRules.kt (79 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     27   fun json()
@@ -852,7 +876,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun at(segs: List<Seg>, posMs: Long)  - The segment [posMs] is inside, if any.
     33   fun load(videoId: String, cb: (List<Seg>)  - Cached for a week: these times almost never change.
 
-## data/SetupSync.kt (92 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
+## data/SetupSync.kt (93 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     12 object SetupSync  - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     17   fun sp()
     18   fun on()
@@ -863,6 +887,21 @@ Find a symbol with grep on this file, then read only that file around the line n
     34   fun liveJson()
     38   fun push()
     52   fun pull(changed: ()  - Brings the account's lists in.
+
+## data/ShareSync.kt (104 lines) - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
+    17 object ShareSync  - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
+    22   fun sp()
+    23   fun on()
+    32   fun key(s: SmbShare)  - The same share on every box: host, port and name, not case.
+    35   fun post(path: String, o: JSONObject)  - One request to the account's recordings and shares routes, for a background thread.
+    38   fun reachable(s: SmbShare, ms: Int = 3_000)  - Can this box reach the share's computer right now?
+    40   fun toJson(l: List<SmbShare>)
+    43   fun fromJson(a: JSONArray?, mine: List<SmbShare>, stamp: Long)  - The account's shares as this box's: a share it already has keeps its id and its "shown" switch.
+    53   fun merged(first: Boolean, remote: List<SmbShare>, mine: List<SmbShare>)  - What this box should hold: the first time, the account's shares plus the ones only this box has (they are then
+    57   fun changed()  - Called when the shares change by the viewer's own doing.
+    59   fun push()
+    73   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
+    85   fun apply(o: JSONObject, changed: ()
 
 ## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
     17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
@@ -1733,22 +1772,22 @@ Find a symbol with grep on this file, then read only that file around the line n
      8 object PhonePermissions  - A phone skips the launcher setup screens, so the two permissions the app wants are asked for once, up front: n
      9   fun ask(a: Activity)
 
-## services/RecService.kt (249 lines) - Runs the recordings and downloads.
-    36 class RecService  - Runs the recordings and downloads.
-    42   fun onBind(i: Intent?)
-    44   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
-    56   fun onDestroy()
-    85   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
-    93   fun downloadsRunning()
-    95   fun allowedNow()
-   102   fun hold()
-   105   fun release()
-   108   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
-   114   fun launch(r: Rec)
-   120   fun work(c: Context, r: Rec)
-   161   fun fail(r: Rec, why: String)
-   242 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
-   243   fun onReceive(c: Context, i: Intent)
+## services/RecService.kt (251 lines) - Runs the recordings and downloads.
+    37 class RecService  - Runs the recordings and downloads.
+    43   fun onBind(i: Intent?)
+    45   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
+    57   fun onDestroy()
+    86   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
+    94   fun downloadsRunning()
+    96   fun allowedNow()
+   103   fun hold()
+   106   fun release()
+   109   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
+   115   fun launch(r: Rec)
+   121   fun work(c: Context, r: Rec)
+   162   fun fail(r: Rec, why: String)
+   243 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
+   244   fun onReceive(c: Context, i: Intent)
 
 ## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
     23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
@@ -2039,7 +2078,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (142 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (161 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
@@ -2056,6 +2095,16 @@ Find a symbol with grep on this file, then read only that file around the line n
     73   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
    111   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
    129   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
+   145   fun scheduledText(title: String, from: Long)
+   151   fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long)  - A recording onto a network share.
+
+## ui/RemoteRecordings.kt (48 lines) - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
+    12 object RemoteRecordings  - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
+    13   fun clock(ms: Long)
+    14   fun active(j: RecJobs.Sent)
+    16   fun status(j: RecJobs.Sent)
+    26   fun summary()  - What the Network shares page shows beside the entry that opens this.
+    28   fun open(act: Activity, changed: ()
 
 ## ui/SearchScreen.kt (193 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
     24 class SearchScreen  - "Search" as a page like the others: a field to type in with the system keyboard.
@@ -2207,21 +2256,21 @@ Find a symbol with grep on this file, then read only that file around the line n
     13   fun show(act: Activity, changed: ()
     51   fun groups(act: Activity, back: ()  - The groups of the viewer's channels, to tick the ones to put first.
 
-## ui/StorageSettings.kt (174 lines) - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
+## ui/StorageSettings.kt (175 lines) - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
     12 object StorageSettings  - Where files live, set up from Settings: the network shares (as many as the viewer keeps media on, each shown o
     13   fun addressOf(s: SmbShare)
     16   fun kind(act: Activity, id: String)  - Short kind of a place for a settings row (the full name and folder go in the row's description, so the title k
     19   fun where(act: Activity, forRec: Boolean)  - "place, folder" for the recordings or the downloads.
     23   fun shares(act: Activity, changed: ()
-    37   fun shareMenu(act: Activity, sh: SmbShare, done: ()
-    47   fun editShare(act: Activity, existing: SmbShare?, done: ()  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
-    70   fun tryShare(act: Activity, sh: SmbShare, done: ()
-    84   fun local(act: Activity, changed: ()
-   112   fun saveTo(act: Activity, forRec: Boolean, changed: ()  - The place and the folder inside it that [forRec] (recordings) or downloads are saved to.
-   133   fun dos(p: String)
-   135   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
-   140   fun make(act: Activity, p: RecStorage.Choice, path: String)
-   146   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
+    38   fun shareMenu(act: Activity, sh: SmbShare, done: ()
+    48   fun editShare(act: Activity, existing: SmbShare?, done: ()  - Address, share name and sign-in on one sheet; the connection is tried before it is kept.
+    71   fun tryShare(act: Activity, sh: SmbShare, done: ()
+    85   fun local(act: Activity, changed: ()
+   113   fun saveTo(act: Activity, forRec: Boolean, changed: ()  - The place and the folder inside it that [forRec] (recordings) or downloads are saved to.
+   134   fun dos(p: String)
+   136   fun subfolders(act: Activity, p: RecStorage.Choice, path: String)
+   141   fun make(act: Activity, p: RecStorage.Choice, path: String)
+   147   fun browse(act: Activity, p: RecStorage.Choice, start: String, chosen: (String)  - Folders one level at a time: open one, go up, make a new one, or use the one shown.
 
 ## ui/StremioSettings.kt (50 lines) - Settings for the Stremio account: sign in with the email and password of a Stremio account (the password is se
      8 object StremioSettings  - Settings for the Stremio account: sign in with the email and password of a Stremio account (the password is se

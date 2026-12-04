@@ -28,6 +28,7 @@ object StorageSettings {
             if (all.isEmpty()) s.text("No shares yet.")
             all.forEach { sh -> s.card(sh.label, addressOf(sh), if (sh.shown) "Shown" else "Hidden") { shareMenu(act, sh) { fill(); changed() } } }
             s.card("Add a network share", "A NAS or another computer. You need its address and the folder it shares.", highlighted = true) { editShare(act, null) { fill(); changed() } }
+            if (RecJobs.canSend()) s.card("Recordings sent to your TV", "For a share this box cannot reach, such as a phone away from home", RemoteRecordings.summary()) { RemoteRecordings.open(act) { fill() } }
             s.card("Done") { s.dismiss(); changed() }
             s.focusAt(at)
         }

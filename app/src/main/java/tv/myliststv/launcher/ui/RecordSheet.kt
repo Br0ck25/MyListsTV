@@ -134,9 +134,28 @@ object RecordSheet {
         }
         val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, headers = headers, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
             startMs = from, stopMs = to, progStartMs = progStart, progStopMs = progStop, state = Rec.SCHEDULED)
+        val share = RecStorage.resolve(act, target).share
+        if (rule == null && share != null && RecJobs.canSend()) { toShare(act, r, share, title, from); return }
         if (rule != null) { RecRules.add(rule); RecService.armRules(act) }
         RecService.schedule(act, r)
         if (rule != null) Http.background { RecRules.scan(act) }   // the other airings in the guide
-        Pop.toast(act, (if (rule != null) "Recording every episode of " + title + ". " else "") + (if (from <= System.currentTimeMillis() + 5_000L) "Recording " + title else "Scheduled: " + title + " at " + clock(from)), true)
+        Pop.toast(act, (if (rule != null) "Recording every episode of " + title + ". " else "") + scheduledText(title, from), true)
+    }
+
+    private fun scheduledText(title: String, from: Long) = if (from <= System.currentTimeMillis() + 5_000L) "Recording " + title else "Scheduled: " + title + " at " + clock(from)
+
+    /**
+     * A recording onto a network share. A box that can reach the share (the TV, a phone at home) records it itself. One that cannot (a phone away from home)
+     * leaves it on the viewer's account for the TV that can; if that does not work it is scheduled here, as it always was.
+     */
+    private fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long) = Http.background {
+        val here = ShareSync.reachable(share)
+        Http.post {
+            if (here) { RecService.schedule(act, r); Pop.toast(act, scheduledText(title, from), true) }
+            else RecJobs.send(act, r, share) { err ->
+                if (err == null) Pop.toast(act, "Cannot reach " + share.label + " from here, so " + title + " was sent to your TV to record" + (if (from < System.currentTimeMillis() + 15 * 60_000L) ". It checks every few minutes, so it may start late" else ""), true)
+                else { RecService.schedule(act, r); Pop.toast(act, "Cannot reach " + share.label + " or your account ($err). Scheduled here instead", true) }
+            }
+        }
     }
 }

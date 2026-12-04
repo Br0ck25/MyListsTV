@@ -22,6 +22,7 @@ import tv.myliststv.launcher.data.AddonChannels
 import tv.myliststv.launcher.data.StreamItem
 import tv.myliststv.launcher.data.LiveTv
 import tv.myliststv.launcher.data.RecEngine
+import tv.myliststv.launcher.data.RecJobs
 import tv.myliststv.launcher.data.RecRules
 import tv.myliststv.launcher.data.RecStorage
 import tv.myliststv.launcher.data.Recs
@@ -62,7 +63,7 @@ class RecService : Service() {
             for (r in Recs.all()) {
                 when {
                     r.state == Rec.SCHEDULED && r.stopMs <= now -> { r.state = Rec.FAILED; r.error = "Missed: the box was off or busy when it was due"; Recs.changed() }
-                    r.state == Rec.SCHEDULED && r.startMs <= now -> launch(r)
+                    r.state == Rec.SCHEDULED && r.startMs <= now -> if (RecJobs.mayStart(applicationContext, r)) launch(r)
                     r.state == Rec.QUEUED -> if (downloadsRunning() < MAX_DOWNLOADS && allowedNow()) launch(r) else waiting++
                     (r.state == Rec.RECORDING || r.state == Rec.DOWNLOADING) && !workers.containsKey(r.id) -> if (r.isRec && r.stopMs <= now) finishLeft(r) else launch(r)
                 }
@@ -241,8 +242,9 @@ class RecService : Service() {
 /** The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and what was cut off carries on. */
 class RecReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        if (i.action == RecJobs.ACTION_JOBS) { val p = goAsync(); Thread { try { RecJobs.pickup(c) } finally { RecJobs.arm(c); p.finish() } }.start(); return }
         if (i.action == RecService.ACTION_RULES) { RecService.kick(c, rules = true); RecService.armRules(c); return }
-        RecService.armRules(c)
+        RecService.armRules(c); RecJobs.arm(c)
         val any = Recs.all().any { it.state == Rec.SCHEDULED || it.state == Rec.QUEUED || it.state == Rec.RECORDING || it.state == Rec.DOWNLOADING }
         if (any) RecService.kick(c) else RecService.arm(c)
     }
