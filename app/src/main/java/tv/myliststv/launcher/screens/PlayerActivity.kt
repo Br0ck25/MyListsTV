@@ -764,33 +764,33 @@ class PlayerActivity : Activity() {
 
     private fun renderZoom() {
         panelList.removeAllViews()
-        panelList.addView(Ui.text(this, "Left and right (or minus and plus) change the value. OK puts it back to normal. Kept for this title.", 13f, Ui.DIM), Ui.wrap().apply { bottomMargin = Ui.dp(this@PlayerActivity, 8) })
-        listOf("Width" to "${zoom.w}%", "Height" to "${zoom.h}%", "Position left / right" to signed(zoom.x), "Position up / down" to signed(zoom.y)).forEachIndexed { i, (label, value) ->
+        panelList.addView(Ui.text(this, "Zoom makes the whole picture bigger; Fill the screen does it for you. Left and right (or minus and plus) change a value, OK puts it back to normal. Kept for this title.", 13f, Ui.DIM), Ui.wrap().apply { bottomMargin = Ui.dp(this@PlayerActivity, 8) })
+        listOf("Zoom" to "${zoom.overall}%", "Width" to "${zoom.w}%", "Height" to "${zoom.h}%", "Position left / right" to signed(zoom.x), "Position up / down" to signed(zoom.y)).forEachIndexed { i, (label, value) ->
             panelList.addView(PlayerTouch.withSteppers(this, item(label, null, value, Ui.DIM) {
-                zoom = when (i) { 0 -> zoom.copy(w = 100); 1 -> zoom.copy(h = 100); 2 -> zoom.copy(x = 0); else -> zoom.copy(y = 0) }; zoomFocus = i; saveZoom(); renderZoom() },
+                zoom = when (i) { 0 -> zoom.copy(w = 100, h = 100); 1 -> zoom.copy(w = 100); 2 -> zoom.copy(h = 100); 3 -> zoom.copy(x = 0); else -> zoom.copy(y = 0) }; zoomFocus = i; saveZoom(); renderZoom() },
                 { nudgeZoom(i, -1) }, { nudgeZoom(i, 1) }), Ui.matchWrap())
         }
         panelList.addView(item("Fill the screen", "The same on both sides, so the black bars go.", null) { fillZoom() })
         panelList.addView(item("Reset all", null, null) { zoom = Zoom(); zoomFocus = 0; saveZoom(); renderZoom() })
-        panelList.getChildAt(1 + zoomFocus.coerceIn(0, 5))?.requestFocus()
+        panelList.getChildAt(1 + zoomFocus.coerceIn(0, 6))?.requestFocus()
     }
 
     private fun adjustZoom(dir: Int, repeat: Int) {
         val row = (0 until panelList.childCount).indexOfFirst { panelList.getChildAt(it).hasFocus() } - 1
-        if (row !in 0..3) return
+        if (row !in 0..4) return
         nudgeZoom(row, (if (repeat < 5) 1 else if (repeat < 15) 2 else 5) * dir)
     }
 
-    /** One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus and plus buttons. */
+    /** One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the keys, or the minus and plus buttons. */
     private fun nudgeZoom(row: Int, step: Int) {
-        zoom = when (row) { 0 -> zoom.copy(w = zoom.w + step); 1 -> zoom.copy(h = zoom.h + step); 2 -> zoom.copy(x = zoom.x + step); else -> zoom.copy(y = zoom.y + step) }
+        zoom = when (row) { 0 -> zoom.zoomedBy(step); 1 -> zoom.copy(w = zoom.w + step); 2 -> zoom.copy(h = zoom.h + step); 3 -> zoom.copy(x = zoom.x + step); else -> zoom.copy(y = zoom.y + step) }
         zoomFocus = row; saveZoom(); renderZoom()
     }
 
     private fun fillZoom() {
         val f = player.videoFormat
         val video = if (f != null && f.height > 0) f.width * f.pixelWidthHeightRatio / f.height else 0f
-        zoom = Zoom.fill(video, root.width.toFloat() / root.height.coerceAtLeast(1)); zoomFocus = 4; saveZoom(); renderZoom()
+        zoom = Zoom.fill(video, root.width.toFloat() / root.height.coerceAtLeast(1)); zoomFocus = 5; saveZoom(); renderZoom()
     }
 
     private fun openSubDelay() {

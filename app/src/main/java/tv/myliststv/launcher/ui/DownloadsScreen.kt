@@ -152,7 +152,7 @@ class DownloadsScreen(private val act: Activity) {
         fun section(title: String, list: List<Rec>) {
             if (list.isEmpty()) return
             body.addView(Ui.text(act, title.uppercase() + " · " + list.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
-            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 4); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
             val models = list.map(::model)
             val ad = CardAdapter(CardKind.POSTER, models, lite, { }, { m -> Recs.find(m.payload as? String ?: "")?.let { r -> if (r.done || r.state == Rec.RECORDING) play(r) else menu(r) } }, { m -> Recs.find(m.payload as? String ?: "")?.let(::menu) })
             grid.adapter = CardGrid.fit(ad, act, 118)
@@ -168,7 +168,7 @@ class DownloadsScreen(private val act: Activity) {
         val src = sources()
         if (src.isNotEmpty()) {
             body.addView(Ui.text(act, "FILES ON THIS BOX AND YOUR NETWORK", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
-            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 4); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
             val ad = CardAdapter(CardKind.POSTER, src.map { it.second }, lite, { }, { m -> src.firstOrNull { it.second === m }?.third?.invoke() })
             grid.adapter = CardGrid.fit(ad, act, 118)
             body.addView(grid, Ui.matchWrap())

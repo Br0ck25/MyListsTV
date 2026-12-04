@@ -609,29 +609,31 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun describe(httpStatus: Int?, kind: Kind)
     19   fun worthTryingAnotherSource(httpStatus: Int?, kind: Kind)  - True when a different source is likely to help, so fallback should run.
 
-## data/PlayerPrefs.kt (97 lines) - Manual zoom: how wide and how tall the picture is drawn (percent of the normal fit) and how far it is moved si
+## data/PlayerPrefs.kt (101 lines) - Manual zoom: how wide and how tall the picture is drawn (percent of the normal fit) and how far it is moved si
     12 class Zoom  - Manual zoom: how wide and how tall the picture is drawn (percent of the normal fit) and how far it is moved si
     13   val isDefault
     14   fun clamped()
     15   fun encode()
-    30 object PlayerPrefs
-    32   fun zoom(metaId: String?)  - Each title keeps its own zoom: a scope film needs it, the next show does not.
-    33   fun setZoom(metaId: String?, z: Zoom)
-    38   fun sp()
-    41   var passthrough  - Send Dolby and DTS to the TV or receiver as they are (on), or always decode here and send plain sound (off).
-    46   var softwareAudio  - "Auto": the software decoder is used only for sound the TV's own chips cannot play.
-    51   var subSize  - Subtitle size in percent of the normal size.
-    56   var subBackground  - "Shadow" (text with an outline only), "Dim" (a see-through box) or "Solid".
-    61   fun subDelay(metaId: String?)  - How far to move a title's addon subtitles, in ms (positive = later).
-    62   fun setSubDelay(metaId: String?, ms: Long)
-    65   fun audioDelay(metaId: String?)  - How far to move a title's sound against the picture, in ms (positive = later).
-    66   fun setAudioDelay(metaId: String?, ms: Long)
-    69   var bufferSec  - 0 = Auto, otherwise seconds of video to keep ahead.
-    74   var frameRate  - "Off", "Seamless" (only when the TV can switch without a blank screen) or "Always" (switch the display mode to
-    79   var displayHdr  - "Auto" trusts what the TV reports; "HDR" and "SDR" are for a TV that reports wrongly.
-    84   var askResume  - Offer to resume or start over when a title was left part way.
-    89   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
-    94   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
+    17   fun zoomedBy(step: Int)  - Both sides moved by [step] together, so the picture keeps its shape (the Zoom row).
+    19   val overall  - What the Zoom row shows: the size of the picture, the same on both sides unless width and height were set apar
+    34 object PlayerPrefs
+    36   fun zoom(metaId: String?)  - Each title keeps its own zoom: a scope film needs it, the next show does not.
+    37   fun setZoom(metaId: String?, z: Zoom)
+    42   fun sp()
+    45   var passthrough  - Send Dolby and DTS to the TV or receiver as they are (on), or always decode here and send plain sound (off).
+    50   var softwareAudio  - "Auto": the software decoder is used only for sound the TV's own chips cannot play.
+    55   var subSize  - Subtitle size in percent of the normal size.
+    60   var subBackground  - "Shadow" (text with an outline only), "Dim" (a see-through box) or "Solid".
+    65   fun subDelay(metaId: String?)  - How far to move a title's addon subtitles, in ms (positive = later).
+    66   fun setSubDelay(metaId: String?, ms: Long)
+    69   fun audioDelay(metaId: String?)  - How far to move a title's sound against the picture, in ms (positive = later).
+    70   fun setAudioDelay(metaId: String?, ms: Long)
+    73   var bufferSec  - 0 = Auto, otherwise seconds of video to keep ahead.
+    78   var frameRate  - "Off", "Seamless" (only when the TV can switch without a blank screen) or "Always" (switch the display mode to
+    83   var displayHdr  - "Auto" trusts what the TV reports; "HDR" and "SDR" are for a TV that reports wrongly.
+    88   var askResume  - Offer to resume or start over when a title was left part way.
+    93   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
+    98   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
 ## data/Prefs.kt (308 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
@@ -1582,7 +1584,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    763   fun signed(v: Int)
    765   fun renderZoom()
    778   fun adjustZoom(dir: Int, repeat: Int)
-   785   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
+   785   fun nudgeZoom(row: Int, step: Int)  - One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the keys, or the 
    790   fun fillZoom()
    796   fun openSubDelay()
    807   fun openSubDelayRefresh()
@@ -2187,15 +2189,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     26   fun summary()  - What the Network shares page shows beside the entry that opens this.
     28   fun open(act: Activity, changed: ()
 
-## ui/SearchScreen.kt (193 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
+## ui/SearchScreen.kt (192 lines) - "Search" as a page like the others: a field to type in with the system keyboard.
     24 class SearchScreen  - "Search" as a page like the others: a field to type in with the system keyboard.
     84   fun buildDiscover()  - The Movies / Series pills and the genres of the one chosen.
-   100   fun browseSource()  - The catalog Discover reads for the kind and genre chosen: the genre's own catalog, else the first browse catal
-   107   fun loadBrowse(next: Boolean)  - Fills the poster grid: from the start when the kind or genre changed, else the next page.
-   129   fun card(m: Meta)
-   131   fun start()
-   170   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
-   192   fun stop()
+    99   fun browseSource()  - The catalog Discover reads for the kind and genre chosen: the genre's own catalog, else the first browse catal
+   106   fun loadBrowse(next: Boolean)  - Fills the poster grid: from the start when the kind or genre changed, else the next page.
+   128   fun card(m: Meta)
+   130   fun start()
+   169   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
+   191   fun stop()
 
 ## ui/Sheet.kt (182 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).

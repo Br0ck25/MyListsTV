@@ -13,6 +13,10 @@ data class Zoom(val w: Int = 100, val h: Int = 100, val x: Int = 0, val y: Int =
     val isDefault get() = this == Zoom()
     fun clamped() = Zoom(w.coerceIn(MIN, MAX), h.coerceIn(MIN, MAX), x.coerceIn(-POS, POS), y.coerceIn(-POS, POS))
     fun encode() = "$w,$h,$x,$y"
+    /** Both sides moved by [step] together, so the picture keeps its shape (the Zoom row). */
+    fun zoomedBy(step: Int) = copy(w = w + step, h = h + step).clamped()
+    /** What the Zoom row shows: the size of the picture, the same on both sides unless width and height were set apart. */
+    val overall get() = (w + h) / 2
 
     companion object {
         const val MIN = 50; const val MAX = 250; const val POS = 50

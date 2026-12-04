@@ -86,7 +86,6 @@ class SearchScreen(private val act: Activity, private val onMeta: (Meta) -> Unit
         if (types.isEmpty()) { discover.visibility = View.GONE; return }
         if (types.none { it.first == kind }) kind = types.first().first
         kinds.removeAllViews(); genreRow.removeAllViews()
-        kinds.addView(Ui.text(act, "Discover", 14f, Ui.TEXT, true), LinearLayout.LayoutParams(-2, -2).apply { rightMargin = Ui.dp(act, 8); gravity = Gravity.CENTER_VERTICAL })
         types.forEach { (k, label) -> kinds.addView(Ui.button(act, label) { kind = k; buildDiscover() }.also { it.isSelected = k == kind }) }
         if (genre != null && Catalogs.genres(kind).none { it.equals(genre, true) }) genre = null
         (listOf<String?>(null) + Catalogs.genres(kind)).forEach { g ->
