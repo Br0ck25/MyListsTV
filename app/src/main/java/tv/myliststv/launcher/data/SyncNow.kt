@@ -31,6 +31,7 @@ object SyncNow {
                 listOf(said("Addons", sc, so), said("Shares", hc, ho), said("Library", lc, lo)).filter { it.isNotEmpty() }.let { lines += it }
                 if (lines.isEmpty()) {
                     // Bring this box in step first, then count both sides.
+                    ShareSync.joinAgain()   // a list that came up short (or was cut down by an older version) is joined again from this box's copy
                     SetupSync.pull { AddonStore.needsRefresh = true }; Library.pull { }
                     Thread.sleep(2_500)
                     val accAddons = so?.optJSONArray("addons")?.length() ?: 0; val accShares = ho?.optJSONArray("shares")?.length() ?: 0; val accLib = lo?.optJSONArray("items")?.length() ?: 0

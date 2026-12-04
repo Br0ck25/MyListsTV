@@ -129,7 +129,9 @@ object Ui {
     fun scale(c: Context): Float { val m = c.resources.displayMetrics; return maxOf(m.widthPixels, m.heightPixels) / 960f * ((c as? Boosted)?.boost ?: 1f) }
     fun dp(c: Context, v: Int): Int = (v * scale(c) + 0.5f).toInt()
     fun dpf(c: Context, v: Float): Float = v * scale(c)
-    fun size(t: TextView, sp: Float) = t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * scale(t.context))
+    /** Text on a phone is a tenth larger everywhere: it is read at arm's length on a small screen. */
+    fun textBoost(c: Context): Float = if (Phone.isPhone(c)) 1.1f else 1f
+    fun size(t: TextView, sp: Float) = t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * scale(t.context) * textBoost(t.context))
 
     /** The highlight ring and a soft fill while focused, nothing otherwise. */
     fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL): Drawable {

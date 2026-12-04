@@ -17,7 +17,12 @@ class RecJobsTest {
     @Test fun theSameShareIsTheSameOnEveryBoxWhateverTheCaseOrId() {
         assertEquals(ShareSync.key(share("a")), ShareSync.key(share("b", host = "NAS.local", name = "RECORDINGS")))
         assertFalse(ShareSync.key(share("a")) == ShareSync.key(share("a", port = 4445)))
-        assertEquals("nas.local:445/recordings", ShareSync.key(share("a")))
+        assertEquals("nas.local:445/recordings/tv", ShareSync.key(share("a")))
+        val top = SmbShare("t", "Top", "192.168.68.30", "server", "u", "p", "", 445, "", true)
+        val movies = top.copy(id = "m", startPath = "media/Movies"); val shows = top.copy(id = "s", startPath = "/media/TV Shows/")
+        assertEquals("192.168.68.30:445/server", ShareSync.key(top))
+        assertEquals("two shares in one NAS share that open at different folders are different", 3, setOf(ShareSync.key(top), ShareSync.key(movies), ShareSync.key(shows)).size)
+        assertEquals("a folder written with other slashes is the same share", ShareSync.key(shows), ShareSync.key(shows.copy(startPath = "media\\tv shows")))
     }
 
     @Test fun sharesGoUpWithTheirSignInAndComeBackAsTheSameShare() {

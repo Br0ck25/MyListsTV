@@ -33,7 +33,7 @@ class SidePanel(private val act: Activity) {
     }
 
     /** The panel is as wide as designed but never wider than the screen less a margin on its left (a phone's larger Settings scale would push it off the left edge). */
-    private fun width() = minOf(Ui.dp(act, WIDTH + MARGIN), act.resources.displayMetrics.widthPixels - Ui.dp(act, MARGIN))
+    private fun width() = minOf(Ui.dp(act, WIDTH + MARGIN), act.resources.displayMetrics.widthPixels - 2 * Ui.dp(act, MARGIN))
 
     fun show(page: View) {
         frame.removeAllViews(); frame.addView(page)
@@ -74,7 +74,7 @@ class SidePanel(private val act: Activity) {
             val panel = FrameLayout(c).apply { background = Ui.rounded(c, Ui.GLASS, Ui.R_DIALOG); clipToOutline = true; addView(page, FrameLayout.LayoutParams(-1, -1)) }
             slideIn(panel)
             val m = Ui.dp(c, MARGIN)
-            return FrameLayout(c).apply { setBackgroundColor(Ui.SCRIM_SLATE); setPadding(0, m, m, m); addView(panel, FrameLayout.LayoutParams(minOf(Ui.dp(c, WIDTH), c.resources.displayMetrics.widthPixels - m - Ui.dp(c, 8)), -1, Gravity.END)) }   // never wider than the screen: a phone's larger Settings scale would push it off the left edge
+            return FrameLayout(c).apply { setBackgroundColor(Ui.SCRIM_SLATE); setPadding(0, m, m, m); addView(panel, FrameLayout.LayoutParams(minOf(Ui.dp(c, WIDTH), c.resources.displayMetrics.widthPixels - 2 * m), -1, Gravity.END)) }   // never wider than the screen: a phone's larger Settings scale would push it off the left edge
         }
 
         /** The top row of a drawer page: a back arrow and the title. OK runs [back]. It has no row number, so a page's own rows can be numbered from 0. */

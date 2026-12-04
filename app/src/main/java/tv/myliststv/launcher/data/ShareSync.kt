@@ -28,8 +28,17 @@ object ShareSync {
     /** Told apart from the other boxes of the account; made once. */
     val deviceId: String get() = sp().getString("deviceId", null) ?: ("d" + java.util.UUID.randomUUID().toString().replace("-", "").take(20)).also { sp().edit().putString("deviceId", it).apply() }
 
-    /** The same share on every box: host, port and name, not case. The worker makes the same key. */
-    fun key(s: SmbShare) = "${s.host.lowercase()}:${s.port}/${s.share.lowercase()}"
+    /**
+     * The same share on every box: host, port, name and the folder it opens at, not case. Two shares on one NAS that open at different folders (Movies and TV Shows
+     * inside one "server" share) are two shares. A share that opens at its top has just host, port and name. The worker makes the same key.
+     */
+    fun key(s: SmbShare): String {
+        val path = s.startPath.replace('\\', '/').split('/').filter { it.isNotEmpty() }.joinToString("/").lowercase()
+        return "${s.host.lowercase()}:${s.port}/${s.share.lowercase()}${if (path.isEmpty()) "" else "/$path"}"
+    }
+
+    /** Forgets what this box last agreed with the account for its shares, so the next pull joins the two lists: both kept, and the joined list sent up. */
+    fun joinAgain() { sp().edit().remove(Profiles.key("sharesDirty")).remove(Profiles.key("sharesAt")).apply() }
 
     /** One request to the account's recordings and shares routes, for a background thread. */
     internal fun post(path: String, o: JSONObject): Pair<Int, String> = Http.send("POST", "$ORIGIN/api/nuvio-tv/$path", o.put("targetId", Pairing.targetOf(Prefs.accountLink)).toString())

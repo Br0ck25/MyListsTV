@@ -935,21 +935,22 @@ Find a symbol with grep on this file, then read only that file around the line n
     41   fun push()
     56   fun pull(changed: ()  - Brings the account's lists in.
 
-## data/ShareSync.kt (109 lines) - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
+## data/ShareSync.kt (118 lines) - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
     17 object ShareSync  - Keeps the network shares (address, folder, sign-in and password) on the viewer's My Lists account, so a share 
     22   fun sp()
     23   fun on()
-    32   fun key(s: SmbShare)  - The same share on every box: host, port and name, not case.
-    35   fun post(path: String, o: JSONObject)  - One request to the account's recordings and shares routes, for a background thread.
-    38   fun reachable(s: SmbShare, ms: Int = 3_000)  - Can this box reach the share's computer right now?
-    40   fun toJson(l: List<SmbShare>)
-    43   fun fromJson(a: JSONArray?, mine: List<SmbShare>, stamp: Long)  - The account's shares as this box's: a share it already has keeps its id and its "shown" switch.
-    53   fun merged(first: Boolean, remote: List<SmbShare>, mine: List<SmbShare>)  - What this box should hold: the first time, the account's shares plus the ones only this box has (they are then
-    57   fun changed()  - Called when the shares change by the viewer's own doing.
-    60   fun rejoin()  - A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]).
-    62   fun push()
-    77   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
-    90   fun apply(o: JSONObject, changed: ()
+    35   fun key(s: SmbShare)  - The same share on every box: host, port, name and the folder it opens at, not case.
+    41   fun joinAgain()  - Forgets what this box last agreed with the account for its shares, so the next pull joins the two lists: both 
+    44   fun post(path: String, o: JSONObject)  - One request to the account's recordings and shares routes, for a background thread.
+    47   fun reachable(s: SmbShare, ms: Int = 3_000)  - Can this box reach the share's computer right now?
+    49   fun toJson(l: List<SmbShare>)
+    52   fun fromJson(a: JSONArray?, mine: List<SmbShare>, stamp: Long)  - The account's shares as this box's: a share it already has keeps its id and its "shown" switch.
+    62   fun merged(first: Boolean, remote: List<SmbShare>, mine: List<SmbShare>)  - What this box should hold: the first time, the account's shares plus the ones only this box has (they are then
+    66   fun changed()  - Called when the shares change by the viewer's own doing.
+    69   fun rejoin()  - A new pairing: forget the old marks so this box joins the account again (see [SyncJoin]).
+    71   fun push()
+    86   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
+    99   fun apply(o: JSONObject, changed: ()
 
 ## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
     17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
@@ -1359,7 +1360,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     15   fun delta(local: Set<String>, remote: Set<String>, last: Set<String>?)  - [local] is what this box holds, [remote] what the account holds, [last] what both held after the last sync (nu
     26   fun after(local: Set<String>, d: Delta)  - What both sides hold once [d] is done (and the pushes went through): the set to remember as "last".
 
-## data/SyncNow.kt (46 lines) - "Sync now" in Settings, Account: reads what the account holds (addons, shares, Library), sets this box in step
+## data/SyncNow.kt (47 lines) - "Sync now" in Settings, Account: reads what the account holds (addons, shares, Library), sets this box in step
      9 object SyncNow  - "Sync now" in Settings, Account: reads what the account holds (addons, shares, Library), sets this box in step
     12   fun ask(path: String)
     18   fun said(what: String, code: Int, o: JSONObject?)
@@ -2370,7 +2371,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/Ui.kt (238 lines) - Colors and small view builders.
+## ui/Ui.kt (240 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.
     24   fun paintSize(p: android.graphics.Paint, px: Float)  - Sets the size of a paint's text in pixels (for text drawn by hand on a canvas).
     33   class Accent  - A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries whi
@@ -2390,24 +2391,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    129   fun scale(c: Context)
    130   fun dp(c: Context, v: Int)
    131   fun dpf(c: Context, v: Float)
-   132   fun size(t: TextView, sp: Float)
-   135   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
-   147   fun avatarColor(id: String)
-   150   fun oval(color: Int)  - A filled circle.
-   153   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
-   159   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
-   162   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
-   172   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
-   179   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
-   182   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
-   192   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
-   201   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
-   210   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
-   219   fun hbox(c: Context, gapDp: Int = 0)
-   224   fun vbox(c: Context)
-   226   fun matchWrap()
-   227   fun wrap()
-   230   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
+   133   fun textBoost(c: Context)  - Text on a phone is a tenth larger everywhere: it is read at arm's length on a small screen.
+   134   fun size(t: TextView, sp: Float)
+   137   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
+   149   fun avatarColor(id: String)
+   152   fun oval(color: Int)  - A filled circle.
+   155   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
+   161   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
+   164   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
+   174   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
+   181   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
+   184   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
+   194   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
+   203   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
+   212   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
+   221   fun hbox(c: Context, gapDp: Int = 0)
+   226   fun vbox(c: Context)
+   228   fun matchWrap()
+   229   fun wrap()
+   232   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml
