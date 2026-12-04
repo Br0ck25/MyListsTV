@@ -150,12 +150,29 @@ class FilesScreen(private val act: Activity) {
 
     private fun openFolder(f: FileItem, page: Page) {
         val show = FileMeta.peekShow(f.name)?.takeIf { it.id.startsWith("tt") }
-        if (show == null) { open(Page(f.name, page.kind, f.path, page.share)); return }
+        if (show == null) { openFilm(f, page); return }
         Pop.toast(act, "Opening " + show.name + "…")
         Http.background {
             if (page.kind == Kind.LOCAL) LocalMedia.indexLocal(show.id, videos.ifEmpty { LocalFiles.scan(act).also { v -> videos = v } }, f.path)
             else LocalMedia.indexShare(show.id, page.share!!, f.path)
             Http.post { act.startActivity(Intent(act, tv.myliststv.launcher.screens.DetailsActivity::class.java).putExtra("meta", Json.metaToJson(show))) }
+        }
+    }
+
+    /** A folder that holds one film opens that film's page (the way a show's folder opens the show), so there is no folder to go through; any other folder is opened to see what is in it. */
+    private fun openFilm(f: FileItem, page: Page) {
+        val plain = { open(Page(f.name, page.kind, f.path, page.share)) }
+        Pop.toast(act, "Opening " + VideoFiles.title(f.name) + "…")
+        Http.background {
+            val main = try { LocalLookup.movieFile(if (page.kind == Kind.LOCAL) LocalFiles.children(videos.ifEmpty { LocalFiles.scan(act).also { v -> videos = v } }, f.path) else SmbClients.list(page.share!!, f.path)) } catch (_: Exception) { null }
+            val g = if (main == null) null else FileMeta.guess(f.name)?.takeIf { it.year != null && !it.isEpisode } ?: FileMeta.guess(main.name)?.takeIf { !it.isEpisode }
+            if (main == null || g == null) { Http.post { plain() }; return@background }
+            Http.post {
+                FileMeta.lookup(g) { m ->
+                    if (m != null && m.meta.id.startsWith("tt") && LocalMedia.record(m.meta.id, main, true)) act.startActivity(Intent(act, tv.myliststv.launcher.screens.DetailsActivity::class.java).putExtra("meta", Json.metaToJson(m.meta)))
+                    else plain()
+                }
+            }
         }
     }
 

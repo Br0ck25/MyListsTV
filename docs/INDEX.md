@@ -22,6 +22,7 @@ Start here, then `grep -n <name> docs/MAP.md` for the exact file and line. Rules
 | Sign in, backup, progress, Library and addon sync | `data/Pairing.kt`, `data/Backup.kt`, `data/Progress.kt`, `data/SetupSync.kt`, `data/Library.kt`, `data/Secure.kt` |
 | Library (+ button, Library page) | `data/Library.kt`, `ui/LibraryScreen.kt`, `screens/DetailsActivity.kt` |
 | Watched ticks, new-episode alerts | `data/Watched.kt`, `data/Alerts.kt`, `screens/DetailsActivity.kt`, `MainActivity.kt` (`showNotices`) |
+| Files you already have (device, drive, share): a folder that holds one film opening its title page, and any Play using a matching file before looking for a source | `ui/FilesScreen.kt` (`openFilm`), `data/LocalLookup.kt` (matching by name, reachability), `data/LocalMedia.kt`, `data/FileIndex.kt`, `screens/DetailsActivity.kt` (`playVideo`), `screens/PlayerActivity.kt` (`playEpisode`) |
 | Share addons between profiles | `data/Profiles.kt` (`addonSource`), `data/AddonStore.kt` (`saved`), `screens/SettingsActivity.kt` (`shareMenu`) |
 | Profiles, kids filter, watch history | `data/Profiles.kt`, `data/WatchStore.kt` |
 | The "Who's watching?" screen (round avatars; chip, Home double-press and start-up open it) | `screens/ProfilesActivity.kt`, `MainActivity.kt` (`pickProfile`, `switchProfile`) |

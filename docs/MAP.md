@@ -287,7 +287,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     31   fun leftText(n: Int)
     34   fun timeLeft(e: WatchStore.Entry)  - "45 min left" or "1h 5m left" for something you have started, null when its length is not known.
 
-## data/FileIndex.kt (94 lines) - What Search can find among the files: videos on this box and drives (asked of the media index each time) and v
+## data/FileIndex.kt (97 lines) - What Search can find among the files: videos on this box and drives (asked of the media index each time) and v
     11 object FileIndex  - What Search can find among the files: videos on this box and drives (asked of the media index each time) and v
     21   fun init(c: Context)
     23   fun fileFor(s: SmbShare)
@@ -296,10 +296,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     55   fun skip(name: String)
     57   fun write(s: SmbShare, items: List<FileItem>)
     61   fun read(s: SmbShare)
-    71   fun tokens(q: String)  - The words of a query, and whether a file name has all of them (in any order, ignoring case and punctuation).
-    73   fun matches(name: String, tokens: List<String>)
-    80   fun rank(items: List<FileItem>, query: String)  - Names starting with what was typed first, then the rest in reading order.
-    86   fun search(c: Context, query: String, limit: Int = 40)  - Videos whose names match [query], from this box and every saved share, [limit] at most.
+    71   fun indexed(s: SmbShare)  - The videos found on [s] so far (what the last walk kept); empty until the first walk ends.
+    74   fun tokens(q: String)  - The words of a query, and whether a file name has all of them (in any order, ignoring case and punctuation).
+    76   fun matches(name: String, tokens: List<String>)
+    83   fun rank(items: List<FileItem>, query: String)  - Names starting with what was typed first, then the rest in reading order.
+    89   fun search(c: Context, query: String, limit: Int = 40)  - Videos whose names match [query], from this box and every saved share, [limit] at most.
 
 ## data/FileMeta.kt (129 lines) - Posters and details for files: the title, year and (for shows) season and episode are read from the file name,
      9 object FileMeta  - Posters and details for files: the title, year and (for shows) season and episode are read from the file name,
@@ -454,6 +455,16 @@ Find a symbol with grep on this file, then read only that file around the line n
    216   fun norm(s: String)
    218   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
    272   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+
+## data/LocalLookup.kt (103 lines) - Finds the file the viewer already has for a film or an episode, so playing it from any page (Home, Continue Wa
+    12 object LocalLookup  - Finds the file the viewer already has for a film or an episode, so playing it from any page (Home, Continue Wa
+    19   fun episodeOf(videoId: String)  - The title's id with the season and episode it names ("tt0903747:1:2"), for a page that has not loaded the epis
+    29   fun playable(c: Context, meta: Meta, videoId: String, v: Video?, cb: (FileItem?)  - [cb] gets, on the main thread, the file to play for [videoId] of [meta] (the film itself, or an episode), or n
+    38   fun resolve(c: Context, meta: Meta, videoId: String, v: Video?, known: FileItem?
+    52   fun ordered(l: List<FileItem>)  - Files on this box first (always there), then the biggest.
+    55   fun usable(f: FileItem)  - A file on this box is playable; one on a share only when the share answers.
+    70   fun matches(path: String, title: String, year: Int?, season: Int?, episode: Int?  - Whether the file at [path] is the film [title] ([year], when known, within a year) or, with [season] and [epis
+    94   fun movieFile(items: List<FileItem>)  - The film in a folder that holds just one: its biggest video that is not a sample, when no other video is nearl
 
 ## data/LocalMedia.kt (49 lines) - Which of a title's films and episodes are files the viewer already has (on this device, a drive or a network s
     11 object LocalMedia  - Which of a title's films and episodes are files the viewer already has (on this device, a drive or a network s
@@ -1382,7 +1393,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     54   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     78   fun done()
 
-## screens/DetailsActivity.kt (436 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (443 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
@@ -1412,12 +1423,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    348   fun sourcesMain()
    350   fun videoFor(id: String)
    353   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   369   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
-   371   fun openSources(videoId: String)
-   375   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   387   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   397   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   405   fun onDestroy()
+   362   fun playFromSources(videoId: String)
+   376   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
+   378   fun openSources(videoId: String)
+   382   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   394   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   404   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   412   fun onDestroy()
 
 ## screens/ListActivity.kt (93 lines) - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     21 class ListActivity  - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
@@ -1469,7 +1481,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    160   fun onStop()
    161   fun onDestroy()
 
-## screens/PlayerActivity.kt (1105 lines) - Full-screen player.
+## screens/PlayerActivity.kt (1123 lines) - Full-screen player.
     36 class PlayerActivity  - Full-screen player.
    101   fun onCreate(savedInstanceState: Bundle?)
    117   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
@@ -1493,68 +1505,70 @@ Find a symbol with grep on this file, then read only that file around the line n
    510   fun cancelCountdown(playNow: Boolean)
    515   fun playNextEpisode(manual: Boolean)
    524   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
-   547   fun panelOpen()
-   548   fun errorOpen()
-   550   fun openPanel(title: String)
-   558   fun closePanel()
-   566   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
-   581   fun openSources()
-   588   fun renderSources()
-   609   fun chip(label: String, onClick: ()
-   611   fun reloadSources()
-   626   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
-   640   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
-   650   fun openChapters()
-   660   fun openAudioDelay()
-   671   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
-   678   fun openTrackPanel(type: Int)
-   712   fun openEpisodes()  - Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick
-   730   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
-   741   fun saveZoom()
-   743   fun openZoom()
-   745   fun signed(v: Int)
-   747   fun renderZoom()
-   760   fun adjustZoom(dir: Int, repeat: Int)
-   767   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
-   772   fun fillZoom()
-   778   fun openSubDelay()
-   789   fun openSubDelayRefresh()
-   791   fun openSubStyle()
-   802   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
-   820   fun toggleStats()
-   827   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
-   840   fun openReport()
-   852   fun openSpeed()
-   861   fun openInfo()
-   875   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
-   885   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   900   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
-   906   fun hideSlate()
-   907   fun showError(msg: String)
-   908   fun hideError()
-   910   fun bannerShow(text: String)
-   916   fun showControls()
-   917   fun hideBarNow()
-   918   fun scheduleHide()
-   920   fun fmt(ms: Long)
-   923   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
-   933   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
-   942   fun togglePlay()
-   945   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
-   948   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
-   954   fun updateSkip()
-   966   fun doSkip(s: Segments.Seg)
-   970   fun updateProgress()
-   987   fun saveProgress(force: Boolean, ended: Boolean = false)
-  1006   fun dispatchKeyEvent(e: KeyEvent)
-  1043   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-  1048   fun seekBy(deltaMs: Long)
-  1058   fun onBackPressed()
-  1070   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
-  1076   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
-  1084   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
-  1089   fun onStop()
-  1096   fun onDestroy()
+   535   fun playLocalEpisode(next: Video, f: FileItem)  - The next episode is a file the viewer has: it starts from there, with no source to find.
+   544   fun findEpisodeSource(next: Video)
+   565   fun panelOpen()
+   566   fun errorOpen()
+   568   fun openPanel(title: String)
+   576   fun closePanel()
+   584   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
+   599   fun openSources()
+   606   fun renderSources()
+   627   fun chip(label: String, onClick: ()
+   629   fun reloadSources()
+   644   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
+   658   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
+   668   fun openChapters()
+   678   fun openAudioDelay()
+   689   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
+   696   fun openTrackPanel(type: Int)
+   730   fun openEpisodes()  - Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick
+   748   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
+   759   fun saveZoom()
+   761   fun openZoom()
+   763   fun signed(v: Int)
+   765   fun renderZoom()
+   778   fun adjustZoom(dir: Int, repeat: Int)
+   785   fun nudgeZoom(row: Int, step: Int)  - One of the four zoom values (width, height, left/right, up/down) moved by [step]: from the keys, or the minus 
+   790   fun fillZoom()
+   796   fun openSubDelay()
+   807   fun openSubDelayRefresh()
+   809   fun openSubStyle()
+   820   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
+   838   fun toggleStats()
+   845   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
+   858   fun openReport()
+   870   fun openSpeed()
+   879   fun openInfo()
+   893   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
+   903   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   918   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
+   924   fun hideSlate()
+   925   fun showError(msg: String)
+   926   fun hideError()
+   928   fun bannerShow(text: String)
+   934   fun showControls()
+   935   fun hideBarNow()
+   936   fun scheduleHide()
+   938   fun fmt(ms: Long)
+   941   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
+   951   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
+   960   fun togglePlay()
+   963   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
+   966   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
+   972   fun updateSkip()
+   984   fun doSkip(s: Segments.Seg)
+   988   fun updateProgress()
+  1005   fun saveProgress(force: Boolean, ended: Boolean = false)
+  1024   fun dispatchKeyEvent(e: KeyEvent)
+  1061   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+  1066   fun seekBy(deltaMs: Long)
+  1076   fun onBackPressed()
+  1088   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
+  1094   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
+  1102   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
+  1107   fun onStop()
+  1114   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (193 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     28 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -1908,7 +1922,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    233   fun next(list: List<Int>, v: Int)
    235   fun show(act: Activity, changed: ()
 
-## ui/FilesScreen.kt (265 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
+## ui/FilesScreen.kt (282 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     53   fun startAt(title: String, path: String, share: SmbShare?)
     56   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
@@ -1919,18 +1933,19 @@ Find a symbol with grep on this file, then read only that file around the line n
     97   fun list(items: List<FileItem>)  - The folders and videos as cards in a grid.
    129   fun details(f: FileItem, i: Int, card: CardModel, gen: Int)  - A film's or episode's poster, name and story, put onto its card when the lookup answers.
    151   fun openFolder(f: FileItem, page: Page)
-   162   fun openFile(f: FileItem)
-   169   fun open(p: Page)
-   171   fun showError(page: Page, e: Throwable)
-   180   fun rowParams()
-   182   fun add(v: View, topDp: Int = 0)
-   184   fun info(text: String)
-   186   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
-   206   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
-   233 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
-   234   fun play(act: Activity, f: FileItem)
-   252   fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?)  - A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong 
-   264   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+   163   fun openFilm(f: FileItem, page: Page)  - A folder that holds one film opens that film's page (the way a show's folder opens the show), so there is no f
+   179   fun openFile(f: FileItem)
+   186   fun open(p: Page)
+   188   fun showError(page: Page, e: Throwable)
+   197   fun rowParams()
+   199   fun add(v: View, topDp: Int = 0)
+   201   fun info(text: String)
+   203   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
+   223   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
+   250 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
+   251   fun play(act: Activity, f: FileItem)
+   269   fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?)  - A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong 
+   281   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
 ## ui/FolderArt.kt (46 lines) - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
     19 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it

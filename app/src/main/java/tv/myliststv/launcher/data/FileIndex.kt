@@ -67,6 +67,9 @@ object FileIndex {
         } catch (_: Exception) { emptyList() }.also { cache[s.id] = it }
     }
 
+    /** The videos found on [s] so far (what the last walk kept); empty until the first walk ends. */
+    fun indexed(s: SmbShare): List<FileItem> = read(s)
+
     /** The words of a query, and whether a file name has all of them (in any order, ignoring case and punctuation). */
     fun tokens(q: String): List<String> = FileMeta.normalize(q).split(' ').filter { it.isNotEmpty() }
 

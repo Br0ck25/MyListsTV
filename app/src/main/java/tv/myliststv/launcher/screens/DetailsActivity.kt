@@ -352,7 +352,14 @@ class DetailsActivity : Activity() {
     /** Starts the player at once; it shows the title's artwork while it finds the best source. With auto-pick off it opens the stream list instead. */
     private fun playVideo(videoId: String) {
         Recs.downloadOf(meta.id, videoId)?.takeIf { it.done }?.let { Downloads.play(this, it); return }   // saved on this box or a drive: no need to look for a source
-        LocalMedia.find(videoId)?.let { tv.myliststv.launcher.ui.FilesPlay.playFor(this, it, meta, videoId, videoFor(videoId)); return }   // a file the Media page matched to this title
+        // A file the viewer already has (on this box, a drive or a reachable share) is played instead of looking for a source; no file, or a share that does not answer: the way it always was.
+        LocalLookup.playable(this, meta, videoId, videoFor(videoId)) { f ->
+            if (isFinishing) return@playable
+            if (f != null) tv.myliststv.launcher.ui.FilesPlay.playFor(this, f, meta, videoId, videoFor(videoId)) else playFromSources(videoId)
+        }
+    }
+
+    private fun playFromSources(videoId: String) {
         if (!Prefs.autoPick) { reveal(); openSources(videoId); return }
         val v = videoFor(videoId)
         val resume = WatchStore.forMeta(meta.id)

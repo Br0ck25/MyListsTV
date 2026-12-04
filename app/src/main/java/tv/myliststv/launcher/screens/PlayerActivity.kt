@@ -525,6 +525,24 @@ class PlayerActivity : Activity() {
         val m = PlaySession.meta!!
         saveProgress(force = true)
         showSlate("Next: S${next.season} · E${next.episode}  ${next.title}\nFinding the best source…")
+        LocalLookup.playable(this, m, next.id, next) { f ->
+            if (isFinishing) return@playable
+            if (f != null) playLocalEpisode(next, f) else findEpisodeSource(next)
+        }
+    }
+
+    /** The next episode is a file the viewer has: it starts from there, with no source to find. */
+    private fun playLocalEpisode(next: Video, f: FileItem) {
+        val stream = StreamItem("Files", "", f.uri, f.name, "", f.name, null, 0, f.size, false, false, null)
+        PlaySession.videoId = next.id; PlaySession.season = next.season; PlaySession.episode = next.episode; PlaySession.episodeTitle = next.title
+        PlaySession.ranked = listOf(stream); PlaySession.current = stream; PlaySession.autoSelected = false; PlaySession.resumeMs = 0
+        fallback = SourceFallback(listOf(stream), Prefs.fallbackTries); fallback!!.markTried(stream)
+        autoSelected = false; triedRefresh.clear()
+        begin(stream, 0, "Starting from your files…")
+    }
+
+    private fun findEpisodeSource(next: Video) {
+        val m = PlaySession.meta!!
         val prevGroup = current.bingeGroup; val prevAddon = current.addonUrl
         val s = StreamResolver.Session(onUpdate = { _, _ -> }, onDone = { list, _ ->
             if (isFinishing) return@Session
