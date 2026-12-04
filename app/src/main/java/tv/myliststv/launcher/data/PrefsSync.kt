@@ -15,8 +15,8 @@ import tv.myliststv.launcher.App
  */
 object PrefsSync {
     private val strings = listOf("sportsLeagues", "sportsTeams", "sportsWords", "sportsPicks", "sportsOrder", "sportsShown", "sportsHidden", "sportsNetworks", "sportsGroups", "sportsRegion", "liveFavs", "liveHiddenGroups")
-    private val flags = listOf("sportsChosen", "sportsAlerts", "sportsRemindTeams", "sportsSwitch", "hideScores")
-    private val numbers = listOf("sportsRemindMin", "sportsDelay")
+    private val flags = listOf("sportsChosen", "sportsAlerts", "sportsRemindTeams", "sportsSwitch", "hideScores", "sportsHideWatched")
+    private val numbers = listOf("sportsRemindMin", "sportsDelay", "sportsCardDelay")
     private const val DEBOUNCE_MS = 2_000L
 
     private fun sp(): SharedPreferences = App.instance.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -35,6 +35,9 @@ object PrefsSync {
     }
 
     fun hasAny() = toJson().length() > 0
+
+    /** Whether [o] (the account's prefs, which also hold the look and choices of [SettingsSync]) has any of the Sports and Live TV settings. */
+    fun has(o: JSONObject) = all().any { o.has(it) }
 
     /** Writes the account's settings over this profile's. A setting the account does not have goes back to its default. */
     fun apply(o: JSONObject) {

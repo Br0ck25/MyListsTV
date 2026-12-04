@@ -29,7 +29,7 @@ object SetupSync {
     internal fun payload(): JSONObject = JSONObject().put("action", "set")
         .put("addons", JSONArray().also { a -> AddonStore.ownSaved().filter { isShared(it.url) }.forEach { a.put(JSONObject().put("url", it.url).put("on", it.enabled)) } })
         .also { o -> if (Prefs.liveTouched || LiveTv.playlists().isNotEmpty() || LiveTv.epgs().isNotEmpty()) o.put("live", liveJson()) }
-        .also { o -> if (PrefsSync.hasAny() || sp().getBoolean(Profiles.key("prefsJoined"), false)) o.put("prefs", PrefsSync.toJson()) }   // Sports and Live TV settings
+        .also { o -> if (PrefsSync.hasAny() || SettingsSync.hasAny() || sp().getBoolean(Profiles.key("prefsJoined"), false)) o.put("prefs", PrefsSync.toJson().also { p -> SettingsSync.toJson().let { s -> s.keys().forEach { k -> p.put(k, s.get(k)) } } }) }   // Sports and Live TV settings, and the look and choices (SettingsSync)
 
     private fun liveJson() = JSONObject()
         .put("playlists", JSONArray().also { a -> LiveTv.playlists().forEach { a.put(JSONObject().put("name", it.name).put("url", it.url)) } })
@@ -79,9 +79,10 @@ object SetupSync {
                 // The account's Sports and Live TV settings (absent from an older server). A box that has none takes the account's; one that has its own keeps them the first time and sends them.
                 var prefsSent = false
                 val remotePrefs = o.optJSONObject("prefs")
-                if (remotePrefs != null && remotePrefs.length() > 0 && (!first || !PrefsSync.hasAny())) PrefsSync.apply(remotePrefs)
+                if (remotePrefs != null && PrefsSync.has(remotePrefs) && (!first || !PrefsSync.hasAny())) PrefsSync.apply(remotePrefs)
                 else if (first && PrefsSync.hasAny()) prefsSent = true
                 if (remotePrefs != null) sp().edit().putBoolean(Profiles.key("prefsJoined"), true).apply()
+                val settingsOnlyHere = remotePrefs != null && SettingsSync.apply(remotePrefs)   // the look and choices: the account's where it has them; this box's own are sent
                 var liveSent = false
                 if (remoteP != null && remoteE != null) {
                     val mineP = LiveTv.playlists(); val mineE = LiveTv.epgs()
@@ -90,7 +91,7 @@ object SetupSync {
                     if (newP != mineP || newE != mineE) LiveTv.restore(newP, newE) else Prefs.liveTouched = true
                     liveSent = first && (newP.size != remoteP.size || newE.size != remoteE.size)   // this box had some the account did not: send the joined lists
                 }
-                if (first && (addons.size - base.size != remoteAddons.size || at == 0L || liveSent || prefsSent)) push() else sp().edit().putLong(Profiles.key("syncedAt"), at).apply()
+                if ((first && (addons.size - base.size != remoteAddons.size || at == 0L || liveSent || prefsSent)) || settingsOnlyHere) push() else sp().edit().putLong(Profiles.key("syncedAt"), at).apply()
                 Http.post(changed)
             } catch (_: Exception) {}
         }

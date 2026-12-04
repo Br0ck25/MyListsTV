@@ -726,14 +726,15 @@ Find a symbol with grep on this file, then read only that file around the line n
    305   fun effectiveMaxResolution()  - The highest resolution to prefer.
    307   fun memoryCacheBytes()
 
-## data/PrefsSync.kt (64 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
+## data/PrefsSync.kt (67 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     22   fun sp()
     23   fun all()
     29   fun toJson()  - The settings as they are now: only the ones that have been set on this profile.
     37   fun hasAny()
-    40   fun apply(o: JSONObject)  - Writes the account's settings over this profile's.
-    51   fun install()  - Looks for changes made by the viewer and sends them (see the class note).
+    40   fun has(o: JSONObject)  - Whether [o] (the account's prefs, which also hold the look and choices of [SettingsSync]) has any of the Sport
+    43   fun apply(o: JSONObject)  - Writes the account's settings over this profile's.
+    54   fun install()  - Looks for changes made by the viewer and sends them (see the class note).
 
 ## data/Profiles.kt (90 lines) - Viewer profiles.
      9 object Profiles  - Viewer profiles.
@@ -888,7 +889,17 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun at(segs: List<Seg>, posMs: Long)  - The segment [posMs] is inside, if any.
     33   fun load(videoId: String, cb: (List<Seg>)  - Cached for a week: these times almost never change.
 
-## data/SetupSync.kt (98 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
+## data/SettingsSync.kt (92 lines) - The look and the choices a viewer makes once and expects on every box that is signed in to the account: Home r
+    19 object SettingsSync  - The look and the choices a viewer makes once and expects on every box that is signed in to the account: Home r
+    21   class Item  - [wire] is the name on the account; [store] the preference file the box keeps it in; [kind] 's' text, 'b' on or
+    23   fun s(k: String)
+    37   fun sp(store: String)
+    40   fun toJson()  - The settings as they are now: only the ones that have been set on this box.
+    47   fun hasAny()
+    53   fun apply(o: JSONObject)  - Takes the account's values for the settings it has and a box can use ([o] may be the whole prefs object; names
+    73   fun install()  - Looks for changes made by the viewer and sends them a moment later, once for several quick ones.
+
+## data/SetupSync.kt (99 lines) - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     12 object SetupSync  - Keeps a signed-in profile's stream addons, Live TV playlists and guides and Sports and Live TV settings ([Pref
     17   fun sp()
     18   fun on()
