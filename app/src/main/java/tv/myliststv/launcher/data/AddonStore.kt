@@ -52,6 +52,19 @@ object AddonStore {
 
     fun sharing(): Boolean = Profiles.addonSource() != null
 
+    /** The addons profile [id] is using, as [saved] works them out for the profile in use. */
+    fun savedOf(id: String): List<Saved> {
+        val src = Profiles.addonSource(id) ?: return ownSaved(id)
+        val mine = Prefs.accountLinkOf(id); val srcLink = Prefs.accountLinkOf(src)
+        return ownSaved(id).filter { it.url == DEFAULT_URL || it.url == mine }.ifEmpty { listOf(Saved(DEFAULT_URL, true)) } + ownSaved(src).filter { it.url != DEFAULT_URL && it.url != srcLink }
+    }
+
+    /** Stores [list] as profile [id]'s own addons (a copy made from another profile). */
+    fun setFor(id: String, list: List<Saved>) {
+        val a = JSONArray(); list.forEach { a.put(JSONObject().put("url", it.url).put("on", it.enabled)) }
+        sp.edit().putString(Profiles.key("list", id), Secure.wrap(a.toString())).apply()
+    }
+
     /** Stops sharing: the profile keeps a copy of what it was using. */
     fun stopSharing(id: String) { if (id == Profiles.activeId) write(saved(), force = true) ; Profiles.shareAddons(id, null) }
 
@@ -65,7 +78,7 @@ object AddonStore {
         val a = JSONArray()
         list.forEach { a.put(JSONObject().put("url", it.url).put("on", it.enabled)) }
         sp.edit().putString(listKey(), Secure.wrap(a.toString())).apply()
-        SetupSync.changed()
+        SetupSync.changed(); ProfileCopy.changed(ProfileCopy.Part.ADDONS)
     }
 
     /** Accepts stremio:// links and bare folders. Returns null if it cannot be an addon URL. */

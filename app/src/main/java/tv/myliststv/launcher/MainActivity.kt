@@ -436,6 +436,13 @@ class MainActivity : Activity() {
         }
         items += "Rename" to { Sheet.ask(this, "Rename app", "Name", "Save", "Leave it empty to use the app's own name.", initial = a.label) { Prefs.setAppName(pkg, it); select(current, force = true) } }
         items += "Change icon" to { iconMenu(a) }
+        items += "Change background" to {
+            val f = AppBackgrounds.file(this, pkg); val redraw = { dropPages(); select(current, force = true) }
+            AppBackgrounds.menu(this, a.label, pkg, listOf(
+                "Choose a picture" to { pictures.pick { uri -> Http.background { val ok = Pictures.save(this, uri, f, 480, 270, png = false); Http.post { if (ok) redraw() else Pop.toast(this, "That file is not a picture this TV can read.", true) } } } },
+                "Send from my phone" to { PhonePicture.receive(this, "Send a background for ${a.label}", f, 480, 270, false, redraw) },
+            ), redraw)
+        }
         items += "App info" to { system(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))) }
         items += "Uninstall" to { system(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg"))) }
         Sheet.menu(this, a.label, "Installed app", items)

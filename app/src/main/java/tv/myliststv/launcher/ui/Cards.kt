@@ -85,6 +85,8 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         val p = Ui.dp(c, 4); setPadding(p, p, p, p); background = Ui.rounded(c, Ui.BRAND_FILL, Ui.R_PILL); visibility = GONE
     }
     val appIcon = ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+    /** The owner's own picture behind an app (see [AppBackgrounds]); hidden when the app has none. */
+    val appBg = ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; visibility = GONE; setColorFilter(Ui.APP_PICTURE_DIM, android.graphics.PorterDuff.Mode.SRC_ATOP) }
     private var wPx = 0; private var hPx = 0
     /** The inside of a Sports game card (kind GAME). */
     private val game = if (kind == CardKind.GAME) GameFace(c) else null
@@ -118,6 +120,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
             addView(game.root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(game.stripe, LayoutParams(Ui.dp(c, 4), LayoutParams.MATCH_PARENT, Gravity.START))
         } else if (kind == CardKind.APP) {
+            addView(appBg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(appIcon, LayoutParams((Ui.dp(c, 48) * Prefs.cardScale).toInt(), (Ui.dp(c, 48) * Prefs.cardScale).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dp(c, 14) })
             label.gravity = Gravity.CENTER; label.maxLines = 2
             addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(Ui.dp(c, 4), 0, Ui.dp(c, 4), Ui.dp(c, 8)) })
@@ -152,6 +155,11 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         if (game != null) { (m.payload as? tv.myliststv.launcher.data.SportsGame)?.let { game.bind(it, Prefs.hideScores) }; return }
         if (kind == CardKind.APP) {
             // A banner is a wide picture that fills the tile; an app without one gets its icon above its name.
+            (m.payload as? tv.myliststv.launcher.AppEntry)?.let {
+                val pkg = it.component.packageName; val pic = AppBackgrounds.picture(context, pkg)
+                appBg.setImageBitmap(pic); appBg.visibility = if (pic != null) VISIBLE else GONE
+                background = Ui.rounded(context, AppBackgrounds.of(pkg) ?: Ui.CARD, Ui.R_CARD)
+            }
             appIcon.setImageDrawable(m.icon)
             appIcon.scaleType = if (m.banner) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
             appIcon.layoutParams = if (m.banner) LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)

@@ -27,7 +27,7 @@ class App : Application() {
         Profiles.init(this)
         WatchStore.init(this)
         tv.myliststv.launcher.ui.SportsHostUi.install(this)
-        PrefsSync.install(); SettingsSync.install()
+        PrefsSync.install(); SettingsSync.install(); ProfileCopy.install()
         Alerts.onNew = { tv.myliststv.launcher.services.EpisodeNotifier.post(this, it) }
         tv.myliststv.launcher.services.EpisodeNotifier.apply(this)
         tv.myliststv.launcher.services.SportsReminderNotifier.arm(this)

@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import tv.myliststv.launcher.data.Prefs
+import tv.myliststv.launcher.data.ProfileCopy
 import tv.myliststv.launcher.data.Profiles
 import tv.myliststv.launcher.ui.Avatars
 import tv.myliststv.launcher.ui.Phone
@@ -99,6 +100,7 @@ class ProfileEditActivity : Activity() {
         col.addView(nameField, Ui.matchWrap())
         kidsBtn = Ui.button(c, "", false) { kids = !kids; showKids() }
         col.addView(kidsBtn, Ui.matchWrap().apply { topMargin = Ui.dp(c, 10) })
+        if (editing == null && Profiles.all().isNotEmpty()) addCopyOptions(col)
         col.addView(Ui.button(c, "Surprise me") { pick(Avatars.pick(System.nanoTime().toInt())) }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 10) })
         col.addView(Ui.button(c, if (editing == null) "Create" else "Save", primary = true) { save() }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 14) })
         col.addView(Ui.button(c, "Cancel") { finish() }, Ui.matchWrap().apply { topMargin = Ui.dp(c, 10) })
@@ -129,6 +131,42 @@ class ProfileEditActivity : Activity() {
         else col.addView(ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false;   // clips at its own edge, so scrolled rows never draw over the chips
                  addView(grid) }, LinearLayout.LayoutParams(-1, 0, 1f))
         return col
+    }
+
+    // ---- start from another profile (new profiles only; see ProfileCopy)
+    private var copyFrom: String? = null
+    private val copyParts = HashSet<ProfileCopy.Part>()
+    private var keepSynced = false
+    private val copyViews = ArrayList<View>()
+    private lateinit var fromBtn: TextView
+    private val partBtns = HashMap<ProfileCopy.Part, TextView>()
+    private lateinit var syncBtn: TextView
+
+    private fun addCopyOptions(col: LinearLayout) {
+        val c = this
+        fromBtn = Ui.button(c, "", false) {
+            val others = Profiles.all().map { it.id }; val i = others.indexOf(copyFrom)
+            copyFrom = if (i + 1 < others.size) others[i + 1] else null
+            if (copyFrom == null) { copyParts.clear(); keepSynced = false }
+            showCopy()
+        }
+        col.addView(fromBtn, Ui.matchWrap().apply { topMargin = Ui.dp(c, 10) })
+        ProfileCopy.Part.values().forEach { part ->
+            val b = Ui.button(c, "", false) { if (!copyParts.remove(part)) copyParts += part; showCopy() }
+            partBtns[part] = b; copyViews += b; col.addView(b, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
+        }
+        syncBtn = Ui.button(c, "", false) { keepSynced = !keepSynced; showCopy() }
+        copyViews += syncBtn; col.addView(syncBtn, Ui.matchWrap().apply { topMargin = Ui.dp(c, 6) })
+        showCopy()
+    }
+
+    private fun showCopy() {
+        val from = copyFrom?.let { id -> Profiles.all().firstOrNull { it.id == id } }
+        fromBtn.text = if (from == null) "Copy from another profile: No" else "Copy from: ${from.name}"
+        copyViews.forEach { it.visibility = if (from == null) View.GONE else View.VISIBLE }
+        partBtns.forEach { (p, b) -> b.text = "${p.label}: ${if (p in copyParts) "Copy" else "Off"}" }
+        syncBtn.text = if (keepSynced) "Keep in sync: On, ${from?.name ?: ""}'s changes reach this profile" else "Keep in sync: Off"
+        syncBtn.alpha = if (copyParts.isEmpty()) 0.5f else 1f
     }
 
     private fun showKids() { kidsBtn.text = if (kids) "Kids profile: On" else "Kids profile: Off" }
@@ -187,7 +225,7 @@ class ProfileEditActivity : Activity() {
     private fun save() {
         val typed = nameField.text.toString().trim()
         val name = typed.ifEmpty { Avatars.byId(chosen)?.name ?: "Profile" }   // no name typed: use the picture's
-        val id = editing?.let { Profiles.update(it.id, name, kids, chosen); it.id } ?: Profiles.add(name, kids, chosen)
+        val id = editing?.let { Profiles.update(it.id, name, kids, chosen); it.id } ?: Profiles.add(name, kids, chosen).also { n -> copyFrom?.let { f -> ProfileCopy.start(f, n, copyParts.toSet(), keepSynced) } }
         setResult(RESULT_OK, Intent().putExtra("id", id)); finish()
     }
 }

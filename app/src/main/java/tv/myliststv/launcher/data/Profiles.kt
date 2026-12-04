@@ -67,7 +67,7 @@ object Profiles {
     /** The last profile cannot be removed. */
     fun remove(id: String) {
         val l = all(); if (l.size <= 1) return
-        write(l.filter { it.id != id }); forget(id); sp.edit().remove("share_$id").apply()
+        write(l.filter { it.id != id }); forget(id); sp.edit().remove("share_$id").apply(); ProfileCopy.forget(id)
         if (activeId == id) activeId = all().first().id
     }
 

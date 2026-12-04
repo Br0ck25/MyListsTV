@@ -25,7 +25,10 @@ import tv.myliststv.launcher.ui.*
  * choice among a few values is a choice row (OK or Left/Right changes it), anything else is an action. Changes apply at once and
  * are stored in [Prefs]. Back (or Left) goes up one page and then leaves.
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : Activity(), Ui.Boosted {
+    /** On a phone everything here is 10% larger: the rows and buttons are easier to read and to tap. */
+    override val boost: Float get() = if (Phone.isPhone(this)) 1.1f else 1f
+
     /** kind: H header (starts a group), T toggle, C choice, A action, I info. [act] gets +1 or -1 for choices, anything else otherwise. */
     private class Row(val kind: Char, val label: String, val desc: String = "", val value: () -> String = { "" }, val on: () -> Boolean = { false }, val act: (Int) -> Unit = {}, val icon: Int = 0, val input: ((String) -> Unit)? = null, val image: (() -> android.graphics.Bitmap?)? = null)
 

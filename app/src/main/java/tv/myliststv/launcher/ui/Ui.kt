@@ -31,6 +31,14 @@ object Ui {
     const val DIM = 0xFFAEAEB2.toInt()
     /** A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries white text (5:1 or better). */
     class Accent(val name: String, val main: Int, val fill: Int)
+    /** The colours an app card can be given in the Apps row (see [AppBackgrounds]). */
+    class AppBg(val name: String, val color: Int)
+    val APP_BACKGROUNDS = listOf(
+        AppBg("Red", 0xFF8E2B2B.toInt()), AppBg("Orange", 0xFF9A5A1F.toInt()), AppBg("Gold", 0xFF8A7420.toInt()), AppBg("Green", 0xFF2F7A45.toInt()),
+        AppBg("Teal", 0xFF1F7A7A.toInt()), AppBg("Blue", 0xFF2D5FA8.toInt()), AppBg("Purple", 0xFF6A3FA0.toInt()), AppBg("Pink", 0xFF9A3F76.toInt()),
+        AppBg("Slate", 0xFF3E4A5C.toInt()), AppBg("Black", 0xFF0A0A0A.toInt()),
+    )
+
     val ACCENTS = listOf(
         Accent("Blue", 0xFF0A84FF.toInt(), 0xFF0A64D8.toInt()), Accent("Green", 0xFF30D158.toInt(), 0xFF1E7B34.toInt()),
         Accent("Purple", 0xFFBF5AF2.toInt(), 0xFF8E34BF.toInt()), Accent("Orange", 0xFFFF9F0A.toInt(), 0xFFA85B00.toInt()),
@@ -50,6 +58,7 @@ object Ui {
     const val TRACK = 0x33FFFFFF               // empty part of a progress bar
     const val TRACK_PLAYER = 0x66FFFFFF        // the empty part of the player's bar, clear against any picture
     const val TOGGLE_OFF = 0xFF39393D.toInt()
+    const val APP_PICTURE_DIM = 0x73000000   // darkens an app's own background picture so its name stays readable
     const val SCRIM_SLATE = 0xB3000000.toInt()  // a loading screen over the title's backdrop
     const val QR_DARK = 0xFF000000.toInt()      // a QR code must be black on white to scan, whatever the theme
     const val QR_LIGHT = 0xFFFFFFFF.toInt()
@@ -115,7 +124,9 @@ object Ui {
      * Every size is designed for a 960-unit-wide screen and scaled by the real screen width, because TV boxes report
      * very different densities for the same 1080p picture. Text uses the same scale (see [size]).
      */
-    fun scale(c: Context): Float { val m = c.resources.displayMetrics; return maxOf(m.widthPixels, m.heightPixels) / 960f }
+    /** A screen that wants everything a little larger than the usual scale (Settings on a phone) says so. */
+    interface Boosted { val boost: Float }
+    fun scale(c: Context): Float { val m = c.resources.displayMetrics; return maxOf(m.widthPixels, m.heightPixels) / 960f * ((c as? Boosted)?.boost ?: 1f) }
     fun dp(c: Context, v: Int): Int = (v * scale(c) + 0.5f).toInt()
     fun dpf(c: Context, v: Float): Float = v * scale(c)
     fun size(t: TextView, sp: Float) = t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * scale(t.context))

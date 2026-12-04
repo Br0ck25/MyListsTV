@@ -16,7 +16,11 @@ object Library {
     private fun write(profile: String, list: List<Meta>) {
         val a = JSONArray(); list.forEach { a.put(JSONObject().put("id", it.id).put("type", it.type).put("name", it.name).put("poster", it.poster ?: "").put("background", it.background ?: "")) }
         sp(profile).edit().putString("items", a.toString()).apply()
+        if (profile == Profiles.activeId) ProfileCopy.changed(ProfileCopy.Part.LIBRARY)
     }
+
+    /** Makes profile [to]'s list the same as [from]'s (a profile made from another; see [ProfileCopy]). */
+    fun copy(from: String, to: String) { sp(to).edit().putString("items", sp(from).getString("items", "[]")).apply() }
 
     // ---- sync with the account's Watchlist: each profile that is signed in syncs its own list with its own account ----
     private const val ORIGIN = "https://mylistsaddon.com"
