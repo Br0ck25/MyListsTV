@@ -50,6 +50,7 @@ object Ui {
     val BRAND_FILL get() = accent.fill                         // fills that carry white text
     val ACCENT get() = BRAND
     const val GOOD = 0xFF30D158.toInt()
+    const val PICTURE_BADGE = 0xB3000000.toInt()   // the dark chip over a picture: an episode's S/E label, its watched tick
     const val WARN = 0xFFFF9F0A.toInt()
     const val BAD = 0xFFFF453A.toInt()
     const val CLEAR = 0x00000000

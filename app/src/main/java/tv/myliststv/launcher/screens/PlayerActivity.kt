@@ -14,6 +14,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.*
 import androidx.media3.common.*
@@ -91,7 +92,9 @@ class PlayerActivity : Activity() {
     private var resumeTick: Runnable? = null
     private var externalFrom = 0L
     private var zoom = Zoom()
-    private var zoomFocus = 0
+    private val zoomValues = ArrayList<TextView>()
+    /** The control that opened the panel, so Back gives the focus back to it. */
+    private var returnTo: View? = null
     private lateinit var touch: PlayerTouch
 
     private val hideControls = Runnable { if (!panelOpen() && player.isPlaying && !controls.hasFocus()) bottom.visibility = View.GONE }
@@ -244,7 +247,10 @@ class PlayerActivity : Activity() {
             setPadding(Ui.dp(c, 20), Ui.dp(c, 20), Ui.dp(c, 20), Ui.dp(c, 12))
         }
         panelTitle = Ui.text(c, "", 22f, Ui.TEXT, true)
-        panel.addView(panelTitle)
+        val head = Ui.hbox(c, 8).apply { gravity = Gravity.CENTER_VERTICAL }
+        head.addView(panelTitle, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(Ui.button(c, "Close") { closePanel() }.apply { Ui.size(this, 12f); setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 12), Ui.dp(c, 6)) })
+        panel.addView(head, Ui.matchWrap())
         panelChips = Ui.hbox(c, 6)
         val chipScroll = HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(panelChips) }
         panel.addView(chipScroll, Ui.matchWrap().apply { topMargin = Ui.dp(c, 8) })
@@ -566,7 +572,10 @@ class PlayerActivity : Activity() {
     private fun errorOpen() = errorBox.visibility == View.VISIBLE
 
     private fun openPanel(title: String) {
+        if (!panelOpen()) returnTo = controls.findFocus()
         panelKind = title
+        (panel.layoutParams as FrameLayout.LayoutParams).width = if (title == "Episodes") minOf(Ui.dp(this, 560), (root.width * 0.8f).toInt().coerceAtLeast(Ui.dp(this, 360))) else Ui.dp(this, 360)
+        panel.requestLayout()
         panelTitle.text = title
         panelChips.removeAllViews(); panelList.removeAllViews()
         panel.visibility = View.VISIBLE
@@ -577,7 +586,8 @@ class PlayerActivity : Activity() {
         val moved = panelKind == "Subtitle delay" && delayMs != delayAtOpen
         panel.visibility = View.GONE
         if (moved) { PlayerPrefs.setSubDelay(PlaySession.meta?.id, delayMs); startStream(current, player.currentPosition.coerceAtLeast(0), "Moving subtitles ${SubtitleTools.label(delayMs)}…") }
-        controls.getChildAt(0)?.requestFocus()
+        val back = returnTo?.takeIf { it.isAttachedToWindow && it.isFocusable }; returnTo = null
+        (back ?: controls.getChildAt(0))?.requestFocus()
         scheduleHide()
     }
 
@@ -726,22 +736,54 @@ class PlayerActivity : Activity() {
         panelList.getChildAt(0)?.requestFocus()
     }
 
-    /** Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick. */
+    /** Every episode of the show, by season, as Nuvio lists them: the picture with its S/E badge, the title, the air date and the start of the story. OK plays that one. */
     private fun openEpisodes() {
         val m = PlaySession.meta!!
         openPanel("Episodes")
         val seasons = m.videos.map { it.season }.distinct().sorted()
         var shown = if (PlaySession.season in seasons) PlaySession.season else seasons.firstOrNull() ?: 0
+        val date = java.text.SimpleDateFormat("MMMM d, yyyy", java.util.Locale.getDefault())
         fun fillList() {
             panelChips.removeAllViews(); panelList.removeAllViews()
             seasons.forEach { s -> panelChips.addView(chip(if (s == 0) "Specials" else "Season $s") { shown = s; fillList() }.also { it.isSelected = s == shown }) }
+            var nowRow: View? = null
             m.videos.filter { it.season == shown }.forEach { v ->
                 val now = v.id == PlaySession.videoId
-                panelList.addView(item("E${v.episode}  ${v.title}", null, if (now) "Playing" else null) { closePanel(); if (!now) playEpisode(v) })
+                val row = episodeRow(v, now, v.airDate()?.let { date.format(it) }) { closePanel(); if (!now) playEpisode(v) }
+                if (now) nowRow = row
+                panelList.addView(row)
             }
-            (0 until panelList.childCount).map { panelList.getChildAt(it) }.firstOrNull()?.requestFocus()
+            (nowRow ?: panelList.getChildAt(0))?.requestFocus()
         }
         fillList()
+    }
+
+    private fun episodeRow(v: Video, now: Boolean, aired: String?, onClick: () -> Unit): View {
+        val c = this
+        val r = Ui.hbox(c, 12).apply {
+            setPadding(Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 10)); Ui.rowStyle(c, this)
+            isFocusable = true; isClickable = true; setOnClickListener { onClick() }
+        }
+        val pic = FrameLayout(c).apply { background = Ui.rounded(c, Ui.ELEVATED, Ui.R_TILE); clipToOutline = true }
+        val w = Ui.dp(c, 132); val h = Ui.dp(c, 74)
+        if (!v.thumbnail.isNullOrEmpty()) pic.addView(ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; ImageLoader.load(this, v.thumbnail, w, h) }, FrameLayout.LayoutParams(-1, -1))
+        pic.addView(Ui.text(c, "S${v.season} E${v.episode}", 11f, Ui.TEXT, true).apply {
+            setPadding(Ui.dp(c, 7), Ui.dp(c, 3), Ui.dp(c, 7), Ui.dp(c, 3)); background = Ui.rounded(c, Ui.PICTURE_BADGE, Ui.R_TILE)
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(Ui.dp(c, 6), 0, 0, Ui.dp(c, 6)) })
+        if (Watched.has(PlaySession.meta!!.id, v.id)) pic.addView(ImageView(c).apply {
+            setImageResource(R.drawable.ic_check); setColorFilter(Ui.TEXT); val p = Ui.dp(c, 4); setPadding(p, p, p, p); background = Ui.rounded(c, Ui.PICTURE_BADGE, Ui.R_PILL)
+        }, FrameLayout.LayoutParams(Ui.dp(c, 22), Ui.dp(c, 22), Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(c, 6), Ui.dp(c, 6), 0) })
+        r.addView(pic, LinearLayout.LayoutParams(w, h))
+        val col = Ui.vbox(c)
+        val line = Ui.hbox(c, 8)
+        line.addView(Ui.text(c, v.title.ifEmpty { "Episode ${v.episode}" }, 15f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
+        if (now) line.addView(Ui.text(c, "Playing", 11f, Ui.GOOD, true))
+        col.addView(line)
+        if (aired != null) col.addView(Ui.text(c, aired, 12f, Ui.DIM), Ui.wrap().apply { topMargin = Ui.dp(c, 2) })
+        if (!v.overview.isNullOrBlank()) col.addView(Ui.text(c, v.overview, 12f, Ui.TEXT2, false, 3), Ui.wrap().apply { topMargin = Ui.dp(c, 4) })
+        r.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { gravity = Gravity.CENTER_VERTICAL })
+        r.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dp(c, 8) }
+        return r
     }
 
     /** Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on the screen. */
@@ -758,39 +800,47 @@ class PlayerActivity : Activity() {
 
     private fun saveZoom() { zoom = zoom.clamped(); PlayerPrefs.setZoom(PlaySession.meta?.id, zoom); applyZoom() }
 
-    private fun openZoom() { openPanel("Zoom"); zoomFocus = 0; renderZoom() }
+    private fun openZoom() { openPanel("Zoom"); renderZoom() }
 
     private fun signed(v: Int) = if (v > 0) "+$v%" else "$v%"
 
+    /** Each row: its name, then minus, the value and plus. Minus and plus can be focused: OK on one steps the value (held, it speeds up), a tap does the same. */
     private fun renderZoom() {
-        panelList.removeAllViews()
-        panelList.addView(Ui.text(this, "Zoom makes the whole picture bigger; Fill the screen does it for you. Left and right (or minus and plus) change a value, OK puts it back to normal. Kept for this title.", 13f, Ui.DIM), Ui.wrap().apply { bottomMargin = Ui.dp(this@PlayerActivity, 8) })
-        listOf("Zoom" to "${zoom.overall}%", "Width" to "${zoom.w}%", "Height" to "${zoom.h}%", "Position left / right" to signed(zoom.x), "Position up / down" to signed(zoom.y)).forEachIndexed { i, (label, value) ->
-            panelList.addView(PlayerTouch.withSteppers(this, item(label, null, value, Ui.DIM) {
-                zoom = when (i) { 0 -> zoom.copy(w = 100, h = 100); 1 -> zoom.copy(w = 100); 2 -> zoom.copy(h = 100); 3 -> zoom.copy(x = 0); else -> zoom.copy(y = 0) }; zoomFocus = i; saveZoom(); renderZoom() },
-                { nudgeZoom(i, -1) }, { nudgeZoom(i, 1) }), Ui.matchWrap())
+        val c = this
+        panelList.removeAllViews(); zoomValues.clear()
+        panelList.addView(Ui.text(c, "Minus and plus change a value; hold OK to go faster. Zoom makes the whole picture bigger, or let Fill the screen do it. Kept for this title.", 13f, Ui.DIM), Ui.wrap().apply { bottomMargin = Ui.dp(c, 10) })
+        listOf("Zoom", "Width", "Height", "Position left / right", "Position up / down").forEachIndexed { i, label ->
+            val value = Ui.text(c, "", 14f, Ui.TEXT, true).apply { gravity = Gravity.CENTER; background = Ui.rounded(c, Ui.CARD, Ui.R_TILE) }
+            zoomValues += value
+            fun step(t: String, by: Int) = Ui.button(c, t) { nudgeZoom(i, by) }.apply { Ui.size(this, 16f); setPadding(0, 0, 0, 0); tag = i to by }
+            val row = Ui.hbox(c, 6).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(c, label, 14f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(step("\u2212", -1), LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 34)))
+            row.addView(value, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 34)))
+            row.addView(step("+", 1), LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 34)))
+            panelList.addView(row, Ui.matchWrap().apply { bottomMargin = Ui.dp(c, 8) })
         }
         panelList.addView(item("Fill the screen", "The same on both sides, so the black bars go.", null) { fillZoom() })
-        panelList.addView(item("Reset all", null, null) { zoom = Zoom(); zoomFocus = 0; saveZoom(); renderZoom() })
-        panelList.getChildAt(1 + zoomFocus.coerceIn(0, 6))?.requestFocus()
+        panelList.addView(item("Reset all", null, null) { zoom = Zoom(); saveZoom(); refreshZoom() })
+        refreshZoom()
+        ((panelList.getChildAt(1) as? ViewGroup)?.getChildAt(1))?.requestFocus()
     }
 
-    private fun adjustZoom(dir: Int, repeat: Int) {
-        val row = (0 until panelList.childCount).indexOfFirst { panelList.getChildAt(it).hasFocus() } - 1
-        if (row !in 0..4) return
-        nudgeZoom(row, (if (repeat < 5) 1 else if (repeat < 15) 2 else 5) * dir)
+    private fun refreshZoom() {
+        val t = listOf("${zoom.overall}%", "${zoom.w}%", "${zoom.h}%", signed(zoom.x), signed(zoom.y))
+        zoomValues.forEachIndexed { i, v -> v.text = t[i] }
     }
 
-    /** One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the keys, or the minus and plus buttons. */
+    /** One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the minus and plus buttons. */
     private fun nudgeZoom(row: Int, step: Int) {
         zoom = when (row) { 0 -> zoom.zoomedBy(step); 1 -> zoom.copy(w = zoom.w + step); 2 -> zoom.copy(h = zoom.h + step); 3 -> zoom.copy(x = zoom.x + step); else -> zoom.copy(y = zoom.y + step) }
-        zoomFocus = row; saveZoom(); renderZoom()
+        saveZoom(); refreshZoom()
     }
 
     private fun fillZoom() {
         val f = player.videoFormat
         val video = if (f != null && f.height > 0) f.width * f.pixelWidthHeightRatio / f.height else 0f
-        zoom = Zoom.fill(video, root.width.toFloat() / root.height.coerceAtLeast(1)); zoomFocus = 5; saveZoom(); renderZoom()
+        zoom = Zoom.fill(video, root.width.toFloat() / root.height.coerceAtLeast(1)); saveZoom(); refreshZoom()
     }
 
     private fun openSubDelay() {
@@ -1039,7 +1089,10 @@ class PlayerActivity : Activity() {
                 KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { seekBy(30_000); return true }
                 KeyEvent.KEYCODE_MEDIA_REWIND -> { seekBy(-30_000); return true }
             }
-            if (panelOpen() && panelKind == "Zoom" && (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) { adjustZoom(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1, e.repeatCount); return true }
+            if (panelOpen() && panelKind == "Zoom" && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+                val t = currentFocus?.tag as? Pair<*, *>
+                if (t != null) { if (e.action == KeyEvent.ACTION_DOWN) nudgeZoom(t.first as Int, (t.second as Int) * (if (e.repeatCount < 5) 1 else if (e.repeatCount < 15) 2 else 5)); return true }
+            }
             if (panelOpen() || errorOpen() || slate.visibility == View.VISIBLE) return super.dispatchKeyEvent(e)
             val inControls = controls.hasFocus()
             if (!inControls) {

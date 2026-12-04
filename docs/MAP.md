@@ -1536,94 +1536,95 @@ Find a symbol with grep on this file, then read only that file around the line n
    160   fun onStop()
    161   fun onDestroy()
 
-## screens/PlayerActivity.kt (1123 lines) - Full-screen player.
-    36 class PlayerActivity  - Full-screen player.
-   101   fun onCreate(savedInstanceState: Bundle?)
-   117   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
-   137   fun chooseResume(go: (Long)
-   146   fun buildUi()
-   276   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
-   308   fun refreshTitle()
-   322   fun buildPlayer()
-   353   fun playerHasVideo()
-   359   fun begin(s: StreamItem, pos: Long, msg: String)
-   366   fun subMime(url: String)
-   372   fun startStream(s: StreamItem, positionMs: Long, message: String)
-   397   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
-   413   fun onFirstFrame()
-   429   fun onStartupTimeout()
-   434   fun onError(e: PlaybackException)
-   450   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
-   468   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
-   488   fun onEnded()
-   496   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
-   510   fun cancelCountdown(playNow: Boolean)
-   515   fun playNextEpisode(manual: Boolean)
-   524   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
-   535   fun playLocalEpisode(next: Video, f: FileItem)  - The next episode is a file the viewer has: it starts from there, with no source to find.
-   544   fun findEpisodeSource(next: Video)
-   565   fun panelOpen()
-   566   fun errorOpen()
-   568   fun openPanel(title: String)
-   576   fun closePanel()
-   584   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
-   599   fun openSources()
-   606   fun renderSources()
-   627   fun chip(label: String, onClick: ()
-   629   fun reloadSources()
-   644   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
-   658   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
-   668   fun openChapters()
-   678   fun openAudioDelay()
-   689   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
-   696   fun openTrackPanel(type: Int)
-   730   fun openEpisodes()  - Every episode of the show, by season; OK plays that one (with the best source), the one playing now has a tick
-   748   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
-   759   fun saveZoom()
-   761   fun openZoom()
-   763   fun signed(v: Int)
-   765   fun renderZoom()
-   778   fun adjustZoom(dir: Int, repeat: Int)
-   785   fun nudgeZoom(row: Int, step: Int)  - One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the keys, or the 
-   790   fun fillZoom()
-   796   fun openSubDelay()
-   807   fun openSubDelayRefresh()
-   809   fun openSubStyle()
-   820   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
-   838   fun toggleStats()
-   845   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
-   858   fun openReport()
-   870   fun openSpeed()
-   879   fun openInfo()
-   893   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
-   903   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   918   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
-   924   fun hideSlate()
-   925   fun showError(msg: String)
-   926   fun hideError()
-   928   fun bannerShow(text: String)
-   934   fun showControls()
-   935   fun hideBarNow()
-   936   fun scheduleHide()
-   938   fun fmt(ms: Long)
-   941   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
-   951   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
-   960   fun togglePlay()
-   963   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
-   966   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
-   972   fun updateSkip()
-   984   fun doSkip(s: Segments.Seg)
-   988   fun updateProgress()
-  1005   fun saveProgress(force: Boolean, ended: Boolean = false)
-  1024   fun dispatchKeyEvent(e: KeyEvent)
-  1061   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-  1066   fun seekBy(deltaMs: Long)
-  1076   fun onBackPressed()
-  1088   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
-  1094   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
-  1102   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
-  1107   fun onStop()
-  1114   fun onDestroy()
+## screens/PlayerActivity.kt (1176 lines) - Full-screen player.
+    37 class PlayerActivity  - Full-screen player.
+   104   fun onCreate(savedInstanceState: Bundle?)
+   120   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
+   140   fun chooseResume(go: (Long)
+   149   fun buildUi()
+   282   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
+   314   fun refreshTitle()
+   328   fun buildPlayer()
+   359   fun playerHasVideo()
+   365   fun begin(s: StreamItem, pos: Long, msg: String)
+   372   fun subMime(url: String)
+   378   fun startStream(s: StreamItem, positionMs: Long, message: String)
+   403   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
+   419   fun onFirstFrame()
+   435   fun onStartupTimeout()
+   440   fun onError(e: PlaybackException)
+   456   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
+   474   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
+   494   fun onEnded()
+   502   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
+   516   fun cancelCountdown(playNow: Boolean)
+   521   fun playNextEpisode(manual: Boolean)
+   530   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
+   541   fun playLocalEpisode(next: Video, f: FileItem)  - The next episode is a file the viewer has: it starts from there, with no source to find.
+   550   fun findEpisodeSource(next: Video)
+   571   fun panelOpen()
+   572   fun errorOpen()
+   574   fun openPanel(title: String)
+   585   fun closePanel()
+   594   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
+   609   fun openSources()
+   616   fun renderSources()
+   637   fun chip(label: String, onClick: ()
+   639   fun reloadSources()
+   654   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
+   668   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
+   678   fun openChapters()
+   688   fun openAudioDelay()
+   699   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
+   706   fun openTrackPanel(type: Int)
+   740   fun openEpisodes()  - Every episode of the show, by season, as Nuvio lists them: the picture with its S/E badge, the title, the air 
+   761   fun episodeRow(v: Video, now: Boolean, aired: String?, onClick: ()
+   790   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
+   801   fun saveZoom()
+   803   fun openZoom()
+   805   fun signed(v: Int)
+   808   fun renderZoom()  - Each row: its name, then minus, the value and plus.
+   829   fun refreshZoom()
+   835   fun nudgeZoom(row: Int, step: Int)  - One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the minus and plu
+   840   fun fillZoom()
+   846   fun openSubDelay()
+   857   fun openSubDelayRefresh()
+   859   fun openSubStyle()
+   870   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
+   888   fun toggleStats()
+   895   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
+   908   fun openReport()
+   920   fun openSpeed()
+   929   fun openInfo()
+   943   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
+   953   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   968   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
+   974   fun hideSlate()
+   975   fun showError(msg: String)
+   976   fun hideError()
+   978   fun bannerShow(text: String)
+   984   fun showControls()
+   985   fun hideBarNow()
+   986   fun scheduleHide()
+   988   fun fmt(ms: Long)
+   991   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
+  1001   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
+  1010   fun togglePlay()
+  1013   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
+  1016   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
+  1022   fun updateSkip()
+  1034   fun doSkip(s: Segments.Seg)
+  1038   fun updateProgress()
+  1055   fun saveProgress(force: Boolean, ended: Boolean = false)
+  1074   fun dispatchKeyEvent(e: KeyEvent)
+  1114   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+  1119   fun seekBy(deltaMs: Long)
+  1129   fun onBackPressed()
+  1141   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
+  1147   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
+  1155   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
+  1160   fun onStop()
+  1167   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (231 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     29 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -2373,45 +2374,45 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/Ui.kt (240 lines) - Colors and small view builders.
+## ui/Ui.kt (241 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.
     24   fun paintSize(p: android.graphics.Paint, px: Float)  - Sets the size of a paint's text in pixels (for text drawn by hand on a canvas).
     33   class Accent  - A highlight colour the owner can pick (Settings, Layout): the colour itself, and a darker one that carries whi
     35   class AppBg  - The colours an app card can be given in the Apps row (see [AppBackgrounds]).
-    77   fun ambient(b: android.graphics.Bitmap)  - The colour a title's backdrop gives the room: its average, made vivid enough to show as a tint.
-    88   fun glow(c: Context, color: Int)  - A soft glow of [color] from the top right, laid over the backdrop so the room takes on the focused title's col
-    94   fun fade(o: GradientDrawable.Orientation, vararg colors: Int)  - The three dark fades laid over artwork so text stays readable: from the left, from the bottom, from the top, a
-    95   fun scrimLeft()
-    96   fun scrimBottom()
-    97   fun scrimTop()
-    98   fun scrimShade()
-   100   fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR)
-   104   fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR)  - A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a f
-   112   fun halfBand(color: Int, outerLeft: Boolean)  - One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when t
-   119   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
-   128   interface Boosted  - A screen that wants everything a little larger than the usual scale (Settings on a phone) says so.
-   129   fun scale(c: Context)
-   130   fun dp(c: Context, v: Int)
-   131   fun dpf(c: Context, v: Float)
-   133   fun textBoost(c: Context)  - Text on a phone is a tenth larger everywhere: it is read at arm's length on a small screen.
-   134   fun size(t: TextView, sp: Float)
-   137   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
-   149   fun avatarColor(id: String)
-   152   fun oval(color: Int)  - A filled circle.
-   155   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
-   161   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
-   164   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
-   174   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
-   181   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
-   184   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
-   194   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
-   203   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
-   212   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
-   221   fun hbox(c: Context, gapDp: Int = 0)
-   226   fun vbox(c: Context)
-   228   fun matchWrap()
-   229   fun wrap()
-   232   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
+    78   fun ambient(b: android.graphics.Bitmap)  - The colour a title's backdrop gives the room: its average, made vivid enough to show as a tint.
+    89   fun glow(c: Context, color: Int)  - A soft glow of [color] from the top right, laid over the backdrop so the room takes on the focused title's col
+    95   fun fade(o: GradientDrawable.Orientation, vararg colors: Int)  - The three dark fades laid over artwork so text stays readable: from the left, from the bottom, from the top, a
+    96   fun scrimLeft()
+    97   fun scrimBottom()
+    98   fun scrimTop()
+    99   fun scrimShade()
+   101   fun rounded(c: Context, color: Int, radius: Int, outline: Int = CLEAR)
+   105   fun teamBand(c: Context, color: Int, radius: Int = R_CARD, stroke: Int = CLEAR)  - A team's colour as a band across a card, strong at the left and fading to the right; [stroke] outlines it (a f
+   113   fun halfBand(color: Int, outerLeft: Boolean)  - One half of a big card: the team's colour strong at the outer edge, fading toward the middle (dark grey when t
+   120   fun rowStyle(c: Context, v: View, radius: Int = R_PANEL, fill: Int = CARD)  - The look of a focusable row or panel: rounded CARD fill, clipped to its corners, the blue menu ring at the sam
+   129   interface Boosted  - A screen that wants everything a little larger than the usual scale (Settings on a phone) says so.
+   130   fun scale(c: Context)
+   131   fun dp(c: Context, v: Int)
+   132   fun dpf(c: Context, v: Float)
+   134   fun textBoost(c: Context)  - Text on a phone is a tenth larger everywhere: it is read at arm's length on a small screen.
+   135   fun size(t: TextView, sp: Float)
+   138   fun focusBg(c: Context, radiusDp: Int = 10, fill: Int = FOCUS_FILL)  - The highlight ring and a soft fill while focused, nothing otherwise.
+   150   fun avatarColor(id: String)
+   153   fun oval(color: Int)  - A filled circle.
+   156   fun ovalFocusBg(c: Context)  - The highlight ring around a round thing while it has focus.
+   162   fun wash()  - A wash of the highlight colour fading to black, behind a whole-screen page.
+   165   fun menuRowBg(c: Context, radius: Int = R_PANEL, normal: Int = CLEAR, selectedTo  - A menu row (settings, side bar, pop-up cards): a blue ring on a soft blue fill while focused (and selected, un
+   175   fun iconTile(c: Context, icon: Int, size: Int = 36)  - The icon of a menu row: [icon] in white on a small rounded square.
+   182   fun sectionLabel(c: Context, t: String)  - A small blue heading over a group of menu rows.
+   185   fun iconButton(c: Context, icon: Int, desc: String, onClick: ()  - A round icon button for the top bar: a white ring while focused.
+   195   fun pillBg(c: Context, normal: Int = FILL, focusedFill: Int = FOCUS_FILL)  - A pill: the highlight ring on a soft fill when focused (the text stays white), a highlight outline on a faint 
+   204   fun text(c: Context, s: CharSequence?, sp: Float, color: Int = TEXT, bold: Boole
+   213   fun button(c: Context, label: String, primary: Boolean = false, onClick: ()  - [primary] is the one main action on a screen: filled brand blue until focused.
+   222   fun hbox(c: Context, gapDp: Int = 0)
+   227   fun vbox(c: Context)
+   229   fun matchWrap()
+   230   fun wrap()
+   233   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml
