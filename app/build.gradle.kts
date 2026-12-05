@@ -55,10 +55,12 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests { isIncludeAndroidResources = true } }
+    // BouncyCastle (network shares) and JSpecify (annotations the newer androidx libraries bring) carry the same Java 9 OSGi manifest; Android never reads it.
+    packaging { resources { excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF" } }
 }
 
 dependencies {
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
     // The website's generated collection pictures are SVG, which Android cannot draw by itself.
     implementation("com.caverock:androidsvg-aar:1.4")
     // Files: playing a video from a NAS or another computer on the network (SMB).
