@@ -41,7 +41,7 @@ android {
     }
 
     buildTypes {
-        getByName("debug") { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }   // the published APK is the debug build for now
+        getByName("debug") { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }   // same key as the published release build, so either installs over the other
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true

@@ -1,6 +1,6 @@
 name: Check pull request
 
-# The same checks as a build, for a pull request: code map, tests and a debug APK. It publishes nothing, and its run numbers are its own,
+# The same checks as a build, for a pull request: code map, tests, lint and the release APK. It publishes nothing, and its run numbers are its own,
 # so a pull request never uses up a release version (see build.yml).
 on:
   pull_request:
@@ -21,4 +21,4 @@ jobs:
       - name: Code map is up to date
         run: python3 tools/gen_map.py --check
       - name: Test and build
-        run: ./gradlew --no-daemon -PbuildNumber=1 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew --no-daemon -PbuildNumber=1 :app:testDebugUnitTest :app:lintDebug :app:assembleRelease

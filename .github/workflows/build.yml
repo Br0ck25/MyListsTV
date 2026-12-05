@@ -41,9 +41,9 @@ jobs:
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
           MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
-        run: ./gradlew --no-daemon -PbuildNumber=${{ github.run_number }} :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew --no-daemon -PbuildNumber=${{ github.run_number }} :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk MyListsTV.apk
+        run: cp app/build/outputs/apk/release/app-release.apk MyListsTV.apk   # the release build: not debuggable, shrunk and compiled ahead of time on the box
       - uses: actions/upload-artifact@v4
         with:
           name: MyListsTV-apk
