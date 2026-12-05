@@ -156,7 +156,7 @@ class Card(c: Context, private val kind: CardKind, fitW: Int = 0) : FrameLayout(
         if (kind == CardKind.APP) {
             // A banner is a wide picture that fills the tile; an app without one gets its icon above its name.
             (m.payload as? tv.myliststv.launcher.AppEntry)?.let {
-                val pkg = it.component.packageName; val pic = AppBackgrounds.picture(context, pkg)
+                val pkg = it.component.packageName; val pic = AppBackgrounds.picture(pkg)
                 appBg.setImageBitmap(pic); appBg.visibility = if (pic != null) VISIBLE else GONE
                 background = Ui.rounded(context, AppBackgrounds.of(pkg) ?: Ui.CARD, Ui.R_CARD)
             }

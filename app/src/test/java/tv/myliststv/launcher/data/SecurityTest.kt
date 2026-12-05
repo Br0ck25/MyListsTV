@@ -63,6 +63,19 @@ class SecurityTest {
         assertTrue(Prefs.accountLink.contains("LINKSECRET42"))
     }
 
+    @Test fun readingASecretAgainDoesNotGoBackToTheKeystore() {
+        var lookups = 0
+        Secure.keyProvider = { lookups++; soft }
+        SmbShares.init(ApplicationProvider.getApplicationContext<App>())
+        SmbShares.save(SmbShare("s1", "NAS", "192.168.1.9", "media", "me", "SHAREPW77"))
+        Prefs.accountLink = "https://mylistsaddon.com/i/ONE/tv/manifest.json"
+        lookups = 0
+        repeat(5) { assertTrue(Prefs.accountLink.contains("ONE")); assertEquals("SHAREPW77", SmbShares.all().single().password) }
+        assertEquals("the Keystore is slow on a cheap box: once is enough", 0, lookups)
+        Prefs.accountLink = "https://mylistsaddon.com/i/TWO/tv/manifest.json"
+        assertTrue("a new value is read, not the remembered one", Prefs.accountLink.contains("TWO"))
+    }
+
     @Test fun recordingLinksAreWrappedOnDiskAndComeBack() {
         Secure.keyProvider = { soft }
         val ctx = ApplicationProvider.getApplicationContext<App>()

@@ -27,18 +27,23 @@ object AppBackgrounds {
     /** The picture behind one app, when the owner gave it one (it wins over a colour). */
     fun file(c: Context, pkg: String) = File(File(c.filesDir, "appbg"), "$pkg.jpg")
 
-    private val pictures = object : LruCache<String, Bitmap>(12) {}
+    /** The pictures read so far, by app, with the file's time so a replaced one is read again. Counted in bytes: a 480 by 270 picture is about 260 KB. */
+    internal class Pic(val stamp: Long, val bmp: Bitmap)
+    internal val pictures = object : LruCache<String, Pic>(4 * 1024 * 1024) { override fun sizeOf(key: String, value: Pic) = value.bmp.byteCount }
 
-    /** The picture for [pkg] or null; a picture that was replaced is read again. */
-    fun picture(c: Context, pkg: String): Bitmap? {
-        val f = file(c, pkg); if (!f.exists()) return null
-        val k = "${f.path}:${f.lastModified()}"
-        return pictures.get(k) ?: BitmapFactory.decodeFile(f.path)?.also { pictures.put(k, it) }
+    /** The picture behind [pkg] when the owner gave it one, from memory only: safe while drawing a card. [load] reads them first. */
+    fun picture(pkg: String): Bitmap? = pictures.get(pkg)?.bmp
+
+    /** Reads the pictures of [pkgs] that are new or were replaced. Not for the main thread. */
+    fun load(c: Context, pkgs: List<String>) = pkgs.forEach { pkg ->
+        val f = file(c, pkg); val stamp = f.lastModified()   // 0 when there is no file
+        if (stamp == 0L) pictures.remove(pkg)
+        else if (pictures.get(pkg)?.stamp != stamp) BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 })?.let { pictures.put(pkg, Pic(stamp, it)) }
     }
 
     /** Saves [color] for [pkg] (dropping its picture), or the usual card again when null. */
     fun set(pkg: String, color: Int?) {
-        file(App.instance, pkg).delete()
+        file(App.instance, pkg).delete(); pictures.remove(pkg)
         val m = parse(sp().getString(KEY, "") ?: "").toMutableMap()
         if (color == null) m.remove(pkg) else m[pkg] = color
         sp().edit().putString(KEY, format(m)).apply(); Prefs.bump()

@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import tv.myliststv.launcher.data.IconPacks
 import tv.myliststv.launcher.data.Pictures
 import tv.myliststv.launcher.data.Prefs
+import tv.myliststv.launcher.ui.AppBackgrounds
+import tv.myliststv.launcher.ui.CardModel
 
 /**
  * Lists launchable apps. TV apps come from the LEANBACK_LAUNCHER query and phone-style apps
@@ -32,6 +34,12 @@ object AppRepository {
     fun forHome(context: Context): List<AppEntry> {
         val order = Prefs.appOrder; val hidden = Prefs.appHidden
         return load(context).filter { it.component.packageName !in hidden }.sortedBy { order.indexOf(it.component.packageName).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+    }
+
+    /** The cards for [apps], with their icons, banners and the pictures behind them read. Not for the main thread: it reads files and the package manager. */
+    fun cards(ctx: Context, apps: List<AppEntry>): List<CardModel> {
+        AppBackgrounds.load(ctx, apps.map { it.component.packageName })
+        return apps.map { a -> look(ctx, a.component).let { (icon, banner) -> CardModel(a.label, null, payload = a, icon = icon, banner = banner) } }
     }
 
     /** What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it has one (a wide picture), else its icon. */

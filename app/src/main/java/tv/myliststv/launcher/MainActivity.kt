@@ -169,7 +169,7 @@ class MainActivity : Activity() {
     /** An app is highlighted: the picture or colour the owner gave it (Change background), else the same as no title. */
     private fun appBackdrop(pkg: String) {
         backdropJob?.let { handler.removeCallbacks(it) }
-        val pic = AppBackgrounds.picture(this, pkg)
+        val pic = AppBackgrounds.picture(pkg)
         val color = AppBackgrounds.of(pkg)
         backdropUrl = null
         when {

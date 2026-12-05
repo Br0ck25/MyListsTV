@@ -23,11 +23,8 @@ class AppsScreen(private val act: Activity, private val onApp: (AppEntry) -> Uni
 
     fun start() {
         Http.background {
-            val apps = AppRepository.load(act)
+            val models = AppRepository.cards(act, AppRepository.load(act))
             Http.post {
-                val models = apps.map { a ->
-                    AppRepository.look(act, a.component).let { (icon, banner) -> CardModel(a.label, null, payload = a, icon = icon, banner = banner) }
-                }
                 rv.adapter = CardAdapter(CardKind.APP, models, Prefs.lite(), { }, { m -> (m.payload as? AppEntry)?.let(onApp) }, { m -> (m.payload as? AppEntry)?.let(onMenu) })
             }
         }

@@ -28,12 +28,22 @@ class AppBackgroundsTest {
         assertEquals(emptyMap<String, Int>(), AppBackgrounds.parse("junk\nonly\ttwo\tthree\nk\tnotnumber"))
     }
 
-    @Test fun aPictureIsReadBackAndAColourChoiceDropsIt() {
-        val c = App.instance; val f = AppBackgrounds.file(c, "a.b"); f.parentFile!!.mkdirs()
-        val bmp = android.graphics.Bitmap.createBitmap(8, 4, android.graphics.Bitmap.Config.ARGB_8888)
+    private fun write(pkg: String, w: Int, stamp: Long) {
+        val f = AppBackgrounds.file(App.instance, pkg); f.parentFile!!.mkdirs()
+        val bmp = android.graphics.Bitmap.createBitmap(w, 4, android.graphics.Bitmap.Config.ARGB_8888)
         f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        assertEquals(8, AppBackgrounds.picture(c, "a.b")!!.width)
+        f.setLastModified(stamp)
+    }
+
+    @Test fun aPictureIsReadBackAndAColourChoiceDropsIt() {
+        val c = App.instance; write("a.b", 8, 1_000_000L)
+        assertNull("drawing a card never reads the disk: the screen loads pictures off the main thread first", AppBackgrounds.picture("a.b"))
+        AppBackgrounds.load(c, listOf("a.b", "c.d"))
+        assertEquals(8, AppBackgrounds.picture("a.b")!!.width); assertNull(AppBackgrounds.picture("c.d"))
+        write("a.b", 16, 2_000_000L); AppBackgrounds.load(c, listOf("a.b"))
+        assertEquals("a replaced picture is read again", 16, AppBackgrounds.picture("a.b")!!.width)
+        assertEquals("the memory is counted in bytes, not pictures", AppBackgrounds.picture("a.b")!!.byteCount, AppBackgrounds.pictures.size())
         AppBackgrounds.set("a.b", 0xFF112233.toInt())
-        assertNull(AppBackgrounds.picture(c, "a.b"))
+        assertNull(AppBackgrounds.picture("a.b"))
     }
 }

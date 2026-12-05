@@ -32,6 +32,15 @@ object Secure {
 
     /** Where the key comes from. Replaced in tests, because there is no Keystore off a device. */
     internal var keyProvider: () -> SecretKey? = { keystoreKey() }
+        set(v) { field = v; opened.evictAll() }
+
+    /**
+     * Values already opened, by their stored text. The Keystore is slow on a cheap box and some secrets (the account link) are read
+     * many times, some on the main thread. A stored text never changes meaning (a new value is wrapped with a fresh iv), so nothing goes stale.
+     */
+    private val opened = object : android.util.LruCache<String, String>(256 * 1024) {
+        override fun sizeOf(key: String, value: String) = (key.length + value.length) * 2   // bytes, roughly
+    }
 
     private fun keystoreKey(): SecretKey? = try {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -55,14 +64,18 @@ object Secure {
     /** True for a stored value that should be wrapped but is not yet. Lets start-up skip the Keystore when everything is already wrapped. */
     fun needsWrap(stored: String?) = !stored.isNullOrEmpty() && !stored.startsWith(PREFIX)
 
-    /** The original text, or null if a wrapped value cannot be opened (key lost). */
-    fun unwrap(stored: String): String? {
-        if (!stored.startsWith(PREFIX)) return stored
+    private fun open(stored: String): String? {
         return try {
             val b = Base64.decode(stored.removePrefix(PREFIX), Base64.NO_WRAP)
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, keyProvider() ?: return null, GCMParameterSpec(128, b.copyOfRange(0, 12))) }
             String(c.doFinal(b, 12, b.size - 12))
         } catch (_: Throwable) { null }
+    }
+
+    /** The original text, or null if a wrapped value cannot be opened (key lost). */
+    fun unwrap(stored: String): String? {
+        if (!stored.startsWith(PREFIX)) return stored
+        return opened.get(stored) ?: open(stored)?.also { opened.put(stored, it) }
     }
 
     // ---- Files

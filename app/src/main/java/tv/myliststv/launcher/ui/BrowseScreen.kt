@@ -106,10 +106,9 @@ class BrowseScreen(
         if (withApps && !Phone.portrait(act) && Prefs.showAppsRow && "Your Apps" !in hidden) {
             Http.background {
                 val apps = AppRepository.forHome(act)
+                val cards = AppRepository.cards(act, apps)
                 Http.post {
-                    val row = RowModel("Your Apps", "Installed", CardKind.APP, apps.map { a ->
-                        AppRepository.look(act, a.component).let { (icon, banner) -> CardModel(a.label, null, payload = a, icon = icon, banner = banner) }
-                    })
+                    val row = RowModel("Your Apps", "Installed", CardKind.APP, cards)
                     rows += row
                     rows.sortBy { Prefs.homeRank(it.title) }
                     list.changedAll()

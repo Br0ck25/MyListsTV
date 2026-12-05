@@ -11,12 +11,13 @@ Find a symbol with grep on this file, then read only that file around the line n
 ## AppEntry.kt (11 lines) - One launchable app.
      6 class AppEntry  - One launchable app.
 
-## AppRepository.kt (58 lines) - Lists launchable apps.
-    16 object AppRepository  - Lists launchable apps.
-    17   fun load(context: Context)
-    32   fun forHome(context: Context)  - The apps for the Home row: the owner's order, without the ones they hid.
-    38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
-    48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
+## AppRepository.kt (66 lines) - Lists launchable apps.
+    18 object AppRepository  - Lists launchable apps.
+    19   fun load(context: Context)
+    34   fun forHome(context: Context)  - The apps for the Home row: the owner's order, without the ones they hid.
+    40   fun cards(ctx: Context, apps: List<AppEntry>)  - The cards for [apps], with their icons, banners and the pictures behind them read.
+    46   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
+    56   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
 ## MainActivity.kt (725 lines) - The home screen.
     34 class MainActivity  - The home screen.
@@ -950,17 +951,18 @@ Find a symbol with grep on this file, then read only that file around the line n
    104   fun open(c: Context, r: Rec, ext: String, append: Boolean)  - Opens the file for [r] in its place and sets [Rec.location].
    125   fun fileStem(r: Rec)  - "Channel - Show 2026-12-02 1900", "Show S01E02 - Title" or "Movie (2019)": what a person would call the file.
 
-## data/Secure.kt (112 lines) - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
+## data/Secure.kt (125 lines) - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
     29 object Secure  - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
-    36   fun keystoreKey()
-    45   fun wrap(plain: String)  - Encrypts [plain].
-    56   fun needsWrap(stored: String?)  - True for a stored value that should be wrapped but is not yet.
-    59   fun unwrap(stored: String)  - The original text, or null if a wrapped value cannot be opened (key lost).
-    85   fun forgetFileKey()  - Forgets the file key held in memory (tests; it is read again, or made new if the Keystore can no longer open i
-    87   fun keyId(k: SecretKey)
-    88   fun fileCipher(mode: Int, k: SecretKey, iv: ByteArray)
-    91   fun writeFile(to: File, write: (OutputStream)  - Writes [to] encrypted: what [write] puts in the stream never reaches the disk as it is.
-   100   fun readFile(f: File)  - Opens a file made by [writeFile].
+    45   fun keystoreKey()
+    54   fun wrap(plain: String)  - Encrypts [plain].
+    65   fun needsWrap(stored: String?)  - True for a stored value that should be wrapped but is not yet.
+    67   fun open(stored: String)
+    76   fun unwrap(stored: String)  - The original text, or null if a wrapped value cannot be opened (key lost).
+    98   fun forgetFileKey()  - Forgets the file key held in memory (tests; it is read again, or made new if the Keystore can no longer open i
+   100   fun keyId(k: SecretKey)
+   101   fun fileCipher(mode: Int, k: SecretKey, iv: ByteArray)
+   104   fun writeFile(to: File, write: (OutputStream)  - Writes [to] encrypted: what [write] puts in the stream never reaches the disk as it is.
+   113   fun readFile(f: File)  - Opens a file made by [writeFile].
 
 ## data/Segments.kt (37 lines) - Intro, recap and credits times for a series episode, from IntroDB (introdb.app, free, no key, keyed by IMDb id
      6 object Segments  - Intro, recap and credits times for a series episode, from IntroDB (introdb.app, free, no key, keyed by IMDb id
@@ -1997,18 +1999,20 @@ Find a symbol with grep on this file, then read only that file around the line n
     70 class SportsReminderReceiver  - The alarm going off (or the phone starting up): posts what is due when the app is closed, then sets the alarm 
     71   fun onReceive(c: Context, i: Intent)
 
-## ui/AppBackgrounds.kt (54 lines) - The colour behind one app's card in the Apps row, chosen by pressing and holding the app (Change background).
+## ui/AppBackgrounds.kt (59 lines) - The colour behind one app's card in the Apps row, chosen by pressing and holding the app (Change background).
     16 object AppBackgrounds  - The colour behind one app's card in the Apps row, chosen by pressing and holding the app (Change background).
     19   fun sp()
     22   fun parse(s: String)  - "package<TAB>colour" lines to a map.
     23   fun format(m: Map<String, Int>)
     25   fun of(pkg: String)
     28   fun file(c: Context, pkg: String)  - The picture behind one app, when the owner gave it one (it wins over a colour).
-    33   fun picture(c: Context, pkg: String)  - The picture for [pkg] or null; a picture that was replaced is read again.
-    40   fun set(pkg: String, color: Int?)  - Saves [color] for [pkg] (dropping its picture), or the usual card again when null.
-    48   fun menu(act: Activity, label: String, pkg: String, pictures: List<Pair<String,   - The long-press choice list: [pictures] first (ways to give the app a picture), then the colours; [redraw] runs
+    31   class Pic  - The pictures read so far, by app, with the file's time so a replaced one is read again.
+    35   fun picture(pkg: String)  - The picture behind [pkg] when the owner gave it one, from memory only: safe while drawing a card.
+    38   fun load(c: Context, pkgs: List<String>)  - Reads the pictures of [pkgs] that are new or were replaced.
+    45   fun set(pkg: String, color: Int?)  - Saves [color] for [pkg] (dropping its picture), or the usual card again when null.
+    53   fun menu(act: Activity, label: String, pkg: String, pictures: List<Pair<String,   - The long-press choice list: [pictures] first (ways to give the app a picture), then the colours; [redraw] runs
 
-## ui/AppsScreen.kt (35 lines) - Every installed app in a grid.
+## ui/AppsScreen.kt (32 lines) - Every installed app in a grid.
     15 class AppsScreen  - Every installed app in a grid.
     24   fun start()
 
@@ -2028,23 +2032,23 @@ Find a symbol with grep on this file, then read only that file around the line n
     61   fun a(id: String, name: String, group: String, hue: Float, art: Art.()
    175   class AvatarDrawable  - The round picture: the frame colour, then the art, all clipped to a circle.
 
-## ui/BrowseScreen.kt (290 lines) - Home: a hero line for the focused title and rows of posters below it.
+## ui/BrowseScreen.kt (289 lines) - Home: a hero line for the focused title and rows of posters below it.
     18 class BrowseScreen  - Home: a hero line for the focused title and rows of posters below it.
     73   fun start()
-   128   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
-   145   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
-   157   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
-   165   fun continueSignature(l: List<WatchStore.Entry>)
-   166   fun airingSignature()
-   168   fun continueRow()
-   194   fun airingRow()  - The next episode of each followed show, soonest first.
-   207   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
-   210   fun enter()  - Down from the tab bar lands on the first row's remembered card.
-   213   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
-   230   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
-   237   fun swapRow(title: String, row: RowModel?)
-   247   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
-   252   fun hero(m: CardModel)
+   127   fun showCollections(cols: List<Collections.Collection>)  - The collections from My Lists as rows of wide tiles, the same size as Continue Watching and Your Apps, each wi
+   144   fun markWatched(e: WatchStore.Entry)  - Hold OK on a Continue Watching card, Mark as watched: the episode (or movie) is done, here and in the account'
+   156   fun continueEntries()  - What Continue Watching holds: the saved entries, minus the next-up episodes that Airing Next already shows (wh
+   164   fun continueSignature(l: List<WatchStore.Entry>)
+   165   fun airingSignature()
+   167   fun continueRow()
+   193   fun airingRow()  - The next episode of each followed show, soonest first.
+   206   fun refreshChecks()  - The account's watched list arrived: redraw the cards so their check marks show, without reloading any row.
+   209   fun enter()  - Down from the tab bar lands on the first row's remembered card.
+   212   fun hideApp(pkg: String)  - Hide from Home: the app leaves the apps row where it is, and the focus moves to its neighbour.
+   229   fun refreshContinue()  - Called when coming back to Home, and when the account's lists arrive.
+   236   fun swapRow(title: String, row: RowModel?)
+   246   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
+   251   fun hero(m: CardModel)
 
 ## ui/CardGrid.kt (98 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
