@@ -2512,15 +2512,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/TrackingSettings.kt (134 lines) - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
+## ui/TrackingSettings.kt (130 lines) - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
     13 object TrackingSettings  - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
-    14   fun show(act: Activity, changed: ()
-    39   fun source(act: Activity, s: Sheet, title: String, get: ()
-    48   fun account(act: Activity, svc: Tracking.Service, changed: ()
-    68   fun open(act: Activity, url: String)
-    70   fun message(act: Activity, title: String, text: String, changed: ()
-    79   fun keyEntry(act: Activity, changed: ()  - MDBList without an OAuth app: the viewer pastes the API key from mdblist.com (Preferences).
-    96   fun connect(act: Activity, svc: Tracking.Service, changed: ()
+    36   fun show(act: Activity, changed: ()
+    42   fun source(p: Page, title: String, get: ()
+    49   fun account(p: Page, svc: Tracking.Service)
+    66   fun openUrl(act: Activity, url: String)
+    68   fun message(p: Page, title: String, text: String, retry: (()
+    76   fun keyEntry(p: Page)  - MDBList without an OAuth app: the viewer pastes the API key from mdblist.com (Preferences).
+    92   fun connect(p: Page, svc: Tracking.Service)
 
 ## ui/Ui.kt (241 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.

@@ -173,7 +173,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
         add(card("Nuvio"))
         add(action(if (NuvioApi.signedIn()) "Nuvio account" else "Sign in to Nuvio", if (NuvioApi.signedIn()) "Signed in as ${NuvioApi.email()}. Sync now or sign out." else "Brings in your Nuvio add-ons, library and watched titles, and sends back what you save and watch. My Lists is not needed.") { NuvioSettings.show(me) { refresh() } })
         add(card("Tracking"))
-        add(action("Tracking", "Trakt, Simkl and MDBList: " + (Tracking.Service.values().filter { Tracking.connected(it) }.joinToString { it.label }.ifEmpty { "none connected" }) + ".") { TrackingSettings.show(me) { refresh() } })
+        add(action("Tracking", "Trakt, Simkl and MDBList: connect them, and choose where Library, Watch Progress and More Like This come from.", value = { Tracking.Service.values().filter { Tracking.connected(it) }.joinToString { it.label }.ifEmpty { "None" } }) { TrackingSettings.show(me) { resumeRefresh() } })
         add(header("Profiles", "Who is watching. Each profile keeps its own account, addons, Library and history.", R.drawable.ic_people) { Profiles.active().name })
         addAll(profileRows())
         add(header("Layout", "How Home looks and which rows it shows", R.drawable.ic_layout))
