@@ -89,6 +89,7 @@ object AddonLink {
      * (this profile shares another's add-ons).
      */
     fun reconcile(service: String, enabledToo: Boolean, remote: List<Pair<String, Boolean>>, legacySeen: Set<String>?, push: (Outcome) -> Unit): Outcome? {
+        if (AddonStore.locked()) return null   // the list here cannot be opened: it would read as removals and empty the other app's list
         if (AddonStore.sharing()) return null
         val saved = AddonStore.saved()
         val base = saved.filter { AddonStore.isBase(it.url) }

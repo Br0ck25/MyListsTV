@@ -29,4 +29,13 @@ class UpdateChannelTest {
         val json = list(rel("v0.2.0", false), rel("v0.1.99", true))
         assertEquals("v0.2.0", Updater.parse(json, true)!!.tag); assertEquals("v0.2.0", Updater.parse(json, false)!!.tag)
     }
+
+    @Test fun theDownloadIsCheckedAgainstTheChecksumGitHubPublishes() {
+        val json = """[{"tag_name":"v0.2.70","assets":[{"name":"MyListsTV.apk","browser_download_url":"https://x/a.apk","digest":"sha256:${"ab".repeat(32)}"}]}]"""
+        assertEquals("ab".repeat(32), Updater.parse(json)!!.sha256)
+        val f = java.io.File.createTempFile("update", ".apk").apply { writeText("hello"); deleteOnExit() }
+        val good = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"   // sha256 of "hello"
+        assertTrue(Updater.matches(f, good)); assertFalse(Updater.matches(f, "ab".repeat(32)))
+        assertTrue("an older release with no checksum still installs (Android checks the signature)", Updater.matches(f, null))
+    }
 }

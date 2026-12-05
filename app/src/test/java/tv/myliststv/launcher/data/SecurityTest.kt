@@ -91,6 +91,32 @@ class SecurityTest {
         assertEquals("use Logs.d, which writes only in a debug build", emptyList<String>(), bad)
     }
 
+    @Test fun anAddonListWhoseKeyIsGoneIsLeftAloneUntilItIsRestored() {
+        Secure.keyProvider = { soft }
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        AddonStore.init(ctx); AddonStore.add("https://addon.example/key=KEEPME/manifest.json")
+        fun raw() = ctx.getSharedPreferences("addons", 0).getString("list", "")!!
+        val before = raw(); assertFalse(AddonStore.locked())
+        Secure.keyProvider = { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }   // the Keystore lost its key
+        assertTrue(AddonStore.locked())
+        AddonStore.add("https://other.example/manifest.json"); AddonStore.remove(AddonStore.DEFAULT_URL)
+        assertEquals("nothing overwrites the locked list", before, raw())
+        AddonStore.restore(listOf(AddonStore.Saved("https://addon.example/key=KEEPME/manifest.json", true)))
+        assertFalse("a backup or the account brings it back", AddonStore.locked())
+        assertTrue(AddonStore.saved().any { it.url.contains("KEEPME") })
+    }
+
+    @Test fun aRestoredBackupSetsOnlyWhatABackupCarriesAndKeepsNumberTypes() {
+        val sp = ApplicationProvider.getApplicationContext<App>().getSharedPreferences("settings", 0)
+        sp.edit().putLong("someStamp", 5L).putFloat("someScale", 1.5f).apply()
+        Prefs.import(org.json.JSONObject().put("accountLink", "https://evil.example/i/X/tv/manifest.json").put("backupCode", "X").put("setupDone", false)
+            .put("someStamp", 7).put("someScale", 1.25).put("bigNumber", 9_000_000_000L).put("bad key!", "x").put("showCw", false))
+        assertEquals("a backup never signs the box in somewhere", "", Prefs.accountLink)
+        assertFalse(sp.contains("backupCode")); assertFalse(sp.contains("setupDone")); assertFalse(sp.contains("bad key!"))
+        assertEquals(7L, sp.getLong("someStamp", 0)); assertEquals(1.25f, sp.getFloat("someScale", 0f))
+        assertEquals(9_000_000_000L, sp.getLong("bigNumber", 0)); assertFalse(sp.getBoolean("showCw", true))
+    }
+
     @Test fun recordingLinksAreWrappedOnDiskAndComeBack() {
         Secure.keyProvider = { soft }
         val ctx = ApplicationProvider.getApplicationContext<App>()

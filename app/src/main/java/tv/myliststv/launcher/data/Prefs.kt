@@ -278,12 +278,26 @@ object Prefs {
      * Settings as JSON for a backup. The recovery code, last-backup time and first-run flag stay on the box. Live TV links go in readable: the backup is
      * encrypted with the recovery code, and this box's Keystore key cannot open them on another box ([import] wraps them again there).
      */
-    fun export(): org.json.JSONObject = org.json.JSONObject(sp.all.filterKeys { !it.startsWith("tr_") && !it.startsWith("accountLink") && !it.startsWith("airing") && !it.startsWith("backupCode") && !it.startsWith("lastBackup") && it != "setupDone" }
+    /** What a backup carries: every setting but the sign-in, the backup's own code and marks, and this box's own state. */
+    private fun backedUp(k: String) = !k.startsWith("tr_") && !k.startsWith("accountLink") && !k.startsWith("airing") && !k.startsWith("backupCode") && !k.startsWith("lastBackup") && k != "setupDone"
+
+    fun export(): org.json.JSONObject = org.json.JSONObject(sp.all.filterKeys(::backedUp)
         .mapValues { (k, v) -> if (isLink(k) && v is String) Secure.unwrap(v) else v }.filterValues { it != null })
 
+    /** Restores what [export] made. Only names a backup carries are taken; a number keeps the type this box stores it as (a backup's JSON does not say). */
     fun import(o: org.json.JSONObject) {
-        val e = sp.edit()
-        o.keys().forEach { k -> when (val v = o.get(k)) { is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v); is String -> e.putString(k, if (isLink(k)) Secure.wrap(v) else v) } }
+        val e = sp.edit(); val have = sp.all
+        o.keys().forEach { k ->
+            if (!backedUp(k) || !Regex("[A-Za-z0-9_.-]+").matches(k)) return@forEach
+            when (val v = o.get(k)) {
+                is Boolean -> e.putBoolean(k, v)
+                is String -> e.putString(k, if (isLink(k)) Secure.wrap(v) else v)
+                is Number -> when (have[k]) {
+                    is Long -> e.putLong(k, v.toLong()); is Float -> e.putFloat(k, v.toFloat()); is Int -> e.putInt(k, v.toInt())
+                    else -> if (v is Double || v is Float) e.putFloat(k, v.toFloat()) else if (v.toLong() in Int.MIN_VALUE..Int.MAX_VALUE) e.putInt(k, v.toInt()) else e.putLong(k, v.toLong())
+                }
+            }
+        }
         e.apply()
     }
 

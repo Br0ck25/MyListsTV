@@ -39,7 +39,7 @@ object SetupSync {
     private fun rejoin() { if (SyncJoin.repaired("setup")) sp().edit().remove(Profiles.key("dirty")).remove(Profiles.key("syncedAt")).remove(Profiles.key("prefsJoined")).apply() }
 
     fun push() {
-        if (!on()) return
+        if (!on() || AddonStore.locked()) return   // a list this box cannot open must not replace the account's
         rejoin()
         val dirty = Profiles.key("dirty"); val at = Profiles.key("syncedAt")
         val body = payload()

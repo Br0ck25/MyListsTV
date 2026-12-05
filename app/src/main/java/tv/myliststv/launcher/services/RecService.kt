@@ -50,6 +50,7 @@ class RecService : Service() {
             else if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(NOTE_ID, n)
         } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
         if (i?.action == ACTION_RULES) checkRules()
+        if (i?.action == RecJobs.ACTION_JOBS && jobsOn.compareAndSet(false, true)) { val ctx = applicationContext; Thread { try { RecJobs.pickup(ctx) } finally { RecJobs.arm(ctx); jobsOn.set(false) } }.start() }
         if (!tickOn) { tickOn = true; main.post(tick) }
         return START_STICKY
     }
@@ -72,7 +73,7 @@ class RecService : Service() {
             }
             val busy = running + downloads
             if (busy > 0) hold() else release()
-            if (rulesOn.get()) waiting++
+            if (rulesOn.get() || jobsOn.get()) waiting++
             if (busy == 0 && waiting == 0) { arm(this@RecService); stopSelf(); return }
             val text = listOfNotNull(if (running > 0) "Recording $running" else null, if (downloads > 0) "Downloading $downloads" else null, if (waiting > 0) "$waiting waiting" else null).joinToString("  ·  ")
             try { getSystemService(NotificationManager::class.java).notify(NOTE_ID, note(this@RecService, text.ifEmpty { "Waiting" })) } catch (_: Exception) { }
@@ -81,6 +82,8 @@ class RecService : Service() {
     }
 
     private val rulesOn = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** The account's recording jobs are being fetched ([RecJobs.pickup]). */
+    private val jobsOn = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minute and a half. */
     private fun checkRules() {
@@ -192,9 +195,9 @@ class RecService : Service() {
         }
 
         /** Sets the service going (it works out what to do), or does nothing when the system will not allow it right now. */
-        fun kick(c: Context, rules: Boolean = false) {
+        fun kick(c: Context, rules: Boolean = false, jobs: Boolean = false) {
             try {
-                val i = Intent(c.applicationContext, RecService::class.java).also { if (rules) it.action = ACTION_RULES }
+                val i = Intent(c.applicationContext, RecService::class.java).also { if (rules) it.action = ACTION_RULES; if (jobs) it.action = RecJobs.ACTION_JOBS }
                 if (Build.VERSION.SDK_INT >= 26) c.applicationContext.startForegroundService(i) else c.applicationContext.startService(i)
             } catch (_: Exception) { }
         }
@@ -242,7 +245,7 @@ class RecService : Service() {
 /** The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and what was cut off carries on. */
 class RecReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == RecJobs.ACTION_JOBS) { val p = goAsync(); Thread { try { RecJobs.pickup(c) } finally { RecJobs.arm(c); p.finish() } }.start(); return }
+        if (i.action == RecJobs.ACTION_JOBS) { RecJobs.arm(c); RecService.kick(c, jobs = true); return }   // the service fetches them: a receiver has only seconds
         if (i.action == RecService.ACTION_RULES) { RecService.kick(c, rules = true); RecService.armRules(c); return }
         RecService.armRules(c); RecJobs.arm(c)
         val any = Recs.all().any { it.state == Rec.SCHEDULED || it.state == Rec.QUEUED || it.state == Rec.RECORDING || it.state == Rec.DOWNLOADING }

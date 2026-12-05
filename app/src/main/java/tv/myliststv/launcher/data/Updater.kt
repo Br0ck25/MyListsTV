@@ -12,7 +12,7 @@ object Updater {
     private const val RELEASES = "https://api.github.com/repos/Br0ck25/MyListsTV/releases"
 
     /** [beta]: published as a pre-release (a build from main that has not been promoted to production). */
-    data class Release(val build: Int, val tag: String, val apkUrl: String, val beta: Boolean = false)
+    data class Release(val build: Int, val tag: String, val apkUrl: String, val beta: Boolean = false, val sha256: String? = null)
 
     fun installedBuild(c: Context): Int {
         val p = c.packageManager.getPackageInfo(c.packageName, 0)
@@ -41,9 +41,17 @@ object Updater {
             val n = Version.build(tag) ?: continue
             val assets = o.optJSONArray("assets") ?: continue
             val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk") } ?: continue
-            if (best == null || n > best.build) best = Release(n, tag, apk.optString("browser_download_url"), pre)
+            if (best == null || n > best.build) best = Release(n, tag, apk.optString("browser_download_url"), pre, apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"))
         }
         return best
+    }
+
+    /** True when [f] has the SHA-256 GitHub published for it ([sha256], hex), or when there is none to check (an older release). */
+    fun matches(f: File, sha256: String?): Boolean {
+        if (sha256 == null) return true
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; md.update(b, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }.equals(sha256, true)
     }
 
     /** Downloads the APK and opens the installer. [progress] gets a status line on the main thread. */
@@ -52,6 +60,7 @@ object Updater {
             Http.post { progress("Downloading ${r.tag}…") }
             val dir = File(c.cacheDir, "update").also { it.mkdirs() }
             val f = File(dir, "MyListsTV.apk"); Http.download(r.apkUrl, f)   // straight to the file: never the whole app in memory
+            if (!matches(f, r.sha256)) { f.delete(); Http.post { progress("Update failed: the download was damaged. Try again.") }; return@slow }
             val uri = FileProvider.getUriForFile(c, "${c.packageName}.files", f)
             Http.post {
                 progress("Opening the installer…")

@@ -29,6 +29,12 @@ object AddonStore {
     private fun listKey() = Profiles.key("list")
     fun forget(id: String) { sp.edit().remove(Profiles.key("list", id)).apply() }
 
+    /**
+     * True when profile [id]'s stored list is wrapped but cannot be opened (the Keystore lost its key). The list then reads as the default, and is never
+     * overwritten or sent to the account, until a backup or the account brings it back ([restore]) or the viewer resets it.
+     */
+    fun locked(id: String = Profiles.activeId): Boolean = sp.getString(Profiles.key("list", id), null)?.let { !Secure.needsWrap(it) && it.isNotEmpty() && Secure.unwrap(it) == null } == true
+
     /** This profile's own stored list (a new profile starts with just the default). */
     fun ownSaved(id: String = Profiles.activeId): List<Saved> {
         // If a wrapped list cannot be opened (its key is gone), fall back to the default rather than show nothing.
@@ -68,7 +74,8 @@ object AddonStore {
     /** Stops sharing: the profile keeps a copy of what it was using. */
     fun stopSharing(id: String) { if (id == Profiles.activeId) write(saved(), force = true) ; Profiles.shareAddons(id, null) }
 
-    private fun write(list: List<Saved>, force: Boolean = false) {
+    private fun write(list: List<Saved>, force: Boolean = false, unlock: Boolean = false) {
+        if (!unlock && locked()) return   // a list that cannot be opened is kept as it is, so a backup can still bring it back
         // A profile that shares addons cannot change the shared list; only its own base entries are stored.
         if (!force && sharing()) { storeOwn(list.filter { isBase(it.url) }); return }
         storeOwn(list)
@@ -94,10 +101,10 @@ object AddonStore {
     /** A warning for a link that is not encrypted (http): a key in it can be read by anyone on the network. Null for https. */
     fun plainWarning(url: String): String? = if (url.startsWith("http://", true)) "This addon's link is not encrypted (http), so a key in it can be read on your network. Use its https link if it has one." else null
 
-    fun restore(list: List<Saved>) { if (list.isNotEmpty()) write(list) }
+    fun restore(list: List<Saved>) { if (list.isNotEmpty()) write(list, unlock = true) }
 
     /** Back to just the default My Lists addon. */
-    fun reset() { write(listOf(Saved(DEFAULT_URL, true))) }
+    fun reset() { write(listOf(Saved(DEFAULT_URL, true)), unlock = true) }
     fun add(url: String) { val l = saved(); if (l.none { it.url == url }) write(l + Saved(url, true)) }
     fun remove(url: String) { write(saved().filter { it.url != url }) }
     fun setEnabled(url: String, on: Boolean) { write(saved().map { if (it.url == url) it.copy(enabled = on) else it }) }

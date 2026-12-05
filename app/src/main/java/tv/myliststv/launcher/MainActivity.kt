@@ -295,6 +295,8 @@ class MainActivity : Activity() {
         if (safe) Sheet.message(this, "Safe mode", "My Lists TV stopped several times in a row, so addons are off for this start.",
             Sheet.Act("Start normally", true) { CrashGuard.clear(this); recreate() },
             Sheet.Act("Reset addons and caches") { AddonStore.reset(); Http.clear(); ImageLoader.clearDisk(); CrashGuard.clear(this); recreate() }, cancelable = false)
+        else if (AddonStore.locked()) Sheet.message(this, "Your addons are locked",
+            "This box can no longer open its saved addon list (Android lost the key that protects it), so it is showing the default catalogs. Your list is kept as it was: restore a backup, or sign in again, to bring it back.")
         else if (!Prefs.setupDone && Phone.isPhone(this)) Prefs.setupDone = true   // a phone has no Home app or Home button to set up
         else if (!Prefs.setupDone) welcome()
         else if (Profiles.all().size > 1 && !Profiles.askedThisRun) {

@@ -19,7 +19,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     46   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     56   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (725 lines) - The home screen.
+## MainActivity.kt (727 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -37,47 +37,47 @@ Find a symbol with grep on this file, then read only that file around the line n
    206   fun idleBackdrop()  - No title is highlighted: the owner's wallpaper, if they picked one.
    215   fun onCreate(savedInstanceState: Bundle?)
    292   fun afterStart(safe: Boolean)  - Safe mode, first-run welcome, or the "who is watching" question, whichever applies.
-   308   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
-   314   fun railPad()  - Up and down room round each name in the side bar: tighter when there are many pages, so all of them fit on the
-   317   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
-   339   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
-   344   fun sideItems()
-   348   fun iconOf(page: String)
-   350   fun tabView(t: String)
-   372   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
-   374   fun select(i: Int, force: Boolean = false)
-   417   fun reloadAddons()
-   420   fun go(where: String)  - Where a mapped remote button sends the launcher.
-   429   fun openFolder(f: Collections.Folder)
-   431   fun openMeta(m: Meta)
-   435   fun resumeEntry(e: WatchStore.Entry)
-   441   fun launch(a: AppEntry)
-   450   fun appMenu(a: AppEntry)
-   473   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
-   478   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   484   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
-   499   fun onPause()
-   502   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   519   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
-   536   fun onResume()
-   565   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   573   fun onNewIntent(intent: Intent)
-   593   fun onBackPressed()
-   617   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   624   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   635   fun dispatchKeyEvent(e: KeyEvent)
-   665   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   671   fun isIn(v: View, container: View)
-   672   fun isInContent(v: View)
-   675   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   681   fun openSide()
-   682   fun closeSide()
-   685   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   705   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   710   fun onDestroy()
-   716   fun onTrimMemory(level: Int)
-   723   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   724   fun setTextColor(color: Int)
+   310   fun welcome()  - First run: the setup screens (Home app, Home button, notifications, addons), each one skippable.
+   316   fun railPad()  - Up and down room round each name in the side bar: tighter when there are many pages, so all of them fit on the
+   319   fun setSideOpen(open: Boolean)  - Side bar (always there): a slim strip of icons that opens into the labelled panel while the focus is on it.
+   341   fun refreshRailTint()  - While the strip is slim only the icons show: the open page's is blue, the others dim.
+   346   fun sideItems()
+   350   fun iconOf(page: String)
+   352   fun tabView(t: String)
+   374   fun dropPages()  - What the pages show changed (addons, profile, settings): none of the built pages is right any more.
+   376   fun select(i: Int, force: Boolean = false)
+   419   fun reloadAddons()
+   422   fun go(where: String)  - Where a mapped remote button sends the launcher.
+   431   fun openFolder(f: Collections.Folder)
+   433   fun openMeta(m: Meta)
+   437   fun resumeEntry(e: WatchStore.Entry)
+   443   fun launch(a: AppEntry)
+   452   fun appMenu(a: AppEntry)
+   475   fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+   480   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   486   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
+   501   fun onPause()
+   504   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
+   521   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
+   538   fun onResume()
+   567   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   575   fun onNewIntent(intent: Intent)
+   595   fun onBackPressed()
+   619   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   626   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   637   fun dispatchKeyEvent(e: KeyEvent)
+   667   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   673   fun isIn(v: View, container: View)
+   674   fun isInContent(v: View)
+   677   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   683   fun openSide()
+   684   fun closeSide()
+   687   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   707   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   712   fun onDestroy()
+   718   fun onTrimMemory(level: Int)
+   725   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   726   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -110,7 +110,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     42   fun channels(firstNumber: Int)  - Every channel the addons list, each under its addon's name.
     61   fun resolve(url: String, cb: (StreamItem?)  - The first stream with a direct link for a channel address, or null.
 
-## data/AddonLink.kt (121 lines) - The add-on list kept in step, both ways, with a signed-in Stremio or Nuvio account, the way their own apps do:
+## data/AddonLink.kt (122 lines) - The add-on list kept in step, both ways, with a signed-in Stremio or Nuvio account, the way their own apps do:
     14 object AddonLink  - The add-on list kept in step, both ways, with a signed-in Stremio or Nuvio account, the way their own apps do:
     16   class Item  - One add-on: its address without "/manifest.json" ([key]) and whether it is on.
     19   class Plan  - What both sides should hold afterwards, and whether the account has to be sent it.
@@ -125,33 +125,34 @@ Find a symbol with grep on this file, then read only that file around the line n
     77   fun remember(service: String, list: List<Item>)
     82   fun forget(service: String)  - Forgets what was agreed (a sign-out), so the next sync is a first join again.
     91   fun reconcile(service: String, enabledToo: Boolean, remote: List<Pair<String, Bo  - Joins [remote] (the account's add-ons, in its order) with this box's, puts the result on this box, and, when t
-   116   fun changed()  - The add-on list changed by the viewer's own doing: after a moment, every signed-in service is brought in step.
+   117   fun changed()  - The add-on list changed by the viewer's own doing: after a moment, every signed-in service is brought in step.
 
-## data/AddonStore.kt (145 lines) - The user's installed addons, kept as a list of manifest URLs.
+## data/AddonStore.kt (152 lines) - The user's installed addons, kept as a list of manifest URLs.
      9 object AddonStore  - The user's installed addons, kept as a list of manifest URLs.
     15   class Saved
     23   fun init(c: Context)
     29   fun listKey()  - Each profile has its own addon list; a new profile starts with just the default.
     30   fun forget(id: String)
-    33   fun ownSaved(id: String = Profiles.activeId)  - This profile's own stored list (a new profile starts with just the default).
-    44   fun isBase(url: String)  - The default and the profile's own sign-in link are its own even when it shares; everything else comes from the
-    47   fun saved()  - The addons in use.
-    53   fun sharing()
-    56   fun savedOf(id: String)  - The addons profile [id] is using, as [saved] works them out for the profile in use.
-    63   fun setFor(id: String, list: List<Saved>)  - Stores [list] as profile [id]'s own addons (a copy made from another profile).
-    69   fun stopSharing(id: String)  - Stops sharing: the profile keeps a copy of what it was using.
-    71   fun write(list: List<Saved>, force: Boolean = false)
-    77   fun storeOwn(list: List<Saved>)
-    85   fun normalize(input: String)  - Accepts stremio:// links and bare folders.
-    95   fun plainWarning(url: String)  - A warning for a link that is not encrypted (http): a key in it can be read by anyone on the network.
-    97   fun restore(list: List<Saved>)
-   100   fun reset()  - Back to just the default My Lists addon.
-   101   fun add(url: String)
-   102   fun remove(url: String)
-   103   fun setEnabled(url: String, on: Boolean)
-   104   fun move(url: String, delta: Int)
-   112   fun load(cb: (List<Addon>)  - Fetches every saved manifest (from cache first), then calls [cb] once on the main thread with those that loade
-   134   fun probe(url: String, cb: (Manifest?, String?)  - Fetches a manifest to check it before installing.
+    36   fun locked(id: String = Profiles.activeId)  - True when profile [id]'s stored list is wrapped but cannot be opened (the Keystore lost its key).
+    39   fun ownSaved(id: String = Profiles.activeId)  - This profile's own stored list (a new profile starts with just the default).
+    50   fun isBase(url: String)  - The default and the profile's own sign-in link are its own even when it shares; everything else comes from the
+    53   fun saved()  - The addons in use.
+    59   fun sharing()
+    62   fun savedOf(id: String)  - The addons profile [id] is using, as [saved] works them out for the profile in use.
+    69   fun setFor(id: String, list: List<Saved>)  - Stores [list] as profile [id]'s own addons (a copy made from another profile).
+    75   fun stopSharing(id: String)  - Stops sharing: the profile keeps a copy of what it was using.
+    77   fun write(list: List<Saved>, force: Boolean = false, unlock: Boolean = false)
+    84   fun storeOwn(list: List<Saved>)
+    92   fun normalize(input: String)  - Accepts stremio:// links and bare folders.
+   102   fun plainWarning(url: String)  - A warning for a link that is not encrypted (http): a key in it can be read by anyone on the network.
+   104   fun restore(list: List<Saved>)
+   107   fun reset()  - Back to just the default My Lists addon.
+   108   fun add(url: String)
+   109   fun remove(url: String)
+   110   fun setEnabled(url: String, on: Boolean)
+   111   fun move(url: String, delta: Int)
+   119   fun load(cb: (List<Addon>)  - Fetches every saved manifest (from cache first), then calls [cb] once on the main thread with those that loade
+   141   fun probe(url: String, cb: (Manifest?, String?)  - Fetches a manifest to check it before installing.
 
 ## data/Alerts.kt (79 lines) - New-episode alerts for series in the Library, shown in the bell.
     12 object Alerts  - New-episode alerts for series in the Library, shown in the bell.
@@ -698,7 +699,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     93   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     98   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (317 lines) - All user settings in one place.
+## data/Prefs.kt (331 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
@@ -786,16 +787,17 @@ Find a symbol with grep on this file, then read only that file around the line n
    269   var profileLeftAt
    270   var lastBackup
    275   fun forget(id: String)  - Forgets what a removed profile kept here.
-   281   fun export()  - Settings as JSON for a backup.
-   284   fun import(o: org.json.JSONObject)
-   291   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   294   var askedNotes
-   298   var setupDone
-   302   var advanced
-   306   fun isLowRamBox()
-   311   fun lite()
-   314   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   316   fun memoryCacheBytes()
+   282   fun backedUp(k: String)  - What a backup carries: every setting but the sign-in, the backup's own code and marks, and this box's own stat
+   284   fun export()
+   288   fun import(o: org.json.JSONObject)  - Restores what [export] made.
+   305   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   308   var askedNotes
+   312   var setupDone
+   316   var advanced
+   320   fun isLowRamBox()
+   325   fun lite()
+   328   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   330   fun memoryCacheBytes()
 
 ## data/PrefsSync.kt (67 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
@@ -1514,13 +1516,14 @@ Find a symbol with grep on this file, then read only that file around the line n
    228   fun pullProgress(s: Service)
    248   fun related(m: Meta, cb: (List<Meta>?)  - Titles Trakt says are like [m]; [cb] runs on the main thread (null when Trakt could not say).
 
-## data/Updater.kt (63 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
+## data/Updater.kt (72 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     11 object Updater  - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     15   class Release  - [beta]: published as a pre-release (a build from main that has not been promoted to production).
     17   fun installedBuild(c: Context)
     23   fun latest(cb: (Release?)  - [cb] runs on the main thread with the newest release, or null if it could not be read.
     32   fun parse(json: String, includeBeta: Boolean = false)  - Picks the highest build number among releases that carry an APK.
-    50   fun install(c: Context, r: Release, progress: (String)  - Downloads the APK and opens the installer.
+    50   fun matches(f: File, sha256: String?)  - True when [f] has the SHA-256 GitHub published for it ([sha256], hex), or when there is none to check (an olde
+    58   fun install(c: Context, r: Release, progress: (String)  - Downloads the APK and opens the installer.
 
 ## data/Urls.kt (24 lines) - Builds addon resource URLs.
      6 object Urls  - Builds addon resource URLs.
@@ -1984,22 +1987,22 @@ Find a symbol with grep on this file, then read only that file around the line n
      8 object PhonePermissions  - A phone skips the launcher setup screens, so the two permissions the app wants are asked for once, up front: n
      9   fun ask(a: Activity)
 
-## services/RecService.kt (251 lines) - Runs the recordings and downloads.
+## services/RecService.kt (254 lines) - Runs the recordings and downloads.
     37 class RecService  - Runs the recordings and downloads.
     43   fun onBind(i: Intent?)
     45   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
-    57   fun onDestroy()
-    86   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
-    94   fun downloadsRunning()
-    96   fun allowedNow()
-   103   fun hold()
-   106   fun release()
-   109   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
-   115   fun launch(r: Rec)
-   121   fun work(c: Context, r: Rec)
-   162   fun fail(r: Rec, why: String)
-   243 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
-   244   fun onReceive(c: Context, i: Intent)
+    58   fun onDestroy()
+    89   fun checkRules()  - Loads the guide and schedules what the series rules find in it (the app may be closed); gives up after a minut
+    97   fun downloadsRunning()
+    99   fun allowedNow()
+   106   fun hold()
+   109   fun release()
+   112   fun finishLeft(r: Rec)  - A recording whose time ended while the app was not running: what it has is kept.
+   118   fun launch(r: Rec)
+   124   fun work(c: Context, r: Rec)
+   165   fun fail(r: Rec, why: String)
+   246 class RecReceiver  - The alarm for a scheduled recording, and the box starting up: sets the service going so what is due begins and
+   247   fun onReceive(c: Context, i: Intent)
 
 ## services/SportsReminderNotifier.kt (79 lines) - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
     23 object SportsReminderNotifier  - "Remind me" on a game, on a phone: an alarm is set for the moment the reminder is due ([SportsFollow.leadMs] b
@@ -2342,25 +2345,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    169   fun showFiles(q: String, found: List<FileItem>)  - The files that match, as one row of cards.
    191   fun stop()
 
-## ui/Sheet.kt (182 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
+## ui/Sheet.kt (183 lines) - The one pop-up of the app (docs/DESIGN.md section 9).
     27 class Sheet  - The one pop-up of the app (docs/DESIGN.md section 9).
     29   class Act  - One button of [message].
     36   fun setTitle(t: CharSequence)
     59   fun show()
-    65   fun dismiss()
-    66   fun clear()
-    68   fun clearFrom(n: Int)  - Takes off everything after the first [n] rows (a search box stays, its results change).
-    70   fun onDismiss(run: ()  - Runs when the sheet goes away, however it goes.
-    71   fun cancelable(on: Boolean)
-    74   fun focusIndex()  - Index among the cards of the one that has focus, so a redraw can put it back.
-    75   fun focusAt(i: Int)
-    76   fun cards()
-    79   fun label(t: String)  - A small heading over a group of cards.
-    82   fun box(v: View)  - A box that is not a button: whatever view is given, on a quiet card.
-    85   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
-    88   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
-    97   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
-   117   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
+    66   fun dismiss()
+    67   fun clear()
+    69   fun clearFrom(n: Int)  - Takes off everything after the first [n] rows (a search box stays, its results change).
+    71   fun onDismiss(run: ()  - Runs when the sheet goes away, however it goes.
+    72   fun cancelable(on: Boolean)
+    75   fun focusIndex()  - Index among the cards of the one that has focus, so a redraw can put it back.
+    76   fun focusAt(i: Int)
+    77   fun cards()
+    80   fun label(t: String)  - A small heading over a group of cards.
+    83   fun box(v: View)  - A box that is not a button: whatever view is given, on a quiet card.
+    86   fun text(msg: CharSequence)  - A paragraph of words (a message, an explanation).
+    89   fun image(bmp: Bitmap, caption: String? = null)  - A code to scan (black on white, whatever the theme), with its address under it.
+    98   fun field(hint: String, initial: String = "", caps: Boolean = false, password: B  - A line to type in.
+   118   fun card(title: String, sub: String? = null, trailing: String? = null, selected:  - An option card: a title, an optional line under it, an optional word at the right, a tick when [selected], a b
 
 ## ui/SidePanel.kt (97 lines) - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,
     19 class SidePanel  - A tall rounded panel on the right edge over a dimmed screen: the bell opens in it (Settings is the same panel,

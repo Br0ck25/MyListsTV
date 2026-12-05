@@ -37,6 +37,14 @@ class SheetTest {
         assertTrue(texts(d.window!!.decorView).containsAll(listOf("Sign out?", "Keep signed in", "Sign out")))
     }
 
+    @Test fun aLateAnswerForAClosedScreenShowsNothingInsteadOfCrashing() {
+        val c = Robolectric.buildActivity(android.app.Activity::class.java).setup()
+        val a = c.get(); a.finish()
+        Sheet.message(a, "Too late", "The screen is gone.")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(ShadowDialog.getLatestDialog())
+    }
+
     @Test fun panelsAreSeeThrough() {
         assertTrue("alpha under 100% and over 70%", (Ui.GLASS ushr 24) in 0xB3..0xFE)
     }

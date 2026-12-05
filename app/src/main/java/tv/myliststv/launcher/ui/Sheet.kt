@@ -57,6 +57,7 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
     }
 
     fun show(): Sheet {
+        if (act.isFinishing || act.isDestroyed) return this   // a slow answer for a screen that has closed: showing it would crash
         dialog.show()
         dialog.window?.apply { setGravity(Gravity.END or Gravity.CENTER_VERTICAL); setLayout(Ui.dp(act, SidePanel.WIDTH + SidePanel.MARGIN), ViewGroup.LayoutParams.WRAP_CONTENT) }
         SidePanel.slideIn(panel)
