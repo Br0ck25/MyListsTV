@@ -504,6 +504,7 @@ class MainActivity : Activity() {
         val t = System.currentTimeMillis()
         if (t - lastSync <= 5 * 60_000L) return
         lastSync = t
+        Http.background { RecStatus.publish() }   // tells the account what this box has scheduled, for the viewer's other devices
         Library.pull { if (tabs.getOrNull(current) == "Library") select(current, force = true) }
         SetupSync.pull { reloadAddons() }
         Progress.pull { (screen as? BrowseScreen)?.refreshContinue() }

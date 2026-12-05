@@ -29,6 +29,11 @@ class DownloadsScreen(private val act: Activity) {
     private class Sec(val adapter: CardAdapter, val ids: List<String>)
     private val secs = ArrayList<Sec>()
 
+    /** What the viewer's other devices (the TV, the phone) have scheduled or are recording, as the account last said. */
+    private var others: List<RecStatus.Other> = emptyList()
+    private var loopId = 0
+    private fun othersLoop(id: Int) { if (running && id == loopId) { RecStatus.fetch { o -> if (running && id == loopId) { others = o; redraw(false) } }; Http.postDelayed(60_000L) { othersLoop(id) } } }
+
     private val column = Ui.vbox(act)
     /** Drives on this box (those not switched off in Settings) and the scan of its videos, made once when the page opens. */
     private var roots: List<FileItem> = emptyList()
@@ -63,7 +68,10 @@ class DownloadsScreen(private val act: Activity) {
         buttons.removeAllViews()
         buttons.addView(Ui.button(act, "Settings") { RecSettingsSheet.show(act) { redraw(true) } }.also { b -> b.setOnFocusChangeListener { _, has -> if (has) scroll.smoothScrollTo(0, 0) } })
         Recs.listen(listener)
+        Http.background { RecStatus.publish() }
+        others = RecStatus.others()
         redraw(true)
+        othersLoop(++loopId)
         loadRoots()
     }
 
@@ -152,7 +160,8 @@ class DownloadsScreen(private val act: Activity) {
         val all = Recs.all().sortedByDescending { it.createdAt }
         val rules = RecRules.all()
         // The page is rebuilt only when what is on it changed; progress alone updates the cards where they are, so the focus stays.
-        val struct = all.joinToString("|") { it.id + it.state + it.error + it.title + it.poster + it.target } + "#" + sources().joinToString("|") { it.first } + "#" + rules.joinToString("|") { it.id + it.keepLast }
+        val othersSig = others.joinToString("|") { o -> o.id + o.items.joinToString(",") { it.id + it.state + it.startMs + it.title } }
+        val struct = othersSig + "~" + all.joinToString("|") { it.id + it.state + it.error + it.title + it.poster + it.target } + "#" + sources().joinToString("|") { it.first } + "#" + rules.joinToString("|") { it.id + it.keepLast }
         if (!force && struct == structSig) {
             secs.forEach { sec -> sec.ids.forEachIndexed { i, id -> Recs.find(id)?.let { r -> sec.adapter.refresh(i) { m -> fill(m, r) } } } }
             return
@@ -173,6 +182,7 @@ class DownloadsScreen(private val act: Activity) {
             if (topGrid == null) topGrid = grid
             body.addView(grid, Ui.matchWrap())
         }
+        otherDevices(side)
         section("Recording now", all.filter { it.isRec && it.state == Rec.RECORDING })
         section("Scheduled", all.filter { it.isRec && it.state == Rec.SCHEDULED }.sortedBy { it.startMs })
         section("Downloading", all.filter { !it.isRec && (it.live || it.waiting) })
@@ -194,6 +204,35 @@ class DownloadsScreen(private val act: Activity) {
         }
         body.setPadding(0, 0, 0, Ui.dp(act, 56))
         scroll.post { scroll.scrollTo(0, keepAt) }
+    }
+
+    /** Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under the title. */
+    private fun otherDevices(side: Int) {
+        val list = others.flatMap { o -> o.items.map { o to it } }.sortedWith(compareBy({ it.second.state != Rec.RECORDING }, { it.second.startMs }))
+        if (list.isEmpty()) return
+        body.addView(Ui.text(act, "ON YOUR OTHER DEVICES · " + list.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+        val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+        val models = list.map { (dev, i) ->
+            CardModel(if (i.poster.isNullOrEmpty()) i.title + (if (i.sub.isNotEmpty()) "\n" + i.sub else "") else i.title, i.poster, "on " + dev.name, payload = dev to i).also {
+                it.badge = when (i.state) { Rec.RECORDING -> "● REC"; Rec.SCHEDULED -> clock(i.startMs); Rec.DONE -> "Saved"; else -> "Failed" }
+            }
+        }
+        val ad = CardAdapter(CardKind.POSTER, models, lite, { }, { m -> (m.payload as? Pair<*, *>)?.let { p -> val dev = p.first as RecStatus.Other; val i = p.second as RecStatus.Item; otherDetails(dev, i) } })
+        grid.adapter = CardGrid.fit(ad, act, 118)
+        if (topGrid == null) topGrid = grid
+        body.addView(grid, Ui.matchWrap())
+    }
+
+    internal fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item): String = when (i.state) {
+        Rec.RECORDING -> "Recording now on ${dev.name}, until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(i.stopMs)
+        Rec.SCHEDULED -> "Scheduled on ${dev.name} for " + clock(i.startMs)
+        Rec.DONE -> "Recorded on ${dev.name}"
+        else -> "Did not record on ${dev.name}" + if (i.error.isNotEmpty()) ": " + i.error else ""
+    }
+
+    private fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item) {
+        val where = if (i.where.isNotEmpty()) "\nSaved to: " + i.where else ""
+        Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act("OK", true))
     }
 
     private fun ruleRow(rule: RecRule): View {

@@ -19,7 +19,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     46   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     56   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (726 lines) - The home screen.
+## MainActivity.kt (727 lines) - The home screen.
     33 class MainActivity  - The home screen.
     39   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     71   fun updateBell()
@@ -58,26 +58,26 @@ Find a symbol with grep on this file, then read only that file around the line n
    485   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
    500   fun onPause()
    503   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   520   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
-   537   fun onResume()
-   566   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   574   fun onNewIntent(intent: Intent)
-   594   fun onBackPressed()
-   618   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   625   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   636   fun dispatchKeyEvent(e: KeyEvent)
-   666   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   672   fun isIn(v: View, container: View)
-   673   fun isInContent(v: View)
-   676   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   682   fun openSide()
-   683   fun closeSide()
-   686   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   706   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   711   fun onDestroy()
-   717   fun onTrimMemory(level: Int)
-   724   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   725   fun setTextColor(color: Int)
+   521   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
+   538   fun onResume()
+   567   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   575   fun onNewIntent(intent: Intent)
+   595   fun onBackPressed()
+   619   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   626   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   637   fun dispatchKeyEvent(e: KeyEvent)
+   667   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   673   fun isIn(v: View, container: View)
+   674   fun isInContent(v: View)
+   677   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   683   fun openSide()
+   684   fun closeSide()
+   687   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   707   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   712   fun onDestroy()
+   718   fun onTrimMemory(level: Int)
+   725   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   726   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -943,6 +943,19 @@ Find a symbol with grep on this file, then read only that file around the line n
     51   fun remove(id: String)
     52   fun skip(ruleId: String, progStart: Long)
     55   fun key(title: String)  - A guide title as a key: no marks in brackets (a year, S5E2), no case, no punctuation.
+
+## data/RecStatus.kt (89 lines) - What each box of the viewer's account has scheduled, is recording or has just finished, so the phone can say w
+    13 object RecStatus  - What each box of the viewer's account has scheduled, is recording or has just finished, so the phone can say w
+    18   class Item  - One recording of another box.
+    19   class Other
+    21   fun sp()
+    26   fun itemsOf(recs: List<Rec>, now: Long, whereOf: (Rec)  - What this box tells the account: its recordings that are waiting, going, or ended in the last day.
+    35   fun othersFrom(o: JSONObject?, ownId: String, now: Long)  - The other boxes in the account's answer, with the recordings still worth showing: not ended more than a day ag
+    52   fun whereOf(r: Rec)
+    55   fun publish(force: Boolean = false)  - Tells the account this box's list now (only when it differs from what it last said).
+    69   fun install()  - Tells the account after every change to the recordings, a few seconds later so a burst is one message.
+    76   fun others()
+    79   fun fetch(done: (List<Other>)  - Asks the account what the other boxes have.
 
 ## data/RecStorage.kt (190 lines) - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
     18 object RecStorage  - The places a recording or a download can be saved: this device, each USB drive or SD card that is plugged in, 
@@ -2105,32 +2118,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    373   fun inserted(i: Int)
    418 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (271 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (310 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
-    60   fun start()
-    71   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
-    73   fun stop()
-    75   fun loadRoots()
-    85   fun onPermission()  - The answer to the question about reading the videos on this box.
-    87   fun openBrowser(title: String, path: String, share: SmbShare?)
-    92   fun closeBrowser()
-    98   fun back()  - Back goes up a folder, then out of the files to the page.
-   104   fun clock(ms: Long)
-   107   fun status(r: Rec)  - The line under a card's title in its menu.
-   116   fun where(r: Rec)
-   119   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
-   128   fun progressOf(r: Rec)
-   134   fun fill(m: CardModel, r: Rec)
-   137   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
-   143   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
-   151   fun redraw(force: Boolean)
-   199   fun ruleRow(rule: RecRule)
-   215   fun play(r: Rec)
-   222   fun menu(r: Rec)
-   244 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   247   fun mins(v: Int)
-   248   fun next(list: List<Int>, v: Int)
-   250   fun show(act: Activity, changed: ()
+    35   fun othersLoop(id: Int)
+    65   fun start()
+    79   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
+    81   fun stop()
+    83   fun loadRoots()
+    93   fun onPermission()  - The answer to the question about reading the videos on this box.
+    95   fun openBrowser(title: String, path: String, share: SmbShare?)
+   100   fun closeBrowser()
+   106   fun back()  - Back goes up a folder, then out of the files to the page.
+   112   fun clock(ms: Long)
+   115   fun status(r: Rec)  - The line under a card's title in its menu.
+   124   fun where(r: Rec)
+   127   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+   136   fun progressOf(r: Rec)
+   142   fun fill(m: CardModel, r: Rec)
+   145   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+   151   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
+   159   fun redraw(force: Boolean)
+   210   fun otherDevices(side: Int)  - Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under
+   226   fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item)
+   233   fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item)
+   238   fun ruleRow(rule: RecRule)
+   254   fun play(r: Rec)
+   261   fun menu(r: Rec)
+   283 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   286   fun mins(v: Int)
+   287   fun next(list: List<Int>, v: Int)
+   289   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
