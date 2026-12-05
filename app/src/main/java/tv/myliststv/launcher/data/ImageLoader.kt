@@ -18,13 +18,14 @@ object ImageLoader {
     private val pool = Executors.newFixedThreadPool(2)
     private var memory = LruCache<String, Bitmap>(6 * 1024 * 1024)
     private var dir: File? = null
+    private var cache: DiskCache? = null
 
     fun init(cacheDir: File, memoryBytes: Int) {
-        dir = File(cacheDir, "img").also { it.mkdirs() }
+        dir = File(cacheDir, "img").also { it.mkdirs(); cache = DiskCache(it, 60L * 1024 * 1024) }
         memory = object : LruCache<String, Bitmap>(memoryBytes) {
             override fun sizeOf(key: String, value: Bitmap) = value.byteCount
         }
-        pool.execute { prune() }
+        pool.execute { cache?.prune() }
     }
 
     fun trim() { memory.evictAll() }
@@ -55,7 +56,7 @@ object ImageLoader {
         val f = dir?.let { File(it, Http.sha1(url)) }
         val bytes: ByteArray = if (f != null && f.exists() && f.length() > 0) f.readBytes() else {
             val b = Http.fetchBytes(url)
-            try { f?.writeBytes(b) } catch (_: Exception) {}
+            try { f?.writeBytes(b); cache?.wrote() } catch (_: Exception) {}
             b
         }
         if (isSvg(bytes)) return decodeSvg(bytes, w, h, alpha)
@@ -90,17 +91,6 @@ object ImageLoader {
         canvas.translate((w - iw * k) / 2f, (h - ih * k) / 2f); canvas.scale(k, k)
         svg.renderToCanvas(canvas, com.caverock.androidsvg.RenderOptions.create().viewPort(0f, 0f, iw, ih))
         return bmp
-    }
-
-    private fun prune() {
-        val files = dir?.listFiles() ?: return
-        var total = files.sumOf { it.length() }
-        val max = 60L * 1024 * 1024
-        if (total <= max) return
-        for (f in files.sortedBy { it.lastModified() }) {
-            total -= f.length(); f.delete()
-            if (total <= max * 3 / 4) break
-        }
     }
 
     fun clearDisk() { dir?.listFiles()?.forEach { it.delete() }; memory.evictAll() }

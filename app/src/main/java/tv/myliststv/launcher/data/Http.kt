@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -15,14 +17,18 @@ import java.util.concurrent.Executors
  */
 object Http {
     private const val MAX_CACHE_BYTES = 40L * 1024 * 1024
+    /** The most an answer may be: a catalog or an API answer, and a picture. Anything bigger is refused rather than read into memory. */
+    private const val MAX_TEXT = 8 * 1024 * 1024
+    private const val MAX_IMAGE = 15 * 1024 * 1024
     private val io = Executors.newFixedThreadPool(3)
     private val main = Handler(Looper.getMainLooper())
     private var dir: File? = null
+    private var cache: DiskCache? = null
 
     fun init(context: Context) {
         val d = File(context.cacheDir, "http").also { it.mkdirs() }
         dir = d
-        io.execute { prune(d) }
+        cache = DiskCache(d, MAX_CACHE_BYTES).also { c -> io.execute { c.prune() } }
     }
 
     /** Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was older than [ttlMs]. */
@@ -35,7 +41,7 @@ object Http {
             if (cached != null && age < ttlMs) return@execute
             try {
                 val body = fetchBlocking(url, 12_000, 20_000)
-                try { f?.writeText(body) } catch (_: Exception) {}
+                try { f?.writeText(body); cache?.wrote() } catch (_: Exception) {}
                 main.post { cb(body, false, null) }
             } catch (e: Exception) {
                 if (cached == null) main.post { cb(null, false, e.message ?: e.javaClass.simpleName) }
@@ -50,6 +56,20 @@ object Http {
 
     fun postDelayed(ms: Long, block: () -> Unit) { main.postDelayed(block, ms) }
 
+    /** Where a redirect from [from] to [location] leads. Refuses one from https down to http: a link that carries a key must not leave encryption. */
+    internal fun next(from: String, location: String?): String {
+        val to = URL(URL(from), location ?: throw IOException("Redirect with no location"))
+        if (from.startsWith("https:", true) && to.protocol.equals("http", true)) throw IOException("Refused a redirect from https to http")
+        return to.toString()
+    }
+
+    /** Reads all of [i], or throws when it is more than [max] bytes. */
+    internal fun readCapped(i: InputStream, max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(16 * 1024)
+        while (true) { val n = i.read(buf); if (n < 0) break; out.write(buf, 0, n); if (out.size() > max) throw IOException("Answer too big") }
+        return out.toByteArray()
+    }
+
     /** Blocking download for use from a background thread. Follows up to five redirects, including http to https. */
     fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String, String> = emptyMap()): String {
         var current = url
@@ -63,13 +83,9 @@ object Http {
             for ((k, v) in headers) c.setRequestProperty(k, v)
             try {
                 val code = c.responseCode
-                if (code in 300..399) {
-                    val loc = c.getHeaderField("Location") ?: throw IllegalStateException("Redirect with no location")
-                    current = URL(URL(current), loc).toString()
-                    continue
-                }
+                if (code in 300..399) { current = next(current, c.getHeaderField("Location")); continue }
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
-                return c.inputStream.bufferedReader().use { it.readText() }
+                return String(c.inputStream.use { readCapped(it, MAX_TEXT) })
             } finally {
                 c.disconnect()
             }
@@ -85,7 +101,7 @@ object Http {
             c.setRequestProperty("User-Agent", "MyListsTV/0.1"); c.setRequestProperty("Accept", "application/json,*/*"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", contentType); c.outputStream.use { it.write(body.toByteArray()) } }
             val code = c.responseCode
-            val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            val text = (if (code in 200..299) c.inputStream else c.errorStream)?.use { String(readCapped(it, MAX_TEXT)) } ?: ""
             return code to text
         } finally { c.disconnect() }
     }
@@ -102,7 +118,7 @@ object Http {
             c.setRequestProperty("User-Agent", "MyListsTV/0.1")
             try {
                 val code = c.responseCode
-                if (code in 300..399) { current = URL(URL(current), c.getHeaderField("Location") ?: throw IllegalStateException("Redirect with no location")).toString(); continue }
+                if (code in 300..399) { current = next(current, c.getHeaderField("Location")); continue }
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
                 val tmp = File(to.path + ".part")
                 c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
@@ -125,7 +141,7 @@ object Http {
             if (!etag.isNullOrEmpty()) c.setRequestProperty("If-None-Match", etag)
             try {
                 val code = c.responseCode
-                if (code in 300..399 && code != 304) { current = URL(URL(current), c.getHeaderField("Location") ?: throw IllegalStateException("Redirect with no location")).toString(); continue }
+                if (code in 300..399 && code != 304) { current = next(current, c.getHeaderField("Location")); continue }
                 if (code == 304) return 304 to etag
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
                 val tmp = File(to.path + ".part")
@@ -148,13 +164,9 @@ object Http {
             c.setRequestProperty("User-Agent", "MyListsTV/0.1")
             try {
                 val code = c.responseCode
-                if (code in 300..399) {
-                    val loc = c.getHeaderField("Location") ?: throw IllegalStateException("Redirect with no location")
-                    current = URL(URL(current), loc).toString()
-                    continue
-                }
+                if (code in 300..399) { current = next(current, c.getHeaderField("Location")); continue }
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
-                return c.inputStream.use { it.readBytes() }
+                return c.inputStream.use { readCapped(it, MAX_IMAGE) }
             } finally {
                 c.disconnect()
             }
@@ -171,14 +183,23 @@ object Http {
 
     fun cacheBytes(): Long = dir?.listFiles()?.sumOf { it.length() } ?: 0L
 
-    private fun prune(d: File) {
-        val files = d.listFiles() ?: return
+}
+
+/** A folder of cached files kept under [max] bytes: the oldest go first, down to three quarters. Checked at start and every [EVERY] files written, as a launcher runs for days. */
+class DiskCache(private val dir: File, private val max: Long) {
+    private val writes = java.util.concurrent.atomic.AtomicInteger()
+
+    fun wrote() { if (writes.incrementAndGet() % EVERY == 0) prune() }
+
+    fun prune() {
+        val files = dir.listFiles() ?: return
         var total = files.sumOf { it.length() }
-        if (total <= MAX_CACHE_BYTES) return
+        if (total <= max) return
         for (f in files.sortedBy { it.lastModified() }) {
-            total -= f.length()
-            f.delete()
-            if (total <= MAX_CACHE_BYTES * 3 / 4) break
+            total -= f.length(); f.delete()
+            if (total <= max * 3 / 4) break
         }
     }
+
+    companion object { const val EVERY = 50 }
 }

@@ -85,7 +85,7 @@ object RecEngine {
             r.headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (range > 0) c.setRequestProperty("Range", "bytes=$range-")
             val code = c.responseCode
-            if (code in 300..399) { val loc = c.getHeaderField("Location") ?: throw IOException("Redirected nowhere"); c.disconnect(); u = URL(URL(u), loc).toString(); return@repeat }
+            if (code in 300..399) { val loc = c.getHeaderField("Location"); c.disconnect(); u = Http.next(u, loc); return@repeat }
             return c
         }
         throw IOException("Too many redirects")

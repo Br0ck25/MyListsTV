@@ -127,7 +127,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     91   fun reconcile(service: String, enabledToo: Boolean, remote: List<Pair<String, Bo  - Joins [remote] (the account's add-ons, in its order) with this box's, puts the result on this box, and, when t
    116   fun changed()  - The add-on list changed by the viewer's own doing: after a moment, every signed-in service is brought in step.
 
-## data/AddonStore.kt (142 lines) - The user's installed addons, kept as a list of manifest URLs.
+## data/AddonStore.kt (145 lines) - The user's installed addons, kept as a list of manifest URLs.
      9 object AddonStore  - The user's installed addons, kept as a list of manifest URLs.
     15   class Saved
     23   fun init(c: Context)
@@ -143,14 +143,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     71   fun write(list: List<Saved>, force: Boolean = false)
     77   fun storeOwn(list: List<Saved>)
     85   fun normalize(input: String)  - Accepts stremio:// links and bare folders.
-    94   fun restore(list: List<Saved>)
-    97   fun reset()  - Back to just the default My Lists addon.
-    98   fun add(url: String)
-    99   fun remove(url: String)
-   100   fun setEnabled(url: String, on: Boolean)
-   101   fun move(url: String, delta: Int)
-   109   fun load(cb: (List<Addon>)  - Fetches every saved manifest (from cache first), then calls [cb] once on the main thread with those that loade
-   131   fun probe(url: String, cb: (Manifest?, String?)  - Fetches a manifest to check it before installing.
+    95   fun plainWarning(url: String)  - A warning for a link that is not encrypted (http): a key in it can be read by anyone on the network.
+    97   fun restore(list: List<Saved>)
+   100   fun reset()  - Back to just the default My Lists addon.
+   101   fun add(url: String)
+   102   fun remove(url: String)
+   103   fun setEnabled(url: String, on: Boolean)
+   104   fun move(url: String, delta: Int)
+   112   fun load(cb: (List<Addon>)  - Fetches every saved manifest (from cache first), then calls [cb] once on the main thread with those that loade
+   134   fun probe(url: String, cb: (Manifest?, String?)  - Fetches a manifest to check it before installing.
 
 ## data/Alerts.kt (79 lines) - New-episode alerts for series in the Library, shown in the bell.
     12 object Alerts  - New-episode alerts for series in the Library, shown in the bell.
@@ -367,24 +368,28 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun commands(ip: String)  - The commands to run from a computer, with this box's address filled in.
     62   fun steps(ip: String)  - Each command with a plain sentence on what it does, for the phone page.
 
-## data/Http.kt (184 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
-    16 object Http  - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
-    22   fun init(context: Context)
-    29   fun get(url: String, ttlMs: Long, cb: (body: String?, fromCache: Boolean, error:  - Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was olde
-    47   fun background(block: ()  - Runs [block] on the network pool.
-    49   fun post(block: ()
-    51   fun postDelayed(ms: Long, block: ()
-    54   fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String,  - Blocking download for use from a background thread.
-    81   fun send(method: String, url: String, body: String?, contentType: String = "text  - One request with any method.
-    94   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
-    97   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
-   119   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
-   141   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
-   165   fun file(url: String)
-   167   fun sha1(s: String)
-   170   fun clear()
-   172   fun cacheBytes()
-   174   fun prune(d: File)
+## data/Http.kt (205 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
+    18 object Http  - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
+    28   fun init(context: Context)
+    35   fun get(url: String, ttlMs: Long, cb: (body: String?, fromCache: Boolean, error:  - Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was olde
+    53   fun background(block: ()  - Runs [block] on the network pool.
+    55   fun post(block: ()
+    57   fun postDelayed(ms: Long, block: ()
+    60   fun next(from: String, location: String?)  - Where a redirect from [from] to [location] leads.
+    67   fun readCapped(i: InputStream, max: Int)  - Reads all of [i], or throws when it is more than [max] bytes.
+    74   fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String,  - Blocking download for use from a background thread.
+    97   fun send(method: String, url: String, body: String?, contentType: String = "text  - One request with any method.
+   110   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
+   113   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
+   135   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
+   157   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
+   177   fun file(url: String)
+   179   fun sha1(s: String)
+   182   fun clear()
+   184   fun cacheBytes()
+   189 class DiskCache  - A folder of cached files kept under [max] bytes: the oldest go first, down to three quarters.
+   192   fun wrote()
+   194   fun prune()
 
 ## data/IconPacks.kt (79 lines) - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
     14 object IconPacks  - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
@@ -394,16 +399,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     37   class Table  - "pkg/Class" to picture name, and "pkg" to the picture of its first listed activity.
     39   fun parse(p: XmlPullParser)
 
-## data/ImageLoader.kt (109 lines) - Loads images at the size they are shown, in RGB_565, into a byte-bounded memory cache and a disk cache.
+## data/ImageLoader.kt (99 lines) - Loads images at the size they are shown, in RGB_565, into a byte-bounded memory cache and a disk cache.
     17 object ImageLoader  - Loads images at the size they are shown, in RGB_565, into a byte-bounded memory cache and a disk cache.
-    22   fun init(cacheDir: File, memoryBytes: Int)
-    30   fun trim()
-    33   fun load(view: ImageView, url: String?, w: Int, h: Int, alpha: Boolean = false,   - [fade] fades the picture in when it arrives from the network (not when it is already in memory).
-    54   fun decode(url: String, w: Int, h: Int, alpha: Boolean)
-    75   fun isSvg(bytes: ByteArray)  - True when the bytes are an SVG drawing (the website's generated collection pictures), which BitmapFactory cann
-    78   fun decodeSvg(bytes: ByteArray, w: Int, h: Int, alpha: Boolean)  - Draws an SVG to fill a [w] x [h] bitmap.
-    95   fun prune()
-   106   fun clearDisk()
+    23   fun init(cacheDir: File, memoryBytes: Int)
+    31   fun trim()
+    34   fun load(view: ImageView, url: String?, w: Int, h: Int, alpha: Boolean = false,   - [fade] fades the picture in when it arrives from the network (not when it is already in memory).
+    55   fun decode(url: String, w: Int, h: Int, alpha: Boolean)
+    76   fun isSvg(bytes: ByteArray)  - True when the bytes are an SVG drawing (the website's generated collection pictures), which BitmapFactory cann
+    79   fun decodeSvg(bytes: ByteArray, w: Int, h: Int, alpha: Boolean)  - Draws an SVG to fill a [w] x [h] bitmap.
+    96   fun clearDisk()
 
 ## data/Json.kt (209 lines) - Parsing for Stremio addon protocol responses.
      7 object Json  - Parsing for Stremio addon protocol responses.

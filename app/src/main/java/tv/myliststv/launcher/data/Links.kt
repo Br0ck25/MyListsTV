@@ -11,6 +11,6 @@ object Links {
         if (Backup.isCode(t)) { Backup.restore(App.instance, t, reply); return }
         if (!isAddon(t)) return reply("That does not look like an addon link or a recovery code.")
         val url = AddonStore.normalize(t) ?: return reply("That does not look like an addon link.")
-        AddonStore.probe(url) { m, err -> if (m == null) reply(err ?: "Could not install it.") else { AddonStore.add(url); Backup.auto(); reply("Installed ${m.name}") } }
+        AddonStore.probe(url) { m, err -> if (m == null) reply(err ?: "Could not install it.") else { AddonStore.add(url); Backup.auto(); reply("Installed ${m.name}" + (AddonStore.plainWarning(url)?.let { ". $it" } ?: "")) } }
     }
 }

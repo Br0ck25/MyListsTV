@@ -91,6 +91,9 @@ object AddonStore {
         return s
     }
 
+    /** A warning for a link that is not encrypted (http): a key in it can be read by anyone on the network. Null for https. */
+    fun plainWarning(url: String): String? = if (url.startsWith("http://", true)) "This addon's link is not encrypted (http), so a key in it can be read on your network. Use its https link if it has one." else null
+
     fun restore(list: List<Saved>) { if (list.isNotEmpty()) write(list) }
 
     /** Back to just the default My Lists addon. */
