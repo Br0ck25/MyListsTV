@@ -554,7 +554,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    150   fun getMap(name: String)
    151   fun putMap(name: String, v: Map<String, String>)
 
-## data/NuvioLink.kt (223 lines) - What a Nuvio account keeps besides add-ons, library and watching, kept in step with this box the way the Nuvio
+## data/NuvioLink.kt (226 lines) - What a Nuvio account keeps besides add-ons, library and watching, kept in step with this box the way the Nuvio
     17 object NuvioLink  - What a Nuvio account keeps besides add-ons, library and watching, kept in step with this box the way the Nuvio
     24   fun sp()
     25   fun mark(name: String)
@@ -573,10 +573,10 @@ Find a symbol with grep on this file, then read only that file around the line n
    112   fun forget()  - Forgets what was agreed (a sign-out or another profile), so the next sync is a first join.
    114   fun home(p: Int)
    146   fun settings(p: Int)
-   178   fun collections()  - The account's collections, as the website's addon-shaped list [Collections.parse] reads, or empty.
-   183   fun readable(c: JSONObject, nameOf: (String, String, String)  - One Nuvio collection read the way the rest of this app does: its add-on catalog sources become catalogSources 
-   197   fun collections(p: Int)
-   216   fun install()  - Looks for changes made by the viewer and sends them a moment later.
+   181   fun collections()  - The account's collections, as the website's addon-shaped list [Collections.parse] reads, or empty.
+   186   fun readable(c: JSONObject, nameOf: (String, String, String)  - One Nuvio collection read the way the rest of this app does: its add-on catalog sources become catalogSources 
+   200   fun collections(p: Int)
+   219   fun install()  - Looks for changes made by the viewer and sends them a moment later.
 
 ## data/NuvioSync.kt (213 lines) - Keeps a signed-in Nuvio account (one of its profiles) and this box in step, both ways, with no My Lists accoun
     11 object NuvioSync  - Keeps a signed-in Nuvio account (one of its profiles) and this box in step, both ways, with no My Lists accoun
