@@ -1211,14 +1211,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     72   fun isEspn(key: String)
     75   fun defaults(country: String)  - The leagues that are on when the viewer has not chosen: by country (US and Canada the American leagues, the UK
 
-## data/SportsMultiview.kt (27 lines) - What Multiview is showing: up to four panes, each a Live TV channel's key (kept in memory only, so a pane is e
-     7 object SportsMultiview  - What Multiview is showing: up to four panes, each a Live TV channel's key (kept in memory only, so a pane is e
-    14   fun add(key: String)  - Puts [key] in the first empty pane (growing to four when the two are full).
-    22   fun clear(i: Int)
-    23   fun set(i: Int, key: String?)
-    24   fun toggleLayout()
-    25   fun filled()
-    26   fun reset()
+## data/SportsMultiview.kt (30 lines) - What Multiview is showing: up to four panes (two on a low-memory box, see [most]), each a Live TV channel's ke
+     7 object SportsMultiview  - What Multiview is showing: up to four panes (two on a low-memory box, see [most]), each a Live TV channel's ke
+    14   fun most()  - How many panes this box can play at once: two on a low-memory box (each pane is a video decoder and a buffer),
+    17   fun add(key: String)  - Puts [key] in the first empty pane (growing to four when the two are full and the box can).
+    25   fun clear(i: Int)
+    26   fun set(i: Int, key: String?)
+    27   fun toggleLayout()
+    28   fun filled()
+    29   fun reset()
 
 ## data/SportsNetworks.kt (64 lines) - A league's (or a sport's) own channel: NFL Network, NBA TV, Golf Channel.
      7 class LeagueNetwork  - A league's (or a sport's) own channel: NFL Network, NBA TV, Golf Channel.
@@ -2246,20 +2247,20 @@ Find a symbol with grep on this file, then read only that file around the line n
 ## ui/PlaySession.kt (24 lines) - What the player needs, handed over in memory because a stream list is too big and too short-lived for an inten
      8 object PlaySession  - What the player needs, handed over in memory because a stream list is too big and too short-lived for an inten
 
-## ui/PlayerEngine.kt (165 lines) - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
+## ui/PlayerEngine.kt (175 lines) - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
     31 object PlayerEngine  - The parts of the player that read the viewer's settings: decoders, buffer, network, subtitle look, and the dis
     48   fun renderers(c: Context)
     56   fun bufferPlan(sec: Int, lite: Boolean)  - How much video to keep ahead: (milliseconds, bytes).
-    67   fun liveLoadControl()  - Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture.
-    74   fun loadControl()
-    87   fun mediaSourceFactory(c: Context, headers: Map<String, String>)  - Files and streams over HTTP (and the subtitle files saved on the box).
-   101   fun styleSubtitles(v: SubtitleView)  - Subtitle size and background from the settings.
-   114   class Mode
-   120   fun chooseMode(modes: List<Mode>, current: Mode, fps: Float)  - The display mode whose refresh rate is a whole multiple of the film's frame rate (24 fps on 24 or 48 Hz, 23.97
-   131   fun matchFrameRate(a: Activity, fps: Float)  - Switches the screen to a mode matching [fps] when the setting is "Always".
-   143   fun restoreDisplay(a: Activity)  - Puts the screen back the way it was.
-   150   fun applyColorMode(a: Activity)  - "SDR" asks Android for a standard-range screen, so an HDR film is mapped down by the decoder; "HDR" asks for t
-   160   fun frameRateStrategy()  - What the frame-rate setting tells ExoPlayer to do on its own.
+    73   fun liveLoadControl(pane: Boolean = false)  - Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture.
+    84   fun loadControl()
+    97   fun mediaSourceFactory(c: Context, headers: Map<String, String>)  - Files and streams over HTTP (and the subtitle files saved on the box).
+   111   fun styleSubtitles(v: SubtitleView)  - Subtitle size and background from the settings.
+   124   class Mode
+   130   fun chooseMode(modes: List<Mode>, current: Mode, fps: Float)  - The display mode whose refresh rate is a whole multiple of the film's frame rate (24 fps on 24 or 48 Hz, 23.97
+   141   fun matchFrameRate(a: Activity, fps: Float)  - Switches the screen to a mode matching [fps] when the setting is "Always".
+   153   fun restoreDisplay(a: Activity)  - Puts the screen back the way it was.
+   160   fun applyColorMode(a: Activity)  - "SDR" asks Android for a standard-range screen, so an HDR film is mapped down by the decoder; "HDR" asks for t
+   170   fun frameRateStrategy()  - What the frame-rate setting tells ExoPlayer to do on its own.
 
 ## ui/PlayerExtras.kt (84 lines) - Collects what the player says about itself (decoders, dropped frames, network speed) and writes it as lines fo
     18 class PlayerStats  - Collects what the player says about itself (decoders, dropped frames, network speed) and writes it as lines fo

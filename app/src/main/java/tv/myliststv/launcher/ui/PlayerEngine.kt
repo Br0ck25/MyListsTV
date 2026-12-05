@@ -63,8 +63,18 @@ object PlayerEngine {
     /** How much of what a live channel has played is kept, so it can be paused and rewound: about a minute (half that on a weak box, which has little memory to spare). */
     val liveBackMs: Long get() = if (Prefs.lite()) 35_000L else 65_000L
 
-    /** Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture. Time wins over size, so the kept part never starves the picture. */
-    fun liveLoadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
+    /** What one Multiview pane may buffer: several play at once, and none is paused or rewound. */
+    const val PANE_BYTES = 16 * 1024 * 1024
+
+    /**
+     * Live channels: a minute buffered ahead (what a pause can fill), and [liveBackMs] kept behind the picture. Time wins over size, so the kept part never starves the picture.
+     * A Multiview [pane] keeps about half a minute ahead in [PANE_BYTES] and nothing behind.
+     */
+    fun liveLoadControl(pane: Boolean = false): DefaultLoadControl = if (pane) DefaultLoadControl.Builder()
+        .setBufferDurationsMs(15_000, 30_000, 1_500, 4_000)
+        .setTargetBufferBytes(PANE_BYTES)
+        .build()
+    else DefaultLoadControl.Builder()
         .setBufferDurationsMs(20_000, if (Prefs.lite()) 30_000 else 60_000, 1_500, 4_000)
         .setTargetBufferBytes(if (Prefs.lite()) 64 * 1024 * 1024 else 160 * 1024 * 1024)
         .setPrioritizeTimeOverSizeThresholds(true)

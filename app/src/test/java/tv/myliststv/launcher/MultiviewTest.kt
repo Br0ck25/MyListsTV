@@ -22,13 +22,34 @@ import tv.myliststv.launcher.screens.MultiviewActivity
 class MultiviewTest {
     @Before @After fun clean() { SportsMultiview.reset() }
 
+    private fun box(memoryMb: Int, lowRam: Boolean = false) {
+        val am = ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(android.app.ActivityManager::class.java)
+        org.robolectric.Shadows.shadowOf(am).apply { setMemoryClass(memoryMb); setIsLowRamDevice(lowRam) }
+    }
+
     @Test fun channelsFillThePanesInOrderAndTheLayoutGrowsToFour() {
+        box(256)
         assertEquals(0, SportsMultiview.add("a")); assertEquals(1, SportsMultiview.add("b"))
         assertEquals(2, SportsMultiview.count)
         assertEquals("two are full: four panes", 2, SportsMultiview.add("c")); assertEquals(4, SportsMultiview.count)
         assertEquals(3, SportsMultiview.add("d")); assertEquals("all taken", -1, SportsMultiview.add("e"))
         SportsMultiview.clear(1); assertEquals("a freed pane is used first", 1, SportsMultiview.add("f"))
         SportsMultiview.toggleLayout(); assertEquals(2, SportsMultiview.count); assertEquals(2, SportsMultiview.filled())
+    }
+
+    @Test fun aLowMemoryBoxKeepsToTwoPanes() {
+        box(128)
+        assertEquals(2, SportsMultiview.most())
+        SportsMultiview.add("a"); SportsMultiview.add("b")
+        assertEquals("both taken: no third pane on a 1 GB box", -1, SportsMultiview.add("c")); assertEquals(2, SportsMultiview.count)
+        SportsMultiview.toggleLayout(); assertEquals(2, SportsMultiview.count)
+        box(512, lowRam = true); assertEquals(2, SportsMultiview.most())
+    }
+
+    @Test fun aPaneKeepsASmallBufferAndNothingToRewind() {
+        val l = tv.myliststv.launcher.ui.PlayerEngine.liveLoadControl(pane = true)
+        assertEquals(0L, l.getBackBufferDurationUs(androidx.media3.exoplayer.analytics.PlayerId.UNSET))
+        assertTrue(tv.myliststv.launcher.ui.PlayerEngine.PANE_BYTES <= 16 * 1024 * 1024)
     }
 
     @Test fun thePageOpensWithAPanePerSlot() {

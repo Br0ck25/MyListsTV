@@ -138,7 +138,7 @@ object SportsGameExtras {
         }
         found.firstOrNull()?.let { m -> s.card("Add to Multiview", "Puts ${m.channel.name} in a pane next to your other channels", null) {
             val at = SportsMultiview.add(m.channel.key)
-            if (at < 0) Pop.toast(act, "All four panes are taken") else act.startActivity(Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java))
+            if (at < 0) Pop.toast(act, "All the panes are taken") else act.startActivity(Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java))
         } }
         if (more > 0) s.card("Show $more more from other regions", "Channels from: " + SportsRegions.shortName(Prefs.sportsRegion), null) { showMore() }
         s.card("Pick a channel…", "Choose the channel this game is on", null) { pick(act, g) }

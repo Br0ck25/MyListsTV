@@ -52,7 +52,7 @@ class MultiviewActivity : Activity() {
             if (ch == null) { note.text = "OK to choose a channel"; note.visibility = View.VISIBLE; label.visibility = View.GONE; return }
             label.text = ch.number.toString() + "  " + ch.name; label.visibility = View.VISIBLE
             note.text = "Loading…"; note.visibility = View.VISIBLE
-            val p = ExoPlayer.Builder(c, PlayerEngine.renderers(c)).setLoadControl(PlayerEngine.liveLoadControl()).build()
+            val p = ExoPlayer.Builder(c, PlayerEngine.renderers(c)).setLoadControl(PlayerEngine.liveLoadControl(pane = true)).build()
             // Every pane would ask for the sound: none does, the one in focus is just not muted
             p.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false)
             p.addListener(object : Player.Listener {
@@ -119,7 +119,7 @@ class MultiviewActivity : Activity() {
             items += "Full screen" to { LiveTv.queue = listOf(ch); startActivity(Intent(this, LivePlayerActivity::class.java).putExtra("key", ch.key)) }
             items += "Take it out" to { SportsMultiview.clear(i); p.load(null) }
         }
-        items += (if (SportsMultiview.count == 2) "Four panes" else "Two panes") to { SportsMultiview.toggleLayout(); layoutPanes() }
+        if (SportsMultiview.most() > 2) items += (if (SportsMultiview.count == 2) "Four panes" else "Two panes") to { SportsMultiview.toggleLayout(); layoutPanes() }
         items += "Close Multiview" to { finish() }
         Sheet.menu(this, "Pane ${i + 1}", p.channel?.name, items)
     }
