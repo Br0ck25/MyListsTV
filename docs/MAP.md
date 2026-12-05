@@ -2126,7 +2126,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    373   fun inserted(i: Int)
    418 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (310 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (318 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     35   fun othersLoop(id: Int)
     65   fun start()
@@ -2149,13 +2149,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    210   fun otherDevices(side: Int)  - Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under
    226   fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item)
    233   fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item)
-   238   fun ruleRow(rule: RecRule)
-   254   fun play(r: Rec)
-   261   fun menu(r: Rec)
-   283 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   286   fun mins(v: Int)
-   287   fun next(list: List<Int>, v: Int)
-   289   fun show(act: Activity, changed: ()
+   246   fun ruleRow(rule: RecRule)
+   262   fun play(r: Rec)
+   269   fun menu(r: Rec)
+   291 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   294   fun mins(v: Int)
+   295   fun next(list: List<Int>, v: Int)
+   297   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.

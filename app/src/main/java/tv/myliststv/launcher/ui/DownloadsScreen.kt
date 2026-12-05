@@ -232,7 +232,15 @@ class DownloadsScreen(private val act: Activity) {
 
     private fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item) {
         val where = if (i.where.isNotEmpty()) "\nSaved to: " + i.where else ""
-        Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act("OK", true))
+        val sent = i.id.startsWith("job-") && (i.state == Rec.RECORDING || i.state == Rec.SCHEDULED)   // a recording left on the account can be stopped from here, home or away
+        if (!sent) { Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act("OK", true)); return }
+        val stop = if (i.state == Rec.RECORDING) "Stop recording" else "Cancel recording"
+        Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act(stop, false) {
+            RecJobs.cancel(act, i.id.removePrefix("job-")) { err ->
+                Pop.toast(act, err ?: if (i.state == Rec.RECORDING) "Stopping. Anything already saved stays." else "Cancelled", err != null)
+                RecJobs.refresh { }
+            }
+        }, Sheet.Act("Keep", true))
     }
 
     private fun ruleRow(rule: RecRule): View {
