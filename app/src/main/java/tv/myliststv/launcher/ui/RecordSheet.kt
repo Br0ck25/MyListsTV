@@ -152,9 +152,16 @@ object RecordSheet {
         val here = ShareSync.reachable(share)
         Http.post {
             if (here) { RecService.schedule(act, r); Pop.toast(act, scheduledText(title, from), true) }
-            else RecJobs.send(act, r, share) { err ->
-                if (err == null) Pop.toast(act, "Cannot reach " + share.label + " from here, so " + title + " was sent to your TV to record" + (if (from < System.currentTimeMillis() + 15 * 60_000L) ". It checks every few minutes, so it may start late" else ""), true)
-                else { RecService.schedule(act, r); Pop.toast(act, "Cannot reach " + share.label + " or your account ($err). Scheduled here instead", true) }
+            else {
+                fun go(tv: RecJobs.Tv?) = RecJobs.send(act, r, share, tv?.id.orEmpty()) { err ->
+                    if (err == null) Pop.toast(act, "Cannot reach " + share.label + " from here, so " + title + " was sent to " + (tv?.name ?: "your TV") + " to record" + (if (from < System.currentTimeMillis() + 15 * 60_000L) ". It checks every few minutes, so it may start late" else ""), true)
+                    else { RecService.schedule(act, r); Pop.toast(act, "Cannot reach " + share.label + " or your account ($err). Scheduled here instead", true) }
+                }
+                // More than one TV can record onto this share: the viewer says which. One (or none known) needs no question.
+                RecJobs.tvsFor(share) { tvs ->
+                    if (tvs.size < 2) go(null)
+                    else Sheet.menu(act, "Which TV should record it?", "More than one of your TVs can reach " + share.label + ".", tvs.map { tv -> tv.name to { go(tv) } } + ("Any of them" to { go(null) }))
+                }
             }
         }
     }

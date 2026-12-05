@@ -905,29 +905,32 @@ Find a symbol with grep on this file, then read only that file around the line n
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
 
-## data/RecJobs.kt (202 lines) - Recording on a share from a box that cannot reach it.
+## data/RecJobs.kt (219 lines) - Recording on a share from a box that cannot reach it.
     24 object RecJobs  - Recording on a share from a box that cannot reach it.
     31   fun sp()
     37   class Sent  - A recording left on the account by this box, and how it is going.
-    41   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
-    46   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
-    54   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
-    57   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
-    60   fun errorOf(code: Int, text: String)
-    62   fun rec(body: JSONObject)
-    70   fun canSend()  - Can a recording be left on the account?
-    73   fun send(c: Context, r: Rec, share: SmbShare, done: (String?)  - Leaves [r] on the account for a box that can reach [share].
-    89   fun sent()  - The recordings this box left on the account, as last seen.
-    94   fun refreshNow()
-   106   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
-   109   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
-   122   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
-   139   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
-   144   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
-   171   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
-   179   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
-   193   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
-   196   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
+    42   class Tv  - A TV that has said it can record onto a share, as the account lists it.
+    45   fun tvsFrom(o: JSONObject?, shareKey: String)  - The TVs in the account's answer that can reach the share with [shareKey], by name.
+    53   fun tvsFor(share: SmbShare, done: (List<Tv>)  - The TVs that can record onto [share] (an empty list when the account cannot say, or none has checked in), on t
+    58   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
+    63   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
+    71   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
+    74   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
+    77   fun errorOf(code: Int, text: String)
+    79   fun rec(body: JSONObject)
+    87   fun canSend()  - Can a recording be left on the account?
+    90   fun send(c: Context, r: Rec, share: SmbShare, forDevice: String = "", done: (Str  - Leaves [r] on the account for a box that can reach [share] ([forDevice] is the one TV to take it, or empty for
+   106   fun sent()  - The recordings this box left on the account, as last seen.
+   111   fun refreshNow()
+   123   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
+   126   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
+   139   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
+   156   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
+   161   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
+   188   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
+   196   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
+   210   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
+   213   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
 
 ## data/RecRules.kt (78 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
@@ -2102,34 +2105,34 @@ Find a symbol with grep on this file, then read only that file around the line n
    373   fun inserted(i: Int)
    418 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (256 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (271 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
-    48   fun start()
-    58   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
-    60   fun stop()
-    62   fun loadRoots()
-    72   fun onPermission()  - The answer to the question about reading the videos on this box.
-    74   fun openBrowser(title: String, path: String, share: SmbShare?)
-    79   fun closeBrowser()
-    85   fun back()  - Back goes up a folder, then out of the files to the page.
-    91   fun clock(ms: Long)
-    94   fun status(r: Rec)  - The line under a card's title in its menu.
-   103   fun where(r: Rec)
-   106   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
-   115   fun progressOf(r: Rec)
-   121   fun fill(m: CardModel, r: Rec)
-   124   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
-   130   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
-   138   fun redraw(force: Boolean)
-   184   fun ruleRow(rule: RecRule)
-   200   fun play(r: Rec)
-   207   fun menu(r: Rec)
-   229 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   232   fun mins(v: Int)
-   233   fun next(list: List<Int>, v: Int)
-   235   fun show(act: Activity, changed: ()
+    60   fun start()
+    71   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
+    73   fun stop()
+    75   fun loadRoots()
+    85   fun onPermission()  - The answer to the question about reading the videos on this box.
+    87   fun openBrowser(title: String, path: String, share: SmbShare?)
+    92   fun closeBrowser()
+    98   fun back()  - Back goes up a folder, then out of the files to the page.
+   104   fun clock(ms: Long)
+   107   fun status(r: Rec)  - The line under a card's title in its menu.
+   116   fun where(r: Rec)
+   119   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+   128   fun progressOf(r: Rec)
+   134   fun fill(m: CardModel, r: Rec)
+   137   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+   143   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
+   151   fun redraw(force: Boolean)
+   199   fun ruleRow(rule: RecRule)
+   215   fun play(r: Rec)
+   222   fun menu(r: Rec)
+   244 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   247   fun mins(v: Int)
+   248   fun next(list: List<Int>, v: Int)
+   250   fun show(act: Activity, changed: ()
 
-## ui/FilesScreen.kt (282 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
+## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     53   fun startAt(title: String, path: String, share: SmbShare?)
     56   fun useVideos(v: List<LocalFiles.Video>)  - Hands the scan of the drives (already made) over, so a local drive opens at once.
@@ -2149,10 +2152,10 @@ Find a symbol with grep on this file, then read only that file around the line n
    201   fun info(text: String)
    203   fun row(icon: Int, title: String, sub: String?, trailing: String?, onClick: ()
    223   fun focusFirst(page: Page)  - Focus goes to the row you came back to, else the first row you can act on.
-   250 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
-   251   fun play(act: Activity, f: FileItem)
-   269   fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?)  - A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong 
-   281   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
+   254 object FilesPlay  - Starts a file in the player: the same player as everything else, with its resume point and Continue Watching e
+   255   fun play(act: Activity, f: FileItem)
+   273   fun playFor(act: Activity, f: FileItem, meta: Meta, videoId: String, v: Video?)  - A file played from its title's page: the title's own id and episode, so progress and Continue Watching belong 
+   285   fun resume(act: Activity, e: WatchStore.Entry)  - Continue Watching on Home: the file is opened again from where it stopped.
 
 ## ui/FolderArt.kt (46 lines) - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
     19 class FolderArt  - The poster of a folder, drive or share that has none: a folder icon over the theme's blue, with the name on it
@@ -2300,7 +2303,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (161 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (168 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)

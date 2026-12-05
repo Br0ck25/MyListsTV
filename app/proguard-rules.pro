@@ -10,6 +10,8 @@
 -dontwarn javax.security.auth.kerberos.**
 -dontwarn org.ietf.jgss.**
 -dontwarn org.slf4j.**
+# The SMB library's event bus (MBassador) builds its handlers by reflection, by class and constructor name. Renamed, every share fails with "The provided handler invocation did not specify the necessary constructor".
+-keep class net.engio.mbassy.** { *; }
 -dontwarn net.engio.mbassy.**
 -dontwarn sun.security.**
 

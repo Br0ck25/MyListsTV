@@ -38,9 +38,26 @@ object RecJobs {
 
     // ------------------------------------------------------------------ pure parts
 
-    internal fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: String): JSONObject = JSONObject().put("id", id).put("title", r.title).put("sub", r.sub).put("poster", r.poster ?: "")
+    /** A TV that has said it can record onto a share, as the account lists it. */
+    class Tv(val id: String, val name: String)
+
+    /** The TVs in the account's answer that can reach the share with [shareKey], by name. Pure. */
+    internal fun tvsFrom(o: JSONObject?, shareKey: String): List<Tv> {
+        val a = o?.optJSONArray("recorders") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { t ->
+            val k = t.optJSONArray("keys"); k != null && (0 until k.length()).any { k.optString(it) == shareKey }
+        }.map { Tv(it.optString("id"), it.optString("name").ifEmpty { "A TV" }) }.filter { it.id.isNotEmpty() }.sortedBy { it.name.lowercase() }
+    }
+
+    /** The TVs that can record onto [share] (an empty list when the account cannot say, or none has checked in), on the main thread. */
+    fun tvsFor(share: SmbShare, done: (List<Tv>) -> Unit) = Http.background {
+        val tvs = try { val (code, o) = rec(JSONObject().put("action", "recorders")); if (code in 200..299) tvsFrom(o, ShareSync.key(share)) else emptyList() } catch (_: Exception) { emptyList() }
+        Http.post { done(tvs) }
+    }
+
+    internal fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: String, forDevice: String = ""): JSONObject = JSONObject().put("id", id).put("title", r.title).put("sub", r.sub).put("poster", r.poster ?: "")
         .put("source", r.source).put("ua", r.userAgent ?: "").put("headers", JSONObject(r.headers)).put("shareKey", shareKey).put("startMs", r.startMs).put("stopMs", r.stopMs)
-        .put("progStartMs", r.progStartMs).put("progStopMs", r.progStopMs).put("deviceId", deviceId).put("deviceName", deviceName)
+        .put("progStartMs", r.progStartMs).put("progStopMs", r.progStopMs).put("deviceId", deviceId).put("deviceName", deviceName).also { if (forDevice.isNotEmpty()) it.put("forDevice", forDevice) }
 
     /** The recording a TV makes of a job it took, onto its own copy of the share. */
     internal fun recOf(o: JSONObject, localShareId: String): Rec? {
@@ -69,12 +86,12 @@ object RecJobs {
     /** Can a recording be left on the account? (Signed in.) */
     fun canSend() = Prefs.accountLink.isNotEmpty()
 
-    /** Leaves [r] on the account for a box that can reach [share]. [done] gets null on success, else why not, on the main thread. */
-    fun send(c: Context, r: Rec, share: SmbShare, done: (String?) -> Unit) {
+    /** Leaves [r] on the account for a box that can reach [share] ([forDevice] is the one TV to take it, or empty for any). [done] gets null on success, else why not, on the main thread. */
+    fun send(c: Context, r: Rec, share: SmbShare, forDevice: String = "", done: (String?) -> Unit) {
         val id = Recs.newId("j")
         Http.background {
             val err = try {
-                val (code, o) = rec(JSONObject().put("action", "add").put("job", jobJson(r, id, ShareSync.key(share), ShareSync.deviceId, ShareSync.deviceName)))
+                val (code, o) = rec(JSONObject().put("action", "add").put("job", jobJson(r, id, ShareSync.key(share), ShareSync.deviceId, ShareSync.deviceName, forDevice)))
                 if (code in 200..299 && o?.optBoolean("ok") == true) null else errorOf(code, o?.toString() ?: "")
             } catch (e: Exception) { e.message ?: "No connection" }
             if (err == null) {

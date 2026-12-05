@@ -83,6 +83,8 @@ class FilesTest {
         assertTrue(FilesScreen.friendly(RuntimeException("STATUS_LOGON_FAILURE (0xc000006d)")).contains("username or password"))
         assertTrue(FilesScreen.friendly(RuntimeException("STATUS_BAD_NETWORK_NAME")).contains("share name"))
         assertTrue(FilesScreen.friendly(java.net.ConnectException("Connection refused")).contains("reach that address"))
+        val raw = FilesScreen.friendly(RuntimeException("k1.c: k1.c: The provided handler invocation did not specify the necessary constructor i(SubscriptionContext)"))
+        assertFalse(raw.contains("constructor") || raw.contains("k1.c")); assertTrue(raw.contains("Try again"))
         assertEquals("That did not work.", FilesScreen.friendly(RuntimeException()))
     }
 

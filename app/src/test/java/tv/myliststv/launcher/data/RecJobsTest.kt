@@ -95,4 +95,16 @@ class RecJobsTest {
         assertEquals("Scheduled on Chromecast", s("SCHEDULED", "Chromecast")); assertEquals("Recording on your TV", s("RECORDING"))
         assertEquals("Failed: no space", s("FAILED", err = "no space")); assertEquals("Cancelled", s("CANCELLED"))
     }
+
+    @Test fun onlyTvsThatReachTheShareAreOffered() {
+        val o = org.json.JSONObject("""{"recorders":[{"id":"b","name":"Living room","keys":["nas:445/rec"]},{"id":"a","name":"Bedroom","keys":["nas:445/rec","x:445/y"]},{"id":"c","name":"Office","keys":["other:445/z"]},{"id":"","name":"No id","keys":["nas:445/rec"]}]}""")
+        assertEquals(listOf("Bedroom", "Living room"), RecJobs.tvsFrom(o, "nas:445/rec").map { it.name })
+        assertTrue(RecJobs.tvsFrom(null, "nas:445/rec").isEmpty())
+    }
+
+    @Test fun aJobNamesTheTvOnlyWhenOneWasChosen() {
+        val rec = Rec("r1", "rec", "Game", "ABC", null, source = "http://x/s.m3u8", startMs = 1L, stopMs = 2L, state = Rec.SCHEDULED)
+        assertFalse(RecJobs.jobJson(rec, "j1", "k", "dev1", "Pixel").has("forDevice"))
+        assertEquals("tv9", RecJobs.jobJson(rec, "j1", "k", "dev1", "Pixel", "tv9").getString("forDevice"))
+    }
 }

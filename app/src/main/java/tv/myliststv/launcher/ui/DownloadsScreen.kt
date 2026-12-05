@@ -41,14 +41,27 @@ class DownloadsScreen(private val act: Activity) {
         val side = Ui.dp(act, Phone.edge(act, 48))
         buttons.setPadding(side, Ui.dp(act, 12), side, Ui.dp(act, 4))
         it.addView(android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(buttons) }, Ui.matchWrap())
-        body.clipChildren = false; it.clipChildren = false
+        // The cards' glow has room inside the page (see CardGrid.apply), so the page itself clips: scrolled content must not draw over the Settings button.
+        body.clipChildren = false
         it.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     } }
 
+    /** The grid at the top of the page, so reaching its first row shows the heading above it (the page otherwise stops at the card and leaves the heading over the buttons). */
+    private var topGrid: View? = null
+    private val focusWatch = android.view.ViewTreeObserver.OnGlobalFocusChangeListener { _, now ->
+        val g = topGrid
+        if (now != null && g != null && now !== g) {
+            var v: View? = now; var card: View? = null
+            while (v != null && v !== g) { card = v; v = v.parent as? View }
+            if (v === g && card != null && card.top < Ui.dp(act, 40)) scroll.smoothScrollTo(0, 0)
+        }
+    }
+
     fun start() {
         running = true
+        scroll.viewTreeObserver.addOnGlobalFocusChangeListener(focusWatch)
         buttons.removeAllViews()
-        buttons.addView(Ui.button(act, "Settings") { RecSettingsSheet.show(act) { redraw(true) } })
+        buttons.addView(Ui.button(act, "Settings") { RecSettingsSheet.show(act) { redraw(true) } }.also { b -> b.setOnFocusChangeListener { _, has -> if (has) scroll.smoothScrollTo(0, 0) } })
         Recs.listen(listener)
         redraw(true)
         loadRoots()
@@ -57,7 +70,7 @@ class DownloadsScreen(private val act: Activity) {
     /** Down from the tab bar lands on the Settings button (or, inside the files, on the first folder). */
     fun enter(): Boolean = browser == null && buttons.getChildAt(0)?.requestFocus() == true
 
-    fun stop() { running = false; Recs.unlisten(listener); closeBrowser() }
+    fun stop() { running = false; try { scroll.viewTreeObserver.removeOnGlobalFocusChangeListener(focusWatch) } catch (_: Exception) {}; Recs.unlisten(listener); closeBrowser() }
 
     private fun loadRoots() {
         if (!LocalFiles.allowed(act)) return
@@ -147,7 +160,7 @@ class DownloadsScreen(private val act: Activity) {
         structSig = struct
         val side = Ui.dp(act, Phone.edge(act, 48))
         val keepAt = scroll.scrollY
-        body.removeAllViews(); secs.clear()
+        body.removeAllViews(); secs.clear(); topGrid = null
         if (all.isEmpty() && rules.isEmpty()) body.addView(Ui.text(act, "Nothing here yet. Record a show from Live TV or a game from Sports, or download a movie or episode from its page.", 14f, Ui.DIM, false, 4).apply { setPadding(side, Ui.dp(act, 16), side, 0) }, Ui.matchWrap())
         fun section(title: String, list: List<Rec>) {
             if (list.isEmpty()) return
@@ -157,6 +170,7 @@ class DownloadsScreen(private val act: Activity) {
             val ad = CardAdapter(CardKind.POSTER, models, lite, { }, { m -> Recs.find(m.payload as? String ?: "")?.let { r -> if (r.done || r.state == Rec.RECORDING) play(r) else menu(r) } }, { m -> Recs.find(m.payload as? String ?: "")?.let(::menu) })
             grid.adapter = CardGrid.fit(ad, act, 118)
             secs += Sec(ad, list.map { it.id })
+            if (topGrid == null) topGrid = grid
             body.addView(grid, Ui.matchWrap())
         }
         section("Recording now", all.filter { it.isRec && it.state == Rec.RECORDING })
@@ -171,6 +185,7 @@ class DownloadsScreen(private val act: Activity) {
             val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
             val ad = CardAdapter(CardKind.POSTER, src.map { it.second }, lite, { }, { m -> src.firstOrNull { it.second === m }?.third?.invoke() })
             grid.adapter = CardGrid.fit(ad, act, 118)
+            if (topGrid == null) topGrid = grid
             body.addView(grid, Ui.matchWrap())
         }
         if (rules.isNotEmpty()) {

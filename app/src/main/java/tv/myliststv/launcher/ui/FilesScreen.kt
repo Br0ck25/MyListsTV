@@ -231,6 +231,9 @@ class FilesScreen(private val act: Activity) {
     companion object {
         const val REQ = 4721
 
+        /** A message written for programmers (class names, constructors, stack-like text) is not one a person can act on. */
+        internal fun technical(m: String) = Regex("""\b[a-z]\d?\.[a-z]\d?:|constructor|invocation|Exception|\bat [a-z]+\.[a-z]""").containsMatchIn(m)
+
         /** What went wrong, in words a person can act on. */
         fun friendly(e: Throwable): String {
             val m = generateSequence(e) { it.cause }.mapNotNull { it.message }.joinToString(" ")
@@ -239,6 +242,7 @@ class FilesScreen(private val act: Activity) {
                 "BAD_NETWORK_NAME" in m || "OBJECT_PATH_NOT_FOUND" in m || "OBJECT_NAME_NOT_FOUND" in m -> "The share name was not found on that address. Check its spelling."
                 "NO_SUCH_FILE" in m -> "That folder is no longer there."
                 "refused" in m || "Connection" in m || "timed out" in m || "Unable to resolve" in m || "UnknownHost" in m || "failed to connect" in m -> "Could not reach that address. Check it, and that the NAS or computer is on."
+                technical(m) -> "Something went wrong reading that share. Try again, and if it keeps happening, update the app."
                 m.isNotBlank() -> m.take(160)
                 else -> "That did not work."
             }
