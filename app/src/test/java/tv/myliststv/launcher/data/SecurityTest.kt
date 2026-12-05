@@ -17,7 +17,7 @@ import javax.crypto.SecretKey
 @Config(sdk = [34], application = App::class)
 class SecurityTest {
     private val soft: SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-    @After fun reset() { Secure.keyProvider = { null } }
+    @After fun reset() { Secure.keyProvider = { null }; Secure.forgetFileKey() }
 
     @Test fun wrappedValuesAreNotReadableAndComeBack() {
         Secure.keyProvider = { soft }
@@ -103,6 +103,34 @@ class SecurityTest {
         Prefs.import(backup)
         assertFalse(raw("livePlaylists").contains("PW9"))
         assertEquals(listOf(pl), LiveTv.playlists().map { it.url })
+    }
+
+    @Test fun aBigFileIsEncryptedAndReadsBackAsAStream() {
+        Secure.keyProvider = { soft }
+        val f = java.io.File.createTempFile("playlist", ".m3u")
+        val text = "#EXTM3U\n#EXTINF:-1,News\nhttp://iptv.example/USER1/PASS1/7.ts\n".repeat(2000)
+        Secure.writeFile(f) { it.write(text.toByteArray()) }
+        assertFalse("the login is not on disk", String(f.readBytes(), Charsets.ISO_8859_1).contains("PASS1"))
+        assertEquals(text, Secure.readFile(f)!!.use { String(it.readBytes()) })
+        val plain = java.io.File.createTempFile("old", ".m3u").apply { writeText("#EXTM3U\n") }
+        assertNull("an older plain copy is not one of ours", Secure.readFile(plain))
+    }
+
+    @Test fun aFileWhoseKeyIsGoneIsReportedSoItCanBeFetchedAgain() {
+        Secure.keyProvider = { soft }
+        val f = java.io.File.createTempFile("playlist", ".m3u")
+        Secure.writeFile(f) { it.write("secret".toByteArray()) }
+        Secure.forgetFileKey()   // the Keystore lost its key: the file key cannot be opened and a new one is made
+        Secure.keyProvider = { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
+        assertThrows(java.io.IOException::class.java) { Secure.readFile(f) }
+    }
+
+    @Test fun downloadedPlaylistsKeepTheLoginOffTheDiskAndOlderCopiesAreEncrypted() {
+        Secure.keyProvider = { soft }
+        val f = java.io.File.createTempFile("playlist", ".m3u").apply { writeText("#EXTM3U\n#EXTINF:-1,News\nhttp://iptv.example/USER1/PASS1/7.ts\n") }
+        assertEquals("News", M3u.parse(LiveTv.readPlaylist(f)!!).single().name)
+        assertFalse("rewritten encrypted", String(f.readBytes(), Charsets.ISO_8859_1).contains("PASS1"))
+        assertEquals("News", M3u.parse(LiveTv.readPlaylist(f)!!).single().name)
     }
 
     @Test fun olderPlainLiveTvLinksAreWrappedOnTheNextStart() {

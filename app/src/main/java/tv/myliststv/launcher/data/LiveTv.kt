@@ -128,9 +128,9 @@ object LiveTv {
             val guideLinks = LinkedHashSet<String>(extraGuides)
             for (src in lists) {
                 val f = fileFor(d, "pl_", src.url, "m3u")
-                if (force || !f.exists() || System.currentTimeMillis() - f.lastModified() > PLAYLIST_TTL) download(src.url, f)?.let { error = it }
+                if (force || !f.exists() || System.currentTimeMillis() - f.lastModified() > PLAYLIST_TTL) download(src.url, f, secret = true)?.let { error = it }
                 if (!f.exists() || f.length() == 0L) continue
-                val text = try { f.readText() } catch (_: Exception) { continue }
+                val text = readPlaylist(f) ?: run { download(src.url, f, secret = true); readPlaylist(f) } ?: continue   // unreadable (its key is gone): fetched again
                 M3u.headerGuides(text).forEach { guideLinks += it }
                 for (ch in try { M3u.parse(text) } catch (_: Exception) { emptyList() }) {
                     var key = ch.key; var n = 2
@@ -161,15 +161,26 @@ object LiveTv {
         }
     }
 
-    /** Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy). Null when it worked, else a short reason. */
-    private fun download(url: String, file: File): String? = try {
+    /**
+     * A saved playlist's text, or null when it cannot be read (its key is gone). Every link in an IPTV playlist carries the login, so the copy on the box is
+     * encrypted ([Secure.writeFile]); an older plain copy is read as it is and encrypted there and then.
+     */
+    internal fun readPlaylist(f: File): String? = try {
+        Secure.readFile(f)?.use { it.reader().readText() } ?: f.readText().also { t -> Secure.writeFile(f) { it.write(t.toByteArray()) } }
+    } catch (_: Exception) { null }
+
+    /**
+     * Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy). Null when it worked, else a short reason.
+     * A [secret] file (a playlist) is encrypted on the way to the disk.
+     */
+    private fun download(url: String, file: File, secret: Boolean = false): String? = try {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 60_000; c.instanceFollowRedirects = true
         c.setRequestProperty("User-Agent", "MyListsTV/0.1"); c.setRequestProperty("Accept-Encoding", "identity")
         if (c.responseCode !in 200..299) "The provider answered with an error (HTTP ${c.responseCode})."
         else {
             val tmp = File(file.parentFile, file.name + ".part")
-            c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+            c.inputStream.use { i -> if (secret) Secure.writeFile(tmp) { o -> i.copyTo(o) } else tmp.outputStream().use { o -> i.copyTo(o) } }
             file.delete(); tmp.renameTo(file); null
         }
     } catch (_: Exception) { "Could not reach the provider. Check the link and your network." }

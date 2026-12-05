@@ -445,7 +445,7 @@ Find a symbol with grep on this file, then read only that file around the line n
      7   fun isAddon(link: String)
      9   fun add(link: String, reply: (String)
 
-## data/LiveTv.kt (287 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
+## data/LiveTv.kt (298 lines) - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     15 object LiveTv  - Live TV: the channels of a playlist (an M3U link, or an Xtream login turned into one) and the programme guide 
     16   class Channel
     17   class Programme
@@ -470,14 +470,15 @@ Find a symbol with grep on this file, then read only that file around the line n
    106   fun clear()
    110   fun fileFor(dir: File, prefix: String, url: String, ext: String)
    117   fun load(c: Context, force: Boolean = false, guideReady: ()  - Makes the channels and the guide ready: downloads them when the saved copies are old (or [force]), reads them,
-   165   fun download(url: String, file: File)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
-   179 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
-   183   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
-   188   fun parse(text: String)
-   215 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
-   216   fun norm(s: String)
-   218   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
-   272   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
+   168   fun readPlaylist(f: File)  - A saved playlist's text, or null when it cannot be read (its key is gone).
+   176   fun download(url: String, file: File, secret: Boolean = false)  - Downloads [url] to [file] (through a temporary file, so a failed download keeps the old copy).
+   190 object M3u  - Reads an M3U playlist: #EXTINF lines (with tvg-id, tvg-name, tvg-logo, tvg-chno and group-title) each followed
+   194   fun headerGuides(text: String)  - The guide link(s) a playlist names in its first line (url-tvg / x-tvg-url, several separated by commas).
+   199   fun parse(text: String)
+   226 object Xmltv  - Reads an XMLTV guide, keeping only the programmes of the playlist's channels that fall between [from] and [to]
+   227   fun norm(s: String)
+   229   fun parse(raw: InputStream, channels: List<LiveTv.Channel>, from: Long, to: Long
+   283   fun time(s: String?)  - "20241201155500 +0000" (the zone is optional and means UTC) as epoch milliseconds, or 0.
 
 ## data/LocalLookup.kt (103 lines) - Finds the file the viewer already has for a film or an episode, so playing it from any page (Home, Continue Wa
     12 object LocalLookup  - Finds the file the viewer already has for a film or an episode, so playing it from any page (Home, Continue Wa
@@ -949,12 +950,17 @@ Find a symbol with grep on this file, then read only that file around the line n
    104   fun open(c: Context, r: Rec, ext: String, append: Boolean)  - Opens the file for [r] in its place and sets [Rec.location].
    125   fun fileStem(r: Rec)  - "Channel - Show 2026-12-02 1900", "Show S01E02 - Title" or "Movie (2019)": what a person would call the file.
 
-## data/Secure.kt (56 lines) - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
-    18 object Secure  - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
-    25   fun keystoreKey()
-    34   fun wrap(plain: String)  - Encrypts [plain].
-    45   fun needsWrap(stored: String?)  - True for a stored value that should be wrapped but is not yet.
-    48   fun unwrap(stored: String)  - The original text, or null if a wrapped value cannot be opened (key lost).
+## data/Secure.kt (112 lines) - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
+    29 object Secure  - Wraps secrets (addon links that carry debrid keys, the backup recovery code) with a key that lives in the Andr
+    36   fun keystoreKey()
+    45   fun wrap(plain: String)  - Encrypts [plain].
+    56   fun needsWrap(stored: String?)  - True for a stored value that should be wrapped but is not yet.
+    59   fun unwrap(stored: String)  - The original text, or null if a wrapped value cannot be opened (key lost).
+    85   fun forgetFileKey()  - Forgets the file key held in memory (tests; it is read again, or made new if the Keystore can no longer open i
+    87   fun keyId(k: SecretKey)
+    88   fun fileCipher(mode: Int, k: SecretKey, iv: ByteArray)
+    91   fun writeFile(to: File, write: (OutputStream)  - Writes [to] encrypted: what [write] puts in the stream never reaches the disk as it is.
+   100   fun readFile(f: File)  - Opens a file made by [writeFile].
 
 ## data/Segments.kt (37 lines) - Intro, recap and credits times for a series episode, from IntroDB (introdb.app, free, no key, keyed by IMDb id
      6 object Segments  - Intro, recap and credits times for a series episode, from IntroDB (introdb.app, free, no key, keyed by IMDb id
