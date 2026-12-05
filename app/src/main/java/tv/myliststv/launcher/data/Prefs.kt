@@ -19,6 +19,8 @@ object Prefs {
     fun init(c: Context) {
         appContext = c.applicationContext; sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE)
         sp.getString("backupCode", null)?.let { if (Secure.needsWrap(it)) sp.edit().putString("backupCode", Secure.wrap(it)).apply() }    // wraps a code saved before the Keystore was used
+        val plain = sp.all.filter { (k, v) -> isLink(k) && v is String && Secure.needsWrap(v) }   // Live TV links saved before they were wrapped
+        if (plain.isNotEmpty()) sp.edit().apply { plain.forEach { (k, v) -> putString(k, Secure.wrap(v as String)) } }.apply()
     }
 
     var liteMode: String                 // "Auto", "On", "Off"
@@ -189,20 +191,23 @@ object Prefs {
         get() = Secure.unwrap(sp.getString(Profiles.key("accountLink"), "") ?: "").orEmpty()
         set(v) = sp.edit().putString(Profiles.key("accountLink"), Secure.wrap(v)).apply()
 
+    /** The Live TV playlist and guide links (any profile's): they often carry the provider's login, so they are kept wrapped like an addon link (see [Secure]). */
+    private fun isLink(key: String) = key.substringBefore('_') in setOf("livePlaylist", "liveEpg", "livePlaylists", "liveEpgs")
+
     // Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
     var livePlaylist: String
-        get() = sp.getString(Profiles.key("livePlaylist"), "") ?: ""
-        set(v) = sp.edit().putString(Profiles.key("livePlaylist"), v).apply()
+        get() = Secure.unwrap(sp.getString(Profiles.key("livePlaylist"), "") ?: "").orEmpty()
+        set(v) = sp.edit().putString(Profiles.key("livePlaylist"), Secure.wrap(v)).apply()
     var liveEpg: String
-        get() = sp.getString(Profiles.key("liveEpg"), "") ?: ""
-        set(v) = sp.edit().putString(Profiles.key("liveEpg"), v).apply()
+        get() = Secure.unwrap(sp.getString(Profiles.key("liveEpg"), "") ?: "").orEmpty()
+        set(v) = sp.edit().putString(Profiles.key("liveEpg"), Secure.wrap(v)).apply()
     /** The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV. */
     var livePlaylists: String
-        get() = sp.getString(Profiles.key("livePlaylists"), "") ?: ""
-        set(v) = sp.edit().putString(Profiles.key("livePlaylists"), v).apply()
+        get() = Secure.unwrap(sp.getString(Profiles.key("livePlaylists"), "") ?: "").orEmpty()
+        set(v) = sp.edit().putString(Profiles.key("livePlaylists"), Secure.wrap(v)).apply()
     var liveEpgs: String
-        get() = sp.getString(Profiles.key("liveEpgs"), "") ?: ""
-        set(v) = sp.edit().putString(Profiles.key("liveEpgs"), v).apply()
+        get() = Secure.unwrap(sp.getString(Profiles.key("liveEpgs"), "") ?: "").orEmpty()
+        set(v) = sp.edit().putString(Profiles.key("liveEpgs"), Secure.wrap(v)).apply()
     // Sports (per profile; nothing here is secret): the leagues that are on (the region's usual ones until the viewer chooses), followed teams
     // ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
     var sportsLeagues: List<String>
@@ -269,12 +274,16 @@ object Prefs {
     /** Forgets what a removed profile kept here. */
     fun forget(id: String) { sp.edit().remove(Profiles.key("accountName", id)).remove(Profiles.key("accountLink", id)).remove(Profiles.key("backupCode", id)).remove(Profiles.key("lastBackup", id)).apply() }
 
-    /** Settings as JSON for a backup. The recovery code, last-backup time and first-run flag stay on the box. */
-    fun export(): org.json.JSONObject = org.json.JSONObject(sp.all.filterKeys { !it.startsWith("tr_") && !it.startsWith("accountLink") && !it.startsWith("airing") && !it.startsWith("backupCode") && !it.startsWith("lastBackup") && it != "setupDone" })
+    /**
+     * Settings as JSON for a backup. The recovery code, last-backup time and first-run flag stay on the box. Live TV links go in readable: the backup is
+     * encrypted with the recovery code, and this box's Keystore key cannot open them on another box ([import] wraps them again there).
+     */
+    fun export(): org.json.JSONObject = org.json.JSONObject(sp.all.filterKeys { !it.startsWith("tr_") && !it.startsWith("accountLink") && !it.startsWith("airing") && !it.startsWith("backupCode") && !it.startsWith("lastBackup") && it != "setupDone" }
+        .mapValues { (k, v) -> if (isLink(k) && v is String) Secure.unwrap(v) else v }.filterValues { it != null })
 
     fun import(o: org.json.JSONObject) {
         val e = sp.edit()
-        o.keys().forEach { k -> when (val v = o.get(k)) { is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v); is String -> e.putString(k, v) } }
+        o.keys().forEach { k -> when (val v = o.get(k)) { is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v); is String -> e.putString(k, if (isLink(k)) Secure.wrap(v) else v) } }
         e.apply()
     }
 

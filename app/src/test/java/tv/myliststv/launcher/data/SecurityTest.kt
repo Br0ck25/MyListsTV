@@ -55,6 +55,63 @@ class SecurityTest {
         }
         assertTrue(AddonStore.saved().any { it.url.contains("ABC123SECRET") })
         assertEquals("ABCD-EFGH-JKLM-NPQR", Prefs.backupCode)
+        SmbShares.save(SmbShare("s1", "NAS", "192.168.1.9", "media", "me", "SHAREPW77"))
+        Prefs.accountLink = "https://mylistsaddon.com/i/LINKSECRET42/tv/manifest.json"   // last: once signed in, a change is sent to the account
+        for ((f, k, secret) in listOf(Triple("smbshares", "list", "SHAREPW77"), Triple("settings", "accountLink", "LINKSECRET42")))
+            assertFalse("$f hides the secret", raw(f, k).contains(secret))
+        assertEquals("SHAREPW77", SmbShares.all().single().password)
+        assertTrue(Prefs.accountLink.contains("LINKSECRET42"))
+    }
+
+    @Test fun recordingLinksAreWrappedOnDiskAndComeBack() {
+        Secure.keyProvider = { soft }
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        Recs.init(ctx)
+        Recs.add(Rec("r1", "rec", "News at six", source = "http://iptv.example/live/USER1/PASS1/7.ts", headers = mapOf("Authorization" to "Bearer TOKEN1")))
+        Recs.flush()
+        val raw = ctx.getSharedPreferences("recs", 0).getString("list", "")!!
+        assertFalse(raw.contains("PASS1")); assertFalse(raw.contains("TOKEN1"))
+        assertTrue("the rest stays readable", raw.contains("News at six"))
+        Recs.init(ctx)
+        assertEquals("http://iptv.example/live/USER1/PASS1/7.ts", Recs.find("r1")?.source)
+        assertEquals(mapOf("Authorization" to "Bearer TOKEN1"), Recs.find("r1")?.headers)
+    }
+
+    @Test fun anOlderPlainRecordingListIsWrappedOnTheNextStart() {
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        ctx.getSharedPreferences("recs", 0).edit().putString("list", """[{"id":"r2","kind":"dl","title":"Film","source":"https://cdn.example/d/OLDKEY9/film.mkv","headers":{},"state":"DONE"}]""").commit()
+        Secure.keyProvider = { soft }
+        Recs.init(ctx)
+        assertFalse(ctx.getSharedPreferences("recs", 0).getString("list", "")!!.contains("OLDKEY9"))
+        assertEquals("https://cdn.example/d/OLDKEY9/film.mkv", Recs.find("r2")?.source)
+    }
+
+    @Test fun liveTvLinksAreWrappedOnDiskAndABackupStillOpensOnAnotherBox() {
+        Secure.keyProvider = { soft }
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        val pl = "http://iptv.example/get.php?username=U&password=PW9&type=m3u_plus"
+        val epg = "http://iptv.example/xmltv.php?username=U&password=PW9"
+        Prefs.livePlaylists = """[{"name":"Xtream","url":"$pl"}]"""; Prefs.liveEpgs = """["$epg"]"""
+        fun raw(k: String) = ctx.getSharedPreferences("settings", 0).getString(k, "")!!
+        for (k in listOf("livePlaylists", "liveEpgs")) { assertTrue("$k is wrapped", raw(k).startsWith("enc1:")); assertFalse(raw(k).contains("PW9")) }
+        assertEquals(listOf(pl), LiveTv.playlists().map { it.url }); assertEquals(listOf(epg), LiveTv.epgs())
+        // A backup is encrypted with the recovery code and must open on a box with a different Keystore key.
+        val backup = Prefs.export()
+        assertTrue(backup.getString("livePlaylists").contains("PW9"))
+        val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        Secure.keyProvider = { other }
+        Prefs.import(backup)
+        assertFalse(raw("livePlaylists").contains("PW9"))
+        assertEquals(listOf(pl), LiveTv.playlists().map { it.url })
+    }
+
+    @Test fun olderPlainLiveTvLinksAreWrappedOnTheNextStart() {
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        ctx.getSharedPreferences("settings", 0).edit().putString("liveEpgs", """["http://g.example/xmltv.php?password=OLDPW"]""").commit()
+        Secure.keyProvider = { soft }
+        Prefs.init(ctx)
+        assertFalse(ctx.getSharedPreferences("settings", 0).getString("liveEpgs", "")!!.contains("OLDPW"))
+        assertEquals(listOf("http://g.example/xmltv.php?password=OLDPW"), LiveTv.epgs())
     }
 
     @Test fun anOlderPlainAddonListIsWrappedOnTheNextStart() {

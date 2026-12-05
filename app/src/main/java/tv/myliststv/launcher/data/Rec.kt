@@ -82,8 +82,21 @@ object Recs {
 
     fun init(c: Context) {
         sp = c.getSharedPreferences("recs", Context.MODE_PRIVATE)
-        list.clear()
-        try { val a = JSONArray(sp.getString("list", "[]")); for (i in 0 until a.length()) Rec.from(a.getJSONObject(i))?.let { list += it } } catch (_: Exception) { }
+        list.clear(); sealed = HashMap()
+        var plain = false
+        try { val a = JSONArray(sp.getString("list", "[]")); for (i in 0 until a.length()) { val o = a.getJSONObject(i); plain = plain || !o.has("sec"); Rec.from(open(o))?.let { list += it } } } catch (_: Exception) { }
+        if (plain && list.isNotEmpty()) flush()   // a list saved before the links were wrapped
+    }
+
+    /**
+     * A recording's link and headers can carry a key (an IPTV login, a debrid token), so on disk they are one value wrapped by [Secure] ("sec"); the rest stays
+     * readable. Each is wrapped once and remembered here, because the list is saved every second or so while a download runs.
+     */
+    private var sealed = HashMap<String, String>()
+
+    private fun open(o: JSONObject): JSONObject {
+        val sec = Secure.unwrap(o.optString("sec").ifEmpty { return o })?.let { JSONObject(it) } ?: return o   // the key is gone: the title stays, without its link
+        return o.put("source", sec.optString("source")).put("headers", sec.optJSONObject("headers") ?: JSONObject())
     }
 
     fun all(): List<Rec> = list.toList()
@@ -100,7 +113,13 @@ object Recs {
     @Synchronized fun flush() {
         saving = false
         if (!this::sp.isInitialized) return
-        val a = JSONArray(); list.forEach { a.put(it.json()) }
+        val a = JSONArray(); val keep = HashMap<String, String>()
+        list.forEach { r ->
+            val o = r.json()
+            val plain = JSONObject().put("source", o.remove("source")).put("headers", o.remove("headers")).toString()
+            a.put(o.put("sec", keep.getOrPut(plain) { sealed[plain] ?: Secure.wrap(plain) }))
+        }
+        sealed = keep
         sp.edit().putString("list", a.toString()).apply()
     }
 

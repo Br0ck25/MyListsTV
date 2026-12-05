@@ -685,103 +685,104 @@ Find a symbol with grep on this file, then read only that file around the line n
     93   var stats  - The live numbers (codec, bitrate, dropped frames) over the picture.
     98   var rankByDevice  - The first-choice rank: sources this TV is least likely to play drop down the list.
 
-## data/Prefs.kt (308 lines) - All user settings in one place.
+## data/Prefs.kt (317 lines) - All user settings in one place.
      8 object Prefs  - All user settings in one place.
     17   fun bump()  - Tells Home to rebuild when it is next shown, for a change that is not a saved setting (a picked wallpaper or i
     19   fun init(c: Context)
-    24   var liteMode
-    29   var maxResolution  - 0 = Auto (device decides), otherwise 2160, 1080 or 720.
-    33   var autoPick
-    37   var fallbackOn
-    41   var fallbackTries
-    45   var startupTimeoutSec
-    50   var updateChannel  - Which releases Settings, About offers: "production" (releases promoted by the owner) or "beta" (every build fr
-    54   var subtitleLang
-    58   var skipIntro
-    63   var extraDetails  - Ask Cinemeta (the standard Stremio metadata addon) for logos, country, awards and episodes the catalog addon l
-    67   var autoplayNext
-    72   var showCollections  - Collections from My Lists as rows on Home.
-    76   var showAppsRow
-    81   var horizontalPosters  - Catalog items as wide backdrop pictures (true) or tall posters (false).
-    86   var cardSize  - Size of posters, wide cards and app tiles together: 0 small, 1 medium, 2 large.
-    90   val cardScale  - The card size setting: -1 extra small, 0 small, 1 medium (the default), 2 large, 3 extra large.
-    92   fun strings(k: String)
-    93   fun putStrings(k: String, v: List<String>)
-    96   fun renamed(l: List<String>)  - The rows were renamed (Your apps, Continue watching, Airing next); what an older version saved still counts un
-    97   var homeOrder
-    99   var homeHiddenAddons  - Addons whose rows stay off Home (their manifest links).
-   100   var homeHidden
-   101   var appOrder
-   103   var pageOrder  - The top-bar pages in the owner's order, and the ones hidden (see Pages).
-   104   var pageHidden
-   106   var pageShown  - The pages that start off ([Pages.offByDefault]) and the owner switched on.
-   108   fun pagesOff()  - Every page the owner has hidden, counting the ones that start off and were never switched on.
-   110   fun savePages(order: List<String>, hidden: List<String>)  - Saves the Arrange pages screen: [hidden] is what it shows as off.
-   111   fun pages()
-   113   var appHidden
-   116   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
-   119   val appNames  - The names the owner gave apps, by package.
-   121   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
-   126   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
-   129   var navStyle  - Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden unti
-   134   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
-   139   var buttonMap  - Remote button rules, see ButtonMap.
-   143   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
-   147   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
-   150   var buttonMapOff
-   155   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
-   158   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
-   166   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
-   169   var showAiring
-   174   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
-   178   var showContinue
-   183   var backupCode  - Recovery code for this box's online backup.
-   188   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
-   193   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
-   196   var liveEpg
-   200   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
-   203   var liveEpgs
-   208   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
-   211   var sportsTeams
-   212   var sportsWords
-   213   var sportsPicks
-   214   var sportsOrder
-   216   var sportsShown  - Leagues the viewer added to All events without following them, and usual leagues of the country the viewer too
-   217   var sportsHidden
-   218   var sportsRemind
-   220   var sportsAlerts  - Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announce
-   222   var sportsCardDelay  - Seconds a score card waits after the score before it slides in (on top of Score Delay), and whether the card o
-   223   var sportsHideWatched
-   224   var sportsRemindTeams
-   225   var sportsRemindMin
-   227   var sportsNetworks  - The channel picked for a league network ("network id TAB channel key").
-   229   var sportsDelay  - Score Delay in seconds (0 = off), the region or language of the channels a game lists ("" = all), the channel 
-   230   var sportsRegion
-   231   var sportsGroups
-   232   var sportsSwitch
-   233   var hideScores
-   238   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
-   242   var liveHiddenGroups  - Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons.
-   243   var liveFavs
-   246   var liveLast
-   249   var liveGroup
-   254   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
-   259   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
-   262   var profileTimeoutMin  - Minutes away from the launcher after which it asks who is watching again (0: never).
-   263   var exactAlarmAsked
-   264   var profileLeftAt
-   265   var lastBackup
-   270   fun forget(id: String)  - Forgets what a removed profile kept here.
-   273   fun export()  - Settings as JSON for a backup.
-   275   fun import(o: org.json.JSONObject)
-   282   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
-   285   var askedNotes
-   289   var setupDone
-   293   var advanced
-   297   fun isLowRamBox()
-   302   fun lite()
-   305   fun effectiveMaxResolution()  - The highest resolution to prefer.
-   307   fun memoryCacheBytes()
+    26   var liteMode
+    31   var maxResolution  - 0 = Auto (device decides), otherwise 2160, 1080 or 720.
+    35   var autoPick
+    39   var fallbackOn
+    43   var fallbackTries
+    47   var startupTimeoutSec
+    52   var updateChannel  - Which releases Settings, About offers: "production" (releases promoted by the owner) or "beta" (every build fr
+    56   var subtitleLang
+    60   var skipIntro
+    65   var extraDetails  - Ask Cinemeta (the standard Stremio metadata addon) for logos, country, awards and episodes the catalog addon l
+    69   var autoplayNext
+    74   var showCollections  - Collections from My Lists as rows on Home.
+    78   var showAppsRow
+    83   var horizontalPosters  - Catalog items as wide backdrop pictures (true) or tall posters (false).
+    88   var cardSize  - Size of posters, wide cards and app tiles together: 0 small, 1 medium, 2 large.
+    92   val cardScale  - The card size setting: -1 extra small, 0 small, 1 medium (the default), 2 large, 3 extra large.
+    94   fun strings(k: String)
+    95   fun putStrings(k: String, v: List<String>)
+    98   fun renamed(l: List<String>)  - The rows were renamed (Your apps, Continue watching, Airing next); what an older version saved still counts un
+    99   var homeOrder
+   101   var homeHiddenAddons  - Addons whose rows stay off Home (their manifest links).
+   102   var homeHidden
+   103   var appOrder
+   105   var pageOrder  - The top-bar pages in the owner's order, and the ones hidden (see Pages).
+   106   var pageHidden
+   108   var pageShown  - The pages that start off ([Pages.offByDefault]) and the owner switched on.
+   110   fun pagesOff()  - Every page the owner has hidden, counting the ones that start off and were never switched on.
+   112   fun savePages(order: List<String>, hidden: List<String>)  - Saves the Arrange pages screen: [hidden] is what it shows as off.
+   113   fun pages()
+   115   var appHidden
+   118   var iconPack  - The package of the icon pack in use, or empty for the apps' own icons.
+   121   val appNames  - The names the owner gave apps, by package.
+   123   fun setAppName(pkg: String, name: String)  - Names an app; a blank name puts its own name back.
+   128   fun homeRank(title: String)  - Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Nex
+   131   var navStyle  - Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden unti
+   136   var accent  - The highlight colour: a place in [tv.myliststv.launcher.ui.Ui.ACCENTS] (the focus ring, selections, toggles, p
+   141   var buttonMap  - Remote button rules, see ButtonMap.
+   145   var mapperOn  - The Button Mapper's master switch, and the buttons switched off one by one (key codes).
+   149   var homeCustom  - "Customize Home Button": when off, Home does its factory jobs (single press: Home, double press: profile switc
+   152   var buttonMapOff
+   157   fun recallTracks(metaId: String?)  - The audio and subtitle language the viewer last chose for a title, so the next episode starts the same way.
+   160   fun rememberTrack(metaId: String?, audio: Boolean, lang: String)
+   168   var hideUpcomingContinue  - With Airing Next on: a next-up episode that Airing Next already lists is left out of Continue Watching.
+   171   var showAiring
+   176   var airingJson  - The last Airing Next answer for the profile in use (JSON), so Home shows it at once.
+   180   var showContinue
+   185   var backupCode  - Recovery code for this box's online backup.
+   190   var accountLink  - The signed-in My Lists addon link, or empty when using the default catalogs.
+   195   fun isLink(key: String)  - The Live TV playlist and guide links (any profile's): they often carry the provider's login, so they are kept 
+   198   var livePlaylist  - Live TV (per profile): the playlist link, the programme guide link, the starred channels (one key per line), the channel last watched and the group last shown.
+   201   var liveEpg
+   205   var livePlaylists  - The playlists (a JSON list of name and link) and the programme guide links (a JSON list) added for Live TV.
+   208   var liveEpgs
+   213   var sportsLeagues  - ("league TAB id TAB name"), spoiler-free mode, and reminders ("game id TAB start TAB title").
+   216   var sportsTeams
+   217   var sportsWords
+   218   var sportsPicks
+   219   var sportsOrder
+   221   var sportsShown  - Leagues the viewer added to All events without following them, and usual leagues of the country the viewer too
+   222   var sportsHidden
+   223   var sportsRemind
+   225   var sportsAlerts  - Sports: a card slides in from the right when a followed team scores, and a game of a followed team is announce
+   227   var sportsCardDelay  - Seconds a score card waits after the score before it slides in (on top of Score Delay), and whether the card o
+   228   var sportsHideWatched
+   229   var sportsRemindTeams
+   230   var sportsRemindMin
+   232   var sportsNetworks  - The channel picked for a league network ("network id TAB channel key").
+   234   var sportsDelay  - Score Delay in seconds (0 = off), the region or language of the channels a game lists ("" = all), the channel 
+   235   var sportsRegion
+   236   var sportsGroups
+   237   var sportsSwitch
+   238   var hideScores
+   243   var liveTouched  - Set once this profile's Live TV lists have been joined with the account's (or changed here), so a change such 
+   247   var liveHiddenGroups  - Live TV: the groups of the playlist (Broadcast, News, ...) hidden from the row of group buttons.
+   248   var liveFavs
+   251   var liveLast
+   254   var liveGroup
+   259   var accountName  - The My Lists account name of the profile in use, shown as "Signed in as ...".
+   264   fun accountLinkOf(id: String)  - Another profile's account link (for the addons a profile shares from it).
+   267   var profileTimeoutMin  - Minutes away from the launcher after which it asks who is watching again (0: never).
+   268   var exactAlarmAsked
+   269   var profileLeftAt
+   270   var lastBackup
+   275   fun forget(id: String)  - Forgets what a removed profile kept here.
+   281   fun export()  - Settings as JSON for a backup.
+   284   fun import(o: org.json.JSONObject)
+   291   var episodeNotes  - A phone posts a notification for each new episode of a show in the Library (or one followed with the bell butt
+   294   var askedNotes
+   298   var setupDone
+   302   var advanced
+   306   fun isLowRamBox()
+   311   fun lite()
+   314   fun effectiveMaxResolution()  - The highest resolution to prefer.
+   316   fun memoryCacheBytes()
 
 ## data/PrefsSync.kt (67 lines) - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
     16 object PrefsSync  - The Sports and Live TV settings of a signed-in profile, kept on its account with the addon and playlist lists 
@@ -851,24 +852,25 @@ Find a symbol with grep on this file, then read only that file around the line n
     13   fun nuvio()
     18   fun wipe(addons: Set<String>, titles: Set<String>)
 
-## data/Rec.kt (136 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
+## data/Rec.kt (155 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     17 class Rec  - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     57   fun json()
     76 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
     83   fun init(c: Context)
-    89   fun all()
-    90   fun find(id: String)
-    91   fun add(r: Rec)
-    92   fun remove(id: String)
-   107   fun listen(l: ()
-   108   fun unlisten(l: ()
-   111   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
-   115   fun set()
-   125   fun recFolder(place: String)  - The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place 
-   126   fun dlFolder(place: String)
-   127   fun setRecFolder(place: String, v: String)
-   128   fun setDlFolder(place: String, v: String)
-   135   fun newId(prefix: String)
+    97   fun open(o: JSONObject)
+   102   fun all()
+   103   fun find(id: String)
+   104   fun add(r: Rec)
+   105   fun remove(id: String)
+   126   fun listen(l: ()
+   127   fun unlisten(l: ()
+   130   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
+   134   fun set()
+   144   fun recFolder(place: String)  - The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place 
+   145   fun dlFolder(place: String)
+   146   fun setRecFolder(place: String, v: String)
+   147   fun setDlFolder(place: String, v: String)
+   154   fun newId(prefix: String)
 
 ## data/RecEngine.kt (216 lines) - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
     11 object Hls  - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
