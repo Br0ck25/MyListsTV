@@ -33,7 +33,7 @@ object Library {
     private fun rejoin() { if (SyncJoin.repaired("library")) sp().edit().remove("dirty").remove("syncedAt").apply() }
 
     fun push() {
-        StremioSync.libraryChanged(); NuvioSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
+        StremioSync.libraryChanged(); NuvioSync.libraryChanged(); TrackingSync.libraryChanged()   // a signed-in Stremio account gets the same change (independent of My Lists)
         if (!syncOn()) return
         rejoin()
         val list = all()

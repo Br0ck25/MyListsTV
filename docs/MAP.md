@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (718 lines) - The home screen.
+## MainActivity.kt (719 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -57,26 +57,26 @@ Find a symbol with grep on this file, then read only that file around the line n
    484   fun iconMenu(a: AppEntry)  - A picture of the owner's own for one app (an icon pack changes them all, in Settings).
    499   fun onPause()
    502   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
-   518   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
-   533   fun onResume()
-   562   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   570   fun onNewIntent(intent: Intent)
-   590   fun onBackPressed()
-   614   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   621   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   632   fun dispatchKeyEvent(e: KeyEvent)
-   662   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   668   fun isIn(v: View, container: View)
-   669   fun isInContent(v: View)
-   672   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   678   fun openSide()
-   679   fun closeSide()
-   682   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   702   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   707   fun onDestroy()
-   709   fun onTrimMemory(level: Int)
-   716   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   717   fun setTextColor(color: Int)
+   519   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
+   534   fun onResume()
+   563   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   571   fun onNewIntent(intent: Intent)
+   591   fun onBackPressed()
+   615   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   622   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   633   fun dispatchKeyEvent(e: KeyEvent)
+   663   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   669   fun isIn(v: View, container: View)
+   670   fun isInContent(v: View)
+   673   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   679   fun openSide()
+   680   fun closeSide()
+   683   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   703   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   708   fun onDestroy()
+   710   fun onTrimMemory(level: Int)
+   717   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   718   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
@@ -1433,6 +1433,62 @@ Find a symbol with grep on this file, then read only that file around the line n
     10   class Result  - [local] and [remote]: the values each side should now hold (only the ones that differ).
     12   fun resolve(synced: Map<String, String>?, remote: Map<String, String>, local: Ma
 
+## data/Tracking.kt (175 lines) - Tracking accounts like Nuvio's Settings > Tracking: Trakt, Simkl and MDBList, each connected by a code the vie
+    13 object Tracking  - Tracking accounts like Nuvio's Settings > Tracking: Trakt, Simkl and MDBList, each connected by a code the vie
+    14   class Service
+    17   class Session  - A code to type on another device while this box waits.
+    19   interface Poll
+    26   fun sp()
+    27   fun k(s: Service, f: String)
+    29   fun clientId(s: Service)
+    30   fun configured(s: Service)
+    31   fun connected(s: Service)
+    32   fun username(s: Service)
+    33   fun connectedAny()
+    35   fun save(s: Service, access: String, refresh: String?, expiresAt: Long, user: St
+    43   fun disconnect(s: Service)
+    50   fun token(s: Service)  - A token that is good now (refreshed when it is about to end), or null when not connected.
+    66   fun traktHeaders()
+    67   fun form(vararg p: Pair<String, String>)
+    69   fun parseTokens(s: Service, o: JSONObject, oldRefresh: String? = null)
+    78   fun start(s: Service, done: (Session?, String?)  - Asks the service for a code to show.
+   108   fun poll(x: Session)  - One look to see whether the code was approved.
+   147   fun finish(s: Service, o: JSONObject)
+   156   fun fetchUser(s: Service, access: String)
+   173   fun sourcesFor(page: String)  - The choices for a source: this app, plus every connected service the page can use.
+   174   fun sourceLabel(id: String)
+
+## data/TrackingSync.kt (258 lines) - What goes through the Tracking accounts ([Tracking]), as in Nuvio: the Library (Trakt and MDBList both ways, S
+    17 object TrackingSync  - What goes through the Tracking accounts ([Tracking]), as in Nuvio: the Library (Trakt and MDBList both ways, S
+    22   fun later(block: ()
+    23   fun sp()
+    24   fun isTitle(id: String)
+    25   fun connected()
+    29   fun call(s: Service, method: String, path: String, body: JSONObject? = null)  - One request to a service with the viewer's token.
+    39   fun forget(s: Service)
+    43   fun idsOf(id: String)
+    46   fun titlesBody(items: Collection<Pair<String, String>>)  - The list body of Trakt, Simkl and MDBList for [ids] of movies and shows.
+    53   fun watchedBody(id: String, type: String, season: Int, episode: Int, at: String?  - A movie, an episode of a show ([season] and [episode] 0 or more) or a whole show (-1).
+    57   fun scrobbleBody(e: WatchStore.Entry)
+    62   fun poster(id: String)
+    66   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched
+    72   fun markWholeShow(metaId: String, watched: Boolean)
+    74   fun historyPath(s: Service, add: Boolean)
+    85   fun report(e: WatchStore.Entry, force: Boolean)  - Called with the player's progress; every connected Trakt and Simkl hears it.
+   101   fun pull(done: ()  - Library, watched marks and, when a service is the Watch Progress source, where you stopped.
+   119   fun titleOf(o: JSONObject?)
+   125   fun remoteLibrary(s: Service)
+   147   fun readSet(key: String)
+   148   fun writeSet(key: String, v: Set<String>)
+   154   fun syncLibrary(s: Service)  - The Library with one service: titles added or taken off on one side go to the other.
+   175   fun simklAdd(items: List<Pair<String, String>>)
+   181   class Plan
+   184   fun plan(synced: Set<String>?, remote: Set<String>, local: Set<String>)  - What to change on each side, from what the two last agreed on ([synced], null on the first join, which keeps b
+   192   fun libraryChanged()  - A change made here to the Library goes out soon (a burst of changes is one).
+   200   fun pullWatched(s: Service)  - Titles and episodes the services say are watched, added here.
+   227   fun pullProgress(s: Service)
+   247   fun related(m: Meta, cb: (List<Meta>?)  - Titles Trakt says are like [m]; [cb] runs on the main thread (null when Trakt could not say).
+
 ## data/Updater.kt (64 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     11 object Updater  - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     15   class Release  - [beta]: published as a pre-release (a build from main that has not been promoted to production).
@@ -1506,7 +1562,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     75   fun load(folder: Collections.Folder)  - Asks for the folder's lists three at a time, so a folder with dozens does not send them all at once.
     99   fun done()
 
-## screens/DetailsActivity.kt (443 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
+## screens/DetailsActivity.kt (446 lines) - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     25 class DetailsActivity  - Details for one title, laid out like a streaming app: the title's backdrop behind everything, its logo (or nam
     41   fun reveal()
     49   fun onCreate(savedInstanceState: Bundle?)
@@ -1526,23 +1582,23 @@ Find a symbol with grep on this file, then read only that file around the line n
    260   fun episodeMenu(v: Video)  - Hold OK on an episode: choose a source, or mark it watched or not.
    269   fun setEpisodeWatched(v: Video, watched: Boolean)  - Ticks or un-ticks one episode here and in the account, then redraws only what changed: its card, and the Play 
    290   fun moreLikeThis()  - "More like this": titles of the same kind in the title's first genre (the catalog addons' genre lists), filled
-   313   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
-   319   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
-   321   fun toggleWatched(watched: Boolean)
-   331   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
-   334   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
-   337   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
-   347   fun playMain()
-   348   fun sourcesMain()
-   350   fun videoFor(id: String)
-   353   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
-   362   fun playFromSources(videoId: String)
-   376   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
-   378   fun openSources(videoId: String)
-   382   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
-   394   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
-   404   fun onResume()  - Coming back from the player: the tick and the Next button move on.
-   412   fun onDestroy()
+   316   fun castSection()  - Cast & Crew, labelled, under the episodes (or on its own for a movie).
+   322   fun openTrailer(id: String)  - Plays the trailer in the app (TrailerActivity), which hands over to the YouTube app only when YouTube will not
+   324   fun toggleWatched(watched: Boolean)
+   334   fun mainVideoId()  - The episode to play from the main button: where the viewer left off, else the first one.
+   337   fun firstUnwatched()  - The first episode (not a special) that has not been watched, here or on the account.
+   340   fun mainVideo()  - Series: the episode you are part way through, else the first one not watched yet, else the first.
+   350   fun playMain()
+   351   fun sourcesMain()
+   353   fun videoFor(id: String)
+   356   fun playVideo(videoId: String)  - Starts the player at once; it shows the title's artwork while it finds the best source.
+   365   fun playFromSources(videoId: String)
+   379   fun downloadMenu(v: Video?)  - Download: for a movie or an episode, the best source or one the viewer picks; for a show, also each season.
+   381   fun openSources(videoId: String)
+   385   fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: Stre
+   397   fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>)  - Says why nothing played and offers the next step: add an addon when there is none, or try again when they answ
+   407   fun onResume()  - Coming back from the player: the tick and the Next button move on.
+   415   fun onDestroy()
 
 ## screens/ListActivity.kt (93 lines) - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
     21 class ListActivity  - One whole list (a row's arrow, or a genre in Discover): every title in it as tall posters in a grid that scrol
@@ -1711,7 +1767,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (664 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (666 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     28 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     36   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     39   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1736,36 +1792,36 @@ Find a symbol with grep on this file, then read only that file around the line n
    146   fun signIn()
    160   fun signOut()
    162   fun rows()
-   315   fun subPage()
-   325   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   332   fun addonName(url: String)
-   334   fun provides(a: Addon)
-   345   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   347   fun installAddon(link: String)
-   353   fun addonsRows()
-   380   fun addonRows(url: String)
-   396   fun profileRows()
-   422   fun checkUpdate()
-   433   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   435   fun onCreate(savedInstanceState: Bundle?)
-   445   fun regroup()
-   462   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   472   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   482   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   492   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   501   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   508   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   515   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   520   fun canFocus(v: View)
-   522   fun scrolling(v: View)
-   525   fun mainPage()  - The groups under their small headings.
-   543   fun groupRow(g: Group, i: Int)
-   555   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   588   fun closeSubs()
-   591   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   599   fun view(r: Row, changed: ()
-   661   fun onBackPressed()
-   663   fun onDestroy()
+   317   fun subPage()
+   327   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   334   fun addonName(url: String)
+   336   fun provides(a: Addon)
+   347   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   349   fun installAddon(link: String)
+   355   fun addonsRows()
+   382   fun addonRows(url: String)
+   398   fun profileRows()
+   424   fun checkUpdate()
+   435   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   437   fun onCreate(savedInstanceState: Bundle?)
+   447   fun regroup()
+   464   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   474   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   484   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   494   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   503   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   510   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   517   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   522   fun canFocus(v: View)
+   524   fun scrolling(v: View)
+   527   fun mainPage()  - The groups under their small headings.
+   545   fun groupRow(g: Group, i: Int)
+   557   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   590   fun closeSubs()
+   593   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   601   fun view(r: Row, changed: ()
+   663   fun onBackPressed()
+   665   fun onDestroy()
 
 ## screens/SetupActivity.kt (132 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     26 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -2431,6 +2487,13 @@ Find a symbol with grep on this file, then read only that file around the line n
      9 class Toggle  - An on/off switch: a pill with a white knob, brand blue when on.
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
+
+## ui/TrackingSettings.kt (79 lines) - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
+     7 object TrackingSettings  - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
+     8   fun show(act: Activity, changed: ()
+    24   fun source(act: Activity, s: Sheet, title: String, get: ()
+    32   fun account(act: Activity, svc: Tracking.Service, changed: ()
+    47   fun connect(act: Activity, svc: Tracking.Service, changed: ()
 
 ## ui/Ui.kt (241 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.

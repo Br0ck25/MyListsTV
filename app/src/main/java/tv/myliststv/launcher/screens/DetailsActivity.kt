@@ -288,8 +288,9 @@ class DetailsActivity : Activity() {
      * Nothing is shown when no addon offers that genre.
      */
     private fun moreLikeThis(): View? {
-        val genre = meta.genres.firstOrNull { Catalogs.sourceFor(meta.type, it) != null } ?: return null
-        val key = meta.type + "|" + genre
+        val viaTrakt = Tracking.relatedSource == Tracking.Service.TRAKT.id && Tracking.connected(Tracking.Service.TRAKT) && meta.id.startsWith("tt")   // Settings > Tracking > More Like This
+        val genre = meta.genres.firstOrNull { Catalogs.sourceFor(meta.type, it) != null } ?: if (viaTrakt) "" else return null
+        val key = if (viaTrakt) "trakt|" + meta.id else meta.type + "|" + genre
         val box = Ui.vbox(this)
         fun fill() {
             box.removeAllViews()
@@ -301,11 +302,13 @@ class DetailsActivity : Activity() {
             })
         }
         if (likeFor == key) { fill(); return box }
-        Catalogs.byGenre(meta.type, genre) { found ->
-            if (found == null || isFinishing) return@byGenre
-            like = found; likeFor = key
-            if (!panel.hasFocus()) { tabsSig = ""; renderPanel() } else fill()
+        val got = { found: List<Meta>? ->
+            if (found != null && !isFinishing) {
+                like = found; likeFor = key
+                if (!panel.hasFocus()) { tabsSig = ""; renderPanel() } else fill()
+            }
         }
+        if (viaTrakt) TrackingSync.related(meta) { r -> if (r.isNullOrEmpty() && genre.isNotEmpty()) Catalogs.byGenre(meta.type, genre) { f -> got(f) } else got(r) } else Catalogs.byGenre(meta.type, genre) { f -> got(f) }
         return null
     }
 

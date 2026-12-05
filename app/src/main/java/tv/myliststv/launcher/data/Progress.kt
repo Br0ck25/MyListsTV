@@ -101,14 +101,14 @@ object Progress {
     }
 
     fun markWholeShow(metaId: String, watched: Boolean) {
-        StremioSync.markWholeShow(metaId, watched); NuvioSync.markWholeShow(metaId, watched)
+        StremioSync.markWholeShow(metaId, watched); NuvioSync.markWholeShow(metaId, watched); TrackingSync.markWholeShow(metaId, watched)
         val (url, body) = wholeShowRequest(Prefs.accountLink, metaId, watched, System.currentTimeMillis()) ?: return
         Http.background { try { Http.send("POST", url, body) } catch (_: Exception) {} }
     }
 
     /** A title or episode marked watched (or not watched) by hand also goes to the account's watched history, so the website and other TVs agree. Does nothing signed out. */
     fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched: Boolean, result: ((Boolean, String) -> Unit)? = null) {
-        StremioSync.markWatched(metaId, type, season, episode, watched); NuvioSync.markWatched(metaId, type, season, episode, watched)
+        StremioSync.markWatched(metaId, type, season, episode, watched); NuvioSync.markWatched(metaId, type, season, episode, watched); TrackingSync.markWatched(metaId, type, season, episode, watched)
         val (url, body) = watchedRequest(Prefs.accountLink, metaId, type, season, episode, watched, System.currentTimeMillis()) ?: return
         send(url, body, result)
     }
@@ -129,7 +129,7 @@ object Progress {
 
     /** Sends at most once a minute unless [force] (leaving the player, or the end of the title). */
     fun report(e: WatchStore.Entry, force: Boolean) {
-        StremioSync.reportProgress(e, force); NuvioSync.reportProgress(e, force)
+        StremioSync.reportProgress(e, force); NuvioSync.reportProgress(e, force); TrackingSync.report(e, force)
         val now = System.currentTimeMillis()
         if (!force && now - lastSent < 60_000) return
         val (url, body) = request(Prefs.accountLink, e) ?: return

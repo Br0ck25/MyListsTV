@@ -1,3 +1,4 @@
+import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,7 +18,14 @@ android {
         versionName = "0.${1 + build / 100}.${build % 100}"   // 0.1.99, then 0.2.0 (see data/Version.kt)
         // 32-bit first: many cheap boxes run a 32-bit userland on a 64-bit chip.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        // Tracking app ids (Trakt, Simkl, MDBList): from the environment (CI secrets), -P, or local.properties. Public identifiers, never in git; empty means that service shows "not set up".
+        val local = Properties().also { p -> rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { p.load(it) } }
+        for (k in listOf("TRAKT_CLIENT_ID", "SIMKL_CLIENT_ID", "MDBLIST_CLIENT_ID")) {
+            val v = (System.getenv(k) ?: project.findProperty(k) as String? ?: local.getProperty(k) ?: "").trim().filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+            buildConfigField("String", k, "\"$v\"")
+        }
     }
+    buildFeatures { buildConfig = true }
 
     // One fixed key for sideloaded builds, so every build installs over the last one.
     // It is the standard public "android" debug key, not a secret. Use a private key if this ever goes to a store.
