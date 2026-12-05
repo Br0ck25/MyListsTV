@@ -47,9 +47,11 @@ class SportsGameActivityTest {
 
     @Test fun aFinishedGameShowsTheScoreAndHiddenScoresShowNone() {
         var a = open(game(GameState.FINAL)); settle()
-        assertTrue(texts(a).any { it.contains("17") && it.contains("31") })
+        // A score is "17 – 31", or a team's number on its own; the clock ("06:31") and dates are not scores.
+        fun scoreShown(t: List<String>) = t.any { Regex("""\b17\s*–\s*31\b""").containsMatchIn(it) || it.trim() == "17" || it.trim() == "31" }
+        assertTrue(scoreShown(texts(a)))
         Prefs.hideScores = true
         a = open(game(GameState.FINAL)); settle()
-        assertFalse("no score with scores hidden", texts(a).any { it.contains("31") || it.contains("17") })
+        assertFalse("no score with scores hidden", scoreShown(texts(a)))
     }
 }
