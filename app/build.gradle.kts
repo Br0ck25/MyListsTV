@@ -88,5 +88,5 @@ dependencies {
 }
 
 dependencies {
-    implementation("androidx.tvprovider:tvprovider:1.0.0")
+    implementation("androidx.tvprovider:tvprovider:1.1.0")
 }
