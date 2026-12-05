@@ -50,6 +50,9 @@ object WatchStore {
 
     fun forMeta(metaId: String): Entry? = all().firstOrNull { it.metaId == metaId }
 
+    /** [videoId] when it is what this box was last watching of [metaId] (Continue Watching, Watch Next), else null: another app may open a title, not play one. */
+    fun playable(metaId: String, videoId: String?): String? = videoId?.takeIf { forMeta(metaId)?.videoId == it }
+
     /**
      * The newest thing watched comes first. A title just opened (under 2% in) is the latest thing watched but has no progress worth
      * resuming, so it is kept as "next up" at the top; storing it as it is would hide it until it passed 2% and drop its old entry.

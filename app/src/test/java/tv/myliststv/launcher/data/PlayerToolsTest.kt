@@ -46,8 +46,11 @@ class PlayerToolsTest {
 
     // ---- the report
     @Test fun redactsLinks() {
-        assertEquals("https://cdn.example.com/dl/movie.mkv", PlayerReport.redact("https://user:pw@cdn.example.com/dl/movie.mkv?token=abc&x=1#f").replace("user:pw@", ""))
-        assertEquals("https://host/d/…/file.mkv", PlayerReport.redact("https://host/d/AbCdEfGhIjKlMnOpQrStUvWxYz0123/file.mkv?sig=1"))
+        assertEquals("https://cdn.example.com/….mkv", PlayerReport.redact("https://user:pw@cdn.example.com/dl/movie.mkv?token=abc&x=1#f"))
+        assertEquals("a debrid token in the path", "https://host/….mkv", PlayerReport.redact("https://host/d/AbCdEfGhIjKlMnOpQrStUvWxYz0123/file.mkv?sig=1"))
+        assertEquals("an IPTV login in the path", "http://iptv.example:8080/….ts", PlayerReport.redact("http://iptv.example:8080/live/myuser/mypass/1234.ts"))
+        assertEquals("https://host", PlayerReport.redact("https://host"))
+        assertEquals("no extension", "https://host/…", PlayerReport.redact("https://host/play/abc"))
         assertFalse(PlayerReport.redact("https://host/a?token=SECRET").contains("SECRET"))
     }
 

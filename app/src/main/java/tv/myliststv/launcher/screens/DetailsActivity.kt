@@ -95,7 +95,7 @@ class DetailsActivity : Activity() {
         setContentView(frame)
         render()
         Catalogs.meta(meta.type, meta.id, meta) { m -> if (m != null && !isFinishing) { meta = m; render() } }
-        val auto = intent.getStringExtra("play")
+        val auto = WatchStore.playable(meta.id, intent.getStringExtra("play"))   // the screen is open to other apps (Watch Next): play only what was already being watched
         if (auto != null) { autoHidden = true; scroll.visibility = View.INVISIBLE; frame.post { playVideo(auto) } }   // straight to playing: the page stays out of sight until you come back to it
     }
 

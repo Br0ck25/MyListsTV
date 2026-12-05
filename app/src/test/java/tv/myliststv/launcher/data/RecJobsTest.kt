@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,10 +64,17 @@ class RecJobsTest {
     }
 
     @Test fun theTvMakesTheSameRecordingOntoItsOwnCopyOfTheShare() {
-        val r = RecJobs.recOf(RecJobs.jobJson(rec, "j1", "k", "dev1", "Pixel"), "tvShare")
+        val r = RecJobs.recOf(RecJobs.jobJson(rec, "j1", "k", "dev1", "Pixel"), "tvShare")!!
         assertEquals("job-j1", r.id); assertEquals("rec", r.kind); assertEquals("smb:tvShare", r.target)
         assertEquals(rec.source, r.source); assertEquals("UA", r.userAgent); assertEquals(rec.headers, r.headers); assertEquals("ESPN2", r.sub)
         assertEquals(1_000L, r.startMs); assertEquals(9_000L, r.stopMs); assertEquals(2_000L, r.progStartMs); assertEquals(Rec.SCHEDULED, r.state)
+    }
+
+    @Test fun aJobCanOnlyRecordFromTheWebNeverCopyAFileOffTheBox() {
+        fun job(src: String) = RecJobs.jobJson(rec, "j1", "k", "dev1", "Pixel").put("source", src)
+        assertNotNull(RecJobs.recOf(job("http://iptv/live/1.ts"), "s"))
+        for (bad in listOf("file:///data/data/tv.myliststv.launcher/shared_prefs/settings.xml", "content://x/y", "smb://nas/share/a.mkv", ""))
+            assertNull(bad, RecJobs.recOf(job(bad), "s"))
     }
 
     @Test fun onlyWhatHappensToARecordingIsReported() {

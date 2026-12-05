@@ -10,7 +10,7 @@ import java.util.concurrent.Executors
  */
 object NuvioSync {
     private val worker = Executors.newSingleThreadExecutor()
-    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { android.util.Log.d("MyListsTV", "nuvio: ${e.message}") } } }
+    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { Logs.d("nuvio: ${e.message}") } } }
 
     private fun on() = NuvioApi.signedIn() && NuvioApi.profile() > 0
     private fun isTitle(id: String) = Regex("tt\\d+").matches(id)

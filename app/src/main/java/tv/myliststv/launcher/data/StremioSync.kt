@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
  */
 object StremioSync {
     private val worker = Executors.newSingleThreadExecutor()
-    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { android.util.Log.d("MyListsTV", "stremio: ${e.message}") } } }
+    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { Logs.d("stremio: ${e.message}") } } }
 
     private fun on() = StremioApi.signedIn()
     private fun isTitle(id: String) = Regex("tt\\d+").matches(id)

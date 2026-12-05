@@ -121,8 +121,8 @@ object Progress {
                 val (code, text) = Http.send("POST", url, body)
                 ok = code in 200..299 && (try { JSONObject(text).optBoolean("ok", true) } catch (_: Exception) { true })
                 why = if (ok) "ok" else "HTTP $code ${text.take(120)}"
-                android.util.Log.d("MyListsTV", "${url.substringAfter("/api/")} -> $code ${text.take(160)}")
-            } catch (e: Exception) { why = e.message ?: "network error"; android.util.Log.d("MyListsTV", "${url.substringAfter("/api/")} failed: $why") }
+                Logs.d("${url.substringAfter("/api/")} -> $code ${text.take(160)}")
+            } catch (e: Exception) { why = e.message ?: "network error"; Logs.d("${url.substringAfter("/api/")} failed: $why") }
             if (result != null) Http.post { result(ok, why) }
         }
     }

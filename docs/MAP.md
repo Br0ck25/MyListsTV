@@ -506,6 +506,10 @@ Find a symbol with grep on this file, then read only that file around the line n
     33   fun indexLocal(metaId: String, videos: List<LocalFiles.Video>, dir: String)  - Every episode file under the folder [dir] of this device's videos, recorded against [metaId].
     40   fun indexShare(metaId: String, share: SmbShare, dir: String, depth: Int = 3)  - Every episode file under [dir] on a network share, three folders deep at most.
 
+## data/Logs.kt (8 lines) - The app's only way to the system log, and only in a debug build: a published one keeps server answers and erro
+     6 object Logs  - The app's only way to the system log, and only in a debug build: a published one keeps server answers and erro
+     7   fun d(msg: String)
+
 ## data/Models.kt (103 lines) - A catalog or search item, also the detail record (meta).
      4 class Meta  - A catalog or search item, also the detail record (meta).
     30 class Video  - An episode of a series.
@@ -899,29 +903,29 @@ Find a symbol with grep on this file, then read only that file around the line n
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
 
-## data/RecJobs.kt (201 lines) - Recording on a share from a box that cannot reach it.
+## data/RecJobs.kt (202 lines) - Recording on a share from a box that cannot reach it.
     24 object RecJobs  - Recording on a share from a box that cannot reach it.
     31   fun sp()
     37   class Sent  - A recording left on the account by this box, and how it is going.
     41   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
     46   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
-    53   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
-    56   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
-    59   fun errorOf(code: Int, text: String)
-    61   fun rec(body: JSONObject)
-    69   fun canSend()  - Can a recording be left on the account?
-    72   fun send(c: Context, r: Rec, share: SmbShare, done: (String?)  - Leaves [r] on the account for a box that can reach [share].
-    88   fun sent()  - The recordings this box left on the account, as last seen.
-    93   fun refreshNow()
-   105   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
-   108   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
-   121   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
-   138   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
-   143   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
-   170   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
-   178   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
-   192   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
-   195   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
+    54   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
+    57   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
+    60   fun errorOf(code: Int, text: String)
+    62   fun rec(body: JSONObject)
+    70   fun canSend()  - Can a recording be left on the account?
+    73   fun send(c: Context, r: Rec, share: SmbShare, done: (String?)  - Leaves [r] on the account for a box that can reach [share].
+    89   fun sent()  - The recordings this box left on the account, as last seen.
+    94   fun refreshNow()
+   106   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
+   109   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
+   122   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
+   139   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
+   144   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
+   171   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
+   179   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
+   193   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
+   196   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
 
 ## data/RecRules.kt (79 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
@@ -1413,7 +1417,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     41   fun assTime(s: String, deltaMs: Long)
     49   fun label(ms: Long)  - The label for the delay: "+0.5 s", "-1.2 s" or "No delay".
     53 object PlayerReport  - The text a viewer can send when something would not play: what failed and what this box is, with nothing that 
-    55   fun redact(url: String)  - A link with its query, credentials and long token-like path parts removed.
+    55   fun redact(url: String)  - Only a link's host and the kind of file it ends in: a path can carry a login (/live/user/pass/) or a debrid to
     65   fun build(lines: List<Pair<String, String>>)
 
 ## data/SyncJoin.kt (33 lines) - What a sync remembers (the time it last agreed with the account, and that a change is still unsent) belongs to
@@ -1531,7 +1535,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     15 object WatchNext  - Puts Continue Watching on the system home screen's Watch Next row.
     16   fun publish(c: Context)
 
-## data/WatchStore.kt (87 lines)
+## data/WatchStore.kt (90 lines)
     12 object WatchStore
     16   class Entry
     34   fun init(c: Context)  - Each profile has its own history.
@@ -1539,10 +1543,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     46   fun continueWatching()  - Entries worth showing: started and not finished, or next-up episodes from the account (no length yet).
     49   fun tidy(e: Entry)  - Under 2% in (the point where Resume starts to apply): nothing worth resuming, so it counts as next up.
     51   fun forMeta(metaId: String)
-    57   fun save(e: Entry)  - The newest thing watched comes first.
-    67   fun remove(metaId: String)
-    73   fun toJson(e: Entry)
-    80   fun fromJson(o: JSONObject)
+    54   fun playable(metaId: String, videoId: String?)  - [videoId] when it is what this box was last watching of [metaId] (Continue Watching, Watch Next), else null: a
+    60   fun save(e: Entry)  - The newest thing watched comes first.
+    70   fun remove(metaId: String)
+    76   fun toJson(e: Entry)
+    83   fun fromJson(o: JSONObject)
 
 ## data/Watched.kt (33 lines) - Which episodes of each show this profile has finished (90% or more, or marked by hand).
      8 object Watched  - Which episodes of each show this profile has finished (90% or more, or marked by hand).

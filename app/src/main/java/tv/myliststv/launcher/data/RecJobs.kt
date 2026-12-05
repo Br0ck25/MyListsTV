@@ -43,7 +43,8 @@ object RecJobs {
         .put("progStartMs", r.progStartMs).put("progStopMs", r.progStopMs).put("deviceId", deviceId).put("deviceName", deviceName)
 
     /** The recording a TV makes of a job it took, onto its own copy of the share. */
-    internal fun recOf(o: JSONObject, localShareId: String): Rec {
+    internal fun recOf(o: JSONObject, localShareId: String): Rec? {
+        if (!Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(o.optString("source"))) return null   // a job records from the web, never copies a file off this box
         val h = o.optJSONObject("headers")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } } ?: emptyMap()
         return Rec(JOB + o.optString("id"), "rec", o.optString("title"), o.optString("sub"), o.optString("poster").ifEmpty { null }, source = o.optString("source"), userAgent = o.optString("ua").ifEmpty { null }, headers = h,
             target = "smb:$localShareId", startMs = o.optLong("startMs"), stopMs = o.optLong("stopMs"), progStartMs = o.optLong("progStartMs"), progStopMs = o.optLong("progStopMs"), state = Rec.SCHEDULED)
@@ -151,7 +152,7 @@ object RecJobs {
             for (i in 0 until jobs.length()) {
                 val j = jobs.optJSONObject(i) ?: continue
                 val share = reach.firstOrNull { ShareSync.key(it) == j.optString("shareKey") } ?: continue
-                if (Recs.find(JOB + j.optString("id")) == null) RecService.schedule(c.applicationContext, recOf(j, share.id))
+                if (Recs.find(JOB + j.optString("id")) == null) recOf(j, share.id)?.let { RecService.schedule(c.applicationContext, it) }
                 reportState(j.optString("id"), "SCHEDULED", "")
             }
             val stop = o.optJSONArray("cancel") ?: JSONArray()

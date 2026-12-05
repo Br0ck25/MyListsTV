@@ -51,15 +51,15 @@ object SubtitleTools {
 
 /** The text a viewer can send when something would not play: what failed and what this box is, with nothing that identifies the stream's owner. */
 object PlayerReport {
-    /** A link with its query, credentials and long token-like path parts removed. */
+    /** Only a link's host and the kind of file it ends in: a path can carry a login (/live/user/pass/) or a debrid token. */
     fun redact(url: String): String {
         val noQuery = url.substringBefore('?').substringBefore('#')
         val scheme = noQuery.substringBefore("://", "")
         val rest = noQuery.substringAfter("://", noQuery)
         val host = rest.substringBefore('/').substringAfter('@')
-        val path = rest.substringAfter('/', "").split('/').filter { it.isNotEmpty() }
-            .joinToString("/") { if (it.length > 24 && it.none { c -> c == ' ' || c == '.' }) "…" else it }
-        return (if (scheme.isEmpty()) "" else "$scheme://") + host + if (path.isEmpty()) "" else "/$path"
+        val last = rest.substringAfter('/', "").substringAfterLast('/')
+        val ext = last.substringAfterLast('.', "").takeIf { it.isNotEmpty() && it.length <= 5 && it.all(Char::isLetterOrDigit) }
+        return (if (scheme.isEmpty()) "" else "$scheme://") + host + if (last.isEmpty()) "" else "/…" + (ext?.let { ".$it" } ?: "")
     }
 
     fun build(lines: List<Pair<String, String>>): String = lines.filter { it.second.isNotBlank() }.joinToString("\n") { "${it.first}: ${it.second}" }

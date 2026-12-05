@@ -19,7 +19,7 @@ object TrackingSync {
     private const val SIMKL = "https://api.simkl.com"
     private const val MDB = "https://api.mdblist.com"
     private val worker = Executors.newSingleThreadExecutor()
-    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { android.util.Log.d("MyListsTV", "tracking: ${e.message}") } } }
+    private fun later(block: () -> Unit) { worker.execute { try { block() } catch (e: Exception) { Logs.d("tracking: ${e.message}") } } }
     private fun sp() = App.instance.getSharedPreferences("trackingsync", Context.MODE_PRIVATE)
     private fun isTitle(id: String) = Regex("tt\\d+").matches(id)
     private fun connected() = Service.values().filter { Tracking.connected(it) }

@@ -137,7 +137,7 @@ class SportsScreen(private val act: Activity) {
                         s?.let { synchronized(snaps) { snaps[k] = it } }
                     }
                 }
-            } catch (e: Exception) { android.util.Log.w("Sports", "league $k: $e") }
+            } catch (e: Exception) { Logs.d("sports: league $k: $e") }
             if (network) Http.post { render(false) }
         }
         if (!network) Http.post { render(false) }

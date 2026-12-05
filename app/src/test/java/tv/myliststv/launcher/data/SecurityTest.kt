@@ -76,6 +76,21 @@ class SecurityTest {
         assertTrue("a new value is read, not the remembered one", Prefs.accountLink.contains("TWO"))
     }
 
+    @Test fun anotherAppCanOpenATitleButOnlyPlayWhatWasAlreadyBeingWatched() {
+        WatchStore.init(ApplicationProvider.getApplicationContext<App>())
+        WatchStore.save(WatchStore.Entry("tt1", "series", "Show", null, null, "tt1:1:2", 1, 2, null, 600_000, 1_200_000, 1L))
+        assertEquals("tt1:1:2", WatchStore.playable("tt1", "tt1:1:2"))
+        assertNull("not in this box's history", WatchStore.playable("tt9", "tt9"))
+        assertNull("another episode of a watched show", WatchStore.playable("tt1", "tt1:5:5"))
+        assertNull(WatchStore.playable("tt1", null))
+    }
+
+    @Test fun nothingIsWrittenToTheSystemLogInAPublishedBuild() {
+        val bad = java.io.File("src/main/java/tv/myliststv/launcher").walkTopDown().filter { it.extension == "kt" && it.name != "Logs.kt" }
+            .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (Regex("""\bLog\.[dviwe]\(|android\.util\.Log\b""").containsMatchIn(l)) "${f.name}:${i + 1}" else null } }.toList()
+        assertEquals("use Logs.d, which writes only in a debug build", emptyList<String>(), bad)
+    }
+
     @Test fun recordingLinksAreWrappedOnDiskAndComeBack() {
         Secure.keyProvider = { soft }
         val ctx = ApplicationProvider.getApplicationContext<App>()
