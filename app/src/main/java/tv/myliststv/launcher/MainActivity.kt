@@ -214,7 +214,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Notices.onChange = { handler.post { if (::bellBadge.isInitialized) updateBell() } }
+        Notices.onChange = bell
         // Layers, back to front: the focused title's backdrop, two dark fades for readability, the screen, then the tab bar.
         val root = FrameLayout(this).apply { setBackgroundColor(Ui.BG) }
         bg = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
@@ -496,7 +496,7 @@ class MainActivity : Activity() {
     private var seenEpoch = Prefs.epoch
     private var seenLink = Prefs.accountLink
 
-    override fun onPause() { handler.removeCallbacks(clockTick); (screen as? LiveScreen)?.pause(); (screen as? SportsScreen)?.pause(); super.onPause() }
+    override fun onPause() { handler.removeCallbacks(clockTick); Recs.unlisten(recDot); (screen as? LiveScreen)?.pause(); (screen as? SportsScreen)?.pause(); super.onPause() }
 
     /** Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; also right after the first load, which onResume cannot do as the pages are not ready yet. */
     private fun syncAccount() {
@@ -524,6 +524,8 @@ class MainActivity : Activity() {
             if (had != room) { v.clipToPadding = false; v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, v.paddingBottom + room - had); v.setTag(R.id.tag_under_bar, room) }
         } else if (v is android.view.ViewGroup && v !is androidx.recyclerview.widget.RecyclerView) for (i in 0 until v.childCount) underBar(v.getChildAt(i))
     }
+
+    private val bell: () -> Unit = { handler.post { if (::bellBadge.isInitialized) updateBell() } }
 
     /** A red dot on the Media tab while something is recording. */
     private val recDot: () -> Unit = {
@@ -705,7 +707,11 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onDestroy() { (screen as? SearchScreen)?.stop(); (screen as? LiveScreen)?.stop(); (screen as? SportsScreen)?.stop(); super.onDestroy() }
+    override fun onDestroy() {
+        (screen as? SearchScreen)?.stop(); (screen as? LiveScreen)?.stop(); (screen as? SportsScreen)?.stop(); (screen as? DownloadsScreen)?.stop()
+        if (Notices.onChange === bell) Notices.onChange = null   // a rebuilt Home has already put its own in
+        super.onDestroy()
+    }
 
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_UI_HIDDEN) ImageLoader.trim() }
 }

@@ -18,7 +18,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     38   fun look(ctx: Context, c: ComponentName)  - What to draw for an app: the picture the owner chose for it, else the icon pack's, else its TV banner if it ha
     48   fun query(pm: PackageManager, category: String, sideloaded: Boolean)
 
-## MainActivity.kt (719 lines) - The home screen.
+## MainActivity.kt (725 lines) - The home screen.
     34 class MainActivity  - The home screen.
     40   fun shownPages()  - The pages to show: an upright phone has no Apps page (it has no apps to launch).
     72   fun updateBell()
@@ -58,25 +58,25 @@ Find a symbol with grep on this file, then read only that file around the line n
    499   fun onPause()
    502   fun syncAccount()  - Pulls what the account holds (Library, addons, Continue Watching, Airing Next) at most every five minutes; als
    519   fun underBar(v: View)  - The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom
-   534   fun onResume()
-   563   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
-   571   fun onNewIntent(intent: Intent)
-   591   fun onBackPressed()
-   615   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
-   622   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
-   633   fun dispatchKeyEvent(e: KeyEvent)
-   663   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
-   669   fun isIn(v: View, container: View)
-   670   fun isInContent(v: View)
-   673   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
-   679   fun openSide()
-   680   fun closeSide()
-   683   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
-   703   fun onKeyDown(keyCode: Int, event: KeyEvent?)
-   708   fun onDestroy()
-   710   fun onTrimMemory(level: Int)
-   717   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
-   718   fun setTextColor(color: Int)
+   536   fun onResume()
+   565   fun runHome(action: String)  - One of the Home button's jobs: to the top of Home, to another page, or any job the button mapper can do.
+   573   fun onNewIntent(intent: Intent)
+   593   fun onBackPressed()
+   617   fun focusItem(rv: androidx.recyclerview.widget.RecyclerView, pos: Int)  - Scrolls [rv] to [pos] and puts the focus on that item once it exists.
+   624   fun afterLayout(rv: androidx.recyclerview.widget.RecyclerView, then: ()  - Runs [then] after [rv]'s next layout, when the item it scrolled to exists.
+   635   fun dispatchKeyEvent(e: KeyEvent)
+   665   fun nearestTopIcon(from: View)  - Of the three buttons at the top right, the one whose middle is nearest across to [from].
+   671   fun isIn(v: View, container: View)
+   672   fun isInContent(v: View)
+   675   fun atLeftEdge(f: View)  - Is this card the first one in its strip, or in the first column of its grid?
+   681   fun openSide()
+   682   fun closeSide()
+   685   fun moveApp(e: KeyEvent, f: View)  - Moving an app: Left and Right swap it with its neighbour and save the order; OK or Back puts it down.
+   705   fun onKeyDown(keyCode: Int, event: KeyEvent?)
+   710   fun onDestroy()
+   716   fun onTrimMemory(level: Int)
+   723   fun showLabel(on: Boolean, gap: Int)  - The side bar is a slim strip of icons until it opens; then each icon gets its name.
+   724   fun setTextColor(color: Int)
 
 ## data/AccountWatched.kt (131 lines) - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
     12 object AccountWatched  - What the My Lists account has already watched, read once in a while from /api/nuvio-tv/watched so titles and e
