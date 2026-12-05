@@ -233,13 +233,12 @@ class DownloadsScreen(private val act: Activity) {
     private fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item) {
         val where = if (i.where.isNotEmpty()) "\nSaved to: " + i.where else ""
         val sent = i.id.startsWith("job-") && (i.state == Rec.RECORDING || i.state == Rec.SCHEDULED)   // a recording left on the account can be stopped from here, home or away
-        if (!sent) { Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act("OK", true)); return }
+        val open = i.state == Rec.RECORDING || i.state == Rec.SCHEDULED
+        if (!open) { Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act("OK", true)); return }
         val stop = if (i.state == Rec.RECORDING) "Stop recording" else "Cancel recording"
+        val told = { err: String? -> Pop.toast(act, err ?: if (i.state == Rec.RECORDING) "Stopping. Anything already saved stays." else "Cancelled", err != null); RecJobs.refresh { } }
         Sheet.message(act, i.title, otherStatus(dev, i) + where, Sheet.Act(stop, false) {
-            RecJobs.cancel(act, i.id.removePrefix("job-")) { err ->
-                Pop.toast(act, err ?: if (i.state == Rec.RECORDING) "Stopping. Anything already saved stays." else "Cancelled", err != null)
-                RecJobs.refresh { }
-            }
+            if (sent) RecJobs.cancel(act, i.id.removePrefix("job-")) { told(it) } else RecJobs.stopOn(dev.id, i.id) { told(it) }   // sent through the account, or set up on that TV itself
         }, Sheet.Act("Keep", true))
     }
 

@@ -906,7 +906,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
 
-## data/RecJobs.kt (220 lines) - Recording on a share from a box that cannot reach it.
+## data/RecJobs.kt (228 lines) - Recording on a share from a box that cannot reach it.
     25 object RecJobs  - Recording on a share from a box that cannot reach it.
     32   fun sp()
     38   class Sent  - A recording left on the account by this box, and how it is going.
@@ -923,15 +923,16 @@ Find a symbol with grep on this file, then read only that file around the line n
     91   fun send(c: Context, r: Rec, share: SmbShare, forDevice: String = "", done: (Str  - Leaves [r] on the account for a box that can reach [share] ([forDevice] is the one TV to take it, or empty for
    107   fun sent()  - The recordings this box left on the account, as last seen.
    112   fun refreshNow()
-   124   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
-   127   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
-   140   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
-   157   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
-   162   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
-   189   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
-   197   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
-   211   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
-   214   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
+   124   fun stopOn(deviceId: String, recId: String, done: (String?)  - Asks [deviceId] (a TV of the account) to stop or drop the recording [recId] it set up itself.
+   130   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
+   133   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
+   146   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
+   163   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in listens to the account: it takes the recordings left for the shares it ho
+   168   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
+   197   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
+   205   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
+   219   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
+   222   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
 
 ## data/RecRules.kt (78 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
@@ -2126,7 +2127,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    373   fun inserted(i: Int)
    418 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (318 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (317 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     35   fun othersLoop(id: Int)
     65   fun start()
@@ -2149,13 +2150,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    210   fun otherDevices(side: Int)  - Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under
    226   fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item)
    233   fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item)
-   246   fun ruleRow(rule: RecRule)
-   262   fun play(r: Rec)
-   269   fun menu(r: Rec)
-   291 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   294   fun mins(v: Int)
-   295   fun next(list: List<Int>, v: Int)
-   297   fun show(act: Activity, changed: ()
+   245   fun ruleRow(rule: RecRule)
+   261   fun play(r: Rec)
+   268   fun menu(r: Rec)
+   290 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   293   fun mins(v: Int)
+   294   fun next(list: List<Int>, v: Int)
+   296   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.

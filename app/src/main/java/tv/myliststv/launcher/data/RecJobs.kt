@@ -120,6 +120,12 @@ object RecJobs {
         } catch (_: Exception) { }
     }
 
+    /** Asks [deviceId] (a TV of the account) to stop or drop the recording [recId] it set up itself. [done] runs on the main thread with an error, or null. */
+    fun stopOn(deviceId: String, recId: String, done: (String?) -> Unit) = Http.background {
+        val err = try { val (code, o) = rec(JSONObject().put("action", "stop-local").put("deviceId", deviceId).put("recId", recId)); if (code in 200..299) null else errorOf(code, o?.toString() ?: "") } catch (e: Exception) { e.message ?: "No connection" }
+        Http.post { done(err) }
+    }
+
     /** Asks the account how the recordings left by this box are going. [done] runs on the main thread. */
     fun refresh(done: () -> Unit) { if (!Prefs.accountLink.isNotEmpty()) { done(); return }; Http.background { refreshNow(); Http.post(done) } }
 
@@ -153,8 +159,8 @@ object RecJobs {
 
     // ------------------------------------------------------------------ the box that can
 
-    /** A TV (not a phone) that is signed in and holds a share takes the recordings left for it. */
-    fun isRecorder(c: Context) = !Phone.isPhone(c) && Prefs.accountLink.isNotEmpty() && SmbShares.all().isNotEmpty()
+    /** A TV (not a phone) that is signed in listens to the account: it takes the recordings left for the shares it holds, and stops one the phone asks it to stop. */
+    fun isRecorder(c: Context) = !Phone.isPhone(c) && Prefs.accountLink.isNotEmpty()
 
     private val picking = AtomicBoolean(false)
 
@@ -173,6 +179,8 @@ object RecJobs {
                 if (Recs.find(JOB + j.optString("id")) == null) recOf(j, share.id)?.let { RecService.schedule(c.applicationContext, it) }
                 reportState(j.optString("id"), "SCHEDULED", "")
             }
+            val now = o.optJSONArray("stopLocal") ?: JSONArray()
+            for (i in 0 until now.length()) Recs.find(now.optString(i))?.let { if (it.live || it.waiting) RecService.stop(c.applicationContext, it) }   // a recording this TV made itself, stopped from the phone
             val stop = o.optJSONArray("cancel") ?: JSONArray()
             for (i in 0 until stop.length()) {
                 val id = stop.optString(i)
