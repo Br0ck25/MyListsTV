@@ -1,5 +1,6 @@
 package tv.myliststv.launcher.data
 
+import androidx.annotation.OptIn
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
@@ -13,7 +14,7 @@ import java.io.IOException
  * Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv. It reads a megabyte at a time and serves the
  * player from that, because the player asks for small pieces and a round trip to the NAS for each one would stutter.
  */
-@UnstableApi
+@OptIn(UnstableApi::class)
 class SmbDataSource : BaseDataSource(true) {
     private var file: com.hierynomus.smbj.share.File? = null
     private var uri: Uri? = null
@@ -72,7 +73,7 @@ class SmbDataSource : BaseDataSource(true) {
 }
 
 /** Hands a smb:// address to the share reader and every other address to the normal one (web links, files and content on this box). */
-@UnstableApi
+@OptIn(UnstableApi::class)
 class SchemeDataSource(private val normal: DataSource) : DataSource {
     private val smb = SmbDataSource()
     private var active: DataSource = normal

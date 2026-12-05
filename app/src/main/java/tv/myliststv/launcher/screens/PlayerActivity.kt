@@ -1,5 +1,6 @@
 package tv.myliststv.launcher.screens
 
+import androidx.annotation.OptIn
 import tv.myliststv.launcher.R
 import tv.myliststv.launcher.services.*
 
@@ -33,7 +34,7 @@ import tv.myliststv.launcher.ui.*
  * Full-screen player. ExoPlayer only, hardware decoding, one bottom bar.
  * Bad sources: the app picks the next best one by itself (fallback), and the Sources panel switches by hand.
  */
-@UnstableApi
+@OptIn(UnstableApi::class)
 class PlayerActivity : Activity() {
 
     private companion object { const val REQ_EXTERNAL = 41 }

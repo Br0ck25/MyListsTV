@@ -1027,19 +1027,19 @@ Find a symbol with grep on this file, then read only that file around the line n
     86   fun pull(changed: ()  - Brings the account's shares in, then (on a TV) takes the recordings left for it.
     99   fun apply(o: JSONObject, changed: ()
 
-## data/SmbDataSource.kt (92 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
-    17 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
-    27   fun open(dataSpec: DataSpec)
-    46   fun read(target: ByteArray, offset: Int, length: Int)
-    63   fun getUri()
-    65   fun close()
-    76 class SchemeDataSource  - Hands a smb:// address to the share reader and every other address to the normal one (web links, files and con
-    81   fun addTransferListener(l: TransferListener)
-    83   fun open(dataSpec: DataSpec)
-    88   fun read(buffer: ByteArray, offset: Int, length: Int)
-    89   fun getUri()
-    90   fun getResponseHeaders()
-    91   fun close()
+## data/SmbDataSource.kt (93 lines) - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
+    18 class SmbDataSource  - Lets the player read a video straight from a network share: smb://host/share/folder/file.mkv.
+    28   fun open(dataSpec: DataSpec)
+    47   fun read(target: ByteArray, offset: Int, length: Int)
+    64   fun getUri()
+    66   fun close()
+    77 class SchemeDataSource  - Hands a smb:// address to the share reader and every other address to the normal one (web links, files and con
+    82   fun addTransferListener(l: TransferListener)
+    84   fun open(dataSpec: DataSpec)
+    89   fun read(buffer: ByteArray, offset: Int, length: Int)
+    90   fun getUri()
+    91   fun getResponseHeaders()
+    92   fun close()
 
 ## data/SmbShares.kt (152 lines) - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
     20 class SmbShare  - A folder shared by a NAS or another computer (SMB, the Windows file-sharing protocol), and what it takes to si
@@ -1538,9 +1538,9 @@ Find a symbol with grep on this file, then read only that file around the line n
      9   fun name(build: Int)
     12   fun build(tag: String)  - The build number a tag such as "v0.2.5" stands for (205), or null when it is not one of ours.
 
-## data/WatchNext.kt (35 lines) - Puts Continue Watching on the system home screen's Watch Next row.
+## data/WatchNext.kt (37 lines) - Puts Continue Watching on the system home screen's Watch Next row.
     15 object WatchNext  - Puts Continue Watching on the system home screen's Watch Next row.
-    16   fun publish(c: Context)
+    18   fun publish(c: Context)  - WatchNextProgram.Builder is public, but its setters are declared in a base class the library marks as its own, so lint flags the documented use.
 
 ## data/WatchStore.kt (90 lines)
     12 object WatchStore
@@ -1577,11 +1577,11 @@ Find a symbol with grep on this file, then read only that file around the line n
    126   fun persist()
    129   fun onBackPressed()
 
-## screens/ClipActivity.kt (51 lines) - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
-    19 class ClipActivity  - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
-    22   fun onCreate(savedInstanceState: Bundle?)
-    49   fun onStop()
-    50   fun onDestroy()
+## screens/ClipActivity.kt (52 lines) - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
+    20 class ClipActivity  - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
+    23   fun onCreate(savedInstanceState: Bundle?)
+    50   fun onStop()
+    51   fun onDestroy()
 
 ## screens/CollectionActivity.kt (104 lines) - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
     16 class CollectionActivity  - One folder of a collection: a row for each list inside it (Disney+ Top 10, Movies, Series...).
@@ -1634,140 +1634,140 @@ Find a symbol with grep on this file, then read only that file around the line n
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (480 lines) - A live channel full screen.
-    44 class LivePlayerActivity  - A live channel full screen.
-    85   fun onCreate(savedInstanceState: Bundle?)
-    98   fun buildUi()
-   189   fun buildPlayer()
-   211   fun setStatus(t: String?)
-   215   fun tune(i: Int)
-   229   fun step(by: Int)
-   231   fun toggleFavourite()
-   243   fun behind()  - How far behind live, in ms.
-   248   fun togglePause()
-   255   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
-   272   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
-   287   fun updateShift()
-   300   fun clock(ms: Long)
-   302   fun showBanner()
-   315   fun toggleBanner()
-   319   fun openPanel()
-   326   fun closePanel()
-   349   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
-   371   fun sizeMenu()  - How the picture fills the screen.
-   377   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
-   383   fun menu()  - Holding OK: what the remote has no buttons for.
-   395   fun dispatchKeyEvent(e: KeyEvent)
-   430   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   436   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   449   fun onUserLeaveHint()
-   455   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   461   fun onWindowFocusChanged(hasFocus: Boolean)
-   466   fun onStop()
-   472   fun onStart()
-   474   fun onDestroy()
+## screens/LivePlayerActivity.kt (481 lines) - A live channel full screen.
+    45 class LivePlayerActivity  - A live channel full screen.
+    86   fun onCreate(savedInstanceState: Bundle?)
+    99   fun buildUi()
+   190   fun buildPlayer()
+   212   fun setStatus(t: String?)
+   216   fun tune(i: Int)
+   230   fun step(by: Int)
+   232   fun toggleFavourite()
+   244   fun behind()  - How far behind live, in ms.
+   249   fun togglePause()
+   256   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   273   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   288   fun updateShift()
+   301   fun clock(ms: Long)
+   303   fun showBanner()
+   316   fun toggleBanner()
+   320   fun openPanel()
+   327   fun closePanel()
+   350   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
+   372   fun sizeMenu()  - How the picture fills the screen.
+   378   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
+   384   fun menu()  - Holding OK: what the remote has no buttons for.
+   396   fun dispatchKeyEvent(e: KeyEvent)
+   431   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   437   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   450   fun onUserLeaveHint()
+   456   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   462   fun onWindowFocusChanged(hasFocus: Boolean)
+   467   fun onStop()
+   473   fun onStart()
+   475   fun onDestroy()
 
-## screens/MultiviewActivity.kt (162 lines) - Multiview: two or four live channels on screen at once, each in a pane.
-    26 class MultiviewActivity  - Multiview: two or four live channels on screen at once, each in a pane.
-    74   fun onCreate(savedInstanceState: Bundle?)
-    89   fun channelOf(key: String?)
-    92   fun layoutPanes()  - Builds the panes for the layout: two side by side (one above the other on an upright phone), or four in a squa
-   112   fun sound()
-   114   fun menu(i: Int)
-   128   fun choose(i: Int)  - The live games of the viewer's teams (each on the channel that is sure to have it), then every channel with a 
-   159   fun onStart()
-   160   fun onStop()
-   161   fun onDestroy()
+## screens/MultiviewActivity.kt (163 lines) - Multiview: two or four live channels on screen at once, each in a pane.
+    27 class MultiviewActivity  - Multiview: two or four live channels on screen at once, each in a pane.
+    75   fun onCreate(savedInstanceState: Bundle?)
+    90   fun channelOf(key: String?)
+    93   fun layoutPanes()  - Builds the panes for the layout: two side by side (one above the other on an upright phone), or four in a squa
+   113   fun sound()
+   115   fun menu(i: Int)
+   129   fun choose(i: Int)  - The live games of the viewer's teams (each on the channel that is sure to have it), then every channel with a 
+   160   fun onStart()
+   161   fun onStop()
+   162   fun onDestroy()
 
-## screens/PlayerActivity.kt (1176 lines) - Full-screen player.
-    37 class PlayerActivity  - Full-screen player.
-   104   fun onCreate(savedInstanceState: Bundle?)
-   120   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
-   140   fun chooseResume(go: (Long)
-   149   fun buildUi()
-   282   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
-   314   fun refreshTitle()
-   328   fun buildPlayer()
-   359   fun playerHasVideo()
-   365   fun begin(s: StreamItem, pos: Long, msg: String)
-   372   fun subMime(url: String)
-   378   fun startStream(s: StreamItem, positionMs: Long, message: String)
-   403   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
-   419   fun onFirstFrame()
-   435   fun onStartupTimeout()
-   440   fun onError(e: PlaybackException)
-   456   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
-   474   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
-   494   fun onEnded()
-   502   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
-   516   fun cancelCountdown(playNow: Boolean)
-   521   fun playNextEpisode(manual: Boolean)
-   530   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
-   541   fun playLocalEpisode(next: Video, f: FileItem)  - The next episode is a file the viewer has: it starts from there, with no source to find.
-   550   fun findEpisodeSource(next: Video)
-   571   fun panelOpen()
-   572   fun errorOpen()
-   574   fun openPanel(title: String)
-   585   fun closePanel()
-   594   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
-   609   fun openSources()
-   616   fun renderSources()
-   637   fun chip(label: String, onClick: ()
-   639   fun reloadSources()
-   654   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
-   668   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
-   678   fun openChapters()
-   688   fun openAudioDelay()
-   699   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
-   706   fun openTrackPanel(type: Int)
-   740   fun openEpisodes()  - Every episode of the show, by season, as Nuvio lists them: the picture with its S/E badge, the title, the air 
-   761   fun episodeRow(v: Video, now: Boolean, aired: String?, onClick: ()
-   790   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
-   801   fun saveZoom()
-   803   fun openZoom()
-   805   fun signed(v: Int)
-   808   fun renderZoom()  - Each row: its name, then minus, the value and plus.
-   829   fun refreshZoom()
-   835   fun nudgeZoom(row: Int, step: Int)  - One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the minus and plu
-   840   fun fillZoom()
-   846   fun openSubDelay()
-   857   fun openSubDelayRefresh()
-   859   fun openSubStyle()
-   870   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
-   888   fun toggleStats()
-   895   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
-   908   fun openReport()
-   920   fun openSpeed()
-   929   fun openInfo()
-   943   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
-   953   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-   968   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
-   974   fun hideSlate()
-   975   fun showError(msg: String)
-   976   fun hideError()
-   978   fun bannerShow(text: String)
-   984   fun showControls()
-   985   fun hideBarNow()
-   986   fun scheduleHide()
-   988   fun fmt(ms: Long)
-   991   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
-  1001   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
-  1010   fun togglePlay()
-  1013   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
-  1016   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
-  1022   fun updateSkip()
-  1034   fun doSkip(s: Segments.Seg)
-  1038   fun updateProgress()
-  1055   fun saveProgress(force: Boolean, ended: Boolean = false)
-  1074   fun dispatchKeyEvent(e: KeyEvent)
-  1114   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
-  1119   fun seekBy(deltaMs: Long)
-  1129   fun onBackPressed()
-  1141   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
-  1147   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
-  1155   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
-  1160   fun onStop()
-  1167   fun onDestroy()
+## screens/PlayerActivity.kt (1177 lines) - Full-screen player.
+    38 class PlayerActivity  - Full-screen player.
+   105   fun onCreate(savedInstanceState: Bundle?)
+   121   fun offerResume(at: Long, go: (Long)  - Left part way: "Resume 12:34" or "Start over", picking Resume by itself after eight seconds.
+   141   fun chooseResume(go: (Long)
+   150   fun buildUi()
+   283   fun resolveFirst()  - Finds the streams for the title the details page started, picks the best (2.5 s after the first arrive, or whe
+   315   fun refreshTitle()
+   329   fun buildPlayer()
+   360   fun playerHasVideo()
+   366   fun begin(s: StreamItem, pos: Long, msg: String)
+   373   fun subMime(url: String)
+   379   fun startStream(s: StreamItem, positionMs: Long, message: String)
+   404   fun withSubtitles(list: List<Sub>, delay: Long, then: (List<Sub>)  - The addon subtitles moved by [delay] ms (saved files, so the player reads them like any others); the original 
+   420   fun onFirstFrame()
+   436   fun onStartupTimeout()
+   441   fun onError(e: PlaybackException)
+   457   fun failed(reason: String, http: Int?, kind: PlayErrors.Kind)  - One place for every failure: refresh an expired link, else try the next source, else show the error screen.
+   475   fun refreshLink(positionMs: Long)  - Fetches the same source again from its addon (it may hand out a fresh link) and resumes where it stopped.
+   495   fun onEnded()
+   503   fun upNext()  - When an episode ends: "Next episode in 5" with OK to start now and Back to stop.
+   517   fun cancelCountdown(playNow: Boolean)
+   522   fun playNextEpisode(manual: Boolean)
+   531   fun playEpisode(next: Video)  - Plays [next] with the best source, preferring the one that played the last episode (same binge group, else the
+   542   fun playLocalEpisode(next: Video, f: FileItem)  - The next episode is a file the viewer has: it starts from there, with no source to find.
+   551   fun findEpisodeSource(next: Video)
+   572   fun panelOpen()
+   573   fun errorOpen()
+   575   fun openPanel(title: String)
+   586   fun closePanel()
+   595   fun item(label: String, sub: String?, tag: String?, tagColor: Int = Ui.GOOD, onC
+   610   fun openSources()
+   617   fun renderSources()
+   638   fun chip(label: String, onClick: ()
+   640   fun reloadSources()
+   655   fun switchTo(s: StreamItem)  - Manual switch: keeps the viewer's place, and the app stops choosing for them.
+   669   fun loadChapters(s: StreamItem)  - Looks for the chapters of an .mkv stream (once per stream) and shows the Chapters button and their ticks on th
+   679   fun openChapters()
+   689   fun openAudioDelay()
+   700   fun setAudioDelay(ms: Long)  - Sets the audio delay and flushes the sound pipeline (a seek to where it is) so it takes effect now.
+   707   fun openTrackPanel(type: Int)
+   741   fun openEpisodes()  - Every episode of the show, by season, as Nuvio lists them: the picture with its S/E badge, the title, the air 
+   762   fun episodeRow(v: Video, now: Boolean, aired: String?, onClick: ()
+   791   fun applyZoom()  - Draws the picture wider or taller than the fit, and moves it; the subtitles are kept the right shape and on th
+   802   fun saveZoom()
+   804   fun openZoom()
+   806   fun signed(v: Int)
+   809   fun renderZoom()  - Each row: its name, then minus, the value and plus.
+   830   fun refreshZoom()
+   836   fun nudgeZoom(row: Int, step: Int)  - One of the five zoom values (zoom, width, height, left/right, up/down) moved by [step]: from the minus and plu
+   841   fun fillZoom()
+   847   fun openSubDelay()
+   858   fun openSubDelayRefresh()
+   860   fun openSubStyle()
+   871   fun cycleTrack(type: Int)  - One press of the Subtitles or Audio key on the remote: the next track (subtitles: ...
+   889   fun toggleStats()
+   896   fun reportText()  - The text to send when something would not play: this box, the app, the source (its link with the secrets cut o
+   909   fun openReport()
+   921   fun openSpeed()
+   930   fun openInfo()
+   944   fun openExternal()  - Hands the stream to another video app at this place, and when it comes back picks up where that app stopped.
+   954   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+   969   fun showSlate(msg: String)  - The loading screen shows the title's own backdrop behind a dark fade.
+   975   fun hideSlate()
+   976   fun showError(msg: String)
+   977   fun hideError()
+   979   fun bannerShow(text: String)
+   985   fun showControls()
+   986   fun hideBarNow()
+   987   fun scheduleHide()
+   989   fun fmt(ms: Long)
+   992   fun tapPicture()  - A tap on the picture: the bar comes and goes (an open panel closes instead).
+  1002   fun scrubTo(f: Float)  - A finger on the progress bar at [f] (0..1): the bar and the time bubble follow it.
+  1011   fun togglePlay()
+  1014   fun skipTarget()  - The segment under the playhead, or null; also what the skip button says and does.
+  1017   fun placeSkip()  - The skip button sits just above the control bar while it shows, and low in the corner while it is hidden.
+  1023   fun updateSkip()
+  1035   fun doSkip(s: Segments.Seg)
+  1039   fun updateProgress()
+  1056   fun saveProgress(force: Boolean, ended: Boolean = false)
+  1075   fun dispatchKeyEvent(e: KeyEvent)
+  1115   fun seekStep(e: KeyEvent, dir: Int)  - Holding the key seeks faster: 10 s, then 20 s, then 40 s per step.
+  1120   fun seekBy(deltaMs: Long)
+  1130   fun onBackPressed()
+  1142   fun onWindowFocusChanged(hasFocus: Boolean)  - The bars hide again after a swipe brought them back, once the picture has the window's attention again.
+  1148   fun onUserLeaveHint()  - On a phone, leaving for another app (Home, a notification, the app switcher) keeps the video playing in a smal
+  1156   fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res
+  1161   fun onStop()
+  1168   fun onDestroy()
 
 ## screens/ProfileEditActivity.kt (231 lines) - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
     29 class ProfileEditActivity  - A whole screen for making a profile (or changing one): a big preview that follows what you pick, the name, a k
@@ -2172,30 +2172,30 @@ Find a symbol with grep on this file, then read only that file around the line n
     30   fun start()
     40   fun show()
 
-## ui/LiveScreen.kt (426 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
-    32 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
-    81   fun start()
-    98   fun pause()
-   100   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
-   104   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
-   105   fun stop()
-   107   fun tick()
-   115   fun showMessage(text: String, action: String?, run: (()
-   122   fun showSetup()
-   130   fun ready()
-   141   fun build()
-   183   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
-   194   fun pick(g: String, user: Boolean)
-   208   fun refreshGuide()
-   210   fun focusLast()
-   217   fun guideRow(i: Int)
-   221   fun play(ch: LiveTv.Channel)
-   228   fun menu(ch: LiveTv.Channel)
-   242   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
-   277   fun stopPreview()
-   285   fun scrollTo(px: Int)
-   291   fun applyScroll()
-   296   fun xOf(t: Long)
+## ui/LiveScreen.kt (427 lines) - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+    33 class LiveScreen  - "Live TV" as a page, like the guide of a TV box: on a TV a small preview and the programme's details above a t
+    82   fun start()
+    99   fun pause()
+   101   fun resume()  - Back from a full-screen channel: the focus returns to that channel in the guide.
+   105   fun enter()  - Down from the tabs: onto what is on now in the channel last watched.
+   106   fun stop()
+   108   fun tick()
+   116   fun showMessage(text: String, action: String?, run: (()
+   123   fun showSetup()
+   131   fun ready()
+   142   fun build()
+   184   fun fillGroups()  - Favorites, All channels, then each group of the playlist, and the playlist's own settings at the end.
+   195   fun pick(g: String, user: Boolean)
+   209   fun refreshGuide()
+   211   fun focusLast()
+   218   fun guideRow(i: Int)
+   222   fun play(ch: LiveTv.Channel)
+   229   fun menu(ch: LiveTv.Channel)
+   243   fun cellFocused(ch: LiveTv.Channel, p: LiveTv.Programme?, cell: View, left: Int,
+   278   fun stopPreview()
+   286   fun scrollTo(px: Int)
+   292   fun applyScroll()
+   297   fun xOf(t: Long)
 
 ## ui/LiveSetup.kt (128 lines) - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 
     13 object LiveSetup  - The Live TV settings: any number of playlists (M3U links) and programme guides (XMLTV links), an Xtream login 

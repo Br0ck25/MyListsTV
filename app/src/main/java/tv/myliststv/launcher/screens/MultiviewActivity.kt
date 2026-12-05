@@ -23,6 +23,7 @@ import tv.myliststv.launcher.ui.*
  * OK on a pane opens its menu: choose a channel (the live games of the viewer's teams come first, each on the channel that has it, then every channel with a search box),
  * watch it full screen, take it out, or change between two and four panes. Back leaves. What is in the panes is kept while the app is open ([SportsMultiview]).
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class MultiviewActivity : Activity() {
     private inner class Pane(val index: Int) {
         val frame = FrameLayout(this@MultiviewActivity)

@@ -13,6 +13,8 @@ import tv.myliststv.launcher.screens.DetailsActivity
 
 /** Puts Continue Watching on the system home screen's Watch Next row. Silently does nothing on devices without it. */
 object WatchNext {
+    // WatchNextProgram.Builder is public, but its setters are declared in a base class the library marks as its own, so lint flags the documented use.
+    @android.annotation.SuppressLint("RestrictedApi")
     fun publish(c: Context) = Http.background {
         try {
             if (!c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return@background

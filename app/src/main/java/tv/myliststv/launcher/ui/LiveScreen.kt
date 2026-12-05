@@ -29,6 +29,7 @@ import java.util.Locale
  * (the programme guide), with groups to pick from; on a phone a list of channels with what is on now. OK or a tap plays full screen,
  * and holding opens a menu (add to favorites).
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class LiveScreen(private val act: Activity) {
     private val handler = Handler(Looper.getMainLooper())
     private val phone = Phone.portrait(act)
@@ -400,11 +401,11 @@ class LiveScreen(private val act: Activity) {
                 Ui.rowStyle(act, this); isFocusable = true; isClickable = true
                 layoutParams = RecyclerView.LayoutParams(-1, -2).apply { topMargin = Ui.dp(act, 3); bottomMargin = Ui.dp(act, 3) }
             }
-            row.addView(ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER; id = 1 }, LinearLayout.LayoutParams(Ui.dp(act, 64), Ui.dp(act, 40)))
+            row.addView(ImageView(act).apply { scaleType = ImageView.ScaleType.FIT_CENTER; id = tv.myliststv.launcher.R.id.row_logo }, LinearLayout.LayoutParams(Ui.dp(act, 64), Ui.dp(act, 40)))
             val col = Ui.vbox(act)
-            col.addView(Ui.text(act, "", 15f, Ui.TEXT, true, 1).apply { id = 2 })
-            col.addView(Ui.text(act, "", 13f, Ui.DIM, false, 1).apply { id = 3 })
-            col.addView(FrameLayout(act).apply { setBackgroundColor(Ui.TRACK); id = 4; addView(View(act).apply { setBackgroundColor(Ui.ACCENT); id = 5 }, FrameLayout.LayoutParams(0, -1)) }, LinearLayout.LayoutParams(-1, Ui.dp(act, 3)).apply { topMargin = Ui.dp(act, 5) })
+            col.addView(Ui.text(act, "", 15f, Ui.TEXT, true, 1).apply { id = tv.myliststv.launcher.R.id.row_title })
+            col.addView(Ui.text(act, "", 13f, Ui.DIM, false, 1).apply { id = tv.myliststv.launcher.R.id.row_sub })
+            col.addView(FrameLayout(act).apply { setBackgroundColor(Ui.TRACK); id = tv.myliststv.launcher.R.id.row_bar; addView(View(act).apply { setBackgroundColor(Ui.ACCENT); id = tv.myliststv.launcher.R.id.row_fill }, FrameLayout.LayoutParams(0, -1)) }, LinearLayout.LayoutParams(-1, Ui.dp(act, 3)).apply { topMargin = Ui.dp(act, 5) })
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             return object : RecyclerView.ViewHolder(row) {}
         }
@@ -412,11 +413,11 @@ class LiveScreen(private val act: Activity) {
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
             val ch = list[position]; val v = h.itemView
             val now = LiveTv.now(ch)
-            v.findViewById<TextView>(2).text = "${ch.number}  ${ch.name}".let { t -> if (RecordSheet.activeOn(ch) != null) RecordSheet.dotted(t) else t }
-            v.findViewById<TextView>(3).text = now?.title ?: ch.group
-            val img = v.findViewById<ImageView>(1)
+            v.findViewById<TextView>(tv.myliststv.launcher.R.id.row_title).text = "${ch.number}  ${ch.name}".let { t -> if (RecordSheet.activeOn(ch) != null) RecordSheet.dotted(t) else t }
+            v.findViewById<TextView>(tv.myliststv.launcher.R.id.row_sub).text = now?.title ?: ch.group
+            val img = v.findViewById<ImageView>(tv.myliststv.launcher.R.id.row_logo)
             if (ch.logo.isNullOrEmpty()) img.setImageDrawable(null) else ImageLoader.load(img, ch.logo, Ui.dp(act, 64), Ui.dp(act, 40), alpha = true)
-            val bar = v.findViewById<View>(4); val fill = v.findViewById<View>(5)
+            val bar = v.findViewById<View>(tv.myliststv.launcher.R.id.row_bar); val fill = v.findViewById<View>(tv.myliststv.launcher.R.id.row_fill)
             bar.visibility = if (now != null) View.VISIBLE else View.INVISIBLE
             bar.post { if (now != null) fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).apply { width = (bar.width * (System.currentTimeMillis() - now.start).toFloat() / (now.stop - now.start)).toInt() } }
             v.setOnClickListener { play(ch) }

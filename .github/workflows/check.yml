@@ -21,4 +21,4 @@ jobs:
       - name: Code map is up to date
         run: python3 tools/gen_map.py --check
       - name: Test and build
-        run: ./gradlew --no-daemon -PbuildNumber=1 :app:testDebugUnitTest :app:assembleDebug
+        run: ./gradlew --no-daemon -PbuildNumber=1 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug

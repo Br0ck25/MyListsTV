@@ -98,7 +98,7 @@ object LocalFiles {
     }
 
     /** What each drive is called: from the system where it says, else "Internal storage" and "USB drive". */
-    fun labels(c: Context): Map<String, String> = try {
+    fun labels(c: Context): Map<String, String> = if (android.os.Build.VERSION.SDK_INT < 30) emptyMap() else try {   // a drive's folder is only given from Android 11
         val sm = c.getSystemService(StorageManager::class.java)
         sm.storageVolumes.mapNotNull { v -> v.directory?.path?.let { it to v.getDescription(c) } }.toMap()
     } catch (_: Throwable) { emptyMap() }

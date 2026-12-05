@@ -1,5 +1,6 @@
 package tv.myliststv.launcher.screens
 
+import androidx.annotation.OptIn
 import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
@@ -40,7 +41,7 @@ import java.util.Locale
  * about a minute), and holding OK opens a menu (channel list, favorite, back to live). The channels are those the Live TV page was showing.
  * Changing channel keeps the last picture on screen until the new one starts, or says it will not play.
  */
-@UnstableApi
+@OptIn(UnstableApi::class)
 class LivePlayerActivity : Activity() {
     private val stats = PlayerStats()
     private lateinit var controls: LinearLayout
@@ -332,15 +333,15 @@ class LivePlayerActivity : Activity() {
                 setPadding(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 8)); Ui.rowStyle(c, this, fill = Ui.CLEAR); isFocusable = true; isClickable = true
                 layoutParams = RecyclerView.LayoutParams(-1, -2).apply { topMargin = Ui.dp(c, 2); bottomMargin = Ui.dp(c, 2) }
             }
-            row.addView(Ui.text(c, "", 16f, Ui.TEXT, true, 1).apply { id = 1 })
-            row.addView(Ui.text(c, "", 13f, Ui.DIM, false, 1).apply { id = 2 })
+            row.addView(Ui.text(c, "", 16f, Ui.TEXT, true, 1).apply { id = R.id.row_title })
+            row.addView(Ui.text(c, "", 13f, Ui.DIM, false, 1).apply { id = R.id.row_sub })
             return object : RecyclerView.ViewHolder(row) {}
         }
         override fun getItemCount() = queue.size
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
             val ch = queue[position]
-            h.itemView.findViewById<TextView>(1).text = "${ch.number}  ${ch.name}"
-            h.itemView.findViewById<TextView>(2).text = LiveTv.now(ch)?.title ?: ch.group
+            h.itemView.findViewById<TextView>(R.id.row_title).text = "${ch.number}  ${ch.name}"
+            h.itemView.findViewById<TextView>(R.id.row_sub).text = LiveTv.now(ch)?.title ?: ch.group
             h.itemView.setOnClickListener { panel.visibility = View.GONE; root.requestFocus(); tune(position) }
         }
     }

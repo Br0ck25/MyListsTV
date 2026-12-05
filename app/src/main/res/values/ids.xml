@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="tag_image" type="id" />
+    <!-- The parts of a channel row (Live TV page and the player's channel list). -->
+    <item name="row_logo" type="id" />
+    <item name="row_title" type="id" />
+    <item name="row_sub" type="id" />
+    <item name="row_bar" type="id" />
+    <item name="row_fill" type="id" />
     <item name="tag_person" type="id" />
     <item name="tag_row_pos" type="id" />
     <item name="tag_hide_left" type="id" />

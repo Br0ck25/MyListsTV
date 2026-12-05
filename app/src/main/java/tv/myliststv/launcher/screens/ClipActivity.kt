@@ -16,6 +16,7 @@ import androidx.media3.ui.PlayerView
 import tv.myliststv.launcher.ui.*
 
 /** A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves. Extras: "url" and "title". */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class ClipActivity : Activity() {
     private lateinit var player: ExoPlayer
 
