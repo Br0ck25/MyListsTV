@@ -141,8 +141,10 @@ object Recs {
     var recTarget: String get() = set().getString("recTarget", Rec.DEVICE) ?: Rec.DEVICE; set(v) { set().edit().putString("recTarget", v).apply() }
     var dlTarget: String get() = set().getString("dlTarget", Rec.DEVICE) ?: Rec.DEVICE; set(v) { set().edit().putString("dlTarget", v).apply() }
     /** The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place keeps its own. */
-    fun recFolder(place: String): String = set().getString("recFolder:$place", null)?.takeIf { it.isNotBlank() } ?: "MyListsTV/Recordings"
-    fun dlFolder(place: String): String = set().getString("dlFolder:$place", null)?.takeIf { it.isNotBlank() } ?: "MyListsTV/Downloads"
+    /** A share that opens at a folder of its own (".../media/My Lists TV") gets plain Recordings and Downloads inside it, not another "MyListsTV" folder the viewer did not make. */
+    private fun ownFolder(place: String) = place.startsWith("smb:") && SmbShares.all().any { "smb:" + it.id == place && it.startPath.trim('/', '\\').isNotEmpty() }
+    fun recFolder(place: String): String = set().getString("recFolder:$place", null)?.takeIf { it.isNotBlank() } ?: if (ownFolder(place)) "Recordings" else "MyListsTV/Recordings"
+    fun dlFolder(place: String): String = set().getString("dlFolder:$place", null)?.takeIf { it.isNotBlank() } ?: if (ownFolder(place)) "Downloads" else "MyListsTV/Downloads"
     fun setRecFolder(place: String, v: String) { set().edit().putString("recFolder:$place", v).apply() }
     fun setDlFolder(place: String, v: String) { set().edit().putString("dlFolder:$place", v).apply() }
     /** Local drives the owner switched off in Settings so they are not listed on Downloads (a share has its own switch). */

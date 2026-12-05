@@ -70,6 +70,12 @@ object RecordSheet {
 
     private val KEEP = listOf(0, 3, 5, 10)
 
+    /** Where a recording goes: the whole path on a share (its address, folder and the folder for recordings), so the viewer sees the folder, not just the share's name. */
+    internal fun whereText(p: RecStorage.Choice): String {
+        val s = p.share ?: return p.label
+        return listOf(s.host, s.share, s.startPath.trim('/', '\\'), Recs.recFolder(p.id)).filter { it.isNotEmpty() }.joinToString("/")
+    }
+
     private fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: Long, stopMs: Long, pre0: Int, post0: Int, note: String?, lengthChoice: Int = 0, repeatOk: Boolean = false) {
         var pre = pre0; var post = post0; var pick = 0
         val chans = ArrayList(channels)
@@ -98,8 +104,8 @@ object RecordSheet {
             }
             val places = RecStorage.choices(act)
             val here = places.firstOrNull { it.id == target } ?: places.first()
-            s.card("Save to", null, here.label + (if (here.free > 0) " · " + VideoFiles.sizeText(here.free) + " free" else "")) { target = places[(places.indexOf(here) + 1) % places.size].id; Recs.recTarget = target; fill() }
-            s.card(if (repeat) "Record every episode" else "Record", "Saved in Downloads", highlighted = true) {
+            s.card("Save to", null, (if (here.share != null) "Share · " + whereText(here) else here.label) + (if (here.free > 0) " · " + VideoFiles.sizeText(here.free) + " free" else "")) { target = places[(places.indexOf(here) + 1) % places.size].id; Recs.recTarget = target; fill() }
+            s.card(if (repeat) "Record every episode" else "Record", "Saved to " + whereText(here), highlighted = true) {
                 s.dismiss(); save(act, chans[pick], title, startMs, if (length > 0) startMs + length * 60_000L else stopMs, from, to, target, if (repeat) RecRule(Recs.newId("x"), title, chans[pick].key, chans[pick].name, RecStorage.resolve(act, target).id, pre, post, keep, chans[pick].logo) else null)
             }
             s.focusAt(at)

@@ -864,7 +864,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     13   fun nuvio()
     18   fun wipe(addons: Set<String>, titles: Set<String>)
 
-## data/Rec.kt (155 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
+## data/Rec.kt (157 lines) - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     17 class Rec  - One saved thing: a Live TV or Sports recording (kind "rec": a channel written to a file between two times) or 
     57   fun json()
     76 object Recs  - The list of [Rec]s, kept on this device (not on the account: a file only exists where it was saved).
@@ -878,11 +878,12 @@ Find a symbol with grep on this file, then read only that file around the line n
    127   fun unlisten(l: ()
    130   fun downloadOf(metaId: String, videoId: String)  - Is this title (or episode: [videoId]) already downloaded, or being?
    134   fun set()
-   144   fun recFolder(place: String)  - The folder inside a place (this device, a drive or a share) that recordings and downloads go into; each place 
-   145   fun dlFolder(place: String)
-   146   fun setRecFolder(place: String, v: String)
-   147   fun setDlFolder(place: String, v: String)
-   154   fun newId(prefix: String)
+   145   fun ownFolder(place: String)  - A share that opens at a folder of its own (".../media/My Lists TV") gets plain Recordings and Downloads inside
+   146   fun recFolder(place: String)
+   147   fun dlFolder(place: String)
+   148   fun setRecFolder(place: String, v: String)
+   149   fun setDlFolder(place: String, v: String)
+   156   fun newId(prefix: String)
 
 ## data/RecEngine.kt (216 lines) - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
     11 object Hls  - A playlist of an HLS stream, read just enough to save it: the pieces in order, which are new, whether it has a
@@ -2327,7 +2328,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (168 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (174 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
@@ -2341,11 +2342,12 @@ Find a symbol with grep on this file, then read only that file around the line n
     44   fun channel(act: Activity, ch: LiveTv.Channel, prog: LiveTv.Programme?)  - A show in the guide, or "now" for a channel with no guide: [prog] null records from now for a length the viewe
     51   fun game(act: Activity, g: SportsGame)  - A game: the channels that show it (best first) are offered, and it records from a few minutes before the start
     67   fun usualMinutes(g: SportsGame)  - About how long the game runs, by sport, so the recording does not stop before the end.
-    73   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
-   111   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
-   129   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
-   145   fun scheduledText(title: String, from: Long)
-   151   fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long)  - A recording onto a network share.
+    74   fun whereText(p: RecStorage.Choice)  - Where a recording goes: the whole path on a share (its address, folder and the folder for recordings), so the 
+    79   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
+   117   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
+   135   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
+   151   fun scheduledText(title: String, from: Long)
+   157   fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long)  - A recording onto a network share.
 
 ## ui/RemoteRecordings.kt (48 lines) - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
     12 object RemoteRecordings  - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
