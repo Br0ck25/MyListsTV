@@ -19,16 +19,10 @@ import org.robolectric.annotation.Config
 import tv.myliststv.launcher.data.*
 import tv.myliststv.launcher.ui.PlaySession
 
-/** Starts every screen on a simulated device and reads the real My Lists default catalog, so a crash on launch fails the build. */
+/** Starts every screen on a simulated device with a catalog addon answering from saved samples ([FakeAddon]), so a crash on launch fails the build. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = App::class)
 class SmokeTest {
-
-    /** Tests that read the live My Lists server are skipped, not failed, when it cannot be reached (for example from CI). */
-    private fun assumeAddonReachable() {
-        val ok = try { Http.fetchBlocking(AddonStore.DEFAULT_URL, 6000, 8000).contains("catalogs") } catch (_: Throwable) { false }
-        org.junit.Assume.assumeTrue("My Lists default addon is not reachable", ok)
-    }
 
     private fun views(v: View, out: MutableList<View> = ArrayList()): List<View> {
         out += v; if (v is ViewGroup) for (i in 0 until v.childCount) views(v.getChildAt(i), out); return out
@@ -53,23 +47,24 @@ class SmokeTest {
         assertTrue(a.isFinishing)
     }
 
-    @Test fun homeLoadsDefaultRowsFromMyLists() {
-        assumeAddonReachable()
+    /** Only the addons in [use], each a [FakeAddon]. */
+    private fun only(vararg use: FakeAddon) { AddonStore.reset(); AddonStore.remove(AddonStore.DEFAULT_URL); use.forEach { AddonStore.add(it.url) } }
+
+    @Test fun homeLoadsDefaultRowsFromMyLists() = FakeAddon("My Lists").use { addon ->
+        only(addon)
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        // The catalog is a live server: wait up to 25 s for its rows instead of a fixed 6 s.
         fun rowsShown() = views(a.window.decorView).filterIsInstance<RecyclerView>().any { it.adapter != null && it.adapter!!.itemCount >= 2 }
         val end = System.currentTimeMillis() + 25_000
         while (!rowsShown() && System.currentTimeMillis() < end) settle(1000)
         assertTrue("home has rows", rowsShown())
-        assertTrue("addon loaded", AddonStore.loaded.any { it.name == "My Lists" })
+        assertTrue("addon loaded", AddonStore.loaded.any { it.name == "My Lists" && it.manifestUrl == addon.url })
+        assertTrue("its titles are on Home", views(a.window.decorView).any { it is android.widget.TextView && it.text.toString() == "The Matrix" })
+        AddonStore.reset()
     }
 
-    /** My Lists removed, only the standard Stremio catalog left: Home, search and details must all still work. */
-    @Test fun worksWithoutTheMyListsAddon() {
-        val cinemeta = "https://v3-cinemeta.strem.io/manifest.json"
-        val ok = try { Http.fetchBlocking(cinemeta, 6000, 8000).contains("catalogs") } catch (_: Throwable) { false }
-        org.junit.Assume.assumeTrue("Cinemeta is not reachable", ok)
-        AddonStore.reset(); AddonStore.remove(AddonStore.DEFAULT_URL); AddonStore.add(cinemeta)
+    /** My Lists removed, only another catalog addon left: Home, search and details must all still work. */
+    @Test fun worksWithoutTheMyListsAddon() = FakeAddon("Other Catalogs").use { addon ->
+        only(addon)
         var loaded = false; AddonStore.load { loaded = true }; settle(4000)
         assertTrue(loaded)
         assertTrue("no My Lists", AddonStore.loaded.none { it.name == "My Lists" })
@@ -81,6 +76,13 @@ class SmokeTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(6000)
         assertTrue("home rows", views(a.window.decorView).filterIsInstance<RecyclerView>().any { it.adapter != null && it.adapter!!.itemCount >= 2 })
         AddonStore.reset()
+    }
+
+    /** The real default addon still answers. Optional: skipped when it cannot be reached (the tests above use saved answers). */
+    @Test fun liveMyListsAddonAnswers() {
+        val body = try { Http.fetchBlocking(AddonStore.DEFAULT_URL, 6000, 8000) } catch (_: Throwable) { null }
+        org.junit.Assume.assumeTrue("My Lists default addon is not reachable", body != null)
+        assertTrue(body!!.contains("catalogs"))
     }
 
     @Test fun everyTabBuilds() {
@@ -110,8 +112,8 @@ class SmokeTest {
         Robolectric.buildActivity(SettingsActivity::class.java).setup()
     }
 
-    @Test fun searchFindsTitlesFromTheLiveAddon() {
-        assumeAddonReachable()
+    @Test fun searchFindsTitlesFromTheAddons() = FakeAddon("My Lists").use { addon ->
+        only(addon)
         Robolectric.buildActivity(MainActivity::class.java).setup(); settle(3000)
         val answers = ArrayList<List<Meta>>()
         Catalogs.search("dune") { answers += it }
@@ -119,6 +121,7 @@ class SmokeTest {
         val end = System.currentTimeMillis() + 20_000
         while (System.currentTimeMillis() < end && answers.none { l -> l.any { it.name.contains("Dune") } }) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(100) }
         assertTrue("search returned Dune", answers.any { l -> l.any { it.name.contains("Dune") } })
+        AddonStore.reset()
     }
 }
 

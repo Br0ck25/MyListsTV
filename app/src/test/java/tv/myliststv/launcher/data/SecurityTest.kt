@@ -117,6 +117,19 @@ class SecurityTest {
         assertEquals(9_000_000_000L, sp.getLong("bigNumber", 0)); assertFalse(sp.getBoolean("showCw", true))
     }
 
+    @Test fun signInTokensForTrackingAndNuvioAreWrappedOnDisk() {
+        Secure.keyProvider = { soft }
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        Tracking::class.java.getDeclaredMethod("save", Tracking.Service::class.java, String::class.java, String::class.java, Long::class.javaPrimitiveType, String::class.java)
+            .apply { isAccessible = true }.invoke(Tracking, Tracking.Service.TRAKT, "ACCESSTOK9", "REFRESHTOK9", 0L, "me")
+        NuvioApi::class.java.getDeclaredMethod("saveAuth", org.json.JSONObject::class.java).apply { isAccessible = true }.invoke(NuvioApi, org.json.JSONObject().put("token", "NUVIOTOK9"))
+        for ((file, secret) in listOf("tracking" to "ACCESSTOK9", "tracking" to "REFRESHTOK9", "nuvio" to "NUVIOTOK9")) {
+            val all = ctx.getSharedPreferences(file, 0).all.values.joinToString()
+            assertTrue("$file has something saved", all.isNotEmpty()); assertFalse("$file hides $secret", all.contains(secret))
+        }
+        assertTrue(Tracking.connected(Tracking.Service.TRAKT))
+    }
+
     @Test fun recordingLinksAreWrappedOnDiskAndComeBack() {
         Secure.keyProvider = { soft }
         val ctx = ApplicationProvider.getApplicationContext<App>()
