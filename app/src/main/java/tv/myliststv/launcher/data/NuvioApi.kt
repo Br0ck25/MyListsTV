@@ -30,9 +30,9 @@ object NuvioApi {
     fun setProfile(i: Int) { auth()?.let { saveAuth(it.put("profile", i)) } }
 
     /** Forget what the last sync left (when another Nuvio profile is chosen). */
-    fun resetSync() { sp().edit().remove(key("synced")).remove(key("syncedOnce")).remove(key("wsynced")).remove(key("pseen")).apply() }
+    fun resetSync() { AddonLink.forget("nuvio"); NuvioLink.forget(); sp().edit().remove(key("synced")).remove(key("syncedOnce")).remove(key("wsynced")).remove(key("pseen")).apply() }
 
-    fun signOut() { sp().edit().remove(key("auth")).remove(key("syncedOnce")).remove(key("synced")).remove(key("addonsSeen")).remove(key("wsynced")).remove(key("pseen")).apply() }
+    fun signOut() { AddonLink.forget("nuvio"); NuvioLink.forget(); sp().edit().remove(key("auth")).remove(key("syncedOnce")).remove(key("synced")).remove(key("addonsSeen")).remove(key("wsynced")).remove(key("pseen")).apply() }
 
     private fun grant(grant: String, body: JSONObject): JSONObject {
         val (code, text) = Http.send("POST", "$BASE/auth/v1/token?grant_type=$grant", body.toString(), "application/json", mapOf("apikey" to KEY))
@@ -119,6 +119,23 @@ object NuvioApi {
 
     /** The add-on links of the profile, in order. */
     fun addons(p: Int): List<String> = rows(request("GET", "/rest/v1/addons?profile_id=eq.$p&select=*", null)).sortedBy { it.optInt("sort_order") }.mapNotNull { it.optString("url").ifEmpty { null } }
+
+    /** The profile's add-ons as the account holds them: address, on or off, the name the viewer gave it, in the account's order. */
+    fun addonRows(p: Int): List<JSONObject> = rows(request("GET", "/rest/v1/addons?profile_id=eq.$p&select=*", null)).sortedBy { it.optInt("sort_order") }.filter { it.optString("url").isNotEmpty() }
+
+    /** Replaces the profile's add-ons with [list] (Nuvio's own call, which takes the whole list): address, order, on or off, and the viewer's name for it when it has one. */
+    fun pushAddons(p: Int, list: List<JSONObject>) { rpc("sync_push_addons", JSONObject().put("p_addons", JSONArray(list)).put("p_profile_id", p)) }
+
+    /** The profile's Home rows record (its "items" and whatever else Nuvio keeps there), or null when the account has none. */
+    fun homeSettings(p: Int): JSONObject? = rows(rpc("sync_pull_home_catalog_settings", JSONObject().put("p_profile_id", p).put("p_platform", "home_catalog_shared"))).firstOrNull()?.optJSONObject("settings_json")
+    fun pushHome(p: Int, settings: JSONObject) { rpc("sync_push_home_catalog_settings", JSONObject().put("p_profile_id", p).put("p_settings_json", settings).put("p_platform", "home_catalog_shared")) }
+
+    /** The profile's player and other settings record as the Nuvio TV app keeps it ({version, features}), or null. */
+    fun profileSettings(p: Int): JSONObject? = rows(rpc("sync_pull_profile_settings_blob", JSONObject().put("p_profile_id", p).put("p_platform", "tv"))).firstOrNull()?.optJSONObject("settings_json")
+    fun pushProfileSettings(p: Int, settings: JSONObject) { rpc("sync_push_profile_settings_blob", JSONObject().put("p_profile_id", p).put("p_settings_json", settings).put("p_platform", "tv")) }
+
+    /** The profile's collections, in Nuvio's own format, or null when the account has none. */
+    fun collectionsJson(p: Int): JSONArray? = rows(rpc("sync_pull_collections", JSONObject().put("p_profile_id", p))).firstOrNull()?.optJSONArray("collections_json")
 
     fun pushLibrary(p: Int, items: List<JSONObject>) { items.chunked(50).forEach { rpc("sync_push_library_items", JSONObject().put("p_items", JSONArray(it)).put("p_profile_id", p)) } }
     fun deleteLibrary(p: Int, keys: List<JSONObject>) { keys.chunked(50).forEach { rpc("sync_delete_library_items", JSONObject().put("p_keys", JSONArray(it)).put("p_profile_id", p)) } }

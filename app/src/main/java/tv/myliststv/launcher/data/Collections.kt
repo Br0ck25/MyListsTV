@@ -23,6 +23,10 @@ object Collections {
     /** [own] is the website's mark for a collection the account made itself, as against the built-in set every account is given. */
     data class Collection(val id: String, val title: String, val folders: List<Folder>, val own: Boolean = false)
 
+    /** Collection id to title for what was last loaded, so a Nuvio account's Home rows can be matched to these. */
+    @Volatile var knownIds: Map<String, String> = emptyMap()
+        private set
+
     /** The row titles last loaded, so the Arrange screen can list them. */
     @Volatile var knownTitles: List<String> = emptyList()
         private set
@@ -73,7 +77,10 @@ object Collections {
     /** [cb] may run twice: once from the cache, once with fresh data. */
     fun load(cb: (List<Collection>) -> Unit) {
         Http.get(url(), TTL) { body, _, _ ->
-            val list = body?.let { own(parse(it), Prefs.accountLink.isNotEmpty()) } ?: return@get
+            val mine = body?.let { own(parse(it), Prefs.accountLink.isNotEmpty()) } ?: emptyList()
+            val list = mine + NuvioLink.collections().filter { n -> mine.none { it.id == n.id } }
+            if (list.isEmpty() && body == null) return@get
+            knownIds = list.associate { it.id to it.title }
             knownTitles = list.map { it.title }
             cb(list)
         }

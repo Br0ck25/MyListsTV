@@ -23,7 +23,7 @@ object StremioApi {
     fun email(): String = auth()?.optString("email").orEmpty()
     private fun authKey(): String = auth()?.optString("authKey").orEmpty()
 
-    fun signOut() { sp().edit().remove(key("auth")).remove(key("synced")).remove(key("addonsSeen")).remove(key("seen")).remove(key("wsynced")).apply() }
+    fun signOut() { AddonLink.forget("stremio"); sp().edit().remove(key("auth")).remove(key("synced")).remove(key("addonsSeen")).remove(key("seen")).remove(key("wsynced")).apply() }
 
     /** The request body for one call, in the shape the Stremio apps send. */
     internal fun body(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().also { o -> pairs.forEach { (k, v) -> o.put(k, v ?: JSONObject.NULL) } }
@@ -50,6 +50,16 @@ object StremioApi {
         val a = r.optJSONArray("addons") ?: return emptyList()
         return (0 until a.length()).mapNotNull { a.optJSONObject(it)?.optString("transportUrl") }.filter { it.isNotEmpty() }
     }
+
+    /** The add-ons as the account holds them (each with its manifest), in its order. */
+    fun addonDescriptors(): List<JSONObject> {
+        val r = call("addonCollectionGet", body("type" to "AddonCollectionGet", "authKey" to authKey(), "update" to true)) as? JSONObject ?: return emptyList()
+        val a = r.optJSONArray("addons") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("transportUrl").isNotEmpty() }
+    }
+
+    /** Replaces the account's add-ons with [list] (Stremio's own call takes the whole collection). */
+    fun setAddons(list: List<JSONObject>) { call("addonCollectionSet", body("type" to "AddonCollectionSet", "authKey" to authKey(), "addons" to JSONArray(list))) }
 
     /** Every library record of the account (saved titles and the history of what was watched). */
     fun library(): List<JSONObject> {

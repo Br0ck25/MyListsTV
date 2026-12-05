@@ -75,18 +75,21 @@ object NuvioSync {
 
     fun signOut() { NuvioApi.signOut() }
 
+    /** The add-ons, both ways (see [AddonLink]). Returns how many came in. */
     private fun importAddons(p: Int): Int {
-        val seen = NuvioApi.getSet("addonsSeen")?.toMutableSet() ?: HashSet()
-        val have = AddonStore.saved().map { it.url }.toSet(); var n = 0
-        for (u in NuvioApi.addons(p)) {
-            if (u in seen) continue
-            seen += u
-            AddonStore.normalize(u)?.takeIf { it !in have }?.let { AddonStore.add(it); n++ }
+        val rows = NuvioApi.addonRows(p)
+        val names = rows.associate { AddonLink.key(it.optString("url")) to it.optString("name") }
+        val out = AddonLink.reconcile("nuvio", true, rows.map { it.optString("url") to it.optBoolean("enabled", true) }, NuvioApi.getSet("addonsSeen")) { o ->
+            NuvioApi.pushAddons(p, o.entries.mapIndexed { i, e -> JSONObject().put("url", e.url).put("sort_order", i).put("enabled", e.enabled).also { j -> names[e.key]?.takeIf { it.isNotBlank() }?.let { j.put("name", it) } } })
         }
-        NuvioApi.putSet("addonsSeen", seen)
-        if (n > 0) AddonStore.needsRefresh = true
-        return n
+        return out?.added ?: 0
     }
+
+    /** After a change here to the Home rows or a shared setting: reads the account and sends what differs. */
+    fun syncLink() { if (on()) later { try { NuvioLink.sync(NuvioApi.profile()) } catch (_: Exception) {} } }
+
+    /** After a change here: reads the account and sends what differs. */
+    fun syncAddons() { if (on()) later { try { importAddons(NuvioApi.profile()) } catch (_: Exception) {} } }
 
     fun pull(done: (String) -> Unit = {}) {
         if (!on()) { done("Not signed in to Nuvio"); return }
@@ -95,6 +98,7 @@ object NuvioSync {
             try {
                 val p = NuvioApi.profile(); val now = System.currentTimeMillis()
                 val addedAddons = importAddons(p)
+                if (NuvioLink.sync(p)) summary += "Home rows and settings updated"
                 if (addedAddons > 0) summary += "$addedAddons add-on${if (addedAddons == 1) "" else "s"}"
                 // Library
                 val rows = NuvioApi.library(p).filter { isTitleId(it.optString("content_id")) }.sortedByDescending { it.optLong("added_at") }

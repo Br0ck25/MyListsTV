@@ -41,7 +41,7 @@ object AddonStore {
     }
 
     /** The default and the profile's own sign-in link are its own even when it shares; everything else comes from the shared profile. */
-    private fun isBase(url: String) = url == DEFAULT_URL || url == Prefs.accountLink
+    fun isBase(url: String) = url == DEFAULT_URL || url == Prefs.accountLink
 
     /** The addons in use. A profile that shares another's addons gets its own base entries plus the other profile's list (without that one's sign-in link). */
     fun saved(): List<Saved> {
@@ -78,7 +78,7 @@ object AddonStore {
         val a = JSONArray()
         list.forEach { a.put(JSONObject().put("url", it.url).put("on", it.enabled)) }
         sp.edit().putString(listKey(), Secure.wrap(a.toString())).apply()
-        SetupSync.changed(); ProfileCopy.changed(ProfileCopy.Part.ADDONS)
+        SetupSync.changed(); ProfileCopy.changed(ProfileCopy.Part.ADDONS); AddonLink.changed()
     }
 
     /** Accepts stremio:// links and bare folders. Returns null if it cannot be an addon URL. */

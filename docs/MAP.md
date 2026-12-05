@@ -109,6 +109,23 @@ Find a symbol with grep on this file, then read only that file around the line n
     42   fun channels(firstNumber: Int)  - Every channel the addons list, each under its addon's name.
     61   fun resolve(url: String, cb: (StreamItem?)  - The first stream with a direct link for a channel address, or null.
 
+## data/AddonLink.kt (121 lines) - The add-on list kept in step, both ways, with a signed-in Stremio or Nuvio account, the way their own apps do:
+    14 object AddonLink  - The add-on list kept in step, both ways, with a signed-in Stremio or Nuvio account, the way their own apps do:
+    16   class Item  - One add-on: its address without "/manifest.json" ([key]) and whether it is on.
+    19   class Plan  - What both sides should hold afterwards, and whether the account has to be sent it.
+    22   class Entry  - What a service's caller gets to push: [url] is the account's own spelling when it has the add-on, else this bo
+    23   class Outcome
+    29   fun key(url: String)  - The same add-on whatever the spelling: no stremio:// scheme, no trailing slash, no "/manifest.json".
+    40   fun mergeOrder(synced: List<String>?, remote: List<String>, local: List<String>)  - The order of the joined list, from the three lists of keys.
+    52   fun plan(synced: List<Item>?, remote: List<Item>, local: List<Item>, enabledToo:  - What an add-on's switch becomes: the side that changed it since [synced] wins (the account if both did); a ser
+    70   fun sp()
+    71   fun mark(service: String)
+    73   fun loadSynced(service: String)
+    77   fun remember(service: String, list: List<Item>)
+    82   fun forget(service: String)  - Forgets what was agreed (a sign-out), so the next sync is a first join again.
+    91   fun reconcile(service: String, enabledToo: Boolean, remote: List<Pair<String, Bo  - Joins [remote] (the account's add-ons, in its order) with this box's, puts the result on this box, and, when t
+   116   fun changed()  - The add-on list changed by the viewer's own doing: after a moment, every signed-in service is brought in step.
+
 ## data/AddonStore.kt (142 lines) - The user's installed addons, kept as a list of manifest URLs.
      9 object AddonStore  - The user's installed addons, kept as a list of manifest URLs.
     15   class Saved
@@ -232,20 +249,20 @@ Find a symbol with grep on this file, then read only that file around the line n
    160   fun size(b: ByteArray, p: Int)  - An element's data size (-1 when unknown) and the byte length of the size field.
    171   fun uint(b: ByteArray, p: Int, n: Int)
 
-## data/Collections.kt (96 lines) - Collections from My Lists: groups of tiles (Streaming Services, Genres, Studios, or the account's own folders)
+## data/Collections.kt (103 lines) - Collections from My Lists: groups of tiles (Streaming Services, Genres, Studios, or the account's own folders)
     10 object Collections  - Collections from My Lists: groups of tiles (Streaming Services, Genres, Studios, or the account's own folders)
     15   class Source  - One list inside a folder: which addon has it, its catalog id, its name and whether it holds movies or series.
     18   class Folder  - A tile.
     24   class Collection  - [own] is the website's mark for a collection the account made itself, as against the built-in set every accoun
-    34   fun target()  - The account's collections when signed in, else the default set.
-    36   fun url()
-    39   fun parse(body: String)  - The addon-protocol-shaped answer in, the visible collections out.
-    64   fun cover(url: String?)  - A tile is wide, so a generated tall picture is asked for in the wide shape; a picture the owner attached is us
-    71   fun own(all: List<Collection>, signedIn: Boolean)  - Only what the signed-in account made itself (the website marks those).
-    74   fun load(cb: (List<Collection>)  - [cb] may run twice: once from the cache, once with fresh data.
-    83   fun addonFor(s: Source)  - The addon that holds a folder's list: the one with that id if installed, else My Lists (the default or the acc
-    89   fun baseFor(s: Source)  - Where a source's catalog is fetched from: its addon, or the default My Lists link when that addon is not insta
-    92   fun rowName(s: Source, all: List<Source>)  - The row's name on a folder's page: the list's name, with Movies or Series when the same name is there for both
+    38   fun target()  - The account's collections when signed in, else the default set.
+    40   fun url()
+    43   fun parse(body: String)  - The addon-protocol-shaped answer in, the visible collections out.
+    68   fun cover(url: String?)  - A tile is wide, so a generated tall picture is asked for in the wide shape; a picture the owner attached is us
+    75   fun own(all: List<Collection>, signedIn: Boolean)  - Only what the signed-in account made itself (the website marks those).
+    78   fun load(cb: (List<Collection>)  - [cb] may run twice: once from the cache, once with fresh data.
+    90   fun addonFor(s: Source)  - The addon that holds a folder's list: the one with that id if installed, else My Lists (the default or the acc
+    96   fun baseFor(s: Source)  - Where a source's catalog is fetched from: its addon, or the default My Lists link when that addon is not insta
+    99   fun rowName(s: Source, all: List<Source>)  - The row's name on a folder's page: the list's name, with Movies or Series when the same name is there for both
 
 ## data/CrashGuard.kt (26 lines) - Counts recent crashes.
      6 object CrashGuard  - Counts recent crashes.
@@ -494,7 +511,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     74 class Addon  - One installed addon.
     85 class StreamItem  - One playable stream option from an addon.
 
-## data/NuvioApi.kt (135 lines) - Talks to a Nuvio account the way the Nuvio apps do: sign in with email and password (Nuvio's backend is a Supa
+## data/NuvioApi.kt (152 lines) - Talks to a Nuvio account the way the Nuvio apps do: sign in with email and password (Nuvio's backend is a Supa
     13 object NuvioApi  - Talks to a Nuvio account the way the Nuvio apps do: sign in with email and password (Nuvio's backend is a Supa
     18   class Failure
     20   fun sp()
@@ -519,18 +536,49 @@ Find a symbol with grep on this file, then read only that file around the line n
     98   fun watched(p: Int)
    107   fun progress(p: Int)
    121   fun addons(p: Int)  - The add-on links of the profile, in order.
-   123   fun pushLibrary(p: Int, items: List<JSONObject>)
-   124   fun deleteLibrary(p: Int, keys: List<JSONObject>)
-   125   fun pushWatched(p: Int, items: List<JSONObject>)
-   126   fun deleteWatched(p: Int, keys: List<JSONObject>)
-   127   fun pushProgress(p: Int, entries: List<JSONObject>)
-   128   fun deleteProgress(p: Int, keys: List<String>)
-   131   fun getSet(name: String)  - ---- small per-profile memory the sync keeps ----
-   132   fun putSet(name: String, v: Set<String>)
-   133   fun getMap(name: String)
-   134   fun putMap(name: String, v: Map<String, String>)
+   124   fun addonRows(p: Int)  - The profile's add-ons as the account holds them: address, on or off, the name the viewer gave it, in the accou
+   127   fun pushAddons(p: Int, list: List<JSONObject>)  - Replaces the profile's add-ons with [list] (Nuvio's own call, which takes the whole list): address, order, on 
+   130   fun homeSettings(p: Int)  - The profile's Home rows record (its "items" and whatever else Nuvio keeps there), or null when the account has
+   131   fun pushHome(p: Int, settings: JSONObject)
+   134   fun profileSettings(p: Int)  - The profile's player and other settings record as the Nuvio TV app keeps it ({version, features}), or null.
+   135   fun pushProfileSettings(p: Int, settings: JSONObject)
+   138   fun collectionsJson(p: Int)  - The profile's collections, in Nuvio's own format, or null when the account has none.
+   140   fun pushLibrary(p: Int, items: List<JSONObject>)
+   141   fun deleteLibrary(p: Int, keys: List<JSONObject>)
+   142   fun pushWatched(p: Int, items: List<JSONObject>)
+   143   fun deleteWatched(p: Int, keys: List<JSONObject>)
+   144   fun pushProgress(p: Int, entries: List<JSONObject>)
+   145   fun deleteProgress(p: Int, keys: List<String>)
+   148   fun getSet(name: String)  - ---- small per-profile memory the sync keeps ----
+   149   fun putSet(name: String, v: Set<String>)
+   150   fun getMap(name: String)
+   151   fun putMap(name: String, v: Map<String, String>)
 
-## data/NuvioSync.kt (209 lines) - Keeps a signed-in Nuvio account (one of its profiles) and this box in step, both ways, with no My Lists accoun
+## data/NuvioLink.kt (223 lines) - What a Nuvio account keeps besides add-ons, library and watching, kept in step with this box the way the Nuvio
+    17 object NuvioLink  - What a Nuvio account keeps besides add-ons, library and watching, kept in step with this box the way the Nuvio
+    24   fun sp()
+    25   fun mark(name: String)
+    30   class Row  - A row of the account's Home setup: a catalog (add-on id, type, catalog id) or a collection (its id).
+    32   fun rowsOf(settings: JSONObject?)
+    39   fun catalogKey(addon: String, type: String, catalog: String)
+    42   fun titleOf(r: Row, catalogs: Map<String, String>, collections: Map<String, Stri  - The row's title on this box, or null when this box has no such catalog or collection.
+    46   fun homeValues(order: List<String>, hidden: Collection<String>)  - The two strings compared with the account: the rows (order) and the rows that are off (hidden, sorted).
+    48   fun lines(s: String?)
+    54   fun reorder(homeOrder: List<String>, remote: List<String>, known: Set<String>)  - This box's [homeOrder] with the rows in [known] (the catalogs and collections it has) put in the account's ord
+    63   fun homeItems(order: List<String>, hidden: Set<String>, catalogs: Map<String, St  - The rows to send: this box's, in [order] with [hidden] off, then the account's rows this box cannot show, as t
+    89   fun encodeSetting(kind: Char, v: String)
+    98   fun sync(p: Int)  - Brings the account's Home rows, player settings and collections in and sends what this box changed.
+   105   fun loadMarks(name: String)
+   109   fun saveMarks(name: String, m: Map<String, String>)
+   112   fun forget()  - Forgets what was agreed (a sign-out or another profile), so the next sync is a first join.
+   114   fun home(p: Int)
+   146   fun settings(p: Int)
+   178   fun collections()  - The account's collections, as the website's addon-shaped list [Collections.parse] reads, or empty.
+   183   fun readable(c: JSONObject, nameOf: (String, String, String)  - One Nuvio collection read the way the rest of this app does: its add-on catalog sources become catalogSources 
+   197   fun collections(p: Int)
+   216   fun install()  - Looks for changes made by the viewer and sends them a moment later.
+
+## data/NuvioSync.kt (213 lines) - Keeps a signed-in Nuvio account (one of its profiles) and this box in step, both ways, with no My Lists accoun
     11 object NuvioSync  - Keeps a signed-in Nuvio account (one of its profiles) and this box in step, both ways, with no My Lists accoun
     13   fun later(block: ()
     15   fun on()
@@ -547,13 +595,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     65   fun signIn(email: String, password: String, done: (String?, List<Pair<Int, Strin  - Signs in and lists the account's profiles.
     74   fun choose(profile: Int, done: (String)  - Which of the account's profiles this app profile follows; then everything is brought in.
     76   fun signOut()
-    78   fun importAddons(p: Int)
-    91   fun pull(done: (String)
-   151   fun libraryChanged()
-   163   fun remember(id: String, key: String, on: Boolean)
-   169   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched
-   182   fun markWholeShow(metaId: String, watched: Boolean)
-   196   fun reportProgress(e: WatchStore.Entry, force: Boolean)
+    79   fun importAddons(p: Int)  - The add-ons, both ways (see [AddonLink]).
+    89   fun syncLink()  - After a change here to the Home rows or a shared setting: reads the account and sends what differs.
+    92   fun syncAddons()  - After a change here: reads the account and sends what differs.
+    94   fun pull(done: (String)
+   155   fun libraryChanged()
+   167   fun remember(id: String, key: String, on: Boolean)
+   173   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched
+   186   fun markWholeShow(metaId: String, watched: Boolean)
+   200   fun reportProgress(e: WatchStore.Entry, force: Boolean)
 
 ## data/Pages.kt (19 lines) - Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest.
      4 object Pages  - Which pages the top bar shows and in what order: the owner can hide any page except Home and move the rest.
@@ -1271,7 +1321,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     25   fun providers(type: String, videoId: String)
     31   fun resolve(type: String, videoId: String, timeoutMs: Int, session: Session)
 
-## data/StremioApi.kt (77 lines) - Talks to a Stremio account the way the Stremio apps do (api.strem.io): sign in with email and password, read a
+## data/StremioApi.kt (87 lines) - Talks to a Stremio account the way the Stremio apps do (api.strem.io): sign in with email and password, read a
     12 object StremioApi  - Talks to a Stremio account the way the Stremio apps do (api.strem.io): sign in with email and password, read a
     15   class Failure
     17   fun sp()
@@ -1285,13 +1335,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     32   fun call(method: String, body: JSONObject)  - The answer's "result", or a [Failure] with Stremio's own words.
     40   fun signIn(email: String, password: String)  - Signs in.
     48   fun addons()  - The add-on links of the account, in its order.
-    55   fun library()  - Every library record of the account (saved titles and the history of what was watched).
-    61   fun item(id: String)  - One record, or null when the account has none for [id].
-    67   fun put(changes: List<JSONObject>)  - Writes the records (whole records: they replace the account's).
-    73   fun getSet(name: String)  - ---- small per-profile memory the sync keeps ----
-    74   fun putSet(name: String, v: Set<String>)
-    75   fun getMap(name: String)
-    76   fun putMap(name: String, v: Map<String, String>)
+    55   fun addonDescriptors()  - The add-ons as the account holds them (each with its manifest), in its order.
+    62   fun setAddons(list: List<JSONObject>)  - Replaces the account's add-ons with [list] (Stremio's own call takes the whole collection).
+    65   fun library()  - Every library record of the account (saved titles and the history of what was watched).
+    71   fun item(id: String)  - One record, or null when the account has none for [id].
+    77   fun put(changes: List<JSONObject>)  - Writes the records (whole records: they replace the account's).
+    83   fun getSet(name: String)  - ---- small per-profile memory the sync keeps ----
+    84   fun putSet(name: String, v: Set<String>)
+    85   fun getMap(name: String)
+    86   fun putMap(name: String, v: Map<String, String>)
 
 ## data/StremioBits.kt (64 lines) - How Stremio keeps which episodes of a show are watched: one text, "<anchor video id>:<anchor length>:<bits>", 
     13 object StremioBits  - How Stremio keeps which episodes of a show are watched: one text, "<anchor video id>:<anchor length>:<bits>", 
@@ -1303,7 +1355,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     51   fun deflate(b: ByteArray)
     58   fun inflate(b: ByteArray)
 
-## data/StremioSync.kt (287 lines) - Keeps a signed-in Stremio account and this box in step, both ways, with no My Lists account involved: - add-on
+## data/StremioSync.kt (293 lines) - Keeps a signed-in Stremio account and this box in step, both ways, with no My Lists account involved: - add-on
     20 object StremioSync  - Keeps a signed-in Stremio account and this box in step, both ways, with no My Lists account involved: - add-on
     22   fun later(block: ()
     24   fun on()
@@ -1322,12 +1374,13 @@ Find a symbol with grep on this file, then read only that file around the line n
    105   fun show(id: String, type: String)
    126   fun signIn(email: String, password: String, done: (String?)  - Signs in, then brings everything in.
    134   fun signOut()
-   137   fun importAddons()  - The add-ons of the account that this box does not have yet (and has not been offered before).
-   153   fun pull(addons: Boolean = false, done: (String)  - Reads the account and brings it in: add-ons, Library (joined with this box's, changes sent back), what is watc
-   231   fun libraryChanged()  - The Library here changed (a title added or taken off): the same is done in the account.
-   246   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched  - A movie or episode marked watched (or not) here.
-   262   fun markWholeShow(metaId: String, watched: Boolean)  - Every aired episode of a show marked watched (or taken all off).
-   275   fun reportProgress(e: WatchStore.Entry, force: Boolean)  - Where the viewer stopped, sent at most once a minute (always when [force]).
+   138   fun importAddons()  - The add-ons, both ways (see [AddonLink]); the account's own ones that are protected or point at Stremio's help
+   156   fun syncAddons()  - After a change here: reads the account and sends what differs.
+   159   fun pull(addons: Boolean = false, done: (String)  - Reads the account and brings it in: add-ons, Library (joined with this box's, changes sent back), what is watc
+   237   fun libraryChanged()  - The Library here changed (a title added or taken off): the same is done in the account.
+   252   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched  - A movie or episode marked watched (or not) here.
+   268   fun markWholeShow(metaId: String, watched: Boolean)  - Every aired episode of a show marked watched (or taken all off).
+   281   fun reportProgress(e: WatchStore.Entry, force: Boolean)  - Where the viewer stopped, sent at most once a minute (always when [force]).
 
 ## data/Subs.kt (40 lines)
      6 class Sub
@@ -1374,6 +1427,11 @@ Find a symbol with grep on this file, then read only that file around the line n
     26   class Input
     29   fun inputs(c: Context)  - The inputs a cable box, console or stick can be plugged into, named as the TV names them (Sony's "HDMI 1 (Play
     34   fun openInput(act: Activity, id: String)
+
+## data/ThreeWay.kt (28 lines) - Two places that each keep a copy of some settings, told apart from "who changed it" by what they last agreed o
+     8 object ThreeWay  - Two places that each keep a copy of some settings, told apart from "who changed it" by what they last agreed o
+    10   class Result  - [local] and [remote]: the values each side should now hold (only the ones that differ).
+    12   fun resolve(synced: Map<String, String>?, remote: Map<String, String>, local: Ma
 
 ## data/Updater.kt (64 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     11 object Updater  - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.

@@ -134,20 +134,26 @@ object StremioSync {
     fun signOut() { StremioApi.signOut() }
 
     /** The add-ons of the account that this box does not have yet (and has not been offered before). Returns how many were added. */
+    /** The add-ons, both ways (see [AddonLink]); the account's own ones that are protected or point at Stremio's helper on another computer stay as they are. Returns how many came in. */
     private fun importAddons(): Int {
-        val seen = StremioApi.getSet("addonsSeen")?.toMutableSet() ?: HashSet()
-        val have = AddonStore.saved().map { it.url }.toSet()
-        var n = 0
-        for (u in StremioApi.addons()) {
-            if (u in seen) continue
-            seen += u
-            if (u.contains("127.0.0.1") || u.contains("localhost")) continue   // Stremio's own helper on the same computer: not reachable from here
-            AddonStore.normalize(u)?.takeIf { it !in have }?.let { AddonStore.add(it); n++ }
+        val raw = StremioApi.addonDescriptors()
+        fun hidden(o: JSONObject) = o.optString("transportUrl").let { it.contains("127.0.0.1") || it.contains("localhost") } || o.optJSONObject("flags")?.optBoolean("protected") == true
+        val shown = raw.filter { !(it.optString("transportUrl").let { u -> u.contains("127.0.0.1") || u.contains("localhost") }) }
+        val byKey = raw.associateBy { AddonLink.key(it.optString("transportUrl")) }
+        val out = AddonLink.reconcile("stremio", false, shown.map { it.optString("transportUrl") to true }, StremioApi.getSet("addonsSeen")) { o ->
+            val list = ArrayList<JSONObject>(); val used = HashSet<String>()
+            for (e in o.entries) {
+                val d = byKey[e.key] ?: try { JSONObject().put("transportUrl", e.url).put("transportName", "").put("manifest", JSONObject(Http.fetchBlocking(e.url, 8_000, 10_000))).put("flags", JSONObject()) } catch (_: Exception) { null } ?: continue
+                list += d; used += e.key
+            }
+            raw.filter { hidden(it) && AddonLink.key(it.optString("transportUrl")) !in used }.let { list += it }
+            if (list.isNotEmpty()) StremioApi.setAddons(list)
         }
-        StremioApi.putSet("addonsSeen", seen)
-        if (n > 0) { AddonStore.needsRefresh = true }
-        return n
+        return out?.added ?: 0
     }
+
+    /** After a change here: reads the account and sends what differs. */
+    fun syncAddons() { if (on()) later { try { importAddons() } catch (_: Exception) {} } }
 
     /** Reads the account and brings it in: add-ons, Library (joined with this box's, changes sent back), what is watched and where things stopped. [done] gets a short summary. */
     fun pull(addons: Boolean = false, done: (String) -> Unit = {}) {
@@ -155,7 +161,7 @@ object StremioSync {
         later {
             val summary = ArrayList<String>()
             try {
-                val addedAddons = if (addons || StremioApi.getSet("addonsSeen") == null) importAddons() else 0
+                val addedAddons = importAddons()
                 if (addedAddons > 0) summary += "$addedAddons add-on${if (addedAddons == 1) "" else "s"}"
                 val items = StremioApi.library()
                 val now = System.currentTimeMillis()
