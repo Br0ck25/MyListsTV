@@ -1433,61 +1433,64 @@ Find a symbol with grep on this file, then read only that file around the line n
     10   class Result  - [local] and [remote]: the values each side should now hold (only the ones that differ).
     12   fun resolve(synced: Map<String, String>?, remote: Map<String, String>, local: Ma
 
-## data/Tracking.kt (175 lines) - Tracking accounts like Nuvio's Settings > Tracking: Trakt, Simkl and MDBList, each connected by a code the vie
+## data/Tracking.kt (189 lines) - Tracking accounts like Nuvio's Settings > Tracking: Trakt, Simkl and MDBList, each connected by a code the vie
     13 object Tracking  - Tracking accounts like Nuvio's Settings > Tracking: Trakt, Simkl and MDBList, each connected by a code the vie
     14   class Service
     17   class Session  - A code to type on another device while this box waits.
     19   interface Poll
-    26   fun sp()
-    27   fun k(s: Service, f: String)
-    29   fun clientId(s: Service)
-    30   fun configured(s: Service)
-    31   fun connected(s: Service)
-    32   fun username(s: Service)
-    33   fun connectedAny()
-    35   fun save(s: Service, access: String, refresh: String?, expiresAt: Long, user: St
-    43   fun disconnect(s: Service)
-    50   fun token(s: Service)  - A token that is good now (refreshed when it is about to end), or null when not connected.
-    66   fun traktHeaders()
-    67   fun form(vararg p: Pair<String, String>)
-    69   fun parseTokens(s: Service, o: JSONObject, oldRefresh: String? = null)
-    78   fun start(s: Service, done: (Session?, String?)  - Asks the service for a code to show.
-   108   fun poll(x: Session)  - One look to see whether the code was approved.
-   147   fun finish(s: Service, o: JSONObject)
-   156   fun fetchUser(s: Service, access: String)
-   173   fun sourcesFor(page: String)  - The choices for a source: this app, plus every connected service the page can use.
-   174   fun sourceLabel(id: String)
+    28   fun why(t: String)
+    30   fun sp()
+    31   fun k(s: Service, f: String)
+    33   fun clientId(s: Service)
+    34   fun configured(s: Service)
+    35   fun connected(s: Service)
+    36   fun username(s: Service)
+    37   fun connectedAny()
+    39   fun save(s: Service, access: String, refresh: String?, expiresAt: Long, user: St
+    48   fun usesKey(s: Service)  - True when the account was connected with a pasted API key (MDBList) rather than a code.
+    51   fun saveKey(key: String, done: (String?)  - Connects MDBList with the viewer's own API key (mdblist.com, Preferences).
+    61   fun disconnect(s: Service)
+    68   fun token(s: Service)  - A token that is good now (refreshed when it is about to end), or null when not connected.
+    84   fun traktHeaders()
+    85   fun form(vararg p: Pair<String, String>)
+    87   fun parseTokens(s: Service, o: JSONObject, oldRefresh: String? = null)
+    96   fun start(s: Service, done: (Session?, String?)  - Asks the service for a code to show.
+   127   fun poll(x: Session)  - One look to see whether the code was approved.
+   161   fun finish(s: Service, o: JSONObject)
+   170   fun fetchUser(s: Service, access: String)
+   187   fun sourcesFor(page: String)  - The choices for a source: this app, plus every connected service the page can use.
+   188   fun sourceLabel(id: String)
 
-## data/TrackingSync.kt (258 lines) - What goes through the Tracking accounts ([Tracking]), as in Nuvio: the Library (Trakt and MDBList both ways, S
+## data/TrackingSync.kt (259 lines) - What goes through the Tracking accounts ([Tracking]), as in Nuvio: the Library (Trakt and MDBList both ways, S
     17 object TrackingSync  - What goes through the Tracking accounts ([Tracking]), as in Nuvio: the Library (Trakt and MDBList both ways, S
     22   fun later(block: ()
     23   fun sp()
     24   fun isTitle(id: String)
     25   fun connected()
     29   fun call(s: Service, method: String, path: String, body: JSONObject? = null)  - One request to a service with the viewer's token.
-    39   fun forget(s: Service)
-    43   fun idsOf(id: String)
-    46   fun titlesBody(items: Collection<Pair<String, String>>)  - The list body of Trakt, Simkl and MDBList for [ids] of movies and shows.
-    53   fun watchedBody(id: String, type: String, season: Int, episode: Int, at: String?  - A movie, an episode of a show ([season] and [episode] 0 or more) or a whole show (-1).
-    57   fun scrobbleBody(e: WatchStore.Entry)
-    62   fun poster(id: String)
-    66   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched
-    72   fun markWholeShow(metaId: String, watched: Boolean)
-    74   fun historyPath(s: Service, add: Boolean)
-    85   fun report(e: WatchStore.Entry, force: Boolean)  - Called with the player's progress; every connected Trakt and Simkl hears it.
-   101   fun pull(done: ()  - Library, watched marks and, when a service is the Watch Progress source, where you stopped.
-   119   fun titleOf(o: JSONObject?)
-   125   fun remoteLibrary(s: Service)
-   147   fun readSet(key: String)
-   148   fun writeSet(key: String, v: Set<String>)
-   154   fun syncLibrary(s: Service)  - The Library with one service: titles added or taken off on one side go to the other.
-   175   fun simklAdd(items: List<Pair<String, String>>)
-   181   class Plan
-   184   fun plan(synced: Set<String>?, remote: Set<String>, local: Set<String>)  - What to change on each side, from what the two last agreed on ([synced], null on the first join, which keeps b
-   192   fun libraryChanged()  - A change made here to the Library goes out soon (a burst of changes is one).
-   200   fun pullWatched(s: Service)  - Titles and episodes the services say are watched, added here.
-   227   fun pullProgress(s: Service)
-   247   fun related(m: Meta, cb: (List<Meta>?)  - Titles Trakt says are like [m]; [cb] runs on the main thread (null when Trakt could not say).
+    40   fun forget(s: Service)
+    44   fun idsOf(id: String)
+    47   fun titlesBody(items: Collection<Pair<String, String>>)  - The list body of Trakt, Simkl and MDBList for [ids] of movies and shows.
+    54   fun watchedBody(id: String, type: String, season: Int, episode: Int, at: String?  - A movie, an episode of a show ([season] and [episode] 0 or more) or a whole show (-1).
+    58   fun scrobbleBody(e: WatchStore.Entry)
+    63   fun poster(id: String)
+    67   fun markWatched(metaId: String, type: String, season: Int, episode: Int, watched
+    73   fun markWholeShow(metaId: String, watched: Boolean)
+    75   fun historyPath(s: Service, add: Boolean)
+    86   fun report(e: WatchStore.Entry, force: Boolean)  - Called with the player's progress; every connected Trakt and Simkl hears it.
+   102   fun pull(done: ()  - Library, watched marks and, when a service is the Watch Progress source, where you stopped.
+   120   fun titleOf(o: JSONObject?)
+   126   fun remoteLibrary(s: Service)
+   148   fun readSet(key: String)
+   149   fun writeSet(key: String, v: Set<String>)
+   155   fun syncLibrary(s: Service)  - The Library with one service: titles added or taken off on one side go to the other.
+   176   fun simklAdd(items: List<Pair<String, String>>)
+   182   class Plan
+   185   fun plan(synced: Set<String>?, remote: Set<String>, local: Set<String>)  - What to change on each side, from what the two last agreed on ([synced], null on the first join, which keeps b
+   193   fun libraryChanged()  - A change made here to the Library goes out soon (a burst of changes is one).
+   201   fun pullWatched(s: Service)  - Titles and episodes the services say are watched, added here.
+   228   fun pullProgress(s: Service)
+   248   fun related(m: Meta, cb: (List<Meta>?)  - Titles Trakt says are like [m]; [cb] runs on the main thread (null when Trakt could not say).
 
 ## data/Updater.kt (64 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     11 object Updater  - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
@@ -2488,12 +2491,15 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun onMeasure(w: Int, h: Int)
     14   fun onDraw(canvas: Canvas)
 
-## ui/TrackingSettings.kt (79 lines) - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
-     7 object TrackingSettings  - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
-     8   fun show(act: Activity, changed: ()
-    24   fun source(act: Activity, s: Sheet, title: String, get: ()
-    32   fun account(act: Activity, svc: Tracking.Service, changed: ()
-    47   fun connect(act: Activity, svc: Tracking.Service, changed: ()
+## ui/TrackingSettings.kt (134 lines) - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
+    13 object TrackingSettings  - Settings > Tracking, as in Nuvio: connect Trakt, Simkl and MDBList by a code, and pick where Library, Watch Pr
+    14   fun show(act: Activity, changed: ()
+    39   fun source(act: Activity, s: Sheet, title: String, get: ()
+    48   fun account(act: Activity, svc: Tracking.Service, changed: ()
+    68   fun open(act: Activity, url: String)
+    70   fun message(act: Activity, title: String, text: String, changed: ()
+    79   fun keyEntry(act: Activity, changed: ()  - MDBList without an OAuth app: the viewer pastes the API key from mdblist.com (Preferences).
+    96   fun connect(act: Activity, svc: Tracking.Service, changed: ()
 
 ## ui/Ui.kt (241 lines) - Colors and small view builders.
     21 object Ui  - Colors and small view builders.

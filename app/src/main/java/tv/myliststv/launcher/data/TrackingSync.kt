@@ -32,7 +32,8 @@ object TrackingSync {
         return when (s) {
             Service.TRAKT -> Http.send(method, "$TRAKT$path", body?.toString(), json, Tracking.traktHeaders() + ("Authorization" to "Bearer $tok"))
             Service.SIMKL -> Http.send(method, "$SIMKL$path${if ('?' in path) '&' else '?'}client_id=${Tracking.clientId(s)}&app-name=myliststv&app-version=${BuildConfig.VERSION_NAME}", body?.toString(), json, mapOf("Authorization" to "Bearer $tok", "simkl-api-key" to Tracking.clientId(s)))
-            Service.MDBLIST -> Http.send(method, "$MDB$path", body?.toString(), json, mapOf("Authorization" to "Bearer $tok"))
+            Service.MDBLIST -> if (Tracking.usesKey(s)) Http.send(method, "$MDB$path${if ('?' in path) '&' else '?'}apikey=${java.net.URLEncoder.encode(tok, "UTF-8")}", body?.toString(), json)
+                else Http.send(method, "$MDB$path", body?.toString(), json, mapOf("Authorization" to "Bearer $tok"))
         }
     }
 

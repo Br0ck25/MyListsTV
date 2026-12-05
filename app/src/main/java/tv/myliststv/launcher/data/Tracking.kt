@@ -22,6 +22,10 @@ object Tracking {
     private const val SIMKL = "https://api.simkl.com"
     private const val MDB = "https://api.mdblist.com"
     private const val FORM = "application/x-www-form-urlencoded"
+    private const val DEVICE = "urn:ietf:params:oauth:grant-type:device_code"
+    /** Told by [start] when MDBList does not take this build's id: the viewer can paste their own API key instead ([saveKey]). */
+    const val NEED_KEY = "need-key"
+    private fun why(t: String) = try { JSONObject(t).let { it.optString("error_description").ifEmpty { it.optString("message") }.ifEmpty { it.optString("error") } } } catch (_: Exception) { "" }
 
     private fun sp() = App.instance.getSharedPreferences("tracking", Context.MODE_PRIVATE)
     private fun k(s: Service, f: String) = Profiles.key("${s.id}_$f")
@@ -40,9 +44,23 @@ object Tracking {
         }.apply()
     }
 
+    /** True when the account was connected with a pasted API key (MDBList) rather than a code. */
+    fun usesKey(s: Service) = sp().getBoolean(k(s, "key"), false)
+
+    /** Connects MDBList with the viewer's own API key (mdblist.com, Preferences). [done] gets null on success, else why not, on the main thread. */
+    fun saveKey(key: String, done: (String?) -> Unit) = Http.background {
+        val k0 = key.trim()
+        val err = try {
+            val (c, t) = Http.send("GET", "$MDB/user?apikey=" + java.net.URLEncoder.encode(k0, "UTF-8"), null)
+            if (c in 200..299) { save(Service.MDBLIST, k0, null, 0L, JSONObject(t).optString("username").ifEmpty { null }); sp().edit().putBoolean(k(Service.MDBLIST, "key"), true).apply(); null }
+            else if (c == 401 || c == 403 || c == 400) "MDBList does not know that key" else "MDBList answered HTTP $c"
+        } catch (e: Exception) { e.message ?: "No connection" }
+        Http.post { done(err) }
+    }
+
     fun disconnect(s: Service) {
         val tok = sp().getString(k(s, "access"), null)?.let { Secure.unwrap(it) }
-        sp().edit().remove(k(s, "access")).remove(k(s, "refresh")).remove(k(s, "expires")).remove(k(s, "user")).apply(); TrackingSync.forget(s)
+        sp().edit().remove(k(s, "access")).remove(k(s, "refresh")).remove(k(s, "expires")).remove(k(s, "user")).remove(k(s, "key")).apply(); TrackingSync.forget(s)
         if (tok != null && s == Service.TRAKT) Http.background { try { Http.send("POST", "$TRAKT/oauth/revoke", JSONObject().put("token", tok).put("client_id", clientId(s)).toString(), "application/json") } catch (_: Exception) {} }
     }
 
@@ -56,7 +74,7 @@ object Tracking {
             val (code, text) = when (s) {
                 Service.TRAKT -> Http.send("POST", "$TRAKT/oauth/token", JSONObject().put("refresh_token", refresh).put("client_id", clientId(s)).put("grant_type", "refresh_token").toString(), "application/json", traktHeaders())
                 Service.MDBLIST -> Http.send("POST", "$MDB/oauth/token/", form("grant_type" to "refresh_token", "refresh_token" to refresh, "client_id" to clientId(s)), FORM)
-                Service.SIMKL -> return access
+                Service.SIMKL -> Http.send("POST", "$SIMKL/oauth2/token", form("grant_type" to "refresh_token", "refresh_token" to refresh, "client_id" to clientId(s)), FORM)
             }
             if (code in 200..299) parseTokens(s, JSONObject(text), refresh).also { (a, r, e) -> save(s, a, r, e, null) }.first
             else { if (code == 400 || code == 401) disconnect(s); null }
@@ -70,7 +88,7 @@ object Tracking {
         val access = o.optString("access_token")
         val refresh = o.optString("refresh_token").ifEmpty { oldRefresh }
         val now = System.currentTimeMillis()
-        val ends = if (s == Service.SIMKL || !o.has("expires_in")) 0L else now + o.optLong("expires_in") * 1000L
+        val ends = if (!o.has("expires_in")) 0L else now + o.optLong("expires_in") * 1000L
         return Triple(access, refresh, ends)
     }
 
@@ -87,15 +105,16 @@ object Tracking {
                     Session(s, code, url, "$url/$code", System.currentTimeMillis() + o.optLong("expires_in", 600) * 1000L, o.optLong("interval", 5).coerceAtLeast(1) * 1000L, o.optString("device_code"))
                 }
                 Service.SIMKL -> {
-                    val (c, t) = Http.send("GET", "$SIMKL/oauth/pin?client_id=${clientId(s)}&app-name=myliststv&app-version=${BuildConfig.VERSION_NAME}", null)
-                    if (c !in 200..299) throw IllegalStateException("Simkl answered HTTP $c")
-                    val o = JSONObject(t); val code = o.optString("user_code"); val url = (o.optString("verification_url").ifEmpty { "https://simkl.com/pin" }).trimEnd('/')
+                    val (c, t) = Http.send("POST", "$SIMKL/oauth2/device", form("client_id" to clientId(s), "scope" to "media:read media:write"), FORM)
+                    if (c !in 200..299) throw IllegalStateException("Simkl answered HTTP $c: ${why(t)}")
+                    val o = JSONObject(t); val code = o.optString("user_code"); val url = o.optString("verification_uri").ifEmpty { "https://simkl.com/pin" }
                     if (code.isEmpty()) throw IllegalStateException("Simkl gave no code")
-                    Session(s, code, url, "$url/$code", System.currentTimeMillis() + o.optLong("expires_in", 900) * 1000L, o.optLong("interval", 5).coerceAtLeast(1) * 1000L, code)
+                    Session(s, code, url, o.optString("verification_uri_complete").ifEmpty { "$url?user_code=$code" }, System.currentTimeMillis() + o.optLong("expires_in", 900) * 1000L, o.optLong("interval", 5).coerceAtLeast(1) * 1000L, o.optString("device_code"))
                 }
                 Service.MDBLIST -> {
                     val (c, t) = Http.send("POST", "$MDB/oauth/device-authorization/", form("client_id" to clientId(s), "scope" to "write"), FORM)
-                    if (c !in 200..299) throw IllegalStateException("MDBList answered HTTP $c")
+                    if (c == 400 && t.contains("client_id")) throw IllegalStateException(NEED_KEY)   // this build's id is not an OAuth app: the viewer can paste their API key instead
+                    if (c !in 200..299) throw IllegalStateException("MDBList answered HTTP $c: ${why(t)}")
                     val o = JSONObject(t); val url = o.optString("verification_uri").ifEmpty { "https://mdblist.com/oauth/device" }
                     Session(s, o.optString("user_code"), url, o.optString("verification_uri_complete").ifEmpty { url }, System.currentTimeMillis() + o.optLong("expires_in", 600) * 1000L, o.optLong("interval", 5).coerceAtLeast(1) * 1000L, o.optString("device_code"))
                 }
@@ -122,14 +141,9 @@ object Tracking {
                         else -> Poll.Failed("Trakt answered HTTP $c")
                     }
                 }
-                Service.SIMKL -> {
-                    val (c, t) = Http.send("GET", "$SIMKL/oauth/pin/${x.userCode}?client_id=${clientId(s)}", null)
-                    val o = try { JSONObject(t) } catch (_: Exception) { JSONObject() }
-                    if (c in 200..299 && o.optString("result") == "OK" && o.optString("access_token").isNotEmpty()) finish(s, o)
-                    else if (c in 200..299 || c == 400) Poll.Pending else Poll.Failed("Simkl answered HTTP $c")
-                }
-                Service.MDBLIST -> {
-                    val (c, t) = Http.send("POST", "$MDB/oauth/token/", form("grant_type" to "urn:ietf:params:oauth:grant-type:device_code", "device_code" to x.deviceCode, "scope" to "write", "client_id" to clientId(s)), FORM)
+                Service.SIMKL, Service.MDBLIST -> {
+                    val (c, t) = if (s == Service.SIMKL) Http.send("POST", "$SIMKL/oauth2/token", form("grant_type" to DEVICE, "client_id" to clientId(s), "device_code" to x.deviceCode), FORM)
+                        else Http.send("POST", "$MDB/oauth/token/", form("grant_type" to DEVICE, "device_code" to x.deviceCode, "scope" to "write", "client_id" to clientId(s)), FORM)
                     val o = try { JSONObject(t) } catch (_: Exception) { JSONObject() }
                     if (c in 200..299) finish(s, o) else when (o.optString("error")) {
                         "authorization_pending" -> Poll.Pending
@@ -137,7 +151,7 @@ object Tracking {
                         "slow_down" -> Poll.Slow(x.intervalMs + 2000)
                         "access_denied" -> Poll.Denied
                         "expired_token" -> Poll.Expired
-                        else -> Poll.Failed(o.optString("error_description").ifEmpty { "MDBList answered HTTP $c" })
+                        else -> Poll.Failed(o.optString("error_description").ifEmpty { "${s.label} answered HTTP $c" })
                     }
                 }
             }
