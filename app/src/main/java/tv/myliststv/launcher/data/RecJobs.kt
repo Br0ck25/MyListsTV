@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import tv.myliststv.launcher.App
 import tv.myliststv.launcher.services.RecReceiver
+import tv.myliststv.launcher.services.RecListenService
 import tv.myliststv.launcher.services.RecService
 import tv.myliststv.launcher.ui.Phone
 import java.util.concurrent.ConcurrentHashMap
@@ -207,7 +208,7 @@ object RecJobs {
     }
 
     /** After the account has been read: set the alarm that looks for recordings, and look now. For a background thread. */
-    fun afterSync(c: Context) { arm(c); pickup(c) }
+    fun afterSync(c: Context) { arm(c); pickup(c); RecListenService.ensure(c) }
 
     /** The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or cleared. */
     fun arm(c: Context) {

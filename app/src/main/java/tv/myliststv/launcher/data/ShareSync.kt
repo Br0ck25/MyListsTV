@@ -41,7 +41,7 @@ object ShareSync {
     fun joinAgain() { sp().edit().remove(Profiles.key("sharesDirty")).remove(Profiles.key("sharesAt")).apply() }
 
     /** One request to the account's recordings and shares routes, for a background thread. */
-    internal fun post(path: String, o: JSONObject): Pair<Int, String> = Http.send("POST", "$ORIGIN/api/nuvio-tv/$path", o.put("targetId", Pairing.targetOf(Prefs.accountLink)).toString())
+    internal fun post(path: String, o: JSONObject, readMs: Int = 20_000): Pair<Int, String> = Http.send("POST", "$ORIGIN/api/nuvio-tv/$path", o.put("targetId", Pairing.targetOf(Prefs.accountLink)).toString(), readMs = readMs)
 
     /** Can this box reach the share's computer right now? (A phone away from home cannot.) For a background thread. */
     fun reachable(s: SmbShare, ms: Int = 3_000): Boolean = try { Socket().use { it.connect(InetSocketAddress(s.host, s.port), ms); true } } catch (_: Exception) { false }

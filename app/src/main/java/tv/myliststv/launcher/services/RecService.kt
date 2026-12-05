@@ -247,7 +247,7 @@ class RecReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == RecJobs.ACTION_JOBS) { RecJobs.arm(c); RecService.kick(c, jobs = true); return }   // the service fetches them: a receiver has only seconds
         if (i.action == RecService.ACTION_RULES) { RecService.kick(c, rules = true); RecService.armRules(c); return }
-        RecService.armRules(c); RecJobs.arm(c)
+        RecService.armRules(c); RecJobs.arm(c); RecListenService.ensure(c)
         val any = Recs.all().any { it.state == Rec.SCHEDULED || it.state == Rec.QUEUED || it.state == Rec.RECORDING || it.state == Rec.DOWNLOADING }
         if (any) RecService.kick(c) else RecService.arm(c)
     }

@@ -107,10 +107,10 @@ object Http {
     }
 
     /** One request with any method. Returns the HTTP status and the body text (empty for none). Never throws on a 4xx/5xx. For a background thread. */
-    fun send(method: String, url: String, body: String?, contentType: String = "text/plain", headers: Map<String, String> = emptyMap()): Pair<Int, String> {
+    fun send(method: String, url: String, body: String?, contentType: String = "text/plain", headers: Map<String, String> = emptyMap(), readMs: Int = 20_000): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = method; c.connectTimeout = 10_000; c.readTimeout = 20_000; c.instanceFollowRedirects = false   // an API answer that redirects is wrong; never follow it with a body or a secret
+            c.requestMethod = method; c.connectTimeout = 10_000; c.readTimeout = readMs; c.instanceFollowRedirects = false   // an API answer that redirects is wrong; never follow it with a body or a secret
             c.setRequestProperty("User-Agent", "MyListsTV/0.1"); c.setRequestProperty("Accept", "application/json,*/*"); headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", contentType); c.outputStream.use { it.write(body.toByteArray()) } }
             val code = c.responseCode

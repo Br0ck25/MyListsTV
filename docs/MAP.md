@@ -905,32 +905,32 @@ Find a symbol with grep on this file, then read only that file around the line n
    185   fun copyFile(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
    201   fun copyShare(r: Rec, sink: RecStorage.Sink, from: Long, stopped: ()
 
-## data/RecJobs.kt (219 lines) - Recording on a share from a box that cannot reach it.
-    24 object RecJobs  - Recording on a share from a box that cannot reach it.
-    31   fun sp()
-    37   class Sent  - A recording left on the account by this box, and how it is going.
-    42   class Tv  - A TV that has said it can record onto a share, as the account lists it.
-    45   fun tvsFrom(o: JSONObject?, shareKey: String)  - The TVs in the account's answer that can reach the share with [shareKey], by name.
-    53   fun tvsFor(share: SmbShare, done: (List<Tv>)  - The TVs that can record onto [share] (an empty list when the account cannot say, or none has checked in), on t
-    58   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
-    63   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
-    71   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
-    74   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
-    77   fun errorOf(code: Int, text: String)
-    79   fun rec(body: JSONObject)
-    87   fun canSend()  - Can a recording be left on the account?
-    90   fun send(c: Context, r: Rec, share: SmbShare, forDevice: String = "", done: (Str  - Leaves [r] on the account for a box that can reach [share] ([forDevice] is the one TV to take it, or empty for
-   106   fun sent()  - The recordings this box left on the account, as last seen.
-   111   fun refreshNow()
-   123   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
-   126   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
-   139   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
-   156   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
-   161   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
-   188   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
-   196   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
-   210   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
-   213   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
+## data/RecJobs.kt (220 lines) - Recording on a share from a box that cannot reach it.
+    25 object RecJobs  - Recording on a share from a box that cannot reach it.
+    32   fun sp()
+    38   class Sent  - A recording left on the account by this box, and how it is going.
+    43   class Tv  - A TV that has said it can record onto a share, as the account lists it.
+    46   fun tvsFrom(o: JSONObject?, shareKey: String)  - The TVs in the account's answer that can reach the share with [shareKey], by name.
+    54   fun tvsFor(share: SmbShare, done: (List<Tv>)  - The TVs that can record onto [share] (an empty list when the account cannot say, or none has checked in), on t
+    59   fun jobJson(r: Rec, id: String, shareKey: String, deviceId: String, deviceName: 
+    64   fun recOf(o: JSONObject, localShareId: String)  - The recording a TV makes of a job it took, onto its own copy of the share.
+    72   fun stateOf(r: Rec)  - The state the account is told for a recording made from a job, or null while it has nothing new to say.
+    75   fun backupOf(r: Rec, jobId: String)  - The phone's own copy of a recording, saved on this box.
+    78   fun errorOf(code: Int, text: String)
+    80   fun rec(body: JSONObject)
+    88   fun canSend()  - Can a recording be left on the account?
+    91   fun send(c: Context, r: Rec, share: SmbShare, forDevice: String = "", done: (Str  - Leaves [r] on the account for a box that can reach [share] ([forDevice] is the one TV to take it, or empty for
+   107   fun sent()  - The recordings this box left on the account, as last seen.
+   112   fun refreshNow()
+   124   fun refresh(done: ()  - Asks the account how the recordings left by this box are going.
+   127   fun cancel(c: Context, id: String, done: (String?)  - Cancels a recording left on the account (at once if nobody took it; the TV that has it stops it) and the phone
+   140   fun mayStart(c: Context, r: Rec)  - Called when a recording is due.
+   157   fun isRecorder(c: Context)  - A TV (not a phone) that is signed in and holds a share takes the recordings left for it.
+   162   fun pickup(c: Context)  - Takes the recordings left for the shares this box can reach, and stops the ones the phone cancelled.
+   189   fun reportState(jobId: String, state: String, error: String, bytes: Long = 0L)
+   197   fun install()  - Tells the account when a recording made from a job starts, ends or fails, and when it is taken off the list he
+   211   fun afterSync(c: Context)  - After the account has been read: set the alarm that looks for recordings, and look now.
+   214   fun arm(c: Context)  - The alarm that looks for recordings left for this TV every few minutes (the box is woken for it), set or clear
 
 ## data/RecRules.kt (78 lines) - "Record every episode": a show on a channel that is recorded each time the guide lists it.
     14 class RecRule  - "Record every episode": a show on a channel that is recorded each time the guide lists it.
@@ -1028,7 +1028,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     23   fun on()
     35   fun key(s: SmbShare)  - The same share on every box: host, port, name and the folder it opens at, not case.
     41   fun joinAgain()  - Forgets what this box last agreed with the account for its shares, so the next pull joins the two lists: both 
-    44   fun post(path: String, o: JSONObject)  - One request to the account's recordings and shares routes, for a background thread.
+    44   fun post(path: String, o: JSONObject, readMs: Int = 20_000)  - One request to the account's recordings and shares routes, for a background thread.
     47   fun reachable(s: SmbShare, ms: Int = 3_000)  - Can this box reach the share's computer right now?
     49   fun toJson(l: List<SmbShare>)
     52   fun fromJson(a: JSONArray?, mine: List<SmbShare>, stamp: Long)  - The account's shares as this box's: a share it already has keeps its id and its "shown" switch.
@@ -1996,6 +1996,13 @@ Find a symbol with grep on this file, then read only that file around the line n
      8 object PhonePermissions  - A phone skips the launcher setup screens, so the two permissions the app wants are asked for once, up front: n
      9   fun ask(a: Activity)
 
+## services/RecListenService.kt (83 lines) - Keeps one request open to the viewer's account while this TV can record, so a recording left from the phone (a
+    21 class RecListenService  - Keeps one request open to the viewer's account while this TV can record, so a recording left from the phone (a
+    25   fun onBind(i: Intent?)
+    27   fun onStartCommand(i: Intent?, flags: Int, startId: Int)
+    37   fun onDestroy()
+    39   fun listen(c: Context)
+
 ## services/RecService.kt (254 lines) - Runs the recordings and downloads.
     37 class RecService  - Runs the recordings and downloads.
     43   fun onBind(i: Intent?)
@@ -2636,4 +2643,4 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/values/themes.xml
   res/xml/file_paths.xml
   res/xml/home_button_service.xml
-  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.RecService, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.SportsGameActivity, activity .screens.SportsTeamActivity, activity .screens.SportsNetworksActivity, activity .screens.MultiviewActivity, activity .screens.ArrangeActivity, activity .screens.ClipActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity
+  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.RecService, service .services.RecListenService, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.SportsGameActivity, activity .screens.SportsTeamActivity, activity .screens.SportsNetworksActivity, activity .screens.MultiviewActivity, activity .screens.ArrangeActivity, activity .screens.ClipActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity
