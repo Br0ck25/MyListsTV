@@ -52,7 +52,7 @@ Text sizes (the only ones allowed): 11 caption, 12 and 13 small, 14 body, 15 con
 - **Action row.** Label and a `›` on the right. Never shows a value. Destructive actions ask first with Keep / Remove.
 - **Info row.** Not focusable, dimmer outline, value on the right.
 - **Panel/row container.** `CARD`, `R_PANEL`, 16 × 12 padding.
-- **Dialog.** A `Sheet` (section 9): short title, one sentence of body, at most three buttons as cards, the safe choice first.
+- **Dialog.** A `Sheet` (section 10): short title, one sentence of body, at most three buttons as cards, the safe choice first.
 - **Banner/toast.** Pill, `ELEVATED` fill, white text. One line.
 - **Progress.** 3-unit bar, `BRAND` on a 20% white track.
 
@@ -91,7 +91,7 @@ Plain words, sentence case, no jargon (say "source", not "stream resolver"; "add
 4. Check focus order with the D-pad only.
 5. Check it in lite mode.
 
-## 9. Dialogs and top bar
+## 10. Dialogs and top bar
 - **One pop-up: `ui/Sheet.kt`.** Every menu, question, message, confirmation, text entry and "please wait" is a `Sheet`: a see-through card (`GLASS`, `R_DIALOG`) that slides in from the right edge, `SidePanel.WIDTH` wide like every panel, centred top to bottom, with a 24 title, a 14 line under it, and a list of option cards (`card`) styled like Settings rows (flat, 16 bold, blue ring when focused). Use the helper that fits: `Sheet.menu` (a list of choices), `Sheet.message` (words, an optional QR code, buttons as cards), `Sheet.ask` (one line of text), `Sheet.confirm` (the safe choice first), `Sheet.busy`. Build one by hand with `card`, `label`, `box`, `text`, `image` and `field` only when none fits.
 - The first card has the focus; a primary action is outlined in the brand colour (`highlighted`), never filled; a chosen value gets a tick (`selected`). Cards have a title and at most one line under it.
 - Every panel opens by sliding in from the right edge (`SidePanel.slideIn`, none in lite mode) and is 400 units wide (`SidePanel.WIDTH`). The right-hand panel (notifications) is `ui/SidePanel.kt`. Settings and Arrange (`screens/ArrangeActivity.kt`) are the same panel as whole activities in the clear `Theme.MyListsTV.Drawer`; build one with `SidePanel.drawer` and start its page with `SidePanel.backRow`. `Sheet.kt` and `SidePanel.kt` are the only places a pop-up is built. Never use `AlertDialog`, `Dialog`, `PopupMenu` or `Toast`; `DesignGuardTest.popUpsAreSheetsOrSidePanels` fails if one appears.

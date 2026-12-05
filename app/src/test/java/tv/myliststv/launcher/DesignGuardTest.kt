@@ -47,7 +47,7 @@ class DesignGuardTest {
         val bad = screens().filter { it.name !in own }.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, l -> if (Regex("""AlertDialog\b|android\.app\.Dialog\b|\bDialog\(|PopupMenu|PopupWindow|Snackbar|\bToast[.(]""").containsMatchIn(l.substringBefore("//")) && !l.trimStart().startsWith("import ")) "${f.name}:${i + 1}: ${l.trim()}" else null }
         }
-        assertEquals("use Sheet (menu, message, ask, confirm, busy) or Pop.toast, see docs/DESIGN.md section 9", emptyList<String>(), bad.filter { !it.startsWith("Pop.kt") })
+        assertEquals("use Sheet (menu, message, ask, confirm, busy) or Pop.toast, see docs/DESIGN.md section 10", emptyList<String>(), bad.filter { !it.startsWith("Pop.kt") })
     }
 
     @Test fun everyCardKindIsRoundedAndClipped() {

@@ -19,7 +19,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * The one pop-up of the app (docs/DESIGN.md section 9). Every menu, question, message, confirmation and text entry is a Sheet: a
+ * The one pop-up of the app (docs/DESIGN.md section 10). Every menu, question, message, confirmation and text entry is a Sheet: a
  * see-through rounded card that slides in from the right edge, with a title, a line under it, and a scrolling list of option cards (a message, a picture or a text field can sit
  * among them). Nothing else may use `AlertDialog.Builder` or build its own dialog; DesignGuardTest checks that. Pick the helper that
  * fits ([menu], [message], [ask], [confirm], [busy]) or build one by hand with [card], [label], [box], [text], [image] and [field].
