@@ -50,12 +50,5 @@ class PlayerTouch(
     companion object {
         private const val STEP_MS = 10_000L
 
-        /** [row] (a panel row that the remote adjusts with Left and Right) with a minus and a plus button beside it for a finger. The buttons stay out of the remote's focus. */
-        fun withSteppers(c: Context, row: View, minus: () -> Unit, plus: () -> Unit): View = Ui.hbox(c, 6).apply {
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            addView(row, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
-            fun step(t: String, run: () -> Unit) = addView(Ui.button(c, t, false, run).apply { isFocusable = false }, android.widget.LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 40)))
-            step("−", minus); step("+", plus)
-        }
     }
 }

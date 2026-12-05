@@ -129,9 +129,6 @@ object SportsData {
     /** The saved copy of a feed file (no network), or null. Quick, but still a disk read: call it off the main thread. */
     fun cachedText(path: String): String? = try { dir?.let { File(it, "raw_${fileName(path)}").takeIf { f -> f.exists() }?.readText() } } catch (_: Exception) { null }
 
-    /** The summary of a league only if it is already in memory (safe on the main thread). */
-    fun inMemory(id: String): SportsSnapshot? = synchronized(memory) { memory[id] }
-
     /** Text of a feed file such as "sportsdb/118.json", kept on disk with its ETag. Same rules as [refresh]: current, or the old copy with false. Blocks. */
     fun text(path: String, maxAgeMs: Long = IDLE_REFRESH_MS): Pair<String?, Boolean> {
         val d = dir ?: return null to false

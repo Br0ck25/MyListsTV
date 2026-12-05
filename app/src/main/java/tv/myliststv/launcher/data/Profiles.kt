@@ -49,8 +49,6 @@ object Profiles {
 
     fun active(): P = all().firstOrNull { it.id == activeId } ?: all().first()
 
-    fun rename(id: String, name: String) { val n = name.trim(); if (n.isNotEmpty()) write(all().map { if (it.id == id) it.copy(name = n) else it }) }
-
     /** Adds a profile and returns its id. */
     fun add(name: String, kids: Boolean, avatar: String = ""): String {
         // Two profiles added in the same millisecond must not share an id (a test added two at once and they did)

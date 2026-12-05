@@ -19,7 +19,6 @@ object AddonChannels {
     fun isChannels(c: CatalogDef) = c.type.lowercase().let { it == "tv" || it == "channel" } || c.id.contains("channel", true) || c.name.contains("channel", true)
 
     fun hiddenFromHome(a: Addon) = a.manifestUrl in Prefs.homeHiddenAddons
-    fun hasLive(a: Addon) = a.manifest.catalogs.any { !it.searchRequired && !it.genreRequired && isLiveType(it.type) && !isChannels(it) }
 
     /** Whether Home shows [c] of [a]: a live event list, a few per addon, when the addon is not hidden from Home. */
     fun homeRow(a: Addon, c: CatalogDef): Boolean {

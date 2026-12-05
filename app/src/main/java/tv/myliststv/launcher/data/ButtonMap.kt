@@ -117,7 +117,6 @@ object ButtonMap {
 
     fun scopeName(scope: String) = SCOPES.firstOrNull { it.first == scope }?.second ?: scope
     fun keyName(key: Int) = names[key] ?: KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_").replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
-    fun pressName(p: String) = PRESSES.firstOrNull { it.first == p }?.second ?: p
     fun actionName(c: Context, a: String) = ACTIONS.firstOrNull { it.first == a }?.second
         ?: a.removePrefix("app:").let { pkg -> try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg } }
 

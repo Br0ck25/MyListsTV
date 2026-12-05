@@ -382,17 +382,6 @@ class DetailsActivity : Activity() {
         startActivity(Intent(this, StreamsActivity::class.java).putExtra("meta", Json.metaToJson(meta)).putExtra("videoId", videoId))
     }
 
-    private fun startPlayer(videoId: String, v: Video?, ranked: List<StreamItem>, pick: StreamItem, auto: Boolean) {
-        val resume = WatchStore.forMeta(meta.id)
-        PlaySession.apply {
-            this.meta = this@DetailsActivity.meta; this.videoId = videoId
-            season = v?.season ?: -1; episode = v?.episode ?: -1; episodeTitle = v?.title
-            this.ranked = ranked; current = pick; autoSelected = auto; resolving = false
-            resumeMs = if (resume != null && resume.videoId == videoId && resume.fraction in 0.02f..0.93f) resume.positionMs else 0L
-        }
-        startActivity(Intent(this, PlayerActivity::class.java))
-    }
-
     /** Says why nothing played and offers the next step: add an addon when there is none, or try again when they answered with nothing. */
     private fun noStreams(videoId: String, statuses: List<StreamResolver.AddonStatus>) {
         reveal()

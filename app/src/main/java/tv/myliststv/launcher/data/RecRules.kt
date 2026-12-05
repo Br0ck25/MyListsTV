@@ -46,7 +46,6 @@ object RecRules {
     }
 
     fun all(): List<RecRule> = list.toList()
-    fun forShow(title: String, channelKey: String) = list.firstOrNull { it.channelKey == channelKey && key(it.title) == key(title) }
     private fun save() { sp.edit().putString("list", JSONArray().also { a -> list.forEach { a.put(it.json()) } }.toString()).apply(); Recs.changed() }
     fun add(r: RecRule) { list.removeAll { it.id == r.id }; list += r; save() }
     fun remove(id: String) { list.removeAll { it.id == id }; save() }

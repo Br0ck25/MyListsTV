@@ -71,8 +71,6 @@ object SportsEspn {
         else -> Spec(listOf("W", "L", "Pct", "GB", "Strk"), listOf("wins", "losses", "winPercent", "gamesBehind", "streak"))
     }
 
-    private fun logoOf(team: JSONObject): String? = team.optJSONArray("logos")?.optJSONObject(0)?.optString("href")?.takeIf { it.startsWith("http") } ?: team.optString("logo").takeIf { it.startsWith("http") }
-
     private fun JsonReader.text(): String = when (peek()) {
         JsonToken.STRING, JsonToken.NUMBER -> nextString()
         JsonToken.NULL -> { nextNull(); "" }

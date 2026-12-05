@@ -11,7 +11,6 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.Toast
 import tv.myliststv.launcher.data.AddonStore
 import tv.myliststv.launcher.data.HomeSetup
 import tv.myliststv.launcher.data.Prefs
