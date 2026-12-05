@@ -29,8 +29,6 @@ object Pairing {
     fun linkUrl(s: Start) = "mylistsaddon.com/link?code=${s.userCode}"
     fun linkFull(s: Start) = "https://" + linkUrl(s)
 
-    @Volatile private var cancelled = false
-
     /** [cb] gets the code, or null and a short reason (no network, or My Lists answering with something else, such as a redirect). */
     fun start(cb: (Start?, String?) -> Unit) = Http.background {
         var why: String? = null
@@ -38,7 +36,6 @@ object Pairing {
             val (status, body) = Http.send("POST", "$ORIGIN/api/nuvio-tv/device/code", "")
             parseStart(body).also { if (it == null) why = reason(status) }
         } catch (_: Exception) { why = "Could not reach My Lists. Check your network."; null }
-        cancelled = false
         Http.post { cb(s, why) }
     }
 
@@ -60,22 +57,28 @@ object Pairing {
     fun reason(status: Int) = if (status in 300..399) "mylistsaddon.com answered with a redirect (HTTP $status) instead of the sign-in service. The site's address may be set up wrongly; check its Cloudflare rules."
         else "My Lists answered with an error (HTTP $status). Try again in a moment."
 
-    fun cancel() { cancelled = true }
+    /** One sign-in wait, with its own off switch: a new wait or [cancel] turns the old one off. */
+    internal class Waiting(val s: Start, val done: (String?, String) -> Unit) { val end = System.currentTimeMillis() + 10 * 60_000; @Volatile var off = false }
+    @Volatile internal var waiting: Waiting? = null
 
-    /** Checks every 3 seconds for up to 10 minutes. [done] gets the addon link and the account name, or a null link if the code expired or was cancelled. */
-    fun poll(s: Start, done: (String?, String) -> Unit) = Http.background {
-        val end = System.currentTimeMillis() + 10 * 60_000
-        var link: String? = null; var user = ""
-        while (!cancelled && link == null && System.currentTimeMillis() < end) {
-            try {
-                val (status, body) = Http.send("GET", "$ORIGIN/api/nuvio-tv/device/poll?deviceCode=${s.deviceCode}", null)
-                if (status == 404) break
-                link = parsePoll(body); if (link != null) user = parseUser(body)
-            } catch (_: Exception) {}
-            if (link == null) Thread.sleep(3000)
+    fun cancel() { waiting?.off = true; waiting = null }
+
+    /** Checks every 3 seconds for up to 10 minutes. [done] gets the addon link and the account name, or a null link if the code expired. Nothing after [cancel]. */
+    fun poll(s: Start, done: (String?, String) -> Unit) { cancel(); val w = Waiting(s, done); waiting = w; check(w) }
+
+    /** One check; the next is a timer, not a thread kept asleep. */
+    private fun check(w: Waiting): Unit = Http.background {
+        if (w.off) return@background
+        var link: String? = null; var user = ""; var gone = false
+        try {
+            val (status, body) = Http.send("GET", "$ORIGIN/api/nuvio-tv/device/poll?deviceCode=${w.s.deviceCode}", null)
+            gone = status == 404
+            link = parsePoll(body); if (link != null) user = parseUser(body)
+        } catch (_: Exception) {}
+        when {
+            link != null || gone || System.currentTimeMillis() >= w.end -> Http.post { if (!w.off) { if (waiting === w) waiting = null; w.done(link, user) } }
+            else -> Http.postDelayed(3000) { check(w) }
         }
-        val result = link
-        Http.post { if (!cancelled || result != null) done(result, user) }
     }
 
     private fun parts(manifestUrl: String) = manifestUrl.removePrefix("https://").removePrefix("http://").split('/')

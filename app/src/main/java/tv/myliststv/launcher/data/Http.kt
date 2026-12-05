@@ -21,6 +21,8 @@ object Http {
     private const val MAX_TEXT = 8 * 1024 * 1024
     private const val MAX_IMAGE = 15 * 1024 * 1024
     private val io = Executors.newFixedThreadPool(3)
+    /** Big downloads (playlists, guides, the app update) wait here, so they never hold up the rows and search on [io]. */
+    private val slowIo = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
     private var dir: File? = null
     private var cache: DiskCache? = null
@@ -52,6 +54,9 @@ object Http {
     /** Runs [block] on the network pool. */
     fun background(block: () -> Unit) { io.execute(block) }
 
+    /** Runs a big download [block] on its own small pool. */
+    fun slow(block: () -> Unit) { slowIo.execute(block) }
+
     fun post(block: () -> Unit) { main.post(block) }
 
     fun postDelayed(ms: Long, block: () -> Unit) { main.postDelayed(block, ms) }
@@ -63,15 +68,23 @@ object Http {
         return to.toString()
     }
 
-    /** Reads all of [i], or throws when it is more than [max] bytes. */
-    internal fun readCapped(i: InputStream, max: Int): ByteArray {
+    /** Reads all of [i], or throws when it is more than [max] bytes or still going at [until] (a clock time). */
+    internal fun readCapped(i: InputStream, max: Int, until: Long = Long.MAX_VALUE): ByteArray {
         val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(16 * 1024)
-        while (true) { val n = i.read(buf); if (n < 0) break; out.write(buf, 0, n); if (out.size() > max) throw IOException("Answer too big") }
+        while (true) {
+            val n = i.read(buf); if (n < 0) break; out.write(buf, 0, n)
+            if (out.size() > max) throw IOException("Answer too big")
+            if (System.currentTimeMillis() > until) throw IOException("Took too long")
+        }
         return out.toByteArray()
     }
 
-    /** Blocking download for use from a background thread. Follows up to five redirects, including http to https. */
+    /**
+     * Blocking download for use from a background thread. Follows up to five redirects, including http to https.
+     * [readMs] is the longest silence; the whole answer must come within twice [connectMs] plus [readMs], so a server that drips it cannot hold a thread.
+     */
     fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String, String> = emptyMap()): String {
+        val until = System.currentTimeMillis() + 2L * (connectMs + readMs)
         var current = url
         for (hop in 0..5) {
             val c = URL(current).openConnection() as HttpURLConnection
@@ -85,7 +98,7 @@ object Http {
                 val code = c.responseCode
                 if (code in 300..399) { current = next(current, c.getHeaderField("Location")); continue }
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
-                return String(c.inputStream.use { readCapped(it, MAX_TEXT) })
+                return String(c.inputStream.use { readCapped(it, MAX_TEXT, until) })
             } finally {
                 c.disconnect()
             }

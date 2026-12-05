@@ -40,6 +40,28 @@ class HttpTest {
         } finally { s.close() }
     }
 
+    @Test fun aServerThatDripsItsAnswerCannotHoldAThreadForever() {
+        val s = ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))
+        thread(isDaemon = true) {
+            try { s.accept().use { c ->
+                c.getInputStream().bufferedReader().readLine()
+                val o = c.getOutputStream(); o.write("HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n".toByteArray()); o.flush()
+                repeat(100) { o.write('a'.code); o.flush(); Thread.sleep(200) }   // each byte well inside the read timeout
+            } } catch (_: Exception) {}
+        }
+        val t0 = System.currentTimeMillis()
+        try { assertThrows(java.io.IOException::class.java) { Http.fetchBlocking("http://127.0.0.1:${s.localPort}/", 1_000, 1_000) } } finally { s.close() }
+        assertTrue("gave up at its overall limit (4 s), not after 20 s of dripping", System.currentTimeMillis() - t0 < 8_000)
+    }
+
+    @Test fun aNewSignInWaitStopsTheOldOneAndCancelStopsIt() {
+        val s = Pairing.Start("dev", "USER")
+        Pairing.poll(s) { _, _ -> }; val first = Pairing.waiting!!
+        Pairing.poll(s) { _, _ -> }; val second = Pairing.waiting!!
+        assertTrue("the older wait is stopped", first.off); assertFalse(second.off)
+        Pairing.cancel(); assertTrue(second.off); assertNull(Pairing.waiting)
+    }
+
     @Test fun aCacheKeepsItselfSmallWhileTheAppRuns() {
         val d = File(App.instance.cacheDir, "trimtest").apply { deleteRecursively(); mkdirs() }
         val c = DiskCache(d, 1000)

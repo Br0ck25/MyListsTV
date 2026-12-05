@@ -368,28 +368,29 @@ Find a symbol with grep on this file, then read only that file around the line n
     59   fun commands(ip: String)  - The commands to run from a computer, with this box's address filled in.
     62   fun steps(ip: String)  - Each command with a plain sentence on what it does, for the phone page.
 
-## data/Http.kt (205 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
+## data/Http.kt (218 lines) - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
     18 object Http  - Small HTTP layer: HttpURLConnection (built in, no library), a three-thread pool, and a disk cache that answers
-    28   fun init(context: Context)
-    35   fun get(url: String, ttlMs: Long, cb: (body: String?, fromCache: Boolean, error:  - Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was olde
-    53   fun background(block: ()  - Runs [block] on the network pool.
-    55   fun post(block: ()
-    57   fun postDelayed(ms: Long, block: ()
-    60   fun next(from: String, location: String?)  - Where a redirect from [from] to [location] leads.
-    67   fun readCapped(i: InputStream, max: Int)  - Reads all of [i], or throws when it is more than [max] bytes.
-    74   fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String,  - Blocking download for use from a background thread.
-    97   fun send(method: String, url: String, body: String?, contentType: String = "text  - One request with any method.
-   110   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
-   113   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
-   135   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
-   157   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
-   177   fun file(url: String)
-   179   fun sha1(s: String)
-   182   fun clear()
-   184   fun cacheBytes()
-   189 class DiskCache  - A folder of cached files kept under [max] bytes: the oldest go first, down to three quarters.
-   192   fun wrote()
-   194   fun prune()
+    30   fun init(context: Context)
+    37   fun get(url: String, ttlMs: Long, cb: (body: String?, fromCache: Boolean, error:  - Calls [cb] on the main thread: first with the cached copy if any, then with a fresh copy if the cache was olde
+    55   fun background(block: ()  - Runs [block] on the network pool.
+    58   fun slow(block: ()  - Runs a big download [block] on its own small pool.
+    60   fun post(block: ()
+    62   fun postDelayed(ms: Long, block: ()
+    65   fun next(from: String, location: String?)  - Where a redirect from [from] to [location] leads.
+    72   fun readCapped(i: InputStream, max: Int, until: Long = Long.MAX_VALUE)  - Reads all of [i], or throws when it is more than [max] bytes or still going at [until] (a clock time).
+    86   fun fetchBlocking(url: String, connectMs: Int, readMs: Int, headers: Map<String,  - Blocking download for use from a background thread.
+   110   fun send(method: String, url: String, body: String?, contentType: String = "text  - One request with any method.
+   123   fun put(url: String, body: String)  - Sends [body] with PUT and returns the HTTP status.
+   126   fun download(url: String, to: File)  - Streams a download straight to a file (large guides must never be held in memory).
+   148   fun fetchConditional(url: String, etag: String?, to: File)  - A download that asks first: [etag] (what the last copy came with) goes as If-None-Match, so a file that has no
+   170   fun fetchBytes(url: String, connectMs: Int = 10_000, readMs: Int = 20_000)  - Downloads raw bytes (images).
+   190   fun file(url: String)
+   192   fun sha1(s: String)
+   195   fun clear()
+   197   fun cacheBytes()
+   202 class DiskCache  - A folder of cached files kept under [max] bytes: the oldest go first, down to three quarters.
+   205   fun wrote()
+   207   fun prune()
 
 ## data/IconPacks.kt (79 lines) - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
     14 object IconPacks  - Icon packs in the common launcher format (the ones Play Store lists for Nova, ADW and Apex): an installed app 
@@ -620,7 +621,7 @@ Find a symbol with grep on this file, then read only that file around the line n
     12   fun visible(all: List<String>, order: List<String>, hidden: List<String>)  - Pages named in [order] come first, in that order; any page it does not name (a new one) follows in the standar
     18   fun signature(pages: List<String>)  - What changed the bar, so it is rebuilt only then.
 
-## data/Pairing.kt (107 lines) - Sign in with a code.
+## data/Pairing.kt (110 lines) - Sign in with a code.
     12 object Pairing  - Sign in with a code.
     14   class Start
     16   fun parseStart(text: String)
@@ -628,16 +629,18 @@ Find a symbol with grep on this file, then read only that file around the line n
     26   fun parseUser(text: String)  - The account name in the poll answer, or empty.
     29   fun linkUrl(s: Start)  - The page to open on the phone, and the same as a full link (for the QR code).
     30   fun linkFull(s: Start)
-    35   fun start(cb: (Start?, String?)  - [cb] gets the code, or null and a short reason (no network, or My Lists answering with something else, such as
-    49   fun claim(userCode: String, username: String, key: String, cb: (String?)  - Signs in with the account's username and key (or password) instead of a phone: the same claim the website's Li
-    60   fun reason(status: Int)
-    63   fun cancel()
-    66   fun poll(s: Start, done: (String?, String)  - Checks every 3 seconds for up to 10 minutes.
-    81   fun parts(manifestUrl: String)
-    84   fun userOf(manifestUrl: String)  - Who the link belongs to, for display: the user in /user/tv/manifest.json.
-    87   fun targetOf(manifestUrl: String)  - What My Lists wants as the TV's id: the secret in /i/<secret>/tv/...
-    89   fun signIn(manifestUrl: String, name: String = "")
-   100   fun signOut()  - Back to the default My Lists catalogs.
+    33   fun start(cb: (Start?, String?)  - [cb] gets the code, or null and a short reason (no network, or My Lists answering with something else, such as
+    46   fun claim(userCode: String, username: String, key: String, cb: (String?)  - Signs in with the account's username and key (or password) instead of a phone: the same claim the website's Li
+    57   fun reason(status: Int)
+    61   class Waiting  - One sign-in wait, with its own off switch: a new wait or [cancel] turns the old one off.
+    64   fun cancel()
+    67   fun poll(s: Start, done: (String?, String)  - Checks every 3 seconds for up to 10 minutes.
+    70   fun check(w: Waiting)  - One check; the next is a timer, not a thread kept asleep.
+    84   fun parts(manifestUrl: String)
+    87   fun userOf(manifestUrl: String)  - Who the link belongs to, for display: the user in /user/tv/manifest.json.
+    90   fun targetOf(manifestUrl: String)  - What My Lists wants as the TV's id: the secret in /i/<secret>/tv/...
+    92   fun signIn(manifestUrl: String, name: String = "")
+   103   fun signOut()  - Back to the default My Lists catalogs.
 
 ## data/People.kt (18 lines) - Cast photos.
      7 object People  - Cast photos.
@@ -1511,7 +1514,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    228   fun pullProgress(s: Service)
    248   fun related(m: Meta, cb: (List<Meta>?)  - Titles Trakt says are like [m]; [cb] runs on the main thread (null when Trakt could not say).
 
-## data/Updater.kt (64 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
+## data/Updater.kt (63 lines) - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     11 object Updater  - Sideload updates: finds the newest GitHub release, downloads its APK, and hands it to the system installer.
     15   class Release  - [beta]: published as a pre-release (a build from main that has not been promoted to production).
     17   fun installedBuild(c: Context)
@@ -2427,21 +2430,21 @@ Find a symbol with grep on this file, then read only that file around the line n
    135   fun set(list: List<SportsGame>)  - Sets the games; the one on show stays when it is still there.
    143   fun focus()
 
-## ui/SportsHostUi.kt (192 lines) - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
+## ui/SportsHostUi.kt (193 lines) - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
     24 object SportsHostUi  - Sports, wherever the viewer is in the app: while the app is in front, every 20 seconds it looks at the games o
     41   fun inFront()  - True while one of the app's screens is in front (then the panel here shows the reminders, not a notification).
     43   fun install(app: Application)
-    57   fun look()
-    81   fun watchingGame(g: SportsGame)  - Is the live player showing a channel that is sure to have this game (not just one that carries the network)?
-    86   fun bell(d: SportsAlerts.Due, now: Long)
-    93   fun pump()
-    99   fun dropCard()
-   101   fun showCard(act: Activity, a: SportsAlerts.Alert)
-   118   fun scoreCard(c: Activity, a: SportsAlerts.Alert)  - Each team on its colour with its score; the one that scored is bold, the headline over them.
-   136   fun open(act: Activity, g: SportsGame)
-   142   fun openPanel(act: Activity, n: Notice)
-   167   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
-   173   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
+    58   fun look()
+    82   fun watchingGame(g: SportsGame)  - Is the live player showing a channel that is sure to have this game (not just one that carries the network)?
+    87   fun bell(d: SportsAlerts.Due, now: Long)
+    94   fun pump()
+   100   fun dropCard()
+   102   fun showCard(act: Activity, a: SportsAlerts.Alert)
+   119   fun scoreCard(c: Activity, a: SportsAlerts.Alert)  - Each team on its colour with its score; the one that scored is bold, the headline over them.
+   137   fun open(act: Activity, g: SportsGame)
+   143   fun openPanel(act: Activity, n: Notice)
+   168   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
+   174   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
 ## ui/SportsScreen.kt (395 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
     27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 

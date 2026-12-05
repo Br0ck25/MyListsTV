@@ -52,7 +52,8 @@ object SportsHostUi {
         })
     }
 
-    private val loop = object : Runnable { override fun run() { if (started > 0) look(); handler.postDelayed(this, EVERY_MS) } }
+    /** Checks while a screen is in front; with none, it stops (the next screen to start starts it again). */
+    private val loop = object : Runnable { override fun run() { if (started > 0) { look(); handler.postDelayed(this, EVERY_MS) } else running = false } }
 
     private fun look() {
         Http.background {

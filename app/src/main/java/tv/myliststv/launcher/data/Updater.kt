@@ -47,12 +47,11 @@ object Updater {
     }
 
     /** Downloads the APK and opens the installer. [progress] gets a status line on the main thread. */
-    fun install(c: Context, r: Release, progress: (String) -> Unit) = Http.background {
+    fun install(c: Context, r: Release, progress: (String) -> Unit) = Http.slow {
         try {
             Http.post { progress("Downloading ${r.tag}…") }
-            val bytes = Http.fetchBytes(r.apkUrl, 15_000, 60_000)
             val dir = File(c.cacheDir, "update").also { it.mkdirs() }
-            val f = File(dir, "MyListsTV.apk"); f.writeBytes(bytes)
+            val f = File(dir, "MyListsTV.apk"); Http.download(r.apkUrl, f)   // straight to the file: never the whole app in memory
             val uri = FileProvider.getUriForFile(c, "${c.packageName}.files", f)
             Http.post {
                 progress("Opening the installer…")

@@ -122,7 +122,7 @@ object LiveTv {
         loading = true
         val lists = playlists(); val extraGuides = epgs()
         val d = File(c.filesDir, "live").also { it.mkdirs() }
-        Http.background {
+        Http.slow {
             var error: String? = null
             val all = ArrayList<Channel>(); val keys = HashSet<String>(); val used = HashSet<Int>(); var top = 0
             val guideLinks = LinkedHashSet<String>(extraGuides)
@@ -146,7 +146,7 @@ object LiveTv {
             if (list.isNotEmpty()) { channels = list; loadedAt = System.currentTimeMillis() }
             loading = false
             Http.post { done(list.isNotEmpty(), if (list.isEmpty()) error ?: "The playlists have no channels." else null) }
-            if (list.isEmpty() || guideLinks.isEmpty()) return@background
+            if (list.isEmpty() || guideLinks.isEmpty()) return@slow
             val merged = HashMap<String, MutableList<Programme>>()
             val from = System.currentTimeMillis() - 3 * 3600_000L; val to = System.currentTimeMillis() + 30 * 3600_000L
             for (link in guideLinks) {
