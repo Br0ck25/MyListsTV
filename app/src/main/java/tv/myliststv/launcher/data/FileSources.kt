@@ -97,7 +97,7 @@ object LocalFiles {
         return out
     }
 
-    /** What each drive is called: from the system where it says, . */
+    /** What each drive is called: from the system where it says, else "Internal storage" and "USB drive". */
     fun labels(c: Context): Map<String, String> = if (android.os.Build.VERSION.SDK_INT < 30) emptyMap() else try {   // a drive's folder is only given from Android 11
         val sm = c.getSystemService(StorageManager::class.java)
         sm.storageVolumes.mapNotNull { v -> v.directory?.path?.let { it to v.getDescription(c) } }.toMap()
@@ -108,7 +108,7 @@ object LocalFiles {
     fun rootOf(path: String): String = rootPattern.find(path)?.value ?: path.substringBeforeLast('/', "/")
 
     fun rootLabel(root: String, labels: Map<String, String>): String =
-        if (root.contains("/emulated/")) root else labels[root]?.takeIf { it.isNotBlank() } ?: "USB drive (${root.substringAfterLast('/')})"
+        labels[root]?.takeIf { it.isNotBlank() } ?: if (root.contains("/emulated/")) "Internal storage" else "USB drive (${root.substringAfterLast('/')})"
 
     /** One row per drive that holds a video. */
     fun roots(videos: List<Video>, labels: Map<String, String>): List<FileItem> =

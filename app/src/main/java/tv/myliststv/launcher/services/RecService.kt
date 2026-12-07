@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import tv.myliststv.launcher.R
 import tv.myliststv.launcher.data.Rec
+import tv.myliststv.launcher.data.Logs
 import tv.myliststv.launcher.data.AddonChannels
 import tv.myliststv.launcher.data.StreamItem
 import tv.myliststv.launcher.data.LiveTv
@@ -124,13 +125,17 @@ class RecService : Service() {
     private fun work(c: Context, r: Rec) {
         try {
             if (r.isRec && AddonChannels.isAddress(r.source)) {   // an addon's game: its stream is looked up now, and again for a while if it is not up yet
-                var pick: StreamItem? = null; var tries = 0
-                while (pick == null && System.currentTimeMillis() < r.stopMs && r.id !in stopped && Recs.find(r.id) != null && tries++ < 20) {
+                var pick: StreamItem? = null
+                // The stream of a game that has not started is often not there yet: ask again every 20 seconds until the recording's time is over (not a fixed number of times),
+                // and say so while waiting, so a recording that is still looking is not mistaken for one that never started.
+                r.error = "Waiting for the stream to go up"; Recs.changed()
+                while (pick == null && System.currentTimeMillis() < r.stopMs && r.id !in stopped && Recs.find(r.id) != null) {
                     val latch = java.util.concurrent.CountDownLatch(1)
-                    AddonChannels.resolve(r.source) { pick = it; latch.countDown() }
+                    try { AddonChannels.resolve(r.source) { pick = it; latch.countDown() } } catch (e: Exception) { Logs.d("rec: addon stream: $e"); latch.countDown() }
                     latch.await(45, java.util.concurrent.TimeUnit.SECONDS)
-                    if (pick == null) Thread.sleep(30_000L)
+                    if (pick == null) Thread.sleep(20_000L)
                 }
+                r.error = ""
                 val got = pick
                 if (got == null) { fail(r, "The addon had no stream for this game"); return }
                 r.source = got.url; r.headers = got.headers; Recs.changed()

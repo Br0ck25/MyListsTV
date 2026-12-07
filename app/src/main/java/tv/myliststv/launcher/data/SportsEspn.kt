@@ -29,10 +29,20 @@ object SportsEspn {
     private const val SCOREBOARD_FRESH_MS = 10_000L
 
     /** A league's games as ESPN has them now (about 15 to 20 KB on the wire), kept 10 seconds. Null when ESPN cannot be reached. Blocks. */
+    /**
+     * ESPN's plain college scoreboard lists only the featured games (the top teams), so a game such as App State against Kentucky, or Monmouth against Lehigh, was
+     * never seen live and kept the score from the feed's last file. Asking for every Division I game (basketball group 50, football FBS 80) and a long list brings them in.
+     */
+    internal fun scoreboardQuery(league: String): String = "?limit=400" + when {
+        league.endsWith("mens-college-basketball") || league.endsWith("womens-college-basketball") -> "&groups=50"
+        league.endsWith("college-football") -> "&groups=80"
+        else -> ""
+    }
+
     fun scoreboard(league: String): List<SportsGame>? {
         val now = clock()
         synchronized(scoreboardMemory) { scoreboardMemory[league]?.takeIf { now - it.first < SCOREBOARD_FRESH_MS }?.let { return it.second } }
-        val g = try { SportsParse.espnGames(league, get(STANDINGS.replace("apis/v2", "apis/site/v2") + league + "/scoreboard")) } catch (_: Exception) { null } ?: return null
+        val g = try { SportsParse.espnGames(league, get(STANDINGS.replace("apis/v2", "apis/site/v2") + league + "/scoreboard" + scoreboardQuery(league))) } catch (_: Exception) { null } ?: return null
         synchronized(scoreboardMemory) { scoreboardMemory[league] = now to g }
         return g
     }

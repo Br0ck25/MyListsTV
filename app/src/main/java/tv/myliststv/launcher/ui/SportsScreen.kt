@@ -38,7 +38,10 @@ class SportsScreen(private val act: Activity) {
     private var sport: String? = null    // All events: one sport only
     private var mySport: String? = null  // My Sports: one sport only
     private var focusTag: String? = null // the chip to give focus back to after the page is rebuilt
-    private val hero = SportsHero(act, { open(it) }, { menu(it) })
+    /** A TV: the games sit beside a window that plays the one held OK on; a phone has its own player page and keeps the menu on hold. */
+    private val onTv = !Phone.isPhone(act)
+    private val preview by lazy { SportsPreview(act) }
+    private val hero = SportsHero(act, { open(it) }, { if (onTv) preview.watch(it) else menu(it) })
     private var homeCol: LinearLayout? = null
     private var allBtn: TextView? = null
     private var day = 0                  // All events: days from today
@@ -87,7 +90,7 @@ class SportsScreen(private val act: Activity) {
 
     fun start() { Http.background { SportsTeamBook.load(act) }; running = true; if (mode < 0) mode = if (SportsFollow.teams().isNotEmpty() || SportsFollow.words().isNotEmpty() || SportsFollow.leagues().isNotEmpty()) 0 else 1; drawPills(); loadPlaces(); loadSchedules(); Http.background { pass(network = false); Http.post { loaded = true; render(true) }; pass(network = true) }; tick() }
     fun resume() { if (!running) { running = true; placesAt = 0L; schedulesAt = 0L; drawPills(); Http.background { pass(network = true) }; tick(); render(true); loadPlaces(); loadSchedules() } }
-    fun pause() { running = false; handler.removeCallbacksAndMessages(null) }
+    fun pause() { running = false; handler.removeCallbacksAndMessages(null); if (onTv) preview.release() }
     fun stop() = pause()
 
     /** Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag. */
@@ -283,14 +286,20 @@ class SportsScreen(private val act: Activity) {
         val keep = list; val col = homeCol
         if (keep != null && col != null && content.childCount == 1 && content.getChildAt(0) === col) { rows.clear(); rows += out; keep.changedAll(); return }
         rows.clear(); rows += out
-        val l = RowsList(act, rows, lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }, clipLeft = true)
+        val l = RowsList(act, rows, lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let { if (onTv) preview.watch(it) else menu(it) } }, clipLeft = true)
         list = l
         val c = col ?: LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }.also { homeCol = it }
         c.removeAllViews()
         (hero.view.parent as? android.view.ViewGroup)?.removeView(hero.view)   // it may still sit in an older page
         val side = Ui.dp(act, Phone.edge(act, 48))
-        c.addView(hero.view, Ui.matchWrap().apply { setMargins(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) })
+        if (onTv) {
+            // The big card and, beside it, the window that plays a game held OK on
+            (preview.view.parent as? ViewGroup)?.removeView(preview.view)
+            val top = Ui.hbox(act, 14).apply { addView(hero.view, LinearLayout.LayoutParams(0, -2, 2f)); addView(preview.view, LinearLayout.LayoutParams(0, -2, 1f)) }
+            c.addView(top, Ui.matchWrap().apply { setMargins(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) })
+        } else c.addView(hero.view, Ui.matchWrap().apply { setMargins(side, Ui.dp(act, 8), side, Ui.dp(act, 4)) })
         c.addView(l, LinearLayout.LayoutParams(-1, 0, 1f))
+        if (onTv) c.addView(hint("OK: game info  ·  Hold OK: watch it in the window  ·  ◀ ▶ through a row"), Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(act, 4)) })
         content.removeAllViews(); content.addView(c, FrameLayout.LayoutParams(-1, -1))
     }
 
@@ -301,11 +310,20 @@ class SportsScreen(private val act: Activity) {
         if (games.isEmpty()) return
         val side = Ui.dp(act, Phone.edge(act, 48))
         body.addView(Ui.text(act, "$title \u00B7 ${games.size}", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
+        if (onTv) {
+            val now = System.currentTimeMillis(); val hide = Prefs.hideScores
+            val list = Ui.vbox(act).apply { setPadding(side, Ui.dp(act, 2), side, Ui.dp(act, if (last) 56 else 4)) }
+            games.take(80).forEach { g -> list.addView(SportsRowView.build(act, g, hide, now, { open(g) }, { preview.watch(g) }), Ui.matchWrap().apply { topMargin = Ui.dp(act, 6) }) }
+            body.addView(list, Ui.matchWrap())
+            return
+        }
         val grid = CardGrid.Flat(act); CardGrid.apply(grid, act, 230, 6, if (last) 56 else 4)
         CardGrid.flat(grid)
         CardGrid.stretch(grid, CardAdapter(CardKind.GAME, games.take(80).map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
         body.addView(grid, Ui.matchWrap())
     }
+
+    private fun hint(t: String) = Ui.text(act, t, 12f, Ui.DIM, false, 1).apply { setPadding(Ui.dp(act, 4), Ui.dp(act, 2), 0, 0) }
 
     private fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: () -> Unit) {
         row.addView(Ui.button(act, label) { focusTag = tag; run() }.also { it.isSelected = selected; it.tag = tag })
@@ -319,12 +337,15 @@ class SportsScreen(private val act: Activity) {
     /** The game whose card has the remote's focus, so a redraw for new scores can put the focus back on it. */
     private fun focusedGameId(): String? {
         var v: View? = act.currentFocus ?: return null
+        (v as? View)?.let { f -> var t: View? = f; while (t != null) { (t.tag as? String)?.takeIf { it.isNotEmpty() && t is LinearLayout && t.isLongClickable }?.let { return it }; t = t.parent as? View } }
         while (v != null && v.parent !is RecyclerView) v = v.parent as? View
         val rv = v?.parent as? RecyclerView ?: return null
         return ((rv.adapter as? CardAdapter)?.modelAt(rv.getChildAdapterPosition(v!!))?.payload as? SportsGame)?.id
     }
 
     private fun refocusGame(root: View, id: String) {
+        fun find(v: View): View? { if (v.tag == id && v.isFocusable) return v; if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))?.let { return it }; return null }
+        find(root)?.let { it.requestFocus(); return }
         val grids = ArrayList<RecyclerView>()
         fun walk(v: View) { if (v is RecyclerView) grids += v else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }
         walk(root)
@@ -373,7 +394,13 @@ class SportsScreen(private val act: Activity) {
             parts.forEachIndexed { i, (title, l) -> section(body, title, l, i == parts.lastIndex) }
             col.addView(ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body); if (keepY > 0) post { scrollTo(0, keepY) } }, LinearLayout.LayoutParams(-1, 0, 1f))
         }
-        content.addView(col, FrameLayout.LayoutParams(-1, -1))
+        if (onTv) {
+            (preview.view.parent as? ViewGroup)?.removeView(preview.view)
+            col.addView(hint("OK: game info  ·  Hold OK: watch it in the window"), Ui.matchWrap().apply { setMargins(side, 0, side, Ui.dp(act, 4)) })
+            val both = Ui.hbox(act, 14).apply { setPadding(0, 0, side, 0) }
+            both.addView(col, LinearLayout.LayoutParams(0, -1, 2f)); both.addView(preview.view, LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = Ui.dp(act, 8) })
+            content.addView(both, FrameLayout.LayoutParams(-1, -1))
+        } else content.addView(col, FrameLayout.LayoutParams(-1, -1))
         if (keepGame != null) col.post { refocusGame(col, keepGame) }
         dayScroll?.post { days.getChildAt(day + 7)?.let { dayScroll.scrollTo((it.left - side).coerceAtLeast(0), 0) } }
         focusTag?.let { tag -> focusTag = null; col.post { bars.firstNotNullOfOrNull { b -> (0 until b.childCount).map { b.getChildAt(it) }.firstOrNull { it.tag == tag } }?.requestFocus() } }

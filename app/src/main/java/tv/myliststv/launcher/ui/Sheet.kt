@@ -32,6 +32,10 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
     val dialog: Dialog
     private val panel: FrameLayout
     private var onClose: (() -> Unit)? = null
+    private var backTo: (() -> Unit)? = null
+    /** Where Back goes from this pop-up: the one it was opened from. The Back key and the phone's back arrow close this one and run [run], instead of closing everything. */
+    fun back(run: () -> Unit): Sheet { backTo = run; return this }
+    private fun goBack() { dismiss(); backTo?.invoke() }
     private val titleView = Ui.text(act, title, 24f, Ui.TEXT, true)
     fun setTitle(t: CharSequence) { titleView.text = t }
 
@@ -42,7 +46,7 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
             // A finger has no Back key: an arrow beside the title closes the pop-up.
             body.addView(Ui.hbox(c, 10).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { dismiss() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
+                addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { goBack() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
                 addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
             }, Ui.matchWrap().apply { leftMargin = Ui.dp(c, 6) })
         } else body.addView(titleView, Ui.matchWrap().apply { leftMargin = Ui.dp(c, 15) })
@@ -54,6 +58,7 @@ class Sheet(val act: Activity, title: String, subtitle: String? = null) {
         val root = FrameLayout(c).apply { setPadding(0, m, m, m); addView(panel, FrameLayout.LayoutParams(-1, -2)) }
         dialog = Dialog(c, R.style.Theme_MyListsTV_Panel).apply { setContentView(root) }
         dialog.setOnDismissListener { onClose?.invoke() }
+        dialog.setOnKeyListener { _, code, e -> if (code == android.view.KeyEvent.KEYCODE_BACK && backTo != null) { if (e.action == android.view.KeyEvent.ACTION_UP) goBack(); true } else false }
     }
 
     fun show(): Sheet {

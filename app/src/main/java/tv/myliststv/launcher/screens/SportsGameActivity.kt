@@ -231,13 +231,13 @@ class SportsGameActivity : Activity() {
             }
         }
         row.addView(ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER; if (!t.logo.isNullOrEmpty()) ImageLoader.load(this, t.logo, Ui.dp(c, 52), Ui.dp(c, 52), alpha = true) }, LinearLayout.LayoutParams(Ui.dp(c, 52), Ui.dp(c, 52)))
-        val mid = Ui.vbox(c)
-        mid.addView(Ui.text(c, t.name + if (SportsFollow.isTeam(g.league, t.id)) "  ★" else "", if (upright) 20f else 26f, Ui.TEXT, true, 1))
+        val mid = Ui.vbox(c).apply { minimumWidth = Ui.dp(c, if (upright) 0 else 200) }   // the name keeps its room: the table, form and win figures beside it wrap instead of squeezing it to "M…"
+        mid.addView(Ui.text(c, t.name + if (SportsFollow.isTeam(g.league, t.id)) "  ★" else "", if (upright) 20f else 26f, Ui.TEXT, true, 2))
         val place = places[t.id]
-        mid.addView(Ui.text(c, listOfNotNull(t.record.takeIf { it.isNotEmpty() }, side, place.takeIf { upright }).joinToString("  ·  "), 14f, Ui.TEXT2, false, 1), Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
+        mid.addView(Ui.text(c, listOfNotNull(t.record.takeIf { it.isNotEmpty() }, side, place.takeIf { upright }).joinToString("  ·  "), 14f, Ui.TEXT2, false, 2), Ui.matchWrap().apply { topMargin = Ui.dp(c, 2) })
         row.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         if (!upright) {
-            stat(row, "TABLE", Ui.text(c, place ?: "–", 16f, Ui.TEXT, true, 2).apply { maxWidth = Ui.dp(c, 220); gravity = Gravity.CENTER })   // a long place ("16th in Southeastern Conference") wraps instead of pushing FORM off the card
+            stat(row, "TABLE", Ui.text(c, place ?: "–", 15f, Ui.TEXT, true, 2).apply { maxWidth = Ui.dp(c, 150); gravity = Gravity.CENTER })   // a long place ("16th in Southeastern Conference") wraps instead of pushing FORM off the card
             val f = forms[t.id].orEmpty()
             if (f.isNotEmpty()) stat(row, "FORM", squares(f, 18))
             val w = winOf(t, g)

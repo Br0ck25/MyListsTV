@@ -1,6 +1,7 @@
 package tv.myliststv.launcher.screens
 
 import android.app.Activity
+import tv.myliststv.launcher.R
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -81,8 +82,11 @@ class MultiviewActivity : Activity() {
         grid.setPadding(gap, gap, gap, gap)
         root.addView(grid, FrameLayout.LayoutParams(-1, -1))
         if (Phone.isPhone(c)) Phone.edgeToEdge(this)
+        // A phone has no Back key in the picture: an arrow at the top left leaves Multiview.
+        val back = if (Phone.isPhone(c)) Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }.apply { background = Ui.rounded(c, Ui.SCRIM_SLATE, Ui.R_PILL) }.also { root.addView(it, FrameLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44), Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(c, 10), Ui.dp(c, 10), 0, 0) }) } else null
         setContentView(root)
         if (Phone.isPhone(c)) Phone.fitBars(root, listOf(grid), listOf(grid))
+        if (back != null) androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(back) { v, insets -> (v.layoutParams as FrameLayout.LayoutParams).topMargin = Ui.dp(c, 10) + insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).top; v.requestLayout(); insets }
         if (!LiveTv.configured) { layoutPanes(); panes.forEach { it.note.text = "Add a playlist in Live TV settings" }; return }
         if (LiveTv.channels.isEmpty()) LiveTv.load(this, false, {}) { _, _ -> Http.post { if (!isFinishing) layoutPanes() } } else layoutPanes()
     }

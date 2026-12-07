@@ -116,7 +116,7 @@ class FilesScreen(private val act: Activity) {
         })
         adapter = a; grid.adapter = a
         scroll.visibility = View.GONE; grid.visibility = View.VISIBLE
-        items.forEachIndexed { i, f -> details(f, i, models[i], gen) }
+        if (page.kind != Kind.LOCAL) items.forEachIndexed { i, f -> details(f, i, models[i], gen) }   // a drive of this box keeps its own file and folder names; only a network share is matched to shows and films
         if (wantFocus) {
             val at = items.indexOfFirst { it.name == page.focus }.coerceAtLeast(0)
             grid.scrollToPosition(at)
@@ -150,6 +150,7 @@ class FilesScreen(private val act: Activity) {
 
     private fun openFolder(f: FileItem, page: Page) {
         val show = FileMeta.peekShow(f.name)?.takeIf { it.id.startsWith("tt") }
+        if (page.kind == Kind.LOCAL) { open(Page(f.name, page.kind, f.path, page.share)); return }
         if (show == null) { openFilm(f, page); return }
         Pop.toast(act, "Opening " + show.name + "…")
         Http.background {

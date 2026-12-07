@@ -57,4 +57,17 @@ class SportsMoreTest {
         assertTrue(SportsAddonSource.matches(g, "Wildcats at Tigers"))
         assertFalse("one team is not the game", SportsAddonSource.matches(g, "Kentucky vs Louisville"))
     }
+
+    @Test fun aListingIsMatchedSideBySide() {
+        fun t(id: String, n: String) = SportsTeam(id, n, "", null, 0, null)
+        val east = game("g", GameState.LIVE, 0, 0).copy(home = t("1", "Ball State"), away = t("2", "E Michigan"))
+        assertFalse("Michigan State is not Eastern Michigan", SportsAddonSource.matches(east, "Michigan State vs Drake"))
+        assertTrue(SportsAddonSource.matches(east, "Eastern Michigan vs Ball State"))
+        val pens = game("g", GameState.LIVE, 0, 0).copy(home = t("3", "West Florida"), away = t("4", "Pensacola Chrs"))
+        assertTrue("a short name is a short form", SportsAddonSource.matches(pens, "Pensacola Christian vs West Florida"))
+        val mon = game("g", GameState.LIVE, 0, 0).copy(home = t("5", "Lehigh"), away = t("6", "Monmouth"))
+        assertTrue(SportsAddonSource.matches(mon, "LIVE: Monmouth vs Lehigh Dec 05 2:00PM ET"))
+        val mich = game("g", GameState.LIVE, 0, 0).copy(home = t("7", "Michigan"), away = t("8", "Drake"))
+        assertFalse("Michigan is not Michigan State", SportsAddonSource.matches(mich, "Michigan State vs Drake"))
+    }
 }
