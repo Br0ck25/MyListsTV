@@ -12,6 +12,7 @@ import tv.myliststv.launcher.data.*
  * The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (size, width, height, left/right, up/down), in a
  * pop-up. Each change is applied and kept at once, for the channel that is on ([PlayerPrefs.zoom] under a key of its own), so the channel comes back the same way.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 object ZoomSheet {
     /** The key one channel's zoom is kept under. */
     fun key(channelKey: String) = "live:$channelKey"

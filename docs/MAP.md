@@ -2622,11 +2622,11 @@ Find a symbol with grep on this file, then read only that file around the line n
    230   fun wrap()
    233   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
 
-## ui/ZoomSheet.kt (59 lines) - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
-    15 object ZoomSheet  - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
-    17   fun key(channelKey: String)  - The key one channel's zoom is kept under.
-    20   fun apply(playerView: PlayerView, w: Int, h: Int, z: Zoom)  - Draws [playerView] at [z]; the subtitles are kept the right shape.
-    31   fun show(act: Activity, channelName: String, key: String, video: ()  - [video] gives the picture's width over height (0 if not known yet), [screen] the screen's; [changed] runs afte
+## ui/ZoomSheet.kt (60 lines) - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
+    16 object ZoomSheet  - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
+    18   fun key(channelKey: String)  - The key one channel's zoom is kept under.
+    21   fun apply(playerView: PlayerView, w: Int, h: Int, z: Zoom)  - Draws [playerView] at [z]; the subtitles are kept the right shape.
+    32   fun show(act: Activity, channelName: String, key: String, video: ()  - [video] gives the picture's width over height (0 if not known yet), [screen] the screen's; [changed] runs afte
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml
