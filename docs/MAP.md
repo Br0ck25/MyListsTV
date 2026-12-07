@@ -2090,7 +2090,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    245   fun restoreFocus()  - Back on this page with nothing focused (the page behind a details page, say): the card you were last on.
    250   fun hero(m: CardModel)
 
-## ui/CardGrid.kt (104 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
+## ui/CardGrid.kt (109 lines) - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     15 object CardGrid  - The one way a page lays cards out in a grid (Search, Library, Apps), so every page has the same card size, spa
     18   fun edge(c: android.content.Context)
     24   fun phoneCols(c: Context, bw: Int)  - An upright phone shows every grid 3 posters across (2 wide cards, 1 game card), the cards sized to fill the wi
@@ -2099,8 +2099,9 @@ Find a symbol with grep on this file, then read only that file around the line n
     39   fun stretch(grid: RecyclerView, a: CardAdapter, c: Context, bw: Int)  - Puts [a] in [grid] with the cards made wider so they fill the row: with the columns that fit at the normal siz
     51   fun cell(c: Context, bw: Int)
     54   fun columns(c: Context, bw: Int)  - How many cards of base width [bw] (Cards.kt: 118 poster, 208 wide or app) fit across, at the chosen card size.
-    96   fun flat(rv: RecyclerView)  - Makes [rv] (set up with [apply]) a grid that never scrolls itself, for one inside a ScrollView: a drag that st
-    98   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)
+    97   class Flat  - A grid for inside a page's ScrollView: as tall as all its cards (a ScrollView hands down its own height as the
+   101   fun flat(rv: RecyclerView)
+   103   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)
 
 ## ui/Cards.kt (428 lines)
     25 class CardKind

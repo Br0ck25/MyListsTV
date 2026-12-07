@@ -93,6 +93,11 @@ object CardGrid {
      * between the same edges as a row on Home.
      */
     /** Makes [rv] (set up with [apply]) a grid that never scrolls itself, for one inside a ScrollView: a drag that starts on a card then scrolls the page. */
+    /** A grid for inside a page's ScrollView: as tall as all its cards (a ScrollView hands down its own height as the limit, which would cut the grid to one screen). */
+    class Flat(c: Context) : RecyclerView(c) {
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) = super.onMeasure(widthSpec, View.MeasureSpec.makeMeasureSpec(Int.MAX_VALUE shr 4, View.MeasureSpec.AT_MOST))
+    }
+
     fun flat(rv: RecyclerView) { (rv.layoutManager as? FitLayout)?.scrolls = false; rv.isNestedScrollingEnabled = false; rv.overScrollMode = View.OVER_SCROLL_NEVER }
 
     fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24) {

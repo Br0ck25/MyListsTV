@@ -30,7 +30,7 @@ class SearchScreen(private val act: Activity, private val onMeta: (Meta) -> Unit
     }
     private val status = Ui.text(act, "", 13f, Ui.DIM)
     private val wide = Prefs.horizontalPosters
-    private val grid = RecyclerView(act).apply { CardGrid.apply(this, act, if (Prefs.horizontalPosters) 208 else 118, 22, 40); CardGrid.flat(this) }
+    private val grid = CardGrid.Flat(act).apply { CardGrid.apply(this, act, if (Prefs.horizontalPosters) 208 else 118, 22, 40); CardGrid.flat(this) }
     /** The results: files first, then titles, in one page that scrolls together (so scrolling down pushes the files up). */
     private val results = android.widget.ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; visibility = View.GONE }
     private val holder = FrameLayout(act)
