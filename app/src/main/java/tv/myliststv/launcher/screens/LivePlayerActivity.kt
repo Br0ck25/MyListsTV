@@ -217,6 +217,7 @@ class LivePlayerActivity : Activity() {
         index = ((i % queue.size) + queue.size) % queue.size
         val ch = queue[index]
         Prefs.liveLast = ch.key; LiveTv.watching = ch.key; stats.reset()
+        root.post { ZoomSheet.apply(playerView, root.width, root.height, PlayerPrefs.zoom(ZoomSheet.key(ch.key))) }   // each channel keeps its own zoom
         retries = 0; shiftMs = 0; pausedAt = 0; setStatus("Loading…")
         val headers = ch.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()
         val begin = { url: String, h: Map<String, String> -> player.setMediaSource(PlayerEngine.mediaSourceFactory(this, h).createMediaSource(MediaItem.fromUri(url))); player.prepare(); player.playWhenReady = true }
@@ -370,6 +371,7 @@ class LivePlayerActivity : Activity() {
 
     /** How the picture fills the screen. */
     private fun sizeMenu() {
+        val ch = queue[index]
         val modes = listOf("Fit (all of the picture)" to AspectRatioFrameLayout.RESIZE_MODE_FIT, "Fill (crops the edges)" to AspectRatioFrameLayout.RESIZE_MODE_ZOOM, "Stretch" to AspectRatioFrameLayout.RESIZE_MODE_FILL)
         Sheet.menu(this, "Picture size", null, modes.map { (label, mode) -> ((if (playerView.resizeMode == mode) "\u2713  " else "") + label) to { playerView.resizeMode = mode } })
     }

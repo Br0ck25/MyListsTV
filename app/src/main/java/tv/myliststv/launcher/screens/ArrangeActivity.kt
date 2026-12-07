@@ -5,9 +5,7 @@ import tv.myliststv.launcher.*
 import android.app.Activity
 import android.os.Bundle
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import tv.myliststv.launcher.data.*
@@ -15,8 +13,8 @@ import tv.myliststv.launcher.ui.*
 
 /**
  * Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off toggle and a
- * handle. OK on the toggle shows or hides the row on Home. OK on the handle picks the card up; Up and Down then move it and OK
- * (or Back) puts it down. Everything saves at once, in place, so a run of moves never reloads or jumps back to the top.
+ * Up and Down arrow. OK on the toggle shows or hides the row on Home. OK on an arrow moves the card a place and the focus stays on it, so a run of
+ * presses keeps moving it. Everything saves at once, in place, so a run of moves never reloads or jumps back to the top.
  */
 class ArrangeActivity : Activity() {
     private class Item(val key: String, val name: String, val sub: String, var hidden: Boolean)
@@ -24,7 +22,6 @@ class ArrangeActivity : Activity() {
     private lateinit var list: LinearLayout
     private val items = ArrayList<Item>()
     private var save: (List<String>, List<String>) -> Unit = { _, _ -> }
-    private var carrying: View? = null
     private var pagesMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +33,7 @@ class ArrangeActivity : Activity() {
         // The same drawer as Settings: a back arrow with the title, the line under it, then the cards.
         val page = Ui.vbox(c)
         page.addView(SidePanel.backRow(c, if (pagesMode) "Arrange Pages" else if (apps) "Reorder Apps Row" else "Reorder Home Catalogs") { onBackPressed() }, Ui.matchWrap().apply { setMargins(Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14), 0) })
-        page.addView(Ui.text(c, if (pagesMode) "These are the pages in the bar. Turn one off to hide it, or move it with ${if (Phone.portrait(c)) "the arrows" else "the handle"}. Home always stays." else if (apps) "This controls the order of the apps on Home. The Apps page still shows all of them." else "This controls row order on Home. OK on a handle picks a row up; Up and Down move it. Turning a list off here hides it from Home.", 14f, Ui.DIM).apply { setLineSpacing(0f, 1.1f) }, Ui.matchWrap().apply { setMargins(Ui.dp(c, 28), Ui.dp(c, 6), Ui.dp(c, 28), Ui.dp(c, 6)) })
+        page.addView(Ui.text(c, if (pagesMode) "These are the pages in the bar. Turn one off to hide it, or hold a page and drag it to move it (arrows on a TV). Home always stays." else if (apps) "This controls the order of the apps on Home. The Apps page still shows all of them." else "This controls row order on Home. OK on a handle picks a row up; Up and Down move it. Turning a list off here hides it from Home.", 14f, Ui.DIM).apply { setLineSpacing(0f, 1.1f) }, Ui.matchWrap().apply { setMargins(Ui.dp(c, 28), Ui.dp(c, 6), Ui.dp(c, 28), Ui.dp(c, 6)) })
         page.addView(ScrollView(c).apply { addView(list); isVerticalScrollBarEnabled = false; clipToPadding = false }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(SidePanel.drawer(c, page))
         if (apps) Http.background {
@@ -59,6 +56,9 @@ class ArrangeActivity : Activity() {
         save = onSave
         keys.forEach { (k, n, s) -> items += Item(k, n, s, k in hidden) }
         items.forEach { list.addView(rowFor(it), Ui.matchWrap().apply { topMargin = Ui.dp(this@ArrangeActivity, 10) }) }
+        // On a phone a card is held and dragged; on a TV it has arrows.
+        if (Phone.isPhone(this)) for (i in 0 until list.childCount) DragReorder.attach(list, list.getChildAt(i), { true }) { from, to -> items.add(to, items.removeAt(from)); persist() }
+        dim()
         list.getChildAt(0)?.let { ((it as LinearLayout).getChildAt(1)).requestFocus() }
     }
 
@@ -78,53 +78,37 @@ class ArrangeActivity : Activity() {
             setOnClickListener { if (pagesMode && item.key == "Home") { Pop.toast(this@ArrangeActivity, "Home always shows", true); return@setOnClickListener }; item.hidden = !item.hidden; toggle.on = !item.hidden; toggle.invalidate(); name.alpha = if (item.hidden) 0.5f else 1f; persist() }
         }
         name.alpha = if (item.hidden) 0.5f else 1f
-        val handle = ImageView(c).apply {
-            setImageResource(R.drawable.ic_menu); setColorFilter(Ui.DIM)
-            val p = Ui.dp(c, 10); setPadding(p, p, p, p)
-            background = Ui.pillBg(c, Ui.CLEAR, Ui.FOCUS_FILL); isFocusable = true; isClickable = true
-            setOnClickListener { carrying = if (carrying === row) null else row; refreshCarry() }
-            setOnKeyListener { _, code, ev ->
-                if (carrying !== row || ev.action != KeyEvent.ACTION_DOWN) false
-                else when (code) {
-                    KeyEvent.KEYCODE_DPAD_UP -> { move(row, -1); true }
-                    KeyEvent.KEYCODE_DPAD_DOWN -> { move(row, 1); true }
-                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> true
-                    else -> false
-                }
-            }
-        }
-        row.addView(tHolder); row.addView(handle, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44)))
-        if (Phone.portrait(c)) {
-            // A finger has no Up and Down keys: the handle gives way to two arrows that move the card a place.
-            handle.visibility = View.GONE
-            fun arrow(t: String, d: Int) = Ui.text(c, t, 20f, Ui.DIM, true).apply { gravity = Gravity.CENTER; setOnClickListener { move(row, d) } }
-            row.addView(arrow("▲", -1), LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 44)))
-            row.addView(arrow("▼", 1), LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 44)))
-        }
+        // Up and Down arrows of their own, on a TV as on a phone: OK on one moves the card a place and the focus stays on it, so a run of presses keeps moving it.
+        row.addView(tHolder)
+        if (Phone.isPhone(c)) { row.addView(DragReorder.grip(c), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dp(c, 8) }); return row }
+        val (up, down) = MoveArrows.pair(c, true, true) { d -> move(row, d) }
+        row.addView(up, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 40)).apply { leftMargin = Ui.dp(c, 6) })
+        row.addView(down, LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 40)).apply { leftMargin = Ui.dp(c, 6) })
         return row
     }
 
-    /** The card being carried is outlined in the brand colour. */
-    private fun refreshCarry() {
-        for (i in 0 until list.childCount) {
-            val r = list.getChildAt(i)
-            r.background = if (r === carrying) Ui.rounded(this, Ui.FILL, Ui.R_PANEL, Ui.BRAND) else Ui.rounded(this, Ui.FILL, Ui.R_PANEL)
-        }
-    }
-
-    /** Swaps the card with its neighbour and keeps focus on its handle. */
+    /** Swaps the card with its neighbour; the focus stays on the arrow that was pressed (the card has moved, the arrow with it), and the page follows it. */
     private fun move(row: View, d: Int) {
         val i = list.indexOfChild(row); val j = i + d
         if (j < 0 || j >= list.childCount) return
-        val handle = (row as LinearLayout).getChildAt(2)
+        val arrow = (row as LinearLayout).getChildAt(if (d < 0) 2 else 3)
         list.removeViewAt(i); list.addView(row, j, Ui.matchWrap().apply { topMargin = Ui.dp(this@ArrangeActivity, 10) })
         items.add(j, items.removeAt(i))
-        handle.requestFocus()
+        dim()
+        arrow.requestFocus()
         persist()
+    }
+
+    /** The arrows that cannot move a card (Up on the first, Down on the last) are dimmed. */
+    private fun dim() {
+        for (i in 0 until list.childCount) {
+            val r = list.getChildAt(i) as LinearLayout
+            if (r.childCount < 4) return
+            r.getChildAt(2).alpha = if (i == 0) 0.3f else 1f
+            r.getChildAt(3).alpha = if (i == list.childCount - 1) 0.3f else 1f
+        }
     }
 
     private fun persist() = save(items.map { it.key }, items.filter { it.hidden }.map { it.key })
 
-    @Deprecated("Back puts a carried card down first, then leaves.")
-    override fun onBackPressed() { if (carrying != null) { carrying = null; refreshCarry() } else super.onBackPressed() }
 }

@@ -1591,15 +1591,14 @@ Find a symbol with grep on this file, then read only that file around the line n
     25   fun setTitle(m: Meta, watched: Boolean)  - A whole title marked by hand: a movie is its own "episode", a show gets the flag "*" (its episodes keep their 
     27   fun set(metaId: String, videoId: String, watched: Boolean)
 
-## screens/ArrangeActivity.kt (130 lines) - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
-    21 class ArrangeActivity  - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
-    30   fun onCreate(savedInstanceState: Bundle?)
-    58   fun fill(keys: List<Triple<String, String, String>>, hidden: List<String>, onSav
+## screens/ArrangeActivity.kt (114 lines) - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
+    19 class ArrangeActivity  - Reorder Home Catalogs (or the apps row): a page of cards, each with its name, where it comes from, an on/off t
+    27   fun onCreate(savedInstanceState: Bundle?)
+    55   fun fill(keys: List<Triple<String, String, String>>, hidden: List<String>, onSav
     65   fun rowFor(item: Item)
-   108   fun refreshCarry()  - The card being carried is outlined in the brand colour.
-   116   fun move(row: View, d: Int)  - Swaps the card with its neighbour and keeps focus on its handle.
-   126   fun persist()
-   129   fun onBackPressed()
+    91   fun move(row: View, d: Int)  - Swaps the card with its neighbour; the focus stays on the arrow that was pressed (the card has moved, the arro
+   103   fun dim()  - The arrows that cannot move a card (Up on the first, Down on the last) are dimmed.
+   112   fun persist()
 
 ## screens/ClipActivity.kt (52 lines) - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
     20 class ClipActivity  - A short video (a game highlight) full screen: the player's own bar, OK pauses, Back leaves.
@@ -1657,38 +1656,38 @@ Find a symbol with grep on this file, then read only that file around the line n
     35   fun onCreate(savedInstanceState: Bundle?)
     69   fun loadPage()  - Asks for the next page (the catalog's own paging: skip = how many came before).
 
-## screens/LivePlayerActivity.kt (481 lines) - A live channel full screen.
+## screens/LivePlayerActivity.kt (483 lines) - A live channel full screen.
     45 class LivePlayerActivity  - A live channel full screen.
     86   fun onCreate(savedInstanceState: Bundle?)
     99   fun buildUi()
    190   fun buildPlayer()
    212   fun setStatus(t: String?)
    216   fun tune(i: Int)
-   230   fun step(by: Int)
-   232   fun toggleFavourite()
-   244   fun behind()  - How far behind live, in ms.
-   249   fun togglePause()
-   256   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
-   273   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
-   288   fun updateShift()
-   301   fun clock(ms: Long)
-   303   fun showBanner()
-   316   fun toggleBanner()
-   320   fun openPanel()
-   327   fun closePanel()
-   350   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
-   372   fun sizeMenu()  - How the picture fills the screen.
-   378   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
-   384   fun menu()  - Holding OK: what the remote has no buttons for.
-   396   fun dispatchKeyEvent(e: KeyEvent)
-   431   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
-   437   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
-   450   fun onUserLeaveHint()
-   456   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
-   462   fun onWindowFocusChanged(hasFocus: Boolean)
-   467   fun onStop()
-   473   fun onStart()
-   475   fun onDestroy()
+   231   fun step(by: Int)
+   233   fun toggleFavourite()
+   245   fun behind()  - How far behind live, in ms.
+   250   fun togglePause()
+   257   fun seekBy(ms: Long)  - Back or forward by [ms] (negative is back) within what the player kept; forward past the live edge goes to liv
+   274   fun goLive()  - Back to the live picture: a stream with a live window jumps to its edge, any other opens the channel again.
+   289   fun updateShift()
+   302   fun clock(ms: Long)
+   304   fun showBanner()
+   317   fun toggleBanner()
+   321   fun openPanel()
+   328   fun closePanel()
+   351   fun trackMenu(type: Int)  - Audio or subtitle tracks the channel offers; the one on has a tick.
+   373   fun sizeMenu()  - How the picture fills the screen.
+   380   fun infoSheet()  - What the player says about this channel: the picture, the sound, the decoders and the network.
+   386   fun menu()  - Holding OK: what the remote has no buttons for.
+   398   fun dispatchKeyEvent(e: KeyEvent)
+   433   fun onKeyLongPress(keyCode: Int, event: KeyEvent)
+   439   fun typeDigit(d: Int)  - Number keys: the digits show at the top right, and a moment after the last one the player goes to that channel
+   452   fun onUserLeaveHint()
+   458   fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: 
+   464   fun onWindowFocusChanged(hasFocus: Boolean)
+   469   fun onStop()
+   475   fun onStart()
+   477   fun onDestroy()
 
 ## screens/MultiviewActivity.kt (163 lines) - Multiview: two or four live channels on screen at once, each in a pane.
     27 class MultiviewActivity  - Multiview: two or four live channels on screen at once, each in a pane.
@@ -1819,7 +1818,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (681 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (690 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     27 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     35   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     38   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1827,54 +1826,54 @@ Find a symbol with grep on this file, then read only that file around the line n
     42   fun toggle(label: String, desc: String, get: ()
     43   fun choice(label: String, desc: String, opts: List<T>, get: ()
     45   fun action(label: String, desc: String = "", icon: Int = 0, value: ()
-    46   fun info(label: String, value: String)
-    67   fun openSub(id: String)
-    69   fun onResume()
-    72   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
-    74   fun wallpaperMenu()
-    85   fun turnOnFallback()  - Turns the Home button fallback on, or opens the system accessibility page when this app may not do it itself.
-    90   fun askName(kids: Boolean)
-    92   fun arrange(what: String)
-    94   fun backupNow()
-   104   fun showCode(code: String, extra: String = "")
-   108   fun restoreDialog()
-   114   fun lastBackupText()
-   117   fun signedIn(link: String?, name: String)  - A code was approved (or the one waiting expired): sign in with the link it brought, and say so.
-   124   fun signInPhone(s: Pairing.Start)  - On a phone the camera has nothing to scan: type the account's username and key or password here, or sign in on
-   145   fun signIn()
-   159   fun signOut()
-   161   fun rows()
-   318   fun subPage()
-   328   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   335   fun addonName(url: String)
-   337   fun provides(a: Addon)
-   348   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   350   fun installAddon(link: String)
-   356   fun addonsRows()
-   384   fun homeRowsOf(url: String)  - The titles of the Home rows this addon makes.
-   386   fun addonRows(url: String)
-   413   fun profileRows()
-   439   fun checkUpdate()
-   450   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   452   fun onCreate(savedInstanceState: Bundle?)
-   462   fun regroup()
-   479   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   489   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   499   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   509   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   518   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   525   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   532   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   537   fun canFocus(v: View)
-   539   fun scrolling(v: View)
-   542   fun mainPage()  - The groups under their small headings.
-   560   fun groupRow(g: Group, i: Int)
-   572   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   605   fun closeSubs()
-   608   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   616   fun view(r: Row, changed: ()
-   678   fun onBackPressed()
-   680   fun onDestroy()
+    51   fun info(label: String, value: String)
+    72   fun openSub(id: String)
+    74   fun onResume()
+    77   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)
+    79   fun wallpaperMenu()
+    90   fun turnOnFallback()  - Turns the Home button fallback on, or opens the system accessibility page when this app may not do it itself.
+    95   fun askName(kids: Boolean)
+    97   fun arrange(what: String)
+    99   fun backupNow()
+   109   fun showCode(code: String, extra: String = "")
+   113   fun restoreDialog()
+   119   fun lastBackupText()
+   122   fun signedIn(link: String?, name: String)  - A code was approved (or the one waiting expired): sign in with the link it brought, and say so.
+   129   fun signInPhone(s: Pairing.Start)  - On a phone the camera has nothing to scan: type the account's username and key or password here, or sign in on
+   150   fun signIn()
+   164   fun signOut()
+   166   fun rows()
+   323   fun subPage()
+   333   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   340   fun addonName(url: String)
+   342   fun provides(a: Addon)
+   353   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   355   fun installAddon(link: String)
+   361   fun addonsRows()
+   390   fun homeRowsOf(url: String)  - The titles of the Home rows this addon makes.
+   392   fun addonRows(url: String)
+   414   fun profileRows()
+   440   fun checkUpdate()
+   451   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   453   fun onCreate(savedInstanceState: Bundle?)
+   463   fun regroup()
+   480   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   490   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   500   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   510   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   519   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   526   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   533   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   538   fun canFocus(v: View)
+   540   fun scrolling(v: View)
+   543   fun mainPage()  - The groups under their small headings.
+   561   fun groupRow(g: Group, i: Int)
+   573   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   607   fun closeSubs()
+   610   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   618   fun view(r: Row, changed: ()
+   687   fun onBackPressed()
+   689   fun onDestroy()
 
 ## screens/SetupActivity.kt (131 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     25 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -2168,6 +2167,11 @@ Find a symbol with grep on this file, then read only that file around the line n
    291   fun next(list: List<Int>, v: Int)
    293   fun show(act: Activity, changed: ()
 
+## ui/DragReorder.kt (97 lines) - On a phone, a row that can be put in a different order is held and dragged: hold a row for a moment, it lifts,
+    19 object DragReorder  - On a phone, a row that can be put in a different order is held and dragged: hold a row for a moment, it lifts,
+    23   fun grip(c: android.content.Context)  - The grip drawn at the end of a row on a phone, to show it can be dragged.
+    26   fun attach(list: LinearLayout, row: View, movable: (View)  - Makes [row] (a child of [list]) draggable; [movable] says which siblings it may swap places with.
+
 ## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     53   fun startAt(title: String, path: String, share: SmbShare?)
@@ -2254,6 +2258,11 @@ Find a symbol with grep on this file, then read only that file around the line n
    150   fun edit(act: Activity, key: Int, changed: ()  - One button: what its presses do, on or off, where it works, restore, delete.
    186   fun confirm(act: Activity, title: String, message: String, confirmText: String,   - A yes or no.
    197   fun pickAction(act: Activity, key: Int, press: String, current: String?, done: (  - The jobs a press can do, in groups.
+
+## ui/MoveArrows.kt (24 lines) - The Up and Down arrows beside anything that can be put in a different order (Home rows, pages, addons, followe
+    13 object MoveArrows  - The Up and Down arrows beside anything that can be put in a different order (Home rows, pages, addons, followe
+    14   fun one(c: Context, up: Boolean, enabled: Boolean, move: ()
+    23   fun pair(c: Context, canUp: Boolean, canDown: Boolean, move: (Int)  - The pair, Up then Down, each 44 dp wide.
 
 ## ui/NuvioSettings.kt (55 lines) - Settings for the Nuvio account: sign in with its email and password (sent once, never kept), pick which of its
      8 object NuvioSettings  - Settings for the Nuvio account: sign in with its email and password (sent once, never kept), pick which of its
@@ -2407,12 +2416,12 @@ Find a symbol with grep on this file, then read only that file around the line n
     50   fun focusables(v: View, out: ArrayList<View> = ArrayList()
     55   fun focusFirst(page: View)
 
-## ui/SportsArrange.kt (50 lines) - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
-    10 object SportsArrange  - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
-    12   fun keys()  - The keys of everything followed: "t:league:id" a team, "w:name" a name, "l:league" a league.
-    14   fun ordered()
-    16   fun label(k: String, nameOf: (String)
-    23   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
+## ui/SportsArrange.kt (73 lines) - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
+    12 object SportsArrange  - "Arrange" on My Sports: the order of the rows for the teams, names and leagues that are followed.
+    14   fun keys()  - The keys of everything followed: "t:league:id" a team, "w:name" a name, "l:league" a league.
+    16   fun ordered()
+    18   fun label(k: String, nameOf: (String)
+    28   fun show(act: Activity, nameOf: (String)  - [changed] runs when the list is closed after a change.
 
 ## ui/SportsCard.kt (110 lines) - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
     22 class GameFace  - What a game card shows (the inside of a [Card] of kind GAME): the league and the state at the top (LIVE with t
@@ -2612,6 +2621,12 @@ Find a symbol with grep on this file, then read only that file around the line n
    229   fun matchWrap()
    230   fun wrap()
    233   fun focusScale(v: View, lite: Boolean, amount: Float = 1.06f)  - Scale-up on focus unless the box is in lite mode.
+
+## ui/ZoomSheet.kt (59 lines) - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
+    15 object ZoomSheet  - The fine-tuning of the picture for the live player, the same five values as the movie player's Zoom panel (siz
+    17   fun key(channelKey: String)  - The key one channel's zoom is kept under.
+    20   fun apply(playerView: PlayerView, w: Int, h: Int, z: Zoom)  - Draws [playerView] at [z]; the subtitles are kept the right shape.
+    31   fun show(act: Activity, channelName: String, key: String, video: ()  - [video] gives the picture's width over height (0 if not known yet), [screen] the screen's; [changed] runs afte
 
 ## Resources and manifest
   res/drawable/dialog_bg.xml

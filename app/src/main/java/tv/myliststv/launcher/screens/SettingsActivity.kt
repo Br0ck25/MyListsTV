@@ -29,7 +29,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
     override val boost: Float get() = if (Phone.isPhone(this)) 1.1f else 1f
 
     /** kind: H header (starts a group), T toggle, C choice, A action, I info. [act] gets +1 or -1 for choices, anything else otherwise. */
-    private class Row(val kind: Char, val label: String, val desc: String = "", val value: () -> String = { "" }, val on: () -> Boolean = { false }, val act: (Int) -> Unit = {}, val icon: Int = 0, val input: ((String) -> Unit)? = null, val image: (() -> android.graphics.Bitmap?)? = null)
+    private class Row(val kind: Char, val label: String, val desc: String = "", val value: () -> String = { "" }, val on: () -> Boolean = { false }, val act: (Int) -> Unit = {}, val icon: Int = 0, val input: ((String) -> Unit)? = null, val image: (() -> android.graphics.Bitmap?)? = null, val move: ((Int) -> Unit)? = null, val canUp: Boolean = true, val canDown: Boolean = true)
 
     /** A card inside a group (kind S): its title, then the rows that follow it up to the next card. */
     private fun card(title: String) = Row('S', title)
@@ -42,7 +42,12 @@ class SettingsActivity : Activity(), Ui.Boosted {
     private fun toggle(label: String, desc: String, get: () -> Boolean, set: (Boolean) -> Unit) = Row('T', label, desc, on = get, act = { set(!get()) })
     private fun <T> choice(label: String, desc: String, opts: List<T>, get: () -> T, set: (T) -> Unit, show: (T) -> String = { it.toString() }) =
         Row('C', label, desc, value = { show(get()) }, act = { d -> set(opts[(opts.indexOf(get()).coerceAtLeast(0) + d + opts.size) % opts.size]) })
-    private fun action(label: String, desc: String = "", icon: Int = 0, value: () -> String = { "" }, run: () -> Unit) = Row('A', label, desc, value = value, act = { run() }, icon = icon)
+    private fun action(label: String, desc: String = "", icon: Int = 0, value: () -> String = { "" }, move: ((Int) -> Unit)? = null, canUp: Boolean = true, canDown: Boolean = true, run: () -> Unit) = Row('A', label, desc, value = value, act = { run() }, icon = icon, move = move, canUp = canUp, canDown = canDown)
+    /** A row just moved with its arrows: after the page is redrawn the focus goes back to the same arrow of the same row. */
+    private var pendingMove: Pair<String, Int>? = null
+    private val arrowOf = HashMap<String, Pair<View, View>>()
+    /** On a phone the rows of this page that are held and dragged to move (see [DragReorder]). */
+    private val movable = HashSet<View>()
     private fun info(label: String, value: String) = Row('I', label, value = { value })
 
     private lateinit var host: android.widget.FrameLayout
@@ -372,16 +377,17 @@ class SettingsActivity : Activity(), Ui.Boosted {
         val loaded = AddonStore.loaded.associateBy { it.manifestUrl }
         val saved = AddonStore.saved()
         if (saved.isEmpty()) add(info("No addons yet", "Install one above to get catalogs or streams."))
-        saved.forEach { s ->
+        saved.forEachIndexed { n, s ->
             val a = loaded[s.url]
             val host = s.url.removePrefix("https://").removePrefix("http://").substringBefore('/')
             add(action((a?.name ?: "Not loading") + if (a != null && a.manifest.version.isNotEmpty()) "  v${a.manifest.version}" else "",
-                "$host • ${a?.let { provides(it) } ?: "Could not read this addon right now"}", icon = R.drawable.ic_puzzle, value = { if (s.enabled) "On" else "Off" }) { openSub("addon:${s.url}") })
+                "$host • ${a?.let { provides(it) } ?: "Could not read this addon right now"}", icon = R.drawable.ic_puzzle, value = { if (s.enabled) "On" else "Off" },
+                move = if (AddonStore.sharing()) null else { d -> AddonStore.move(s.url, d); AddonStore.needsRefresh = true }, canUp = n > 0, canDown = n < saved.size - 1) { openSub("addon:${s.url}") })
         }
     }
 
     /** The titles of the Home rows this addon makes. */
-    private fun homeRowsOf(url: String): List<String> = Catalogs.browseRows(null, 40).filter { (a, _) -> a.manifestUrl == url }.map { (_, c) -> Catalogs.rowTitle(c) }.distinct()
+    private fun homeRowsOf(url: String): List<String> = Catalogs.browseRows(null, 40).filter { (a, _) -> a.manifestUrl == url }.map { (_, c) -> Catalogs.rowTitle(c) }.distinct().sortedBy { Prefs.homeRank(it) }
 
     private fun addonRows(url: String): List<Row> = buildList {
         val s = AddonStore.saved().firstOrNull { it.url == url }
@@ -394,17 +400,12 @@ class SettingsActivity : Activity(), Ui.Boosted {
         add(toggle("Enabled", "Off keeps the addon installed but stops using it.", { AddonStore.saved().firstOrNull { it.url == url }?.enabled ?: false }, { AddonStore.setEnabled(url, it); addonsChanged() }))
         homeRowsOf(url).takeIf { it.isNotEmpty() }?.let { mine ->
             add(card("Rows on Home"))
-            val all = HomeRows.order()
-            mine.forEach { t ->
-                val hidden = t in Prefs.homeHidden
-                add(action(t, "Position ${all.indexOf(t) + 1} of ${all.size} on Home. OK to move it or hide it.", icon = R.drawable.ic_list, value = { if (t in Prefs.homeHidden) "Hidden" else "" }) {
-                    Sheet.menu(this@SettingsActivity, t, null, listOf("Move up" to { HomeRows.move(t, mine, -1); refresh() }, "Move down" to { HomeRows.move(t, mine, 1); refresh() },
-                        (if (hidden) "Show on Home" else "Hide from Home") to { HomeRows.hide(t, !hidden); refresh() }))
-                })
+            add(info("Order", "Use the arrows to put a row higher or lower on Home. OK shows or hides it."))
+            mine.forEachIndexed { n, t ->
+                add(action(t, "", icon = R.drawable.ic_list, value = { if (t in Prefs.homeHidden) "Hidden" else "Shown" },
+                    move = { d -> HomeRows.move(t, mine, d) }, canUp = n > 0, canDown = n < mine.size - 1) { HomeRows.hide(t, t !in Prefs.homeHidden) })
             }
         }
-        add(action("Move up", "Earlier stream addons win ties.", icon = R.drawable.ic_back) { AddonStore.move(url, -1); addonsChanged() })
-        add(action("Move down", "Later addons are tried after earlier ones.", icon = R.drawable.ic_back) { AddonStore.move(url, 1); addonsChanged() })
         if (pendingRemove == url) add(action("Confirm: remove ${addonName(url)}", "This cannot be undone. Your other settings stay as they are.", icon = R.drawable.ic_close) {
             AddonStore.remove(url); pendingRemove = null; subStack.removeAt(subStack.size - 1); addonsChanged(); show(0) })
         else add(action("Remove addon", "Uninstalls it from this profile.", icon = R.drawable.ic_close) { pendingRemove = url; refresh() })
@@ -519,7 +520,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
         val page = if (open) groupPage() else mainPage()
         host.removeAllViews(); host.addView(page, android.widget.FrameLayout.LayoutParams(-1, -1))
         if (slide && !Prefs.lite()) { page.translationX = Ui.dp(this, if (forward) 48 else -48).toFloat(); page.alpha = 0f; page.animate().translationX(0f).alpha(1f).setDuration(160).start() }
-        page.post { scrollViews(page).forEachIndexed { i, sv -> scrolls.getOrNull(i)?.let { y -> sv.scrollTo(0, y) } }; val rs = rowViews(page).filter { canFocus(it) }; (rs.firstOrNull { it.tag == focusRow } ?: rs.firstOrNull())?.requestFocus(); window.decorView.invalidate() }   // the first frame of a translucent window can leave its lower part undrawn until something repaints it
+        page.post { scrollViews(page).forEachIndexed { i, sv -> scrolls.getOrNull(i)?.let { y -> sv.scrollTo(0, y) } }; val rs = rowViews(page).filter { canFocus(it) }; (rs.firstOrNull { it.tag == focusRow } ?: rs.firstOrNull())?.requestFocus(); pendingMove?.let { (k, d) -> arrowOf[k]?.let { ar -> (if (d < 0) ar.first else ar.second).requestFocus() }; pendingMove = null }; window.decorView.invalidate() }   // the first frame of a translucent window can leave its lower part undrawn until something repaints it
     }
 
     private fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()): List<ScrollView> {
@@ -580,7 +581,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
         page.addView(back, Ui.matchWrap().apply { setMargins(Ui.dp(me, 14), Ui.dp(me, 14), Ui.dp(me, 14), 0) })
         if (subtitle.isNotEmpty()) page.addView(Ui.text(me, subtitle, 14f, Ui.DIM).apply { setLineSpacing(0f, 1.1f) }, Ui.matchWrap().apply { topMargin = Ui.dp(me, 6); leftMargin = Ui.dp(me, 28); rightMargin = Ui.dp(me, 28) })
         val list = Ui.vbox(me).apply { setPadding(Ui.dp(me, 14), Ui.dp(me, 4), Ui.dp(me, 14), Ui.dp(me, 16)) }
-        pageRows = rs; live.clear(); pageId = subStack.lastOrNull()
+        pageRows = rs; live.clear(); arrowOf.clear(); movable.clear(); pageId = subStack.lastOrNull()
         rs.forEachIndexed { i, r ->
             if (r.kind == 'S') {
                 // A heading over the rows that follow it, up to the next heading.
@@ -597,6 +598,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
                 'A' -> if (r.value().isNotEmpty()) live[i] = { nr -> (box?.getChildAt(box.childCount - 2) as? TextView)?.text = nr.value() }
             }
             list.addView(v, Ui.matchWrap().apply { topMargin = Ui.dp(me, 2) })
+            if (r.move != null && Phone.isPhone(me)) { movable += v; DragReorder.attach(list, v, { it in movable }) { from, to -> val d = if (to > from) 1 else -1; repeat(kotlin.math.abs(to - from)) { r.move.invoke(d) }; refresh() } }
         }
         page.addView(scrolling(list), LinearLayout.LayoutParams(-1, 0, 1f))
         return page
@@ -655,7 +657,14 @@ class SettingsActivity : Activity(), Ui.Boosted {
             'C' -> row.addView(Ui.text(c, "\u2039  ${r.value()}  \u203a", 15f, Ui.TEXT, true).apply { setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6)); background = Ui.pillBg(c, Ui.FILL, Ui.FILL) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = gap })
             'A' -> {
                 if (r.value().isNotEmpty()) row.addView(Ui.text(c, r.value(), 14f, Ui.TEXT2), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = gap })
-                row.addView(Ui.text(c, "\u203a", 22f, Ui.DIM, true), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = gap })
+                if (r.move != null && Phone.isPhone(c)) row.addView(DragReorder.grip(c), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = gap })
+                else if (r.move == null) row.addView(Ui.text(c, "\u203a", 22f, Ui.DIM, true), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = gap })   // a row with arrows has them where the chevron would be
+                r.move?.takeIf { !Phone.isPhone(c) }?.let { mv ->
+                    val (up, down) = MoveArrows.pair(c, r.canUp, r.canDown) { d -> pendingMove = r.label to d; mv(d); refresh() }
+                    arrowOf[r.label] = up to down
+                    row.addView(up, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 38)).apply { leftMargin = Ui.dp(c, 10) })
+                    row.addView(down, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 38)).apply { leftMargin = Ui.dp(c, 4) })
+                }
             }
             'I' -> { row.isFocusable = false; row.isClickable = false; (mid.getChildAt(0) as TextView).setTextColor(Ui.TEXT2)
                 val v = r.value()
