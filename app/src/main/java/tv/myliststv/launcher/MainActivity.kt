@@ -36,7 +36,9 @@ class MainActivity : Activity() {
     private val tabs by lazy { shownPages() }
     private val pageSig by lazy { Pages.signature(tabs) }
     /** The pages to show: an upright phone has no Apps page (it has no apps to launch). */
-    private fun shownPages() = Prefs.pages().filter { !(Phone.portrait(this) && it == "Apps") }
+    private fun shownPages() = Prefs.pages().filter { !(Phone.portrait(this) && it == "Apps") } + (if (Phone.portrait(this)) emptyList() else Prefs.pinnedApps.filter { packageManager.getLaunchIntentForPackage(it) != null }.map { PIN + it })
+    /** The tab's own name: a page's, or a pinned app's (the name the owner gave it, else its own). */
+    private fun tabName(t: String): String = if (t.startsWith(PIN)) t.removePrefix(PIN).let { pkg -> Prefs.appNames[pkg] ?: try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg } } else t
     private val backdropPages = setOf("Home", "Search", "Library")
     private val tabViews = ArrayList<TextView>()
     private lateinit var content: FrameLayout
@@ -63,6 +65,16 @@ class MainActivity : Activity() {
     private val upright by lazy { Phone.portrait(this) }
     private val navStyle by lazy { if (upright) 0 else Prefs.navStyle }
     private lateinit var bottomBar: LinearLayout
+    /** The upright phone's bar was set to stay hidden (Settings, Layout); [navHandle] brings it up. */
+    private val hideNav by lazy { upright && Prefs.hideNav }
+    private var navHandle: View? = null
+    private var barInset = 0
+
+    /** Shows or hides the phone's page bar, and the handle that brings it back is there while it is hidden. */
+    private fun showBar(on: Boolean) {
+        bottomBar.visibility = if (on) View.VISIBLE else View.GONE
+        navHandle?.visibility = if (on) View.GONE else View.VISIBLE
+    }
     private val accent = Prefs.accent
     private val sideWidth get() = Ui.dp(this, 200)
     private lateinit var bellBadge: TextView
@@ -166,16 +178,39 @@ class MainActivity : Activity() {
     }
 
     /** An app is highlighted: the picture or colour the owner gave it (Change background), else the same as no title. */
-    private fun appBackdrop(pkg: String) {
+    private fun appBackdrop(token: String) {
         backdropJob?.let { handler.removeCallbacks(it) }
+        val comp = android.content.ComponentName.unflattenFromString(token)
+        val pkg = comp?.packageName ?: token
         val pic = AppBackgrounds.picture(pkg)
         val color = AppBackgrounds.of(pkg)
         backdropUrl = null
         when {
             pic != null -> { bg.setImageBitmap(pic); glowFromBackdrop() }
             color != null -> { bg.setImageDrawable(android.graphics.drawable.ColorDrawable(color)); tint.background = null }
+            comp != null -> { val t = tileBackdrop(comp); if (t != null) { bg.setImageBitmap(t); glowFromBackdrop() } else clearBackdrop() }   // no picture of the owner's: the app's own tile
             else -> clearBackdrop()
         }
+    }
+
+    /** The app's tile (its banner, else its icon on a plain page) as a picture to put behind the screen. */
+    private fun tileBackdrop(c: android.content.ComponentName): android.graphics.Bitmap? {
+        val (d, banner) = AppRepository.look(this, c)
+        d ?: return null
+        val w = 960; val h = 540
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        if (banner) {
+            // fill the screen from the middle of the banner
+            val dw = d.intrinsicWidth.coerceAtLeast(1); val dh = d.intrinsicHeight.coerceAtLeast(1)
+            val k = maxOf(w / dw.toFloat(), h / dh.toFloat()); val nw = (dw * k).toInt(); val nh = (dh * k).toInt()
+            d.setBounds((w - nw) / 2, (h - nh) / 2, (w + nw) / 2, (h + nh) / 2)
+        } else {
+            val s = 220
+            d.setBounds((w - s) / 2, (h - s) / 2, (w + s) / 2, (h + s) / 2)
+        }
+        d.draw(cv)
+        return bmp
     }
 
     /** Tints the room with the colour of the backdrop that just arrived. */
@@ -244,7 +279,8 @@ class MainActivity : Activity() {
             v.setOnFocusChangeListener { view, f ->
                 (view as TextView).setTextColor(if (f || i == current) Ui.TEXT else Ui.DIM)
             }
-            v.setOnClickListener { select(i, force = true); if (navStyle == 2) closeSide() }
+            v.setOnClickListener { if (t.startsWith(PIN)) { openPinned(t); if (navStyle == 2) closeSide() } else { select(i, force = true); if (navStyle == 2) closeSide(); if (hideNav) showBar(false) } }
+            if (t.startsWith(PIN)) v.setOnLongClickListener { Sheet.menu(this, tabName(t), "Pinned to the navigation bar", listOf("Remove from the navigation bar" to { Prefs.pinnedApps = Prefs.pinnedApps - t.removePrefix(PIN); recreate() })); true }
             tabViews += v
             if (upright) bottomBar.addView(v) else if (navStyle == 0) topBar.addView(v) else side.addView(v, LinearLayout.LayoutParams(-1, -2))
         }
@@ -269,16 +305,26 @@ class MainActivity : Activity() {
             root.addView(side, FrameLayout.LayoutParams(sideWidth, -1, Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12)) })
             if (navStyle == 1) { content.setPadding(slimWidth - Ui.dp(this, 12), Ui.dp(this, 64), 0, 0); setSideOpen(false) }
         }
+        if (hideNav) {
+            val h = Ui.dp(this, 36)
+            navHandle = FrameLayout(this).apply {
+                contentDescription = "Show navigation bar"; isClickable = true
+                addView(View(this@MainActivity).apply { background = Ui.rounded(this@MainActivity, Ui.TEXT2, Ui.R_PILL) }, FrameLayout.LayoutParams(Ui.dp(this@MainActivity, 44), Ui.dp(this@MainActivity, 5), Gravity.CENTER))
+                setOnClickListener { showBar(true) }
+            }
+            root.addView(navHandle, FrameLayout.LayoutParams(Ui.dp(this, 120), h, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dp(this@MainActivity, 4) })
+            showBar(false)
+        }
         if (Phone.isPhone(this)) Phone.edgeToEdge(this)
         setContentView(root)
-        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content)) { _, b -> if (upright) { barRoom = Ui.dp(this, 84) + b; (bottomBar.layoutParams as FrameLayout.LayoutParams).let { it.bottomMargin = Ui.dp(this, 10) + b; bottomBar.requestLayout() } } }
+        if (Phone.isPhone(this)) Phone.fitBars(root, listOf(topBar, content), listOf(content)) { _, b -> if (upright) { barInset = b; barRoom = (if (hideNav) Ui.dp(this, 40) else Ui.dp(this, 84)) + b; (navHandle?.layoutParams as? FrameLayout.LayoutParams)?.let { it.bottomMargin = Ui.dp(this, 4) + b; navHandle?.requestLayout() }; (bottomBar.layoutParams as FrameLayout.LayoutParams).let { it.bottomMargin = Ui.dp(this, 10) + b; bottomBar.requestLayout() } } }
         // Moving along the tabs switches page; coming up from a page onto the tabs does not (OK does).
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
             val i = tabViews.indexOf(new)
             if (navStyle == 1) { val inSide = new != null && isIn(new, side); if (inSide != sideOpen) setSideOpen(inSide) else refreshRailTint() }
             if (navStyle != 0 && i >= 0) tabViews.forEachIndexed { k, v -> v.isSelected = k == i }   // the highlight follows the focus at once, no trail
             if (navStyle == 1) refreshRailTint()
-            if (i >= 0 && old != null && old in tabViews) { pendingSelect?.let { handler.removeCallbacks(it) }; pendingSelect = Runnable { select(i) }.also { handler.postDelayed(it, 140) } }
+            if (i >= 0 && old != null && old in tabViews && !tabs[i].startsWith(PIN)) { pendingSelect?.let { handler.removeCallbacks(it) }; pendingSelect = Runnable { select(i) }.also { handler.postDelayed(it, 140) } }   // a pinned app opens with OK, never by passing over it
         }
         content.addView(Ui.text(this, "Loading…", 16f, Ui.DIM).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-1, -1))
         val safe = CrashGuard.safeMode(this)
@@ -346,10 +392,10 @@ class MainActivity : Activity() {
 
     /** The icon of each page, by its name (not by its place in the list, which changes when a page is added or removed). */
     private val tabIcons = mapOf("Home" to R.drawable.ic_home, "Live TV" to R.drawable.ic_live, "Sports" to R.drawable.ic_sports, "Search" to R.drawable.ic_search, "Library" to R.drawable.ic_bookmark, "Apps" to R.drawable.ic_apps, "Media" to R.drawable.ic_media)
-    private fun iconOf(page: String) = tabIcons[page] ?: R.drawable.ic_home
+    private fun iconOf(page: String) = tabIcons[page] ?: if (page.startsWith(PIN)) R.drawable.ic_apps else R.drawable.ic_home
 
     private fun tabView(t: String) = TabText(this).apply {
-        text = t; label = t; Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
+        text = tabName(t); label = tabName(t); Ui.size(this, if (navStyle != 0) 20f else 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD
         val v = if (navStyle != 0) railPad() else 8
         val h = if (navStyle == 0 && tabs.size > 8) 9 else 16   // nine pages in the top bar need tighter tabs to leave room for the bell, settings and clock
         setPadding(Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v), Ui.dp(this@MainActivity, h), Ui.dp(this@MainActivity, v))
@@ -368,12 +414,20 @@ class MainActivity : Activity() {
     private class Kept(val screen: Any, val view: View, val at: Long)
     private val pages = HashMap<Int, Kept>()
     private val PAGE_KEEP_MS = 5 * 60_000L
+    /** What a pinned app's tab is called in [tabs], before the package. */
+    private val PIN = "app:"
 
     /** What the pages show changed (addons, profile, settings): none of the built pages is right any more. */
     private fun dropPages() = pages.clear()
 
+    /** A pinned app's tab: open the app. */
+    private fun openPinned(t: String) {
+        val pkg = t.removePrefix(PIN)
+        try { startActivity(packageManager.getLaunchIntentForPackage(pkg)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Pop.toast(this, "Could not open " + tabName(t)) }
+    }
+
     private fun select(i: Int, force: Boolean = false) {
-        if (!ready) return
+        if (!ready || tabs[i].startsWith(PIN)) return
         if (i == current && !force) return
         if (force) pages.remove(i)
         current = i
@@ -456,6 +510,7 @@ class MainActivity : Activity() {
             items += "Move" to { moving = true; Pop.toast(this, "Move it with Left and Right, then press OK", true) }
             items += "Hide from Home" to { Prefs.appHidden = Prefs.appHidden + pkg; if ((screen as? BrowseScreen)?.hideApp(pkg) != true) select(current, force = true) }
         }
+        if (!upright) { val pinned = pkg in Prefs.pinnedApps; items += (if (pinned) "Remove from the navigation bar" else "Pin to the navigation bar") to { Prefs.pinnedApps = if (pinned) Prefs.pinnedApps - pkg else Prefs.pinnedApps + pkg; recreate() } }
         items += "Rename" to { Sheet.ask(this, "Rename app", "Name", "Save", "Leave it empty to use the app's own name.", initial = a.label) { Prefs.setAppName(pkg, it); select(current, force = true) } }
         items += "Change icon" to { iconMenu(a) }
         items += "Change background" to {
@@ -519,7 +574,7 @@ class MainActivity : Activity() {
 
     /** The page's scrolling lists run behind the floating bar (seen round it) and end with room to clear it: a bottom padding they do not clip to. */
     private fun underBar(v: View) {
-        val room = if (barRoom > 0) barRoom else Ui.dp(this, 84)
+        val room = if (barRoom > 0) barRoom else Ui.dp(this, if (hideNav) 40 else 84)
         val vertical = (v is androidx.recyclerview.widget.RecyclerView && (v.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.orientation == androidx.recyclerview.widget.RecyclerView.VERTICAL) || v is android.widget.ScrollView || v is androidx.core.widget.NestedScrollView
         if (vertical) {
             val had = v.getTag(R.id.tag_under_bar) as? Int ?: 0
@@ -541,7 +596,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (Profiles.askWho) { Profiles.askWho = false; pickProfile() }   // left for a while: the next person chooses who they are
         (screen as? LiveScreen)?.resume(); (screen as? SportsScreen)?.resume()
-        if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent) { recreate(); return }
+        if ((if (upright) 0 else Prefs.navStyle) != navStyle || Prefs.accent != accent || (upright && Prefs.hideNav) != hideNav) { recreate(); return }
         // Just signed in or out (in Settings or the setup screens): pull the account now, not at the next five-minute sync.
         if (Prefs.accountLink != seenLink) { seenLink = Prefs.accountLink; lastSync = 0L }
         if (ready) {

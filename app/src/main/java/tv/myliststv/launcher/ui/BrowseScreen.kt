@@ -62,7 +62,7 @@ class BrowseScreen(
         val hero = Ui.vbox(c).apply { setPadding(Ui.dp(c, if (Phone.portrait(c)) 16 else 48), Ui.dp(c, 10), Ui.dp(c, if (Phone.portrait(c)) 16 else 420), Ui.dp(c, 6)) }
         hero.addView(heroTitle); hero.addView(heroMeta); hero.addView(heroDesc)
         (heroMeta.layoutParams as? LinearLayout.LayoutParams)
-        root.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 128)))
+        root.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 168)))   // room for the title and a few lines of story, so the rows start lower and more of the picture shows
         heroBox = hero
         if (Phone.portrait(c)) hero.visibility = View.GONE
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -281,8 +281,8 @@ class BrowseScreen(
                     }
                 }
             }
-            is AppEntry -> { onBackdrop("app:" + p.component.packageName); heroTitle.text = p.label; heroMeta.text = "Installed app"; heroDesc.text = "Press OK to open." }
-            is Collections.Folder -> { onBackdrop(""); heroTitle.text = p.title; heroMeta.text = "Collection"; heroDesc.text = "${p.sources.size} list${if (p.sources.size == 1) "" else "s"}. Press OK to open." }
+            is AppEntry -> { onBackdrop("app:" + p.component.flattenToString()); heroTitle.text = p.label; heroMeta.text = "Installed app"; heroDesc.text = "Press OK to open." }
+            is Collections.Folder -> { onBackdrop(p.cover ?: ""); heroTitle.text = p.title; heroMeta.text = "Collection"; heroDesc.text = "${p.sources.size} list${if (p.sources.size == 1) "" else "s"}. Press OK to open." }
         }
     }
 }

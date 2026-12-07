@@ -179,7 +179,8 @@ class SettingsActivity : Activity(), Ui.Boosted {
         add(header("Layout", "How Home looks and which rows it shows", R.drawable.ic_layout))
         add(card("Look"))
         add(toggle("Landscape posters", "Show catalog items as landscape pictures instead of tall posters.", { Prefs.horizontalPosters }, { Prefs.horizontalPosters = it }))
-        add(choice("Navigation", "Where Home and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
+        if (Phone.portrait(this@SettingsActivity)) add(toggle("Hide navigation bar", "Keep the bar of pages out of the way. Tap the little handle at the bottom to bring it up; it hides again once you pick a page.", { Prefs.hideNav }, { Prefs.hideNav = it }))
+        else add(choice("Navigation", "Where Home and the other pages are listed. Hidden opens with Left.", listOf(0, 1, 2), { Prefs.navStyle }, { Prefs.navStyle = it }, { listOf("Top bar", "Side bar", "Hidden side bar")[it] }))
         add(choice("Highlight colour", "The ring around what is selected, and toggles, tabs and main buttons.", Ui.ACCENTS.indices.toList(), { Prefs.accent }, { Prefs.accent = it }, { Ui.ACCENTS[it].name }))
         add(choice("Card size", "Posters, wide cards and app tiles grow or shrink together.", listOf(-1, 0, 1, 2, 3), { Prefs.cardSize }, { Prefs.cardSize = it }, { listOf("Extra small", "Small", "Medium", "Large", "Extra large")[it + 1] }))
         if (!Phone.portrait(this@SettingsActivity)) IconPacks.installed(this@SettingsActivity).let { packs ->
@@ -357,12 +358,13 @@ class SettingsActivity : Activity(), Ui.Boosted {
             add(card(""))
             add(info("Shared addons", "These addons are shared with ${Profiles.all().firstOrNull { it.id == Profiles.addonSource() }?.name ?: "another profile"}. Change them on that profile, or stop sharing under Profiles."))
         } else {
-            val server = phone ?: PhoneServer { link, reply -> Links.add(link) { reply(it); addonsChanged() } }.also { it.start(); phone = it }
-            val addr = server.address()
+            val onPhone = Phone.isPhone(me)   // a phone is the thing that scans the code: it has no "manage from phone"
+            val server = if (onPhone) null else phone ?: PhoneServer { link, reply -> Links.add(link) { reply(it); addonsChanged() } }.also { it.start(); phone = it }
+            val addr = server?.address()
             add(card("Install addon"))
             add(field("Install", "https://example.com/manifest.json") { installAddon(it) })
             add(card(""))
-            add(action("Manage from phone", if (addr != null) "Scan a QR code to add addons from your phone, and see the address" else "Connect the TV to Wi-Fi to add addons from your phone.", icon = R.drawable.ic_layout) { if (addr != null) showPhonePopup(addr) else Pop.toast(me, "Connect the TV to Wi-Fi first.") })
+            if (!onPhone) add(action("Manage from phone", if (addr != null) "Scan a QR code to add addons from your phone, and see the address" else "Connect the TV to Wi-Fi to add addons from your phone.", icon = R.drawable.ic_layout) { if (addr != null) showPhonePopup(addr) else Pop.toast(me, "Connect the TV to Wi-Fi first.") })
             add(action("Reorder home catalogs", "Controls catalog row order on Home", icon = R.drawable.ic_list) { arrange("rows") })
             add(action("Refresh Addons", "Pull the latest addon changes for the current profile", icon = R.drawable.ic_refresh) { Pop.toast(me, "Refreshing…"); addonsChanged() })
         }

@@ -60,6 +60,9 @@ object CardGrid {
      */
     private class FitLayout(c: Context, private val bw: Int) : GridLayoutManager(c, 1) {
         var gap = 0f
+        /** False for a grid that sits whole inside a page that scrolls: it must not take a vertical drag (a finger on a card) from the page. */
+        var scrolls = true
+        override fun canScrollVertically() = scrolls && super.canScrollVertically()
         private var rv: RecyclerView? = null
         override fun onAttachedToWindow(view: RecyclerView) { super.onAttachedToWindow(view); rv = view }
         override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
@@ -89,6 +92,9 @@ object CardGrid {
      * Puts [rv] in a grid of [bw]-wide cards with [top] and [bottom] space (in the same units as [Ui.dp]), spread over the whole width
      * between the same edges as a row on Home.
      */
+    /** Makes [rv] (set up with [apply]) a grid that never scrolls itself, for one inside a ScrollView: a drag that starts on a card then scrolls the page. */
+    fun flat(rv: RecyclerView) { (rv.layoutManager as? FitLayout)?.scrolls = false; rv.isNestedScrollingEnabled = false; rv.overScrollMode = View.OVER_SCROLL_NEVER }
+
     fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24) {
         rv.layoutManager = FitLayout(c, bw)
         rv.clipToPadding = false; rv.itemAnimator = null

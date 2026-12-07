@@ -54,13 +54,16 @@ class DownloadsScreen(private val act: Activity) {
     /** The grid at the top of the page, so reaching its first row shows the heading above it (the page otherwise stops at the card and leaves the heading over the buttons). */
     private var topGrid: View? = null
     private val focusWatch = android.view.ViewTreeObserver.OnGlobalFocusChangeListener { _, now ->
-        val g = topGrid
-        if (now != null && g != null && now !== g) {
-            var v: View? = now; var card: View? = null
-            while (v != null && v !== g) { card = v; v = v.parent as? View }
-            if (v === g && card != null && card.top < Ui.dp(act, 40)) scroll.smoothScrollTo(0, 0)
+        // The card in focus goes to the middle of the page, so its whole poster shows (the first row stops at the top, where its heading is).
+        if (now != null && now.isFocusable && isIn(now, scroll) && now !== scroll) scroll.post {
+            if (!now.isAttachedToWindow || !now.hasFocus()) return@post
+            val r = android.graphics.Rect(0, 0, now.width, now.height); scroll.offsetDescendantRectToMyCoords(now, r)
+            val room = scroll.height - scroll.paddingTop - scroll.paddingBottom
+            scroll.smoothScrollTo(0, (r.centerY() - room / 2).coerceAtLeast(0))
         }
     }
+
+    private fun isIn(v: View, parent: View): Boolean { var p: View? = v.parent as? View; while (p != null) { if (p === parent) return true; p = p.parent as? View }; return false }
 
     fun start() {
         running = true
@@ -174,7 +177,7 @@ class DownloadsScreen(private val act: Activity) {
         fun section(title: String, list: List<Rec>) {
             if (list.isEmpty()) return
             body.addView(Ui.text(act, title.uppercase() + " · " + list.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
-            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); CardGrid.flat(grid); grid.clipChildren = false
             val models = list.map(::model)
             val ad = CardAdapter(CardKind.POSTER, models, lite, { }, { m -> Recs.find(m.payload as? String ?: "")?.let { r -> if (r.done || r.state == Rec.RECORDING) play(r) else menu(r) } }, { m -> Recs.find(m.payload as? String ?: "")?.let(::menu) })
             grid.adapter = CardGrid.fit(ad, act, 118)
@@ -192,7 +195,7 @@ class DownloadsScreen(private val act: Activity) {
         val src = sources()
         if (src.isNotEmpty()) {
             body.addView(Ui.text(act, "FILES ON THIS BOX AND YOUR NETWORK", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
-            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+            val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); CardGrid.flat(grid); grid.clipChildren = false
             val ad = CardAdapter(CardKind.POSTER, src.map { it.second }, lite, { }, { m -> src.firstOrNull { it.second === m }?.third?.invoke() })
             grid.adapter = CardGrid.fit(ad, act, 118)
             if (topGrid == null) topGrid = grid
@@ -211,7 +214,7 @@ class DownloadsScreen(private val act: Activity) {
         val list = others.flatMap { o -> o.items.map { o to it } }.sortedWith(compareBy({ it.second.state != Rec.RECORDING }, { it.second.startMs }))
         if (list.isEmpty()) return
         body.addView(Ui.text(act, "ON YOUR OTHER DEVICES · " + list.size, 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
-        val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); grid.isNestedScrollingEnabled = false; grid.clipChildren = false
+        val grid = RecyclerView(act); CardGrid.apply(grid, act, 118, 6, 28); CardGrid.flat(grid); grid.clipChildren = false
         val models = list.map { (dev, i) ->
             CardModel(if (i.poster.isNullOrEmpty()) i.title + (if (i.sub.isNotEmpty()) "\n" + i.sub else "") else i.title, i.poster, "on " + dev.name, payload = dev to i).also {
                 it.badge = when (i.state) { Rec.RECORDING -> "● REC"; Rec.SCHEDULED -> clock(i.startMs); Rec.DONE -> "Saved"; else -> "Failed" }

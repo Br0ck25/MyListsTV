@@ -292,14 +292,14 @@ class RowsList(
 ) : RecyclerView(c) {
     init { layoutManager = LinearLayoutManager(c); itemAnimator = null; clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, Ui.dp(c, 56)); setItemViewCacheSize(3); adapter = A() }
 
-    /** Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled until its heading is in view. */
+    /** Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled until its heading is at the top (never a row above left half in view). */
     override fun requestChildFocus(child: View?, focused: View?) {
         super.requestChildFocus(child, focused)
         if (child == null) return
         getChildAdapterPosition(child).takeIf { it >= 0 }?.let { lastRow = it }
         // Only when it is not already in place: scrolling re-requests focus, which would otherwise loop.
         if (getChildAdapterPosition(child) == 0 && computeVerticalScrollOffset() != 0) post { smoothScrollBy(0, -computeVerticalScrollOffset()) }   // the same easing as scrolling down, not a jump
-        else if (child.top < 0) post { if (child.isAttachedToWindow && child.top < 0) smoothScrollBy(0, child.top) }
+        else if (kotlin.math.abs(child.top) > 2) post { if (child.isAttachedToWindow && kotlin.math.abs(child.top) > 2) smoothScrollBy(0, child.top) }   // a row goes to the top with its heading, the rows above it out of sight
     }
 
     /** The row (a direct child of this list) that holds [v]. */

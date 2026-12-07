@@ -112,6 +112,9 @@ object Prefs {
     fun savePages(order: List<String>, hidden: List<String>) { pageOrder = order; pageHidden = hidden.filter { it !in Pages.offByDefault }; pageShown = Pages.offByDefault.filter { it !in hidden } }
     fun pages(): List<String> = Pages.visible(Pages.all, pageOrder, pagesOff())
 
+    /** Apps the owner pinned to the navigation bar, by package: each is a tab at the end of it that opens the app. */
+    var pinnedApps: List<String> get() = strings("pinnedApps"); set(v) = putStrings("pinnedApps", v)
+
     var appHidden: List<String> get() = strings("appHidden"); set(v) = putStrings("appHidden", v)
 
     /** The package of the icon pack in use, or empty for the apps' own icons. */
@@ -126,6 +129,11 @@ object Prefs {
     }
     /** Sort key for a home row: its place in [homeOrder], else Your Apps first, then Continue Watching and Airing Next, then the catalogs. */
     fun homeRank(title: String): Int = homeOrder.indexOf(title).let { if (it >= 0) it else when (title) { "Your Apps" -> -3; "Continue Watching" -> -2; "Airing Next" -> -1; else -> 5000 } }
+
+    /** An upright phone keeps its page bar out of the way until the little handle at the bottom is tapped. */
+    var hideNav: Boolean
+        get() = sp.getBoolean("hideNav", false)
+        set(v) { sp.edit().putBoolean("hideNav", v).apply(); epoch++ }
 
     /** Where the pages (Home, Live TV...) are listed: 0 across the top, 1 side bar, 2 side bar that stays hidden until Left is pressed. */
     var navStyle: Int

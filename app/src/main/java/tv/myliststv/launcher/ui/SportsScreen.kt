@@ -71,7 +71,13 @@ class SportsScreen(private val act: Activity) {
     }
 
     /** A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big card starts) is not drawn. */
-    private fun strip(bar: LinearLayout) = HorizontalScrollView(act).apply {
+    private fun strip(bar: LinearLayout) = object : HorizontalScrollView(act) {
+        /** Coming up from the page onto the tabs lands on the tab that is open, not whichever one sits above the card you were on. */
+        override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
+            val open = if (direction == FOCUS_UP && !hasFocus()) (0 until bar.childCount).map { bar.getChildAt(it) }.firstOrNull { it.isSelected } else null
+            if (open != null) open.addFocusables(views, direction, focusableMode) else super.addFocusables(views, direction, focusableMode)
+        }
+    }.apply {
         isHorizontalScrollBarEnabled = false; addView(bar)
         clipBounds = android.graphics.Rect(Ui.dp(act, Phone.edge(act, 48)) - Ui.dp(act, 4), -Ui.dp(act, 40), 100_000, 100_000)
     }
@@ -194,6 +200,7 @@ class SportsScreen(private val act: Activity) {
     // ---- Drawing
 
     private fun drawPills() {
+        val had = pills.findFocus()?.let { pills.indexOfChild(it) } ?: -1   // the tab just pressed is rebuilt: its replacement gets the focus, so Left and Right go on from there
         pills.removeAllViews()
         fun pill(label: String, selected: Boolean, run: () -> Unit) = Ui.button(act, label) { run() }.also { it.isSelected = selected; pills.addView(it) }
         pill("My Sports", mode == 0 && mySport == null) { mode = 0; mySport = null; drawPills(); render(true) }
@@ -208,6 +215,7 @@ class SportsScreen(private val act: Activity) {
         pill("Follow", false) { followNow() }
         pill("Settings", false) { SportsSettingsSheet.show(act) { drawPills(); render(true) } }
         if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
+        if (had >= 0) pills.getChildAt(had.coerceAtMost(pills.childCount - 1))?.requestFocus()
     }
 
     /** Redraws what is on show. [force] rebuilds it even when nothing changed (a tab was pressed); otherwise only a change in the games does. */
@@ -290,7 +298,7 @@ class SportsScreen(private val act: Activity) {
         val side = Ui.dp(act, Phone.edge(act, 48))
         body.addView(Ui.text(act, "$title \u00B7 ${games.size}", 13f, Ui.DIM, true).apply { setPadding(side, Ui.dp(act, 14), side, Ui.dp(act, 2)) }, Ui.matchWrap())
         val grid = RecyclerView(act); CardGrid.apply(grid, act, 230, 6, if (last) 56 else 4)
-        grid.isNestedScrollingEnabled = false
+        CardGrid.flat(grid)
         CardGrid.stretch(grid, CardAdapter(CardKind.GAME, games.take(80).map(::card), lite, { }, { m -> (m.payload as? SportsGame)?.let(::open) }, { m -> (m.payload as? SportsGame)?.let(::menu) }), act, 230)
         body.addView(grid, Ui.matchWrap())
     }
