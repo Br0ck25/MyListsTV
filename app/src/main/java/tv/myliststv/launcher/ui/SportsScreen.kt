@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -211,9 +212,8 @@ class SportsScreen(private val act: Activity) {
             .sortedBy { SportsLeagues.groups.indexOf(it).let { i -> if (i < 0) 99 else i } }
         if (sports.size > 1) sports.forEach { s -> pill(s, mode == 0 && mySport == s) { mode = 0; mySport = s; drawPills(); render(true) } }
         pill("Multiview", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.MultiviewActivity::class.java)) }
-        pill("League Networks", false) { act.startActivity(android.content.Intent(act, tv.myliststv.launcher.screens.SportsNetworksActivity::class.java)) }
+        pill("League Networks", mode == 3) { mode = 3; drawPills(); render(true) }
         pill("Follow", false) { followNow() }
-        pill("Settings", false) { SportsSettingsSheet.show(act) { drawPills(); render(true) } }
         if (mode == 0 && SportsArrange.keys().size > 1) pill("Arrange", false) { SportsArrange.show(act, { leagueName(it) }, { drawPills(); render(true) }) }
         if (had >= 0) pills.getChildAt(had.coerceAtMost(pills.childCount - 1))?.requestFocus()
     }
@@ -225,10 +225,14 @@ class SportsScreen(private val act: Activity) {
         status.visibility = if (offline) View.VISIBLE else View.GONE
         if (!force && s == sig) return
         sig = s
+        keepScroll = !force   // a refresh of the games redraws the page where it was; a pressed tab starts at the top
         val live = SportsFollow.everything(games).count { it.state == GameState.LIVE && it.hasTime }
         allBtn?.text = if (live > 0) "All events · $live live" else "All events"
-        when (mode) { 0 -> home(games); 1 -> events(games); else -> tables() }
+        when (mode) { 0 -> home(games); 1 -> events(games); 3 -> networks(); else -> tables() }
     }
+
+    /** League Networks, in place of a page of its own. */
+    private fun networks() { list = null; homeCol = null; content.removeAllViews(); content.addView(SportsNetworksPanel(act).view(), FrameLayout.LayoutParams(-1, -1)) }
 
     private fun message(text: String, action: String? = null, run: () -> Unit = {}) {
         list = null; content.removeAllViews()
@@ -308,7 +312,32 @@ class SportsScreen(private val act: Activity) {
     }
 
     /** All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under another. */
+    /** True while the page is redrawn for new scores, not for a tab: the list keeps its place. */
+    private var keepScroll = false
+    private fun scrollOf(v: View?): ScrollView? = (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { i -> g.getChildAt(i).let { c -> c as? ScrollView ?: scrollOf(c) } } }
+
+    /** The game whose card has the remote's focus, so a redraw for new scores can put the focus back on it. */
+    private fun focusedGameId(): String? {
+        var v: View? = act.currentFocus ?: return null
+        while (v != null && v.parent !is RecyclerView) v = v.parent as? View
+        val rv = v?.parent as? RecyclerView ?: return null
+        return ((rv.adapter as? CardAdapter)?.modelAt(rv.getChildAdapterPosition(v!!))?.payload as? SportsGame)?.id
+    }
+
+    private fun refocusGame(root: View, id: String) {
+        val grids = ArrayList<RecyclerView>()
+        fun walk(v: View) { if (v is RecyclerView) grids += v else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }
+        walk(root)
+        for (g in grids) {
+            val at = (g.adapter as? CardAdapter)?.indexOf { (it.payload as? SportsGame)?.id == id } ?: -1
+            if (at >= 0) { g.findViewHolderForAdapterPosition(at)?.itemView?.requestFocus(); return }
+        }
+        grids.firstOrNull()?.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()   // the game has gone from the list: the first card
+    }
+
     private fun events(games: List<SportsGame>) {
+        val keepY = if (keepScroll) scrollOf(content)?.scrollY ?: 0 else 0
+        val keepGame = if (keepScroll) focusedGameId() else null
         list = null; homeCol = null; content.removeAllViews()
         val col = Ui.vbox(act); val side = Ui.dp(act, Phone.edge(act, 48))
         val now = System.currentTimeMillis(); val tz = TimeZone.getDefault()
@@ -342,9 +371,10 @@ class SportsScreen(private val act: Activity) {
             val fin = at(SportsRows.Stage.FINAL).sortedByDescending { it.start }
             val parts = listOf("LIVE NOW" to live, "THIS WEEK" to week, "STARTED" to began, "COMING UP" to up, "FINAL" to fin).filter { it.second.isNotEmpty() }
             parts.forEachIndexed { i, (title, l) -> section(body, title, l, i == parts.lastIndex) }
-            col.addView(ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f))
+            col.addView(ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body); if (keepY > 0) post { scrollTo(0, keepY) } }, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         content.addView(col, FrameLayout.LayoutParams(-1, -1))
+        if (keepGame != null) col.post { refocusGame(col, keepGame) }
         dayScroll?.post { days.getChildAt(day + 7)?.let { dayScroll.scrollTo((it.left - side).coerceAtLeast(0), 0) } }
         focusTag?.let { tag -> focusTag = null; col.post { bars.firstNotNullOfOrNull { b -> (0 until b.childCount).map { b.getChildAt(it) }.firstOrNull { it.tag == tag } }?.requestFocus() } }
     }

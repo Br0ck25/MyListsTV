@@ -45,7 +45,7 @@ class FilesTest {
 
     @Test fun findsTheDrivesAndNamesThem() {
         val roots = LocalFiles.roots(videos, mapOf("/storage/1234-ABCD" to "SanDisk"))
-        assertEquals(listOf("Internal storage", "SanDisk"), roots.map { it.name })
+        assertEquals(listOf("/storage/emulated/0", "SanDisk"), roots.map { it.name })
         assertEquals(listOf(3, 3), roots.map { it.count })
         assertEquals("USB drive (1234-ABCD)", LocalFiles.rootLabel("/storage/1234-ABCD", emptyMap()))
     }

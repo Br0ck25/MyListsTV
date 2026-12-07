@@ -1,52 +1,32 @@
-package tv.myliststv.launcher.screens
+package tv.myliststv.launcher.ui
 
 import android.app.Activity
 import android.content.Intent
-import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import tv.myliststv.launcher.R
 import tv.myliststv.launcher.data.*
-import tv.myliststv.launcher.ui.*
 
 /**
- * League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found among the viewer's own channels by name, each as a
- * tile with what is on it now. OK plays it; holding OK chooses another copy of the channel (HD, 4K, another playlist) and remembers the choice.
+ * League Networks, on the Sports page: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found among the viewer's own channels
+ * by name, each as a tile with what is on it now. OK plays it; holding OK chooses another copy of the channel (HD, 4K, another playlist) and remembers the choice.
  */
-class SportsNetworksActivity : Activity() {
-    private val tiles by lazy { Ui.vbox(this) }
-    private val cols by lazy { if (Phone.portrait(this)) 2 else 4 }
+class SportsNetworksPanel(private val act: Activity) {
+    private val tiles = Ui.vbox(act)
+    private val cols = if (Phone.portrait(act)) 2 else 4
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val c = this
-        val side = Ui.dp(c, Phone.edge(c, 48))
-        val root = FrameLayout(c).apply { setBackgroundColor(Ui.BG) }
-        root.addView(View(c).apply { background = Ui.wash() }, FrameLayout.LayoutParams(-1, -1))
-        val page = Ui.vbox(c)
-        val head = Ui.hbox(c, 12).apply { setPadding(side, Ui.dp(c, if (Phone.isPhone(c)) 12 else 22), side, Ui.dp(c, 8)) }
-        if (Phone.isPhone(c)) head.addView(Ui.iconButton(c, R.drawable.ic_back, "Back") { finish() }, LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40)))
-        else head.addView(Ui.button(c, "‹  Sports") { finish() })
-        head.addView(Ui.text(c, "League Networks", 24f, Ui.TEXT, true, 1), LinearLayout.LayoutParams(0, -2, 1f))
-        page.addView(head, Ui.matchWrap())
-        page.addView(Ui.text(c, "The channels of a league, from your own channels. OK plays one; hold OK for another copy of it.", 13f, Ui.DIM).apply { setPadding(side, 0, side, Ui.dp(c, 8)) }, Ui.matchWrap())
-        val scroll = ScrollView(c).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; setPadding(side, 0, side, Ui.dp(c, 40)); addView(tiles) }
-        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(page, FrameLayout.LayoutParams(-1, -1))
-        if (Phone.isPhone(c)) Phone.edgeToEdge(this)
-        setContentView(root)
-        if (Phone.isPhone(c)) Phone.fitBars(root, listOf(head), listOf(scroll))
-        if (!LiveTv.configured) { tiles.addView(Ui.text(c, "Add a playlist in Live TV settings to see your league networks.", 15f, Ui.TEXT2), Ui.matchWrap()); return }
-        if (LiveTv.channels.isEmpty()) LiveTv.load(this, false, {}) { _, _ -> Http.post { if (!isFinishing) draw() } } else draw()
+    /** The page: a scrolling list of tiles, filled now and again when the channels have loaded. */
+    fun view(): View {
+        val side = Ui.dp(act, Phone.edge(act, 48))
+        val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; setPadding(side, Ui.dp(act, 4), side, Ui.dp(act, 40)); addView(tiles) }
+        if (!LiveTv.configured) tiles.addView(Ui.text(act, "Add a playlist in Live TV settings to see your league networks.", 15f, Ui.TEXT2), Ui.matchWrap())
+        else if (LiveTv.channels.isEmpty()) LiveTv.load(act, false, {}) { _, _ -> Http.post { if (!act.isFinishing) draw() } } else draw()
+        return scroll
     }
 
-    override fun onResume() { super.onResume(); if (LiveTv.channels.isNotEmpty() && tiles.childCount > 0) draw() }
-
     private fun draw() {
-        val c = this
+        val c = act
         tiles.removeAllViews()
         val chans = LiveTv.channels
         val all = SportsNetworks.tiles(SportsNetworks.find(chans), chans.associateBy { it.key })
@@ -66,7 +46,7 @@ class SportsNetworksActivity : Activity() {
     }
 
     private fun tile(t: NetworkTile, now: Long): View {
-        val c = this
+        val c = act
         val box = Ui.vbox(c).apply { isFocusable = true; isClickable = true; Ui.rowStyle(c, this, Ui.R_PANEL, Ui.CARD) }
         val band = Ui.vbox(c).apply { gravity = Gravity.CENTER; background = if (t.lead != null) Ui.teamBand(c, t.network.color, Ui.R_CARD) else Ui.rounded(c, Ui.FILL, Ui.R_CARD) }
         band.addView(Ui.text(c, t.network.mark, 24f, if (t.lead != null) Ui.TEXT else Ui.DIM, true, 1))
@@ -89,6 +69,6 @@ class SportsNetworksActivity : Activity() {
 
     private fun play(ch: LiveTv.Channel) {
         LiveTv.queue = listOf(ch)
-        startActivity(Intent(this, LivePlayerActivity::class.java).putExtra("key", ch.key))
+        act.startActivity(Intent(act, tv.myliststv.launcher.screens.LivePlayerActivity::class.java).putExtra("key", ch.key))
     }
 }

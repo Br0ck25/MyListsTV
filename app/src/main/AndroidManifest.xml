@@ -140,8 +140,6 @@
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.SportsTeamActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
-        <activity android:name=".screens.SportsNetworksActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.MultiviewActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode|density|fontScale" android:exported="false" android:screenOrientation="fullUser" android:theme="@style/Theme.MyListsTV" />
         <activity android:name=".screens.ArrangeActivity"

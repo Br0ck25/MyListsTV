@@ -196,6 +196,11 @@ class CardAdapter(
     /** A title was added to or taken off the Library from its hold-OK menu: a screen that lists the Library redraws itself. */
     private val onTitleChanged: (() -> Unit)? = null,
 ) : RecyclerView.Adapter<CardAdapter.H>() {
+    /** The card at [i], or null. */
+    fun modelAt(i: Int): CardModel? = items.getOrNull(i)
+    /** The place of the first card that [match]es, or -1. */
+    fun indexOf(match: (CardModel) -> Boolean): Int = items.indexOfFirst(match)
+
 
     class H(val card: Card) : RecyclerView.ViewHolder(card)
 

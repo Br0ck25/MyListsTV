@@ -353,11 +353,17 @@ Find a symbol with grep on this file, then read only that file around the line n
     76   class Video  - [path] is the file's real path (used to show folders), [uri] what the player opens.
     80   fun allowed(c: Context)
     83   fun scan(c: Context)  - Every video the index knows of, on every volume.
-   101   fun labels(c: Context)  - What each drive is called: from the system where it says, else "Internal storage" and "USB drive".
+   101   fun labels(c: Context)  - What each drive is called: from the system where it says, .
    108   fun rootOf(path: String)
    110   fun rootLabel(root: String, labels: Map<String, String>)
    114   fun roots(videos: List<Video>, labels: Map<String, String>)  - One row per drive that holds a video.
    119   fun children(videos: List<Video>, dir: String)  - What is directly in [dir]: the folders below it that hold a video, and the videos in it.
+
+## data/HomeRows.kt (24 lines) - The order of the rows on Home, for a page that moves one row at a time (an addon's page in Settings).
+     4 object HomeRows  - The order of the rows on Home, for a page that moves one row at a time (an addon's page in Settings).
+     6   fun order()  - Every row on Home, in the order it shows.
+    12   fun move(title: String, mine: List<String>, delta: Int)  - Moves [title] one place among [mine] (the rows of its addon): it swaps places with the next one of them up or 
+    23   fun hide(title: String, hidden: Boolean)
 
 ## data/HomeSetup.kt (70 lines) - What the Home screen setup page needs: where we stand, how to change it, and the commands for the phone page.
     12 object HomeSetup  - What the Home screen setup page needs: where we stand, how to change it, and the commands for the phone page.
@@ -1813,7 +1819,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun addMenu()  - A whole Create profile screen (name, kids, pictures), not a pop-up.
    106   fun onBackPressed()
 
-## screens/SettingsActivity.kt (667 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
+## screens/SettingsActivity.kt (681 lines) - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     27 class SettingsActivity  - Settings as a drawer (docs/DESIGN.md section 4): one rounded panel down the right edge over the dimmed screen.
     35   fun card(title: String)  - A card inside a group (kind S): its title, then the rows that follow it up to the next card.
     38   fun header(t: String, subtitle: String = "", icon: Int = 0, value: ()  - A group of the settings list: its name, the line under the page title, its icon, and a short summary shown at 
@@ -1838,36 +1844,37 @@ Find a symbol with grep on this file, then read only that file around the line n
    145   fun signIn()
    159   fun signOut()
    161   fun rows()
-   317   fun subPage()
-   327   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
-   334   fun addonName(url: String)
-   336   fun provides(a: Addon)
-   347   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
-   349   fun installAddon(link: String)
-   355   fun addonsRows()
-   383   fun addonRows(url: String)
-   399   fun profileRows()
-   425   fun checkUpdate()
-   436   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
-   438   fun onCreate(savedInstanceState: Bundle?)
-   448   fun regroup()
-   465   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
-   475   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
-   485   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
-   495   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
-   504   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
-   511   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
-   518   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
-   523   fun canFocus(v: View)
-   525   fun scrolling(v: View)
-   528   fun mainPage()  - The groups under their small headings.
-   546   fun groupRow(g: Group, i: Int)
-   558   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
-   591   fun closeSubs()
-   594   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
-   602   fun view(r: Row, changed: ()
-   664   fun onBackPressed()
-   666   fun onDestroy()
+   318   fun subPage()
+   328   fun showPhonePopup(addr: String)  - Manage from phone: a code to scan, with its address, and a way to close.
+   335   fun addonName(url: String)
+   337   fun provides(a: Addon)
+   348   fun addonsChanged()  - Reloads the addons, tells Home to reload, and redraws this page.
+   350   fun installAddon(link: String)
+   356   fun addonsRows()
+   384   fun homeRowsOf(url: String)  - The titles of the Home rows this addon makes.
+   386   fun addonRows(url: String)
+   413   fun profileRows()
+   439   fun checkUpdate()
+   450   fun fadeEdges(s: ScrollView)  - Content fades out at the top and bottom of its area, so it looks like it goes behind the panel instead of bein
+   452   fun onCreate(savedInstanceState: Bundle?)
+   462   fun regroup()
+   479   fun sameShape(a: List<Row>, b: List<Row>)  - The two pages show the same rows in the same order: only values differ, so they can be changed where they are.
+   489   fun softRefresh(row: Int)  - After a toggle or choice: change that page's values where they stand, so nothing is rebuilt, flashes or loses 
+   499   fun resumeRefresh()  - Coming back from another screen (Arrange, an app's page): change only what is different, so the panel does not
+   509   fun refresh(keep: Int = -1)  - Rebuilds the groups and the page that shows, and puts focus back on the row that had it.
+   518   fun show(focusRow: Int, slide: Boolean = false, forward: Boolean = true, scrolls  - Puts the first page or the open group's page in the panel, with focus on the row tagged [focusRow] (else the f
+   525   fun scrollViews(v: View, out: ArrayList<ScrollView> = ArrayList()
+   532   fun rowViews(v: View, out: ArrayList<View> = ArrayList()  - The views a page tags with their row number (a group's number on the first page), in order.
+   537   fun canFocus(v: View)
+   539   fun scrolling(v: View)
+   542   fun mainPage()  - The groups under their small headings.
+   560   fun groupRow(g: Group, i: Int)
+   572   fun groupPage()  - A group's page (or the Addons page inside it): a back arrow with the title, the line under it, then the rows.
+   605   fun closeSubs()
+   608   fun goBack()  - Up one page: out of an addon, out of the Addons list, out of the group, then out of Settings.
+   616   fun view(r: Row, changed: ()
+   678   fun onBackPressed()
+   680   fun onDestroy()
 
 ## screens/SetupActivity.kt (131 lines) - First run: one full screen per step (Home app, Home button, notifications, addons).
     25 class SetupActivity  - First run: one full screen per step (Home app, Home button, notifications, addons).
@@ -1902,14 +1909,6 @@ Find a symbol with grep on this file, then read only that file around the line n
    312   fun formPanel(g: SportsGame)
    327   fun infoPanel(g: SportsGame)
    351   fun standingsPanel(g: SportsGame)
-
-## screens/SportsNetworksActivity.kt (94 lines) - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
-    19 class SportsNetworksActivity  - League Networks: the channels that belong to a league or a sport (NFL Network, NBA TV, Golf Channel...), found
-    23   fun onCreate(savedInstanceState: Bundle?)
-    46   fun onResume()
-    48   fun draw()
-    68   fun tile(t: NetworkTile, now: Long)
-    90   fun play(ch: LiveTv.Channel)
 
 ## screens/SportsPickActivity.kt (277 lines) - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
     31 class SportsPickActivity  - Follow teams and leagues, on a page of its own: the sports down the left (across the top on an upright phone),
@@ -2103,7 +2102,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    101   fun flat(rv: RecyclerView)
    103   fun apply(rv: RecyclerView, c: Context, bw: Int, top: Int = 6, bottom: Int = 24)
 
-## ui/Cards.kt (428 lines)
+## ui/Cards.kt (433 lines)
     25 class CardKind
     27 class CardModel
     48 class RowModel
@@ -2111,61 +2110,63 @@ Find a symbol with grep on this file, then read only that file around the line n
     95   fun fitBadges(m: CardModel)  - Both corner badges on a wide card must fit its top edge.
    154   fun bind(m: CardModel)
    188 class CardAdapter  - A horizontal strip of cards.
-   200   class H
-   205   fun set(newItems: List<CardModel>)
-   207   fun payloads()
-   210   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
-   213   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
-   216   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
-   221   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
-   227   fun onBindViewHolder(h: H, position: Int)
-   244   fun getItemCount()
-   248 class RowView  - A titled row: heading, optional source label, horizontal strip.
-   283 class RowsList  - A vertical list of [RowView]s over [rows].
-   296   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
-   306   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
-   309   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
-   325   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
-   334   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
-   363   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
-   365   fun removed(i: Int)
-   369   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
-   371   fun changed(i: Int)
-   372   fun changedAll()
-   373   fun inserted(i: Int)
-   418 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
+   200   fun modelAt(i: Int)  - The card at [i], or null.
+   202   fun indexOf(match: (CardModel)  - The place of the first card that [match]es, or -1.
+   205   class H
+   210   fun set(newItems: List<CardModel>)
+   212   fun payloads()
+   215   fun refresh(i: Int, change: (CardModel)  - Changes one card's model and redraws just it (the card keeps the focus).
+   218   fun removeAt(i: Int)  - Takes one card out of the strip where it is, so the rest slide along and nothing else reloads.
+   221   fun move(from: Int, to: Int)  - Moves one card to another place (the list is changed in place, so the row's own model stays in step).
+   226   fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
+   232   fun onBindViewHolder(h: H, position: Int)
+   249   fun getItemCount()
+   253 class RowView  - A titled row: heading, optional source label, horizontal strip.
+   288 class RowsList  - A vertical list of [RowView]s over [rows].
+   301   fun requestChildFocus(child: View?, focused: View?)  - Landing on a row shows it whole, title included: the first row goes to the very top, any other row is scrolled
+   311   fun rowOf(v: View)  - The row (a direct child of this list) that holds [v].
+   314   fun cardIn(next: RowView)  - The card to land on in [next]: the one you were last on in that row, or its first card if you have not been th
+   330   fun focusRowAt(target: Int, tries: Int = 0)  - A row that is not on screen yet (it was scrolled away): bring it in, then put the focus on its card.
+   339   fun focusSearch(focused: View, direction: Int)  - Up and down land on the card you last had focus on in the next row (its first card if you have not been there)
+   368   fun enter()  - Moving down from the tabs: the first row's remembered card (its first card if none), not whichever card happen
+   370   fun removed(i: Int)
+   374   fun restoreFocus()  - Nothing has the focus (coming back from another page): put it on the card you were last on.
+   376   fun changed(i: Int)
+   377   fun changedAll()
+   378   fun inserted(i: Int)
+   423 fun hideOffLeft(st: RecyclerView)  - A raised card grows past the strip's left edge, so the strip is clipped a little left of it; a card scrolled o
 
-## ui/DownloadsScreen.kt (320 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
+## ui/DownloadsScreen.kt (314 lines) - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
     19 class DownloadsScreen  - "Downloads" as a page, laid out like the rest of the app: a grid of posters for each of what is recording now,
-    35   fun othersLoop(id: Int)
-    66   fun isIn(v: View, parent: View)
-    68   fun start()
-    82   fun enter()  - Down from the tab bar lands on the Settings button (or, inside the files, on the first folder).
-    84   fun stop()
-    86   fun loadRoots()
-    96   fun onPermission()  - The answer to the question about reading the videos on this box.
-    98   fun openBrowser(title: String, path: String, share: SmbShare?)
-   103   fun closeBrowser()
-   109   fun back()  - Back goes up a folder, then out of the files to the page.
-   115   fun clock(ms: Long)
-   118   fun status(r: Rec)  - The line under a card's title in its menu.
-   127   fun where(r: Rec)
-   130   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
-   139   fun progressOf(r: Rec)
-   145   fun fill(m: CardModel, r: Rec)
-   148   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
-   154   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
-   162   fun redraw(force: Boolean)
-   213   fun otherDevices(side: Int)  - Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under
-   229   fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item)
-   236   fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item)
-   248   fun ruleRow(rule: RecRule)
-   264   fun play(r: Rec)
-   271   fun menu(r: Rec)
-   293 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
-   296   fun mins(v: Int)
-   297   fun next(list: List<Int>, v: Int)
-   299   fun show(act: Activity, changed: ()
+    34   fun othersLoop(id: Int)
+    62   fun isIn(v: View, parent: View)
+    64   fun start()
+    76   fun enter()  - Down from the tab bar lands on the first card.
+    78   fun stop()
+    80   fun loadRoots()
+    90   fun onPermission()  - The answer to the question about reading the videos on this box.
+    92   fun openBrowser(title: String, path: String, share: SmbShare?)
+    97   fun closeBrowser()
+   103   fun back()  - Back goes up a folder, then out of the files to the page.
+   109   fun clock(ms: Long)
+   112   fun status(r: Rec)  - The line under a card's title in its menu.
+   121   fun where(r: Rec)
+   124   fun badgeOf(r: Rec)  - The small label in a card's corner: its state, or (for a saved one that is not on this device) where it is.
+   133   fun progressOf(r: Rec)
+   139   fun fill(m: CardModel, r: Rec)
+   142   fun model(r: Rec)  - A poster when it has one; without it the card shows the title (and, for a recording, the channel) on the plain
+   148   fun sources()  - What is listed under "Files": each drive on this box, then each network share, unless switched off in Settings
+   156   fun redraw(force: Boolean)
+   207   fun otherDevices(side: Int)  - Recordings on the viewer's other devices: read-only cards, the state in the corner and the device's name under
+   223   fun otherStatus(dev: RecStatus.Other, i: RecStatus.Item)
+   230   fun otherDetails(dev: RecStatus.Other, i: RecStatus.Item)
+   242   fun ruleRow(rule: RecRule)
+   258   fun play(r: Rec)
+   265   fun menu(r: Rec)
+   287 object RecSettingsSheet  - How recordings and downloads are set up: how early and late a recording starts and ends, and where each is sav
+   290   fun mins(v: Int)
+   291   fun next(list: List<Int>, v: Int)
+   293   fun show(act: Activity, changed: ()
 
 ## ui/FilesScreen.kt (286 lines) - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
     21 class FilesScreen  - "Files": videos on this box, on a USB drive, or on a NAS or computer on the network, and Play on any of them.
@@ -2338,7 +2339,7 @@ Find a symbol with grep on this file, then read only that file around the line n
    102   fun remainder(data: ByteArray, div: IntArray)
    109   fun penalty(m: Array<BooleanArray>)  - A simple badness score (long runs, 2x2 blocks, dark share) to pick the mask that scans best.
 
-## ui/RecordSheet.kt (174 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
+## ui/RecordSheet.kt (175 lines) - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     14 object RecordSheet  - "Record" for a Live TV show or a Sports game: the channel (for a game, the ones that are showing it), how many
     19   fun clock(ms: Long)
     20   fun label(min: Int)
@@ -2355,9 +2356,9 @@ Find a symbol with grep on this file, then read only that file around the line n
     74   fun whereText(p: RecStorage.Choice)  - Where a recording goes: the whole path on a share (its address, folder and the folder for recordings), so the 
     79   fun show(act: Activity, channels: List<LiveTv.Channel>, title: String, startMs: 
    117   fun anotherChannel(act: Activity, chosen: (LiveTv.Channel)  - Any of the viewer's channels, found by typing part of its name.
-   135   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog
-   151   fun scheduledText(title: String, from: Long)
-   157   fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long)  - A recording onto a network share.
+   136   fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, prog  - [game]: a sports event.
+   152   fun scheduledText(title: String, from: Long)
+   158   fun toShare(act: Activity, r: Rec, share: SmbShare, title: String, from: Long)  - A recording onto a network share.
 
 ## ui/RemoteRecordings.kt (48 lines) - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
     12 object RemoteRecordings  - The recordings this box left on the viewer's account for the TV to make onto a network share ([RecJobs]): how 
@@ -2481,37 +2482,48 @@ Find a symbol with grep on this file, then read only that file around the line n
    168   fun armSwitch(d: SportsAlerts.Due, ch: LiveTv.Channel)
    174   fun countdown(d: SportsAlerts.Due, ch: LiveTv.Channel)
 
-## ui/SportsScreen.kt (403 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    27 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
-    74   fun strip(bar: LinearLayout)  - A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big c
-    87   fun start()
-    88   fun resume()
-    89   fun pause()
-    90   fun stop()
-    93   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
-    97   fun enter()  - Down from the tabs: onto the first row's card (Home only).
-   103   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
-   122   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
-   128   fun passOnce(network: Boolean)
-   152   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
-   160   fun loadSchedules()  - Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time.
-   175   fun allGames()
-   178   fun leagueName(key: String)
-   180   fun updatedAt()
-   189   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
-   202   fun drawPills()
+## ui/SportsNetworksPanel.kt (74 lines) - League Networks, on the Sports page: the channels that belong to a league or a sport (NFL Network, NBA TV, Gol
+    15 class SportsNetworksPanel  - League Networks, on the Sports page: the channels that belong to a league or a sport (NFL Network, NBA TV, Gol
+    20   fun view()  - The page: a scrolling list of tiles, filled now and again when the channels have loaded.
+    28   fun draw()
+    48   fun tile(t: NetworkTile, now: Long)
+    70   fun play(ch: LiveTv.Channel)
+
+## ui/SportsScreen.kt (433 lines) - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    28 class SportsScreen  - "Sports" as a page (off until switched on): Home has "On now and next", a row for each followed team and each 
+    75   fun strip(bar: LinearLayout)  - A row of buttons that scrolls sideways; what scrolls past the left edge of the page's content (where the big c
+    88   fun start()
+    89   fun resume()
+    90   fun pause()
+    91   fun stop()
+    94   fun tick()  - Looks again every 15 seconds; a league that is not due costs nothing, a due one asks with its ETag.
+    98   fun enter()  - Down from the tabs: onto the first row's card (Home only).
+   104   fun loadPlaces()  - Where each followed team stands ("44th in SEC"), read from ESPN's standings once in a while, off the main thre
+   123   fun pass(network: Boolean)  - One pass at a time: the page looks again every 15 seconds, and a slow first pass over many leagues must not be
+   129   fun passOnce(network: Boolean)
+   153   fun text(path: String, network: Boolean, maxAge: Long = SportsData.IDLE_REFRESH_
+   161   fun loadSchedules()  - Every followed team's season (its results and the games ahead), from ESPN, every 20 minutes, a few at a time.
+   176   fun allGames()
+   179   fun leagueName(key: String)
+   181   fun updatedAt()
+   190   fun livePatch(k: String, s: SportsSnapshot)  - The feed's files are written by a third party now and then, so a league that could have a game on (one live, o
+   203   fun drawPills()
    222   fun render(force: Boolean)  - Redraws what is on show.
-   233   fun message(text: String, action: String? = null, run: ()
-   241   fun empty(games: List<SportsGame>)
-   251   fun followNow()
-   253   fun card(g: SportsGame)
-   257   fun home(games: List<SportsGame>)
-   296   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
-   306   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
-   311   fun events(games: List<SportsGame>)  - All events: a tab for each day, a chip for each sport, then LIVE NOW, THIS WEEK, COMING UP and FINAL one under
-   354   fun tables()
-   382   fun open(g: SportsGame)
-   388   fun menu(g: SportsGame)
+   235   fun networks()  - League Networks, in place of a page of its own.
+   237   fun message(text: String, action: String? = null, run: ()
+   245   fun empty(games: List<SportsGame>)
+   255   fun followNow()
+   257   fun card(g: SportsGame)
+   261   fun home(games: List<SportsGame>)
+   300   fun section(body: LinearLayout, title: String, games: List<SportsGame>, last: Bo  - A heading and the games under it as a grid that sits in the page's scroll (no scrolling of its own).
+   310   fun chip(row: LinearLayout, tag: String, label: String, selected: Boolean, run: 
+   317   fun scrollOf(v: View?)
+   320   fun focusedGameId()  - The game whose card has the remote's focus, so a redraw for new scores can put the focus back on it.
+   327   fun refocusGame(root: View, id: String)
+   338   fun events(games: List<SportsGame>)
+   384   fun tables()
+   412   fun open(g: SportsGame)
+   418   fun menu(g: SportsGame)
 
 ## ui/SportsSettingsSheet.kt (65 lines) - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
      9 object SportsSettingsSheet  - Sports settings in one pop-up: score cards, reminders, Score Delay, which channels a game lists, hidden scores
@@ -2655,4 +2667,4 @@ Find a symbol with grep on this file, then read only that file around the line n
   res/values/themes.xml
   res/xml/file_paths.xml
   res/xml/home_button_service.xml
-  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.RecService, service .services.RecListenService, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.SportsGameActivity, activity .screens.SportsTeamActivity, activity .screens.SportsNetworksActivity, activity .screens.MultiviewActivity, activity .screens.ArrangeActivity, activity .screens.ClipActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity
+  manifest components: activity .MainActivity, activity .screens.DetailsActivity, activity .screens.SetupActivity, activity .screens.StreamsActivity, service .services.RecService, service .services.RecListenService, service .services.EpisodeJob, service .services.BackdropDream, service .services.NotificationsService, service .services.HomeButtonService, activity .screens.SettingsActivity, activity .screens.ProfilesActivity, activity .screens.ProfileEditActivity, activity .screens.CollectionActivity, activity .screens.ListActivity, activity .screens.TrailerActivity, activity .screens.SportsPickActivity, activity .screens.SportsGameActivity, activity .screens.SportsTeamActivity, activity .screens.MultiviewActivity, activity .screens.ArrangeActivity, activity .screens.ClipActivity, activity .screens.LivePlayerActivity, activity .screens.PlayerActivity

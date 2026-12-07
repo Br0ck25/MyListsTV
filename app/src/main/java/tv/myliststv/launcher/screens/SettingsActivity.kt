@@ -201,6 +201,7 @@ class SettingsActivity : Activity(), Ui.Boosted {
         add(card(""))
         add(toggle("Score cards", "A card slides in from the right when a team you follow scores or its game ends.", { Prefs.sportsAlerts }, { Prefs.sportsAlerts = it }))
         add(choice("Score card delay", "Wait this long after a score before the card slides in, on top of Score Delay.", listOf(0, 5, 10, 15, 20, 30, 45, 60, 90), { Prefs.sportsCardDelay }, { Prefs.sportsCardDelay = it }, { if (it == 0) "None" else "$it s" }))
+        add(toggle("Not for the game I am watching", "No score card for the game that is on in the live player; other games still show.", { Prefs.sportsHideWatched }, { Prefs.sportsHideWatched = it }))
         add(toggle("Remind me about my teams", "A panel before every game of a team you follow, not only the ones you asked for.", { Prefs.sportsRemindTeams }, { Prefs.sportsRemindTeams = it }))
         add(choice("Reminder time", "How long before the start a reminder comes up.", listOf(5, 10, 15, 30, 60), { Prefs.sportsRemindMin }, { Prefs.sportsRemindMin = it }, { "$it min" }))
         add(toggle("Switch to the game by itself", "A minute before the start, with ten seconds to cancel, when a channel is sure to have it.", { Prefs.sportsSwitch }, { Prefs.sportsSwitch = it }))
@@ -365,7 +366,6 @@ class SettingsActivity : Activity(), Ui.Boosted {
             add(field("Install", "https://example.com/manifest.json") { installAddon(it) })
             add(card(""))
             if (!onPhone) add(action("Manage from phone", if (addr != null) "Scan a QR code to add addons from your phone, and see the address" else "Connect the TV to Wi-Fi to add addons from your phone.", icon = R.drawable.ic_layout) { if (addr != null) showPhonePopup(addr) else Pop.toast(me, "Connect the TV to Wi-Fi first.") })
-            add(action("Reorder home catalogs", "Controls catalog row order on Home", icon = R.drawable.ic_list) { arrange("rows") })
             add(action("Refresh Addons", "Pull the latest addon changes for the current profile", icon = R.drawable.ic_refresh) { Pop.toast(me, "Refreshing…"); addonsChanged() })
         }
         add(card("Installed addons"))
@@ -380,6 +380,9 @@ class SettingsActivity : Activity(), Ui.Boosted {
         }
     }
 
+    /** The titles of the Home rows this addon makes. */
+    private fun homeRowsOf(url: String): List<String> = Catalogs.browseRows(null, 40).filter { (a, _) -> a.manifestUrl == url }.map { (_, c) -> Catalogs.rowTitle(c) }.distinct()
+
     private fun addonRows(url: String): List<Row> = buildList {
         val s = AddonStore.saved().firstOrNull { it.url == url }
         if (s == null) { add(card("")); add(info("Removed", "This addon is no longer installed. Press Back.")); return@buildList }
@@ -389,6 +392,17 @@ class SettingsActivity : Activity(), Ui.Boosted {
         if (shared) { add(info("Shared", "Change this on the profile the addons come from.")); return@buildList }
         add(toggle("Show on Home", "Off keeps this addon's rows off Home. Its streams, search and Live TV channels still work.", { url !in Prefs.homeHiddenAddons }, { Prefs.homeHiddenAddons = if (it) Prefs.homeHiddenAddons - url else Prefs.homeHiddenAddons + url; addonsChanged() }))
         add(toggle("Enabled", "Off keeps the addon installed but stops using it.", { AddonStore.saved().firstOrNull { it.url == url }?.enabled ?: false }, { AddonStore.setEnabled(url, it); addonsChanged() }))
+        homeRowsOf(url).takeIf { it.isNotEmpty() }?.let { mine ->
+            add(card("Rows on Home"))
+            val all = HomeRows.order()
+            mine.forEach { t ->
+                val hidden = t in Prefs.homeHidden
+                add(action(t, "Position ${all.indexOf(t) + 1} of ${all.size} on Home. OK to move it or hide it.", icon = R.drawable.ic_list, value = { if (t in Prefs.homeHidden) "Hidden" else "" }) {
+                    Sheet.menu(this@SettingsActivity, t, null, listOf("Move up" to { HomeRows.move(t, mine, -1); refresh() }, "Move down" to { HomeRows.move(t, mine, 1); refresh() },
+                        (if (hidden) "Show on Home" else "Hide from Home") to { HomeRows.hide(t, !hidden); refresh() }))
+                })
+            }
+        }
         add(action("Move up", "Earlier stream addons win ties.", icon = R.drawable.ic_back) { AddonStore.move(url, -1); addonsChanged() })
         add(action("Move down", "Later addons are tried after earlier ones.", icon = R.drawable.ic_back) { AddonStore.move(url, 1); addonsChanged() })
         if (pendingRemove == url) add(action("Confirm: remove ${addonName(url)}", "This cannot be undone. Your other settings stay as they are.", icon = R.drawable.ic_close) {

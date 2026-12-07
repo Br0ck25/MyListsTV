@@ -19,7 +19,6 @@ import java.util.Locale
 class DownloadsScreen(private val act: Activity) {
     private val body = Ui.vbox(act)
     private val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(body) }
-    private val buttons = Ui.hbox(act, 8)
     private val lite = Prefs.lite()
     private var structSig = ""
     private val listener: () -> Unit = { if (running) redraw(false) }
@@ -43,9 +42,6 @@ class DownloadsScreen(private val act: Activity) {
     val view: View = android.widget.FrameLayout(act).also { f -> f.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1)) }
 
     init { column.also {
-        val side = Ui.dp(act, Phone.edge(act, 48))
-        buttons.setPadding(side, Ui.dp(act, 12), side, Ui.dp(act, 4))
-        it.addView(android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(buttons) }, Ui.matchWrap())
         // The cards' glow has room inside the page (see CardGrid.apply), so the page itself clips: scrolled content must not draw over the Settings button.
         body.clipChildren = false
         it.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -68,8 +64,6 @@ class DownloadsScreen(private val act: Activity) {
     fun start() {
         running = true
         scroll.viewTreeObserver.addOnGlobalFocusChangeListener(focusWatch)
-        buttons.removeAllViews()
-        buttons.addView(Ui.button(act, "Settings") { RecSettingsSheet.show(act) { redraw(true) } }.also { b -> b.setOnFocusChangeListener { _, has -> if (has) scroll.smoothScrollTo(0, 0) } })
         Recs.listen(listener)
         Http.background { RecStatus.publish() }
         others = RecStatus.others()
@@ -78,8 +72,8 @@ class DownloadsScreen(private val act: Activity) {
         loadRoots()
     }
 
-    /** Down from the tab bar lands on the Settings button (or, inside the files, on the first folder). */
-    fun enter(): Boolean = browser == null && buttons.getChildAt(0)?.requestFocus() == true
+    /** Down from the tab bar lands on the first card. */
+    fun enter(): Boolean = browser == null && ArrayList<View>().also { body.addFocusables(it, View.FOCUS_DOWN) }.firstOrNull()?.requestFocus() == true
 
     fun stop() { running = false; try { scroll.viewTreeObserver.removeOnGlobalFocusChangeListener(focusWatch) } catch (_: Exception) {}; Recs.unlisten(listener); closeBrowser() }
 

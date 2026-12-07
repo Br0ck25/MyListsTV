@@ -106,7 +106,7 @@ object RecordSheet {
             val here = places.firstOrNull { it.id == target } ?: places.first()
             s.card("Save to", null, (if (here.share != null) "Share · " + whereText(here) else here.label) + (if (here.free > 0) " · " + VideoFiles.sizeText(here.free) + " free" else "")) { target = places[(places.indexOf(here) + 1) % places.size].id; Recs.recTarget = target; fill() }
             s.card(if (repeat) "Record every episode" else "Record", "Saved to " + whereText(here), highlighted = true) {
-                s.dismiss(); save(act, chans[pick], title, startMs, if (length > 0) startMs + length * 60_000L else stopMs, from, to, target, if (repeat) RecRule(Recs.newId("x"), title, chans[pick].key, chans[pick].name, RecStorage.resolve(act, target).id, pre, post, keep, chans[pick].logo) else null)
+                s.dismiss(); save(act, chans[pick], title, startMs, if (length > 0) startMs + length * 60_000L else stopMs, from, to, target, if (repeat) RecRule(Recs.newId("x"), title, chans[pick].key, chans[pick].name, RecStorage.resolve(act, target).id, pre, post, keep, chans[pick].logo) else null, game = note != null)
             }
             s.focusAt(at)
         }
@@ -132,13 +132,14 @@ object RecordSheet {
         results(""); p.show()
     }
 
-    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, rule: RecRule?, headers: Map<String, String> = emptyMap()) {
+    /** [game]: a sports event. The channel's logo is no poster for it (often a see-through picture that shows as black), so its card is the plain tile with the teams and the channel. */
+    private fun save(act: Activity, ch: LiveTv.Channel, title: String, progStart: Long, progStop: Long, from: Long, to: Long, target: String, rule: RecRule?, headers: Map<String, String> = emptyMap(), game: Boolean = false) {
         if (AddonChannels.isAddress(ch.url)) {   // a channel from an addon has its real link only once asked for
             Pop.toast(act, "Finding a stream…")
-            AddonChannels.resolve(ch.url) { s -> if (s == null) Pop.toast(act, "This channel has no stream to record right now", true) else save(act, ch.copy(url = s.url), title, progStart, progStop, from, to, target, rule, s.headers) }
+            AddonChannels.resolve(ch.url) { s -> if (s == null) Pop.toast(act, "This channel has no stream to record right now", true) else save(act, ch.copy(url = s.url), title, progStart, progStop, from, to, target, rule, s.headers, game) }
             return
         }
-        val r = Rec(Recs.newId("r"), "rec", title, ch.name, ch.logo, source = ch.url, userAgent = ch.userAgent, headers = headers, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
+        val r = Rec(Recs.newId("r"), "rec", title, ch.name, if (game) null else ch.logo, source = ch.url, userAgent = ch.userAgent, headers = headers, target = RecStorage.resolve(act, target).id, seriesId = rule?.id ?: "",
             startMs = from, stopMs = to, progStartMs = progStart, progStopMs = progStop, state = Rec.SCHEDULED)
         val share = RecStorage.resolve(act, target).share
         if (rule == null && share != null && RecJobs.canSend()) { toShare(act, r, share, title, from); return }
